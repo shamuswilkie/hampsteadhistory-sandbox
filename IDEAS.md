@@ -55,7 +55,8 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 - [x] **Full map at `/map/`.**
 - [x] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on. *(Done: starting choices. Still to do: hiding controls per preset.)*
 - [x] **`/lidar/` page** (ArcGIS Navigation, LiDAR NW, Normal blend, walls off).
-- [ ] **`/trails/` and `/plans/` pages**, once those features are in the shared code.
+- [x] **`/plans/` page** (preset `plans`).
+- [ ] **`/trails/` page**, once trails are in the shared code.
 - [x] **Landing page** at `/` with big picture buttons for Map and LiDAR (pictures from NH GRANIT layers, in `assets/images/`).
 - [ ] **History content** on the landing page and history pages.
 - [x] Decided: **each page remembers its own choices; the map position is shared.** (Alternative if wanted: a page always starts with its preset's choices.)
@@ -63,7 +64,10 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 
 ## Plans map
 
-- [ ] **Bring the plans map into the main page** as its own feature file.
-- [ ] **Merge the duplicate data**: `plans/data` and `app/data` hold separate copies of the plans and trails files, and the two `StoneWalls.geojson` files are different versions (863 KB vs 961 KB).
-- [ ] **Fix the hover panel**: it labels a value "Miles" but shows feet.
-- [ ] **Fix the "Green" trail color**: it draws in blue.
+- [x] **Bring the plans map into the main page** as its own feature file (`app/js/plans.js`); the old `plans/js` and `plans/data` are gone, so `app/data` is the only copy of the data.
+- [ ] **Plans in a single year** instead of a range, if the range turns out to be more than people need.
+
+## Trails
+
+- [ ] **Bring the West Road conservation trails into the shared code** (the data is in `app/data`; the old plans map drew them).
+- [ ] **Fix the "Green" trail color**: the old code drew it in blue.
