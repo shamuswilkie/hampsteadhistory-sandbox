@@ -71,7 +71,9 @@ html, body {
 
     .leaflet-bottom.leaflet-right .leaflet-control-attribution {
         order: 4;
-        flex-basis: 100%;          /* Credits get their own line under the buttons */
+        flex: 0 0 100%;            /* Credits get their own line under the buttons */
+        max-width: 100% !important; /* (Esri sets a narrower width that kept them on the buttons' line) */
+        box-sizing: border-box;
         text-align: right;
     }
 
