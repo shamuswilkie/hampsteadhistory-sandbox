@@ -33,7 +33,13 @@ function isYearRange(y) {
 }
 
 // Saved choices, or this page's defaults (presets.js)
-export const startPlans = ["ON", "OFF"].includes(saved.plans) ? saved.plans : (preset.defaults.plans || "OFF");
+// Plans: "ALL", "IMAGES" (only plans with images) or "OFF". "ON" is the old name for "ALL".
+function planChoice(val) {
+    if (val === "ON") return "ALL";
+    return ["ALL", "IMAGES", "OFF"].includes(val) ? val : null;
+}
+export const startPlans = planChoice(saved.plans) || planChoice(preset.defaults.plans) || "OFF";
+let onlyWithImages = (startPlans === "IMAGES");
 let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST_YEAR, LAST_YEAR];
 
 // ---------- Plan outlines ----------
@@ -68,10 +74,12 @@ function planYears(props) {
     return years;
 }
 
-// A plan shows when any of its years is within the range
+// A plan shows when any of its years is within the range (and, with
+// "w/PNGs", when at least one of its plan numbers has images)
 function applyYears() {
     allPlans.forEach(function (plan) {
-        const show = plan.years.some(y => y >= yearFrom && y <= yearTo);
+        const show = plan.years.some(y => y >= yearFrom && y <= yearTo) &&
+                     (!onlyWithImages || hasImages(plan.layer.feature.properties));
         if (show && !plansLayer.hasLayer(plan.layer)) plansLayer.addLayer(plan.layer);
         if (!show && plansLayer.hasLayer(plan.layer)) plansLayer.removeLayer(plan.layer);
     });
@@ -131,6 +139,7 @@ let planImages = {};   // Match key -> { label, pages: [{ name, file, page, of }
 
 fetchJSON(new URL("../data/PlanImages.json", import.meta.url), function (data) {
     planImages = data.images || {};
+    if (onlyWithImages) applyYears();
     if (pinned) showDocked();   // Its plan numbers can become links now
 });
 
@@ -142,6 +151,10 @@ function matchKey(text) {
 
 function imagesFor(number) {
     return planImages[matchKey(number)] || null;
+}
+
+function hasImages(props) {
+    return splitList(props.PLAN).some(imagesFor);
 }
 
 function imageUrl(folder, name) {
@@ -431,9 +444,12 @@ updateContrast();
 
 // ---------- On / off ----------
 
-// Plans: "ON" or "OFF"
+// Plans: "ALL", "IMAGES" or "OFF"
 export function setPlans(val) {
-    const on = (val === "ON");
+    val = planChoice(val) || "OFF";
+    const on = (val !== "OFF");
+    onlyWithImages = (val === "IMAGES");
+    applyYears();
     if (on && !map.hasLayer(plansLayer)) plansLayer.addTo(map);
     if (!on && map.hasLayer(plansLayer)) {
         map.removeLayer(plansLayer);

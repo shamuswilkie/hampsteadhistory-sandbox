@@ -8,7 +8,7 @@
 //   blend:   "normal", "multiply" or "soft-light"
 //   opacity: LiDAR opacity, 0-100
 //   walls:   "MONO", "COLOR" or "OFF"
-//   plans:   "ON" or "OFF"
+//   plans:   "ALL", "IMAGES" (only plans with images) or "OFF"
 //
 // Later, presets can also say which controls a page shows (e.g. a trails page
 // without the LiDAR buttons).
@@ -26,7 +26,7 @@ export const PRESETS = {
 
     // /plans/: set up for looking at the survey plans
     plans: {
-        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ON" }
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL" }
     }
 };
 

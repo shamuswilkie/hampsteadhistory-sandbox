@@ -127,7 +127,8 @@ function setupToolsPanel() {
         </div>
         <div class="control-row" data-group="plans">
             <span class="control-label">Plans:</span>
-            <button type="button" data-val="ON">On</button>
+            <button type="button" data-val="ALL">All</button>
+            <button type="button" data-val="IMAGES" title="Only plans that have scanned images">w/PNGs</button>
             <button type="button" data-val="OFF">Off</button>
         </div>
         <div class="wall-legend" id="wall-legend">
