@@ -32,14 +32,11 @@
 	<!-- Load Leaflet Ajax from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-ajax/2.1.0/leaflet.ajax.min.js"></script>
 
-    <!-- Leaflet-KMZ -->
-    <script src="https://unpkg.com/leaflet-kmz@latest/dist/leaflet-kmz.js"></script>
-
     <!-- My custom LiDAR toggle CSS -->
     <link rel="stylesheet" href="css/lidar-controls.css" />
 
-    <!-- My code -->
-    <script src="./js/code.js"></script>
+    <!-- My code (defer: runs after the page body, including #map, has loaded) -->
+    <script src="./js/code.js" defer></script>
 
 	<style>
 		html, body {

@@ -1,6 +1,5 @@
-var opac = 85;
-
 var hampsteadPlansData;
+var hampsteadParcelsData;
 
 function FetchJSON(url, callback) {
     fetch(url)
@@ -13,17 +12,12 @@ function FetchJSON(url, callback) {
         });
 }
 
-function PlansData(data) {
-   hampsteadPlansData = data;
-   FetchJSON('data/HampsteadParcels.geojson', ParcelsData);
-}
+// Plans and parcels aren't drawn on this map yet. They load in the
+// background so the map can appear right away without waiting for them.
+FetchJSON('data/HampsteadPlans.geojson', function (data) { hampsteadPlansData = data; });
+FetchJSON('data/HampsteadParcels.geojson', function (data) { hampsteadParcelsData = data; });
 
-function ParcelsData(data) {
-   hampsteadParcelsData = data;
-   DataLoaded();
-}
-
-FetchJSON('data/HampsteadPlans.geojson', PlansData);
+// code.js is loaded with "defer", so the page (including #map) exists by now.
 DataLoaded();
 
 function DataLoaded() {
@@ -40,16 +34,24 @@ function DataLoaded() {
     }
 
  // 1. Declare state variables FIRST (before slider or map events run)
+// These names must match the labels in basemapLayers below exactly.
+// Mono walls draw white on these and black on everything else.
 const darkBasemaps = new Set([
-    "arcgis/imagery",
+    "ArcGIS Imagery (2022-2024)",
+    "USGS Imagery (2017-2021)",
+    "NH Aerial (2021/2022:6in)",
+    "NH Aerial (2018:60cm)",
+    "NH Aerial (2012:1m)",
+    "NH Aerial (2010–2011:1ft)",
+    "NH Aerial (1974)",
+    "NH Aerial (1962)",
     "arcgis/dark-gray",
-    "arcgis/hillshade (dark)",
-    "NH 1962 Aerial",
-    "NH LiDAR Hillshade (NW)",
-    "NH LiDAR Hillshade (NE)"
+    "ArcGIS Hillshade (dark)",
+    "NH LiDAR Bare Earth (NW)",
+    "NH LiDAR Bare Earth (NE)"
 ]);
 
-let currentBasemapName = "arcgis/imagery";
+let currentBasemapName = "ArcGIS Imagery (2022-2024)";
 let stonewallUseMono = false;
 let isDarkBasemap = false;
 let activeLidar = null;
@@ -104,7 +106,7 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 			format: "jpgpng",
 			attribution: "NH GRANIT / USDA"
 		}),
-		"NH Aerial (2010–2011:1ft) ": L.esri.imageMapLayer({
+		"NH Aerial (2010–2011:1ft)":L.esri.imageMapLayer({
 			url: [nhBase, "NH_2010_2011_1ft_RGB", "ImageServer"].join("/"),
 			format: "jpgpng",
 			attribution: "NH GRANIT / UNH"
@@ -167,16 +169,6 @@ function createLidarLayer(direction) {
 
     return layer;
 }
-
-// Keep LiDAR on top and switch blend mode automatically when changing basemaps
-map.on("baselayerchange", function (e) {
-    isDarkBasemap = (e.name === "arcgis/dark-gray");
-
-    if (activeLidar) {
-        activeLidar.bringToFront();
-        syncLidarBlend(activeLidar);
-    }
-});
 
 	const lidarLayers = {
 		NW: createLidarLayer("NW"),
@@ -335,7 +327,7 @@ function StonewallStyle(feature) {
     };
 }
 
-//  Stone Wall Layer Definition
+//  Stone Wall Layer Definition (GeoJSON fetched once; starts hidden since "Off" is active by default)
 var stonewallLayer = L.geoJson.ajax("data/StoneWalls.geojson", {
     renderer: wallCanvas,
     style: StonewallStyle
@@ -356,6 +348,7 @@ map.on("zoomend", function () {
     }
 });
 
+// Keep LiDAR on top, switch its blend mode, and recolor Mono walls when the basemap changes
 map.on("baselayerchange", function (e) {
     currentBasemapName = e.name;
     isDarkBasemap = (e.name === "arcgis/dark-gray");
@@ -368,19 +361,13 @@ map.on("baselayerchange", function (e) {
     refreshMonoWalls();
 });
 
-// Fetch GeoJSON once (starts hidden since "Off" is active by default)
-var stonewallLayer = L.geoJson.ajax("data/StoneWalls.geojson", {
-    style: StonewallStyle
-});
-
 // Basemap-only Layer Control (no overlay checkboxes)
 var layerControl = L.control.layers(basemapLayers, null, { position: "topleft" }).addTo(map);
 
 // 2. Unified Control Panel: LiDAR + Walls + Dynamic Color Legend
-const mapToolsControl = L.control({ position: "topright" });
-mapToolsControl.onAdd = function () {
-    const div = L.DomUtil.create("div", "lidar-toggle");
-
+// The panel lives in #map-tools in index.html (outside the map), so it's
+// set up directly rather than as a Leaflet control.
+function setupToolsPanel() {
     const legendEntries = [
         { label: "Walked / Large",      color: "black" },
         { label: "Visual",              color: "yellow" },
@@ -480,11 +467,8 @@ toolsPanel.addEventListener("click", function (e) {
     btn.classList.add("active");
 });
 
+}
 
- 
-
-};
-
-mapToolsControl.addTo(map);
+setupToolsPanel();
 
 }
