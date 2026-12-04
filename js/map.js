@@ -2,7 +2,7 @@
 //
 // Map layers ("panes") stack in this order, lowest first. Each feature file
 // creates its own pane:
-//   basemap tiles 200 -> basemap images (NH aerials) 400 -> lidar 420
+//   basemaps (all tiles, including the NH aerials) 200 -> lidar 420
 //   -> walls 450 -> wallsNotThere 451
 
 import { saved, saveSettings } from "./settings.js";

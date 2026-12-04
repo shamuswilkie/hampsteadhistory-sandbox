@@ -15,13 +15,41 @@ function getV2Basemap(style) {
 }
 
 // NH GRANIT image services (aerials and LiDAR hillshades); also used by lidar.js
+//
+// These services aren't stored as tiles; the server draws whatever area it's
+// asked for. Asking for one image of the whole screen (as L.esri.imageMapLayer
+// does) means a new, never-repeated request after every pan or zoom. Instead
+// we ask for fixed tiles on the standard web-map grid, so each tile's address
+// is always the same and the browser can reuse tiles it has already loaded
+// (the server allows keeping them for 12 hours).
 const nhBase = "https://nhgeodata.unh.edu/image/rest/services/ImageServices";
 
+// Roughly New Hampshire, with a margin; no tiles are requested outside it
+const NH_BOUNDS = L.latLngBounds([42.6, -72.7], [45.4, -70.5]);
+
+const NHImageTiles = L.TileLayer.extend({
+    getTileUrl: function (coords) {
+        // The tile's corners in web-map (EPSG:3857) metres
+        const [nw, se] = this._tileCoordsToNwSe(coords);
+        const crs = this._map.options.crs;
+        const topLeft = crs.project(nw);
+        const bottomRight = crs.project(se);
+        const size = this.getTileSize();
+
+        return this._url + "/exportImage" +
+            "?bbox=" + [topLeft.x, bottomRight.y, bottomRight.x, topLeft.y].join(",") +
+            "&bboxSR=3857&imageSR=3857" +
+            "&size=" + size.x + "," + size.y +
+            "&format=jpgpng&f=image";
+    }
+});
+
 export function nhImageLayer(service, attribution, options) {
-    return L.esri.imageMapLayer(Object.assign({
-        url: nhBase + "/" + service + "/ImageServer",
-        format: "jpgpng",
-        attribution: attribution
+    return new NHImageTiles(nhBase + "/" + service + "/ImageServer", Object.assign({
+        attribution: attribution,
+        bounds: NH_BOUNDS,
+        tileSize: 512,     // Larger tiles: about a quarter as many requests as 256px tiles
+        maxZoom: 20
     }, options));
 }
 
