@@ -19,8 +19,9 @@ One page (`index.html`) with all features; simpler "pages" will be the same map 
 | `js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
 | `js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button |
 | `js/offline.js` | Starts `sw.js` |
+| `js/loading.js` | "Loading imagery…" notice while tiles load |
 | `sw.js` | Service worker: stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
-| `css/base.css`, `css/basemaps.css`, `css/panel.css`, `css/walls.css` | Styles, split the same way |
+| `css/base.css`, `css/basemaps.css`, `css/panel.css`, `css/walls.css`, `css/loading.css` | Styles, split the same way |
 | `data/` | GeoJSON data |
 | `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
 

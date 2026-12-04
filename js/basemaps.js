@@ -40,7 +40,8 @@ const NHImageTiles = L.TileLayer.extend({
             "?bbox=" + [topLeft.x, bottomRight.y, bottomRight.x, topLeft.y].join(",") +
             "&bboxSR=3857&imageSR=3857" +
             "&size=" + size.x + "," + size.y +
-            "&format=" + this.options.format + "&f=image";
+            "&format=" + this.options.format + "&f=image" +
+            (this.options.extraParams || "");
     }
 });
 
@@ -99,7 +100,10 @@ const basemapLayers = {
     ),
     "NH Aerial (2021/2022:6in)": nhImageLayer("NH_2021_2022_6in_RGB", "NH GRANIT / USGS"),
     "NH Aerial (2018:60cm)":     nhImageLayer("NH_NAIP_2018_RGB", "NH GRANIT / USDA"),
-    "NH Aerial (2012:1m)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA"),
+    // This service doesn't mark its "no data" areas, so they'd come back black;
+    // treat pixels that are black in every band as "no data" (see-through)
+    "NH Aerial (2012:1m)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA",
+                                     { extraParams: "&noData=0&noDataInterpretation=esriNoDataMatchAll" }),
     "NH Aerial (2010–2011:1ft)": nhImageLayer("NH_2010_2011_1ft_RGB", "NH GRANIT / UNH"),
     "NH Aerial (1974)":          nhImageLayer("Regional1974Pan", "NH GRANIT / UNH"),
     "NH Aerial (1962)":          nhImageLayer("Regional1962Pan", "NH GRANIT / UNH"),
