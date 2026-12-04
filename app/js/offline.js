@@ -5,7 +5,9 @@
 export function setupOffline() {
     if (!("serviceWorker" in navigator)) return; // Very old browsers: the map just works online
 
-    navigator.serviceWorker.register("./sw.js").catch(function (err) {
+    // sw.js is at the site's top level (relative to this file: app/js/ -> ../../),
+    // so it covers every page of the site
+    navigator.serviceWorker.register(new URL("../../sw.js", import.meta.url)).catch(function (err) {
         console.warn("Offline storage unavailable:", err);
     });
 

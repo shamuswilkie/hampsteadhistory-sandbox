@@ -50,17 +50,19 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 | `/lidar/`, `/trails/`, `/plans/` | The same map with a preset for that use |
 | `/app/` | Shared map code, styles and data used by all the map pages |
 
-- [ ] **Make data paths relative to the code files**, not the page (e.g. `new URL("../data/StoneWalls.geojson", import.meta.url)`), so map pages in different folders all work. First step before moving files.
-- [ ] **Move the map to `/map/`** with its shared code, styles and data in `/app/`; the service worker stays at the site root so it covers every page.
-- [ ] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on.
-- [ ] **Short-link pages**: `/lidar/index.html`, `/trails/index.html`, `/plans/index.html`, each a tiny page that loads the shared code with its preset name. GitHub Pages serves them at `…/lidar/` etc. with no setup.
+- [x] **Make data paths relative to the code files**, not the page (e.g. `new URL("../data/StoneWalls.geojson", import.meta.url)`), so map pages in different folders all work. First step before moving files.
+- [x] **Shared code, styles and data in `/app/`**, started by `app/boot.js`; the service worker stays at the site root so it covers every page.
+- [ ] **Move the full map to `/map/`** (when the landing page takes over `/`).
+- [x] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on. *(Done: starting choices. Still to do: hiding controls per preset.)*
+- [x] **`/lidar/` page** (ArcGIS Navigation, LiDAR NW, Normal blend, walls off).
+- [ ] **`/trails/` and `/plans/` pages**, once those features are in the shared code.
 - [ ] **Landing page** at `/`.
-- [ ] Decide: **saved settings per page or shared?** Leaning toward per-page settings (e.g. the trails page keeps its own basemap) with a shared map position.
+- [x] Decided: **each page remembers its own choices; the map position is shared.** (Alternative if wanted: a page always starts with its preset's choices.)
 - [ ] Decide: **how to write history pages**: plain HTML, or Markdown that GitHub Pages turns into pages with a shared header/menu (Jekyll, built in).
 
 ## Plans map
 
 - [ ] **Bring the plans map into the main page** as its own feature file.
-- [ ] **Merge the duplicate data**: `plans/data` and `data/` hold separate copies of the plans and trails files, and the two `StoneWalls.geojson` files are different versions (863 KB vs 961 KB).
+- [ ] **Merge the duplicate data**: `plans/data` and `app/data` hold separate copies of the plans and trails files, and the two `StoneWalls.geojson` files are different versions (863 KB vs 961 KB).
 - [ ] **Fix the hover panel**: it labels a value "Miles" but shows feet.
 - [ ] **Fix the "Green" trail color**: it draws in blue.

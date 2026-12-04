@@ -6,24 +6,36 @@ This is the **sandbox**: work in progress, published at https://shamuswilkie.git
 
 ## Layout
 
-One page (`index.html`) with all features; simpler "pages" will be the same map with some controls hidden.
+One set of map code (`app/`) shared by every map page. Each page names a **preset** (its starting choices; later also which controls it shows) and includes `app/boot.js`.
+
+| Page | Address | Preset |
+|---|---|---|
+| `index.html` | `/` | `full`: every feature (will become the history landing page, with the full map moving to `/map/`) |
+| `lidar/index.html` | `/lidar/` | `lidar`: ArcGIS Navigation, LiDAR NW, Normal blend, walls off |
 
 | File | What it holds |
 |---|---|
-| `js/main.js` | Starting point; loads the others |
-| `js/settings.js` | Saved settings (remembered in the browser between visits) |
-| `js/utils.js` | Small shared helpers (`fetchJSON`) |
-| `js/map.js` | The map, saved view, zoom/locate buttons |
-| `js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper |
-| `js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
-| `js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
-| `js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button |
-| `js/offline.js` | Starts `sw.js` |
-| `js/loading.js` | "Loading imagery…" notice while tiles load |
-| `sw.js` | Service worker: stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
-| `css/base.css`, `css/basemaps.css`, `css/panel.css`, `css/walls.css`, `css/loading.css` | Styles, split the same way |
-| `data/` | GeoJSON data |
+| `app/boot.js` | Shared start-up: loads the map libraries, styles and code, adds the map and controls to the page. Holds the `VERSION` number |
+| `app/js/presets.js` | How each page is set up (starting basemap, LiDAR, blend, opacity, walls) |
+| `app/js/main.js` | Starting point of the map code; loads the others |
+| `app/js/settings.js` | Saved settings: each page remembers its own choices; the map position is shared |
+| `app/js/utils.js` | Small shared helpers (`fetchJSON`) |
+| `app/js/map.js` | The map, saved view, zoom/locate buttons |
+| `app/js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper |
+| `app/js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
+| `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
+| `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button |
+| `app/js/offline.js` | Starts `sw.js` |
+| `app/js/loading.js` | "Loading map…" / "Loading imagery…" notice |
+| `app/css/` | Styles, split the same way |
+| `app/data/` | GeoJSON data |
+| `sw.js` | Service worker (at the top level so it covers every page): stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
 | `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
+
+### Adding a map page
+
+1. Add a preset to `app/js/presets.js`.
+2. Create `<name>/index.html` like `lidar/index.html`, with `data-preset="<name>"` and a `<title>`.
 
 ## Ideas
 
@@ -31,7 +43,7 @@ Future ideas and fixes are listed in [IDEAS.md](IDEAS.md).
 
 ## Updating
 
-When a file in `js/` or `css/` changes, bump its `?v=` number in `index.html` (the stylesheet links, and the import map for the JavaScript files) so browsers fetch the new copy. Bumping them all together is fine.
+When any file in `app/` changes, bump `VERSION` in `app/boot.js` so browsers fetch the new copies.
 
 `sw.js` has its own `VERSION`; bump it only to clear the stored site files (stored tiles are kept). Browsers check `sw.js` for changes on every visit.
 
