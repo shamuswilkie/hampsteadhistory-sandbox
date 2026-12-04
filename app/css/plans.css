@@ -114,6 +114,11 @@ body.plans-on .plan-years {
     display: block;
 }
 
+/* Stepped out of the way of the open basemap list (plans.js) */
+.plan-info.covered {
+    visibility: hidden;
+}
+
 /* Short card beside the mouse pointer (placed by plans.js) */
 .plan-info.preview {
     pointer-events: none;

@@ -7,20 +7,29 @@
 
 import { saved, saveSettings } from "./settings.js";
 
-// Default view for a first visit (and the home button): centred on Hampstead, NH
-const DEFAULT_CENTER = [42.8756, -71.1812];
-const DEFAULT_ZOOM = 14;
+// The whole town of Hampstead, NH: the box around its boundary (NH DOT town
+// boundaries, from NH GRANIT). A first visit and the home button show all of
+// it, at whatever zoom fits the screen (about 13 on a desktop, 12 on a phone).
+const TOWN_BOUNDS = L.latLngBounds([42.8535, -71.2194], [42.9123, -71.1065]);
+const TOWN_PADDING = [10, 10];   // Pixels kept clear around the town
 
-const startCenter = (Array.isArray(saved.center) && saved.center.length === 2 &&
-                     saved.center.every(Number.isFinite)) ? saved.center : DEFAULT_CENTER;
-const startZoom = Number.isFinite(saved.zoom) ? saved.zoom : DEFAULT_ZOOM;
+function showWholeTown() {
+    map.fitBounds(TOWN_BOUNDS, { padding: TOWN_PADDING });
+}
+
+const hasSavedView = Array.isArray(saved.center) && saved.center.length === 2 &&
+                     saved.center.every(Number.isFinite) && Number.isFinite(saved.zoom);
 
 export const map = L.map("map", {
     maxZoom: 20,
     zoomControl: false,   // Added below in the bottom-right corner instead
     fadeAnimation: false  // Show tiles as soon as they load (no fade-in), so switching
                           // to a basemap that's already stored in the browser is instant
-}).setView(startCenter, startZoom); // Last saved view, or the default
+});
+
+// Last saved view, or the whole town
+if (hasSavedView) map.setView(saved.center, saved.zoom);
+else showWholeTown();
 
 // Remember the map position and zoom whenever the user pans or zooms
 map.on("moveend", function () {
@@ -28,7 +37,7 @@ map.on("moveend", function () {
     saveSettings({ center: [c.lat, c.lng], zoom: map.getZoom() });
 });
 
-// Home button: back to the default view of Hampstead
+// Home button: back to the whole town
 const HomeControl = L.Control.extend({
     options: { position: "bottomright" },
 
@@ -46,7 +55,7 @@ const HomeControl = L.Control.extend({
         L.DomEvent.disableClickPropagation(bar);
         L.DomEvent.on(button, "click", function (e) {
             L.DomEvent.preventDefault(e);
-            map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+            showWholeTown();
         });
         return bar;
     }
