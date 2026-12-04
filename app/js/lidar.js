@@ -7,17 +7,19 @@
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { nhImageLayer } from "./basemaps.js";
+import { preset } from "./presets.js";
 
 // How the LiDAR combines with the basemap under it (CSS blend modes):
 // "normal" (just transparency), "multiply" (darkens the basemap where the
 // hillshade is dark) or "soft-light" (adds relief while keeping the basemap's colors)
 const BLEND_MODES = ["normal", "multiply", "soft-light"];
 
-// Saved choices, or the defaults: LiDAR off, 80% opacity, normal blend
-export const startLidar = ["NW", "NE", "OFF"].includes(saved.lidar) ? saved.lidar : "OFF";
-export const startBlend = BLEND_MODES.includes(saved.blend) ? saved.blend : "normal";
+// Saved choices, or this page's defaults (presets.js)
+const defaults = preset.defaults;
+export const startLidar = ["NW", "NE", "OFF"].includes(saved.lidar) ? saved.lidar : defaults.lidar;
+export const startBlend = BLEND_MODES.includes(saved.blend) ? saved.blend : defaults.blend;
 export const startOpacity = (typeof saved.opacity === "number" && saved.opacity >= 0 && saved.opacity <= 100)
-    ? saved.opacity : 80;
+    ? saved.opacity : defaults.opacity;
 
 let opacity = startOpacity; // 0-100
 let activeLidar = null;     // The LiDAR layer showing, or null when off

@@ -2,6 +2,7 @@
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
+import { preset } from "./presets.js";
 
 // ESRI Basemaps
 
@@ -58,7 +59,7 @@ export function nhImageLayer(service, attribution, options) {
     }, options));
 }
 
-const DEFAULT_BASEMAP = "ArcGIS Imagery (2022-2024)";
+const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap (presets.js)
 
 // These names must match the labels in basemapLayers below exactly.
 // Mono walls draw white on these and black on everything else.

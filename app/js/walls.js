@@ -10,9 +10,10 @@ import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { isDarkBasemap } from "./basemaps.js";
 import { isLidarOn, getLidarOpacity } from "./lidar.js";
+import { preset } from "./presets.js";
 
-// Saved choice, or the default: walls off
-export const startWalls = ["MONO", "COLOR", "OFF"].includes(saved.walls) ? saved.walls : "OFF";
+// Saved choice, or this page's default (presets.js)
+export const startWalls = ["MONO", "COLOR", "OFF"].includes(saved.walls) ? saved.walls : preset.defaults.walls;
 
 let stonewallUseMono = false;
 
@@ -115,7 +116,8 @@ const wallLayers = [
 const stonewallLayer = L.featureGroup(wallLayers);
 
 // The GeoJSON is fetched once; the walls start hidden until Mono or Color is chosen
-fetchJSON("data/StoneWalls.geojson", function (data) {
+// (The address is relative to this file, so it works from any page)
+fetchJSON(new URL("../data/StoneWalls.geojson", import.meta.url), function (data) {
     wallLayers.forEach(function (layer) { layer.addData(data); });
 });
 

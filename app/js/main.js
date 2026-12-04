@@ -1,6 +1,9 @@
 // Hampstead History map: starting point.
 //
+// Loaded by app/boot.js, which each map page includes.
+//
 // Each feature is its own file, loaded in the order its imports need:
+//   presets.js   how each page is set up (its starting choices)
 //   settings.js  saved settings (localStorage)
 //   map.js       the map, saved view, zoom/locate buttons
 //   basemaps.js  grouped basemap list
@@ -10,7 +13,7 @@
 //   offline.js   starts sw.js, which stores viewed tiles and site files for offline use
 //   loading.js   "Loading imagery…" notice while tiles load
 //
-// Version numbers for these files are in the import map in index.html.
+// The version number for these files is in app/boot.js.
 
 import "./basemaps.js";
 import { setupPanel } from "./panel.js";

@@ -1,81 +1,13 @@
 <!DOCTYPE html>
+<!-- The full map (every feature). This will become the history landing page,
+     with the full map moving to /map/. How each map page is set up: app/js/presets.js -->
 <html lang="en">
 <head>
     <base target="_top">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>Hampstead History</title>
-
-    <!-- Load Leaflet from CDN -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-    <!-- Load Esri Leaflet from CDN -->
-    <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
-    <script src="https://unpkg.com/esri-leaflet-vector@4.2.5/dist/esri-leaflet-vector.js"></script>
-
-    <!-- Load Locate Control from CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.css">
-
-    <!-- Load noUISlider Control from CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.css">
-
-    <!-- My map files.
-         The ?v= numbers make browsers fetch fresh copies after an update:
-         when a file changes, bump its number here (stylesheets below, and the
-         JavaScript files in the import map). Bumping them all together is fine. -->
-    <link rel="stylesheet" href="css/base.css?v=18" />
-    <link rel="stylesheet" href="css/basemaps.css?v=18" />
-    <link rel="stylesheet" href="css/panel.css?v=18" />
-    <link rel="stylesheet" href="css/walls.css?v=18" />
-    <link rel="stylesheet" href="css/loading.css?v=18" />
-
-    <script type="importmap">
-    {
-        "imports": {
-            "./js/main.js":     "./js/main.js?v=18",
-            "./js/settings.js": "./js/settings.js?v=18",
-            "./js/utils.js":    "./js/utils.js?v=18",
-            "./js/map.js":      "./js/map.js?v=18",
-            "./js/basemaps.js": "./js/basemaps.js?v=18",
-            "./js/lidar.js":    "./js/lidar.js?v=18",
-            "./js/walls.js":    "./js/walls.js?v=18",
-            "./js/panel.js":    "./js/panel.js?v=18",
-            "./js/offline.js":  "./js/offline.js?v=18",
-            "./js/loading.js":  "./js/loading.js?v=18"
-        }
-    }
-    </script>
-
-    <!-- Start the map (js/main.js). Modules run after the page body, including #map, has loaded. -->
-    <script type="module">import "./js/main.js";</script>
+    <script src="app/boot.js"></script>
 </head>
-<body>
-
-<div id="map"></div>
-
-<!-- Gear button: shown only on phones/small screens, where it opens and closes the controls below -->
-<button type="button" id="settings-toggle" class="settings-toggle" aria-label="Map settings" aria-expanded="false" aria-controls="controls-stack">
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-    </svg>
-</button>
-
-<div id="controls-stack" class="controls-stack">
-    <div id="slider" class="lidar-slider"></div>
-    <div id="map-tools" class="lidar-toggle"></div>
-</div>
-
-<!-- Loading notice: shows "Loading map…" while the page starts up; js/loading.js
-     then hides it, and shows it again ("Loading imagery…") whenever tiles load -->
-<div id="loading-indicator" class="loading-indicator" role="status" aria-live="polite">
-    <span class="loading-spinner" aria-hidden="true"></span>
-    <span class="loading-text">Loading map…</span>
-</div>
-
-</body>
+<body></body>
 </html>
-
