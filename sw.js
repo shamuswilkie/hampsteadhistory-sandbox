@@ -141,21 +141,26 @@ function storageKey(request) {
 
 // ---------- Keeping the tile storage under MAX_TILES ----------
 
+// Checked every 50 new tiles (and after each first-visit batch), so storage can
+// briefly run up to about 50 tiles over MAX_TILES
 let tilesSinceCheck = 0;
+let trimming = Promise.resolve();
 
 function tileStored() {
     tilesSinceCheck++;
-    if (tilesSinceCheck >= 50) {
-        tilesSinceCheck = 0;
-        trimTiles();
-    }
+    if (tilesSinceCheck >= 50) trimTiles();
 }
 
-async function trimTiles() {
-    const cache = await caches.open(TILE_CACHE);
-    const keys = await cache.keys(); // Oldest first
-    const extra = keys.length - MAX_TILES;
-    for (let i = 0; i < extra; i++) await cache.delete(keys[i]);
+// Remove the oldest tiles beyond MAX_TILES; one clean-up at a time
+function trimTiles() {
+    tilesSinceCheck = 0;
+    trimming = trimming.then(async function () {
+        const cache = await caches.open(TILE_CACHE);
+        const keys = await cache.keys(); // Oldest first
+        const extra = keys.length - MAX_TILES;
+        for (let i = 0; i < extra; i++) await cache.delete(keys[i]);
+    }).catch(function () {});
+    return trimming;
 }
 
 
@@ -171,23 +176,32 @@ self.addEventListener("message", function (event) {
 async function storeAll(urls, page) {
     const requests = urls.map(function (u) { return new Request(u); });
     if (page) requests.push(new Request(page, { mode: "same-origin" }));
-    for (const request of requests) {
-        const url = new URL(request.url);
-        try {
-            if (isTile(url)) {
-                await tileFromStorageFirst(request);
-            } else if (isLibrary(url)) {
-                await libraryFromStorageFirst(request);
-            } else if (isOwnFile(url)) {
-                const cache = await caches.open(APP_CACHE);
-                const key = request.url === page ? url.origin + url.pathname : request.url;
-                if (!(await cache.match(key))) {
-                    const response = await fetch(request);
-                    if (response.ok) await cache.put(key, response);
-                }
+
+    // Store up to 6 at a time (the same number of downloads a browser runs at once per server)
+    const queue = requests.slice();
+    async function worker() {
+        while (queue.length) await storeOne(queue.shift(), page);
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    await trimTiles();
+}
+
+async function storeOne(request, page) {
+    const url = new URL(request.url);
+    try {
+        if (isTile(url)) {
+            await tileFromStorageFirst(request);
+        } else if (isLibrary(url)) {
+            await libraryFromStorageFirst(request);
+        } else if (isOwnFile(url)) {
+            const cache = await caches.open(APP_CACHE);
+            const key = request.url === page ? url.origin + url.pathname : request.url;
+            if (!(await cache.match(key))) {
+                const response = await fetch(request);
+                if (response.ok) await cache.put(key, response);
             }
-        } catch (err) {
-            // Skip anything that can't be fetched right now
         }
+    } catch (err) {
+        // Skip anything that can't be fetched right now
     }
 }

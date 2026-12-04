@@ -9,11 +9,29 @@ export function setupOffline() {
         console.warn("Offline storage unavailable:", err);
     });
 
-    // Once the service worker is running, send it everything this page has
-    // already loaded, so this first visit is stored too
+    // On the first visit the page starts loading before the service worker is
+    // running, so those files and tiles don't pass through it. Send it the
+    // address of everything the page loads during its first minute (including
+    // what has already loaded); it stores whatever it doesn't have yet.
     navigator.serviceWorker.ready.then(function (registration) {
-        const urls = performance.getEntriesByType("resource").map(function (e) { return e.name; });
-        registration.active.postMessage({ type: "store", urls: urls, page: location.href });
+        let pending = [];
+        let timer = null;
+
+        function send() {
+            timer = null;
+            if (pending.length && registration.active) {
+                registration.active.postMessage({ type: "store", urls: pending, page: location.href });
+            }
+            pending = [];
+        }
+
+        const observer = new PerformanceObserver(function (list) {
+            list.getEntries().forEach(function (e) { pending.push(e.name); });
+            if (!timer) timer = setTimeout(send, 1000); // Send in batches, once a second
+        });
+        observer.observe({ type: "resource", buffered: true }); // buffered: includes what already loaded
+
+        setTimeout(function () { observer.disconnect(); send(); }, 60000);
     });
 
     // Ask the browser not to clear the stored tiles when it's short of space.
