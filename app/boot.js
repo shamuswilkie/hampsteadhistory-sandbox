@@ -20,7 +20,7 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "25";
+    const VERSION = "26";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const v = "?v=" + VERSION;

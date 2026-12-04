@@ -110,15 +110,18 @@ body.plans-on .plan-years {
     color: #222;
 }
 
-/* Beside the mouse pointer (placed by plans.js) */
-.plan-info.preview {
+.plan-info.visible {
     display: block;
-    pointer-events: none;
 }
 
-/* Docked in the bottom-left corner, above the credits line */
+/* Short card beside the mouse pointer (placed by plans.js) */
+.plan-info.preview {
+    pointer-events: none;
+    z-index: 1002;                 /* Above the docked card */
+}
+
+/* Full card for the chosen plan, docked in the bottom-left corner, above the credits line */
 .plan-info.pinned {
-    display: block;
     left: 10px;
     bottom: 25px;
     padding-right: 34px;           /* Room for the close button */
