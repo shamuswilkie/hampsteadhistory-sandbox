@@ -2,7 +2,7 @@
 
 Interactive Leaflet map of historical features in Hampstead, NH.
 
-Live site: https://shamuswilkie.github.io/hampstead-history/
+This is the **sandbox**: work in progress, published at https://shamuswilkie.github.io/hampsteadhistory-sandbox/ (every push to `main` goes live there). The public site will be **hampsteadhistory.com**, published from the separate `hampsteadhistory.com` repo; see "Sandbox and live site" in [IDEAS.md](IDEAS.md).
 
 ## Layout
 

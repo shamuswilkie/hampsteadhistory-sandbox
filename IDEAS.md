@@ -13,12 +13,26 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 
 - [ ] **Instant switching back to Esri basemaps**: keep the last Esri basemap running in the background. Costs memory, which matters most on phones.
 
+## Sandbox and live site
+
+Two repos, because each repo publishes one GitHub Pages site:
+
+| | Repo | Address | Purpose |
+|---|---|---|---|
+| Sandbox | `hampsteadhistory-sandbox` (this one) | https://shamuswilkie.github.io/hampsteadhistory-sandbox/ | Where work happens; every push to `main` is published here |
+| Live | `hampsteadhistory.com` (created, empty) | hampsteadhistory.com | Only changes when deliberately published |
+
+"Publishing" = copying the sandbox's current files into the live repo (one commit per published version, so going back is easy).
+
+- [ ] **Keep the sandbox out of search engines**: add `<meta name="robots" content="noindex">` to the sandbox's pages, and make sure publishing leaves it out of the live copy.
+- [ ] **First publish**: copy the sandbox into the `hampsteadhistory.com` repo and turn on its GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).
+
 ## Live site: hampsteadhistory.com
 
-The live site will be **hampsteadhistory.com** (already owned), served by GitHub Pages, so the planned addresses become e.g. `hampsteadhistory.com/lidar/`.
+The live site will be **hampsteadhistory.com** (already owned), served by GitHub Pages from the `hampsteadhistory.com` repo, so the planned addresses become e.g. `hampsteadhistory.com/lidar/`.
 
 - [ ] **Connect the domain** (GitHub's guide: "Managing a custom domain for your GitHub Pages site"):
-  - Repo **Settings → Pages → Custom domain**: enter `hampsteadhistory.com` (this adds a `CNAME` file to the repo; keep it). Optionally verify the domain first (Settings → Pages in your GitHub account) to prevent takeovers.
+  - In the **`hampsteadhistory.com` repo**: **Settings → Pages → Custom domain**: enter `hampsteadhistory.com` (this adds a `CNAME` file to the repo; keep it). Optionally verify the domain first (Settings → Pages in your GitHub account) to prevent takeovers.
   - At the domain's DNS provider: four **A** records for `hampsteadhistory.com` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (and optionally the matching AAAA records), plus a **CNAME** for `www` → `shamuswilkie.github.io`. GitHub then redirects between `www` and the bare domain.
   - Once DNS works, tick **Enforce HTTPS** (needed for the offline storage and location button).
 - [ ] **Restrict the Esri API key** to `hampsteadhistory.com` (and `www.`) in the ArcGIS developer settings.
@@ -40,7 +54,7 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 - [ ] **Move the map to `/map/`** with its shared code, styles and data in `/app/`; the service worker stays at the site root so it covers every page.
 - [ ] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on.
 - [ ] **Short-link pages**: `/lidar/index.html`, `/trails/index.html`, `/plans/index.html`, each a tiny page that loads the shared code with its preset name. GitHub Pages serves them at `…/lidar/` etc. with no setup.
-- [ ] **Landing page** at `/`, and a redirect or link for anyone using the old `/lidar/` address in the meantime.
+- [ ] **Landing page** at `/`.
 - [ ] Decide: **saved settings per page or shared?** Leaning toward per-page settings (e.g. the trails page keeps its own basemap) with a shared map position.
 - [ ] Decide: **how to write history pages**: plain HTML, or Markdown that GitHub Pages turns into pages with a shared header/menu (Jekyll, built in).
 
