@@ -1,5 +1,15 @@
 {
  "note": "Made by tools/build_plan_images.py; do not edit by hand.",
+ "copySettings": {
+  "screen": [
+   3000,
+   82
+  ],
+  "thumb": [
+   600,
+   75
+  ]
+ },
  "images": {
   "d41246": {
    "label": "(D)-41246",

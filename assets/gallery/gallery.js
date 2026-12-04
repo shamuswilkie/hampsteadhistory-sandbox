@@ -3,11 +3,14 @@
 //   import { openGallery } from ".../assets/gallery/gallery.js";
 //   openGallery({
 //       title: "Randall Woods Estate",
-//       items: [{ src: "big.webp", thumb: "small.webp", original: "scan.png", caption: "D-11220" }, ...],
+//       items: [{ src: "big.webp", thumb: "small.webp", original: "scan.png",
+//                 caption: "D-11220", width: 1800, height: 1200 }, ...],
 //       start: 0,             // which image to show first
-//       layout: "single"      // "single": one big image with arrows and a thumbnail ribbon
-//                             // "tiles":  all the images as a grid of thumbnails
+//       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
+//                             // "tiles":  all the images as thumbnails (size set by a slider)
 //   });
+// width and height (any unit, only their ratio counts) let thumbnails take
+// their true shape before they load; they're optional.
 //
 // How it shows:
 //   - Wide screens: docked as a panel down the right-hand side of the page (drag
@@ -16,18 +19,23 @@
 //   - Phones and small screens: always over the whole page; the phone's Back
 //     button closes it.
 //   - Full screen (the browser's own), from its top bar.
+//   - The thumbnail ribbon under the big image scrolls, and its top edge drags
+//     to make it taller or shorter; the tile size has a slider. Both are remembered.
 // While docked, it sets --gallery-dock on the page (its width) and adds the
 // class "gallery-docked" to <body>, so a page can make room for it; it also
 // sends a window "resize" event whenever it changes size, so maps redraw.
 //
-// The big image (zoom, pan, rotate, the thumbnail ribbon) is Viewer.js
-// (MIT licence, https://github.com/fengyuanchen/viewerjs), loaded the first
-// time a gallery opens.
+// The big image (zoom, pan, rotate) is Viewer.js (MIT licence,
+// https://github.com/fengyuanchen/viewerjs), loaded the first time a gallery
+// opens. Its own toolbar and thumbnail strip are replaced by the gallery's.
 
 const VIEWER_VERSION = "1.15.2";
 const VIEWER_BASE = `https://cdn.jsdelivr.net/npm/viewerjs@${VIEWER_VERSION}/dist/`;
 const STORE_KEY = "hampsteadHistory.gallery";
 const SMALL_SCREEN = window.matchMedia("(max-width: 768px), (hover: none) and (pointer: coarse)");
+
+const TILE_SIZES = { min: 100, max: 400, step: 20, initial: 200 };   // Tile height, in pixels
+const RIBBON_SIZES = { min: 60, initialWide: 130, initialSmall: 96 }; // Ribbon height, in pixels
 
 const ICONS = {
     tiles: "M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z",
@@ -39,14 +47,23 @@ const ICONS = {
     original: "M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3z",
     close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
     prev: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",
-    next: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+    next: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+    zoomIn: "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.5-7H9v2H7v1h2v2h1v-2h2V9h-2z",
+    zoomOut: "M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z",
+    fit: "M5 5h5V3H3v7h2zm5 14H5v-5H3v7h7zm11-5h-2v5h-5v2h7zm-2-4h2V3h-7v2h5z",
+    rotateLeft: "M7.11 8.53 5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47zm1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03zM13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93s-3.05-7.44-7-7.93z",
+    rotateRight: "M15.55 5.55 11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10zM19.93 11a7.9 7.9 0 0 0-1.62-3.89l-1.42 1.42c.54.75.88 1.6 1.02 2.47zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44c-.75.54-1.59.89-2.46 1.03zm3.89-2.42 1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02c-.14.87-.48 1.72-1.02 2.48z"
 };
 
 function icon(name) {
     return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${ICONS[name]}"/></svg>`;
 }
 
-// ---------- Remembered choices (docked or floating, panel width) ----------
+function iconButton(act, name, label) {
+    return `<button type="button" data-act="${act}" title="${label}" aria-label="${label}">${icon(name)}</button>`;
+}
+
+// ---------- Remembered choices (docked or floating, panel width, tile and ribbon sizes) ----------
 
 function loadPrefs() {
     try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
@@ -88,6 +105,12 @@ function esc(s) {
     return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// Thumbnail <img>, with its true shape known before it loads
+function thumbHtml(item) {
+    const size = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
+    return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">`;
+}
+
 function build() {
     el = document.createElement("section");
     el.className = "gallery";
@@ -101,21 +124,39 @@ function build() {
                 <div class="gallery-title"></div>
                 <div class="gallery-caption"></div>
             </div>
+            <label class="gallery-tile-size" title="Tile size">
+                <span class="gallery-sr">Tile size</span>
+                <input type="range" min="${TILE_SIZES.min}" max="${TILE_SIZES.max}" step="${TILE_SIZES.step}">
+            </label>
             <div class="gallery-buttons">
                 <button type="button" data-act="layout"></button>
                 <button type="button" data-act="dock" class="gallery-dock-button"></button>
                 <button type="button" data-act="fullscreen"></button>
                 <a data-act="original" target="_blank" rel="noopener" title="Open the original scan in a new tab"
                    aria-label="Open the original scan in a new tab">${icon("original")}</a>
-                <button type="button" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close")}</button>
+                ${iconButton("close", "close", "Close (Esc)")}
             </div>
         </header>
         <div class="gallery-body">
             <div class="gallery-tiles"></div>
             <div class="gallery-single">
-                <div class="gallery-stage"></div>
-                <button type="button" class="gallery-arrow gallery-prev" data-act="prev" title="Previous (←)" aria-label="Previous">${icon("prev")}</button>
-                <button type="button" class="gallery-arrow gallery-next" data-act="next" title="Next (→)" aria-label="Next">${icon("next")}</button>
+                <div class="gallery-stage-area">
+                    <div class="gallery-stage"></div>
+                    <button type="button" class="gallery-arrow gallery-prev" data-act="prev" title="Previous (←)" aria-label="Previous">${icon("prev")}</button>
+                    <button type="button" class="gallery-arrow gallery-next" data-act="next" title="Next (→)" aria-label="Next">${icon("next")}</button>
+                    <div class="gallery-tools">
+                        ${iconButton("zoomOut", "zoomOut", "Zoom out")}
+                        ${iconButton("zoomIn", "zoomIn", "Zoom in")}
+                        <button type="button" data-act="actual" title="Actual size" aria-label="Actual size" class="gallery-text-button">1:1</button>
+                        ${iconButton("fit", "fit", "Fit to the panel")}
+                        ${iconButton("rotateLeft", "rotateLeft", "Rotate left")}
+                        ${iconButton("rotateRight", "rotateRight", "Rotate right")}
+                    </div>
+                </div>
+                <div class="gallery-ribbon">
+                    <div class="gallery-ribbon-resize" title="Drag to resize the thumbnails"></div>
+                    <div class="gallery-ribbon-strip"></div>
+                </div>
             </div>
         </div>`;
     document.body.appendChild(el);
@@ -128,11 +169,28 @@ function build() {
         if (act === "layout") setLayout(state.layout === "tiles" ? "single" : "tiles");
         if (act === "dock") setDocked(!isDocked());
         if (act === "fullscreen") toggleFullscreen();
-        const tile = e.target.closest(".gallery-tile");
-        if (tile) {
-            state.index = Number(tile.dataset.index);
-            setLayout("single");
+        if (viewer) {
+            if (act === "zoomIn") viewer.zoom(0.25);
+            if (act === "zoomOut") viewer.zoom(-0.25);
+            if (act === "actual") viewer.zoomTo(1);
+            if (act === "fit") viewer.reset();
+            if (act === "rotateLeft") viewer.rotate(-90);
+            if (act === "rotateRight") viewer.rotate(90);
         }
+        const thumb = e.target.closest("[data-index]");
+        if (thumb) {
+            state.index = Number(thumb.dataset.index);
+            if (state.layout === "tiles") setLayout("single");
+            else show(state.index);
+        }
+    });
+
+    const tileSize = el.querySelector(".gallery-tile-size input");
+    tileSize.addEventListener("input", function () {
+        setTileSize(Number(tileSize.value));
+    });
+    tileSize.addEventListener("change", function () {
+        savePrefs({ tileSize: Number(tileSize.value) });
     });
 
     document.addEventListener("keydown", function (e) {
@@ -159,28 +217,37 @@ function build() {
         if (isOpen()) applyPlacement();
     });
 
-    setupResizeHandle();
+    setupDrag(el.querySelector(".gallery-resize"), function (ev) {
+        setDockWidth(window.innerWidth - ev.clientX);
+    }, function () {
+        savePrefs({ width: el.offsetWidth });
+    });
+
+    setupDrag(el.querySelector(".gallery-ribbon-resize"), function (ev) {
+        const bottom = el.querySelector(".gallery-single").getBoundingClientRect().bottom;
+        setRibbonHeight(bottom - ev.clientY);
+    }, function () {
+        savePrefs({ ribbon: el.querySelector(".gallery-ribbon").offsetHeight });
+    });
 }
 
-// Drag the docked panel's left edge to make it wider or narrower
-function setupResizeHandle() {
-    const handle = el.querySelector(".gallery-resize");
+// A drag handle: onMove while dragging, onEnd once let go; then everything redraws
+function setupDrag(handle, onMove, onEnd) {
     handle.addEventListener("pointerdown", function (e) {
         e.preventDefault();
         handle.setPointerCapture(e.pointerId);
         el.classList.add("resizing");
-        function move(ev) {
-            setDockWidth(window.innerWidth - ev.clientX);
-        }
         function up() {
-            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointermove", onMove);
             handle.removeEventListener("pointerup", up);
+            handle.removeEventListener("pointercancel", up);
             el.classList.remove("resizing");
-            savePrefs({ width: el.offsetWidth });
+            onEnd();
             resized();
         }
-        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointermove", onMove);
         handle.addEventListener("pointerup", up);
+        handle.addEventListener("pointercancel", up);
     });
 }
 
@@ -188,6 +255,17 @@ function setDockWidth(px) {
     const width = Math.round(Math.max(320, Math.min(px, window.innerWidth - 320)));
     document.documentElement.style.setProperty("--gallery-width", width + "px");
     if (isDocked()) document.documentElement.style.setProperty("--gallery-dock", width + "px");
+}
+
+// Taller or shorter thumbnail ribbon (at most half the gallery)
+function setRibbonHeight(px) {
+    const most = Math.max(RIBBON_SIZES.min, el.querySelector(".gallery-body").offsetHeight / 2);
+    const height = Math.round(Math.max(RIBBON_SIZES.min, Math.min(px, most)));
+    el.style.setProperty("--ribbon-height", height + "px");
+}
+
+function setTileSize(px) {
+    el.style.setProperty("--tile-size", px + "px");
 }
 
 function isOpen() {
@@ -200,13 +278,17 @@ function isDocked() {
 
 // Docked beside the page (wide screens, if chosen) or over the whole page
 function applyPlacement() {
-    const dock = !SMALL_SCREEN.matches && loadPrefs().docked !== false;
+    const prefs = loadPrefs();
+    const dock = !SMALL_SCREEN.matches && prefs.docked !== false;
     el.classList.toggle("docked", dock);
     el.classList.toggle("floating", !dock);
     document.body.classList.toggle("gallery-docked", dock && isOpen());
-    const prefs = loadPrefs();
     setDockWidth(prefs.width || Math.min(720, window.innerWidth * 0.45));
     if (!dock || !isOpen()) document.documentElement.style.setProperty("--gallery-dock", "0px");
+    setRibbonHeight(prefs.ribbon || (SMALL_SCREEN.matches ? RIBBON_SIZES.initialSmall : RIBBON_SIZES.initialWide));
+    const tile = prefs.tileSize || TILE_SIZES.initial;
+    el.querySelector(".gallery-tile-size input").value = tile;
+    setTileSize(tile);
     updateButtons();
     resized();
 }
@@ -222,12 +304,14 @@ function toggleFullscreen() {
 }
 
 function updateButtons() {
-    const layoutBtn = el.querySelector('[data-act="layout"]');
     const tiles = state && state.layout === "tiles";
+    const layoutBtn = el.querySelector('[data-act="layout"]');
     layoutBtn.innerHTML = icon(tiles ? "single" : "tiles");
     layoutBtn.title = tiles ? "Show one at a time" : "Show all as tiles";
     layoutBtn.setAttribute("aria-label", layoutBtn.title);
     layoutBtn.hidden = !state || state.items.length < 2;
+
+    el.querySelector(".gallery-tile-size").hidden = !tiles;
 
     const dockBtn = el.querySelector('[data-act="dock"]');
     dockBtn.innerHTML = icon(isDocked() ? "float" : "dock");
@@ -266,14 +350,34 @@ function showCaption() {
 function renderTiles() {
     el.querySelector(".gallery-tiles").innerHTML = state.items.map((item, i) => `
         <button type="button" class="gallery-tile${i === state.index ? " current" : ""}" data-index="${i}">
-            <img src="${esc(item.thumb || item.src)}" alt="${esc(item.alt || item.caption || "")}" loading="lazy">
+            ${thumbHtml(item)}
             <span>${esc(item.caption || "")}</span>
         </button>`).join("");
+    const current = el.querySelector(".gallery-tile.current");
+    if (current) current.scrollIntoView({ block: "nearest" });
+}
+
+function renderRibbon() {
+    const ribbon = el.querySelector(".gallery-ribbon");
+    ribbon.hidden = state.items.length < 2;
+    el.querySelector(".gallery-ribbon-strip").innerHTML = state.items.map((item, i) => `
+        <button type="button" class="gallery-thumb" data-index="${i}" title="${esc(item.caption || "")}">${thumbHtml(item)}</button>`).join("");
+    markRibbon();
+}
+
+// Highlight the current image in the ribbon and scroll it into view
+function markRibbon() {
+    el.querySelectorAll(".gallery-thumb").forEach(function (b) {
+        const current = Number(b.dataset.index) === state.index;
+        b.classList.toggle("current", current);
+        if (current) b.scrollIntoView({ block: "nearest", inline: "center" });
+    });
 }
 
 async function renderSingle() {
     const stage = el.querySelector(".gallery-stage");
     if (viewer) { viewer.destroy(); viewer = null; }
+    renderRibbon();
     stage.innerHTML = `<ul class="gallery-list">${state.items.map(item =>
         `<li><img src="${esc(item.thumb || item.src)}" data-src="${esc(item.src)}" alt="${esc(item.alt || item.caption || "")}"></li>`).join("")}</ul>`;
     const list = stage.querySelector(".gallery-list");
@@ -290,27 +394,35 @@ async function renderSingle() {
     viewer = new Viewer(list, {
         inline: true,
         initialViewIndex: state.index,
-        url: "data-src",               // Big image; the thumbnails show in the ribbon
-        navbar: state.items.length > 1, // The thumbnail ribbon; the current one is highlighted
+        url: "data-src",               // Big image (the list holds thumbnails)
+        navbar: false,                 // The gallery's own ribbon instead
+        toolbar: false,                // The gallery's own, bigger buttons instead
         title: false,                  // The gallery's own top bar has the title
         button: false,
         backdrop: false,
         keyboard: false,               // The gallery handles the arrow keys and Esc
         transition: false,
         loop: true,
-        toolbar: { zoomIn: 1, zoomOut: 1, oneToOne: 1, reset: 1, rotateLeft: 1, rotateRight: 1 },
+        rotateOnTouch: false,          // Pinching zooms without turning the image
+        zoomRatio: 0.2,
         viewed: function (e) {
             state.index = e.detail.index;
             showCaption();
+            markRibbon();
         }
     });
 }
 
+function show(index) {
+    state.index = index;
+    if (viewer) viewer.view(index);
+    showCaption();
+    markRibbon();
+}
+
 function step(delta) {
     if (!state || state.items.length < 2) return;
-    state.index = (state.index + delta + state.items.length) % state.items.length;
-    if (viewer) viewer.view(state.index);
-    showCaption();
+    show((state.index + delta + state.items.length) % state.items.length);
 }
 
 function setLayout(layout) {
@@ -358,6 +470,7 @@ export function closeGallery() {
     el.hidden = true;
     el.querySelector(".gallery-stage").innerHTML = "";
     el.querySelector(".gallery-tiles").innerHTML = "";
+    el.querySelector(".gallery-ribbon-strip").innerHTML = "";
     document.body.classList.remove("gallery-docked");
     document.documentElement.style.setProperty("--gallery-dock", "0px");
     resized();
