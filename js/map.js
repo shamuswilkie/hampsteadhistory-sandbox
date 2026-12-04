@@ -17,7 +17,9 @@ const startZoom = Number.isFinite(saved.zoom) ? saved.zoom : DEFAULT_ZOOM;
 
 export const map = L.map("map", {
     maxZoom: 20,
-    zoomControl: false // Added below in the bottom-right corner instead
+    zoomControl: false,   // Added below in the bottom-right corner instead
+    fadeAnimation: false  // Show tiles as soon as they load (no fade-in), so switching
+                          // to a basemap that's already stored in the browser is instant
 }).setView(startCenter, startZoom); // Last saved view, or the default
 
 // Remember the map position and zoom whenever the user pans or zooms
