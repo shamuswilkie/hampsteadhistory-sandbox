@@ -154,8 +154,8 @@
         padding: 10px;
         font-size: 13px;
         box-sizing: border-box;
-        max-height: calc(100vh - 110px);  /* Scrolls instead of running off short screens */
-        max-height: calc(100dvh - 110px); /* (leaves room for the credits line at the bottom) */
+        max-height: calc(100vh - 160px);  /* Scrolls instead of running into the */
+        max-height: calc(100dvh - 160px); /* row of map buttons at the bottom    */
         overflow-y: auto;
     }
 
@@ -181,10 +181,12 @@
     }
 }
 
-/* Phones turned sideways (short screens): keep the open panel clear of the
-   zoom / locate / home buttons in the bottom-right corner */
+/* Phones turned sideways (short screens): the panel moves left of the row
+   of map buttons so it can use the full height of the screen */
 @media (max-height: 500px) and (hover: none) and (pointer: coarse) {
     .controls-stack .lidar-toggle {
-        margin-right: 52px;
+        margin-right: 210px;
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
     }
 }
