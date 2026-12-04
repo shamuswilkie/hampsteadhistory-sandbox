@@ -1,35 +1,40 @@
-/* ---------- Controls stack (slider + tools panel) ---------- */
+/* ---------- Controls row: slider + tools panel in the top-right corner ---------- */
 
 .controls-stack {
     position: fixed;
     top: 10px;
-    left: 60px;
+    left: 60px;                    /* Clear of the zoom/locate/layers buttons */
     right: 10px;
     z-index: 1000;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
+    flex-direction: row;           /* Slider on the left, panel in the corner */
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 12px;
     pointer-events: none;
 }
 
 .lidar-slider {
-    align-self: stretch;
+    flex: 1 1 auto;
     width: auto !important;
     height: 18px !important;
     background: #fff !important;
     border: 1px solid #d3d3d3 !important;
     border-radius: 4px !important;
     box-shadow: inset 0 1px 1px #f0f0f0, 0 3px 6px -5px #bbb !important;
-    margin-top: 28px;
-    margin-left: 20px;
-    margin-right: 15px;
+    margin: 11px 10px 0 20px;      /* Lines up with the panel's LiDAR row; room for the handle at each end */
     position: relative !important;
     top: auto !important;
     right: auto !important;
     pointer-events: auto !important;
     font-family: sans-serif;       /* Same font as the tools panel (value bubble inherits it) */
     font-size: 12px;
+}
+
+/* Opacity value bubble sits under the handle instead of above it */
+.controls-stack .lidar-slider .noUi-tooltip {
+    bottom: auto;
+    top: 120%;
 }
 
 /* ---------- Tools panel (LiDAR + Walls buttons) ---------- */
@@ -44,6 +49,7 @@
     font-family: sans-serif;
     font-size: 12px;
     min-width: 215px;
+    flex: 0 0 auto;
     pointer-events: auto !important;
 }
 
@@ -175,28 +181,30 @@
         color: #fff;
     }
 
-    /* Controls are hidden until the gear is tapped; the panel opens below it */
+    /* Controls are hidden until the gear is tapped. Then the panel sits in the
+       top corner beside the gear, and the slider runs full width underneath
+       (a phone is too narrow to fit it beside the panel). */
     .controls-stack {
         display: none;
-        top: 74px; /* Below the gear row, with room for the slider's value bubble */
+        left: 64px;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 14px;
     }
 
     body.settings-open .controls-stack {
         display: flex;
     }
 
-    /* Slider sits on the same row as the gear, between the map buttons and the gear */
-    .controls-stack .lidar-slider {
-        position: fixed !important;
-        top: 23px !important;   /* Vertically centred on the 44px gear at top: 10px */
-        left: 64px;
-        right: 66px !important;
-        margin: 0;
+    .controls-stack .lidar-toggle {
+        order: -1;                 /* Panel first (top row), slider below it */
+        margin-right: 54px;        /* Leaves room for the gear */
+        min-width: 200px;
     }
 
-    /* Value bubble goes below the handle, since there's no room above it at the top edge */
-    .controls-stack .lidar-slider .noUi-tooltip {
-        bottom: auto;
-        top: 120%;
+    .controls-stack .lidar-slider {
+        flex: none;
+        align-self: stretch;
+        margin: 0 10px;
     }
 }
