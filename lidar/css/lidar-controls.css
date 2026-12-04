@@ -136,3 +136,56 @@
     box-sizing: border-box;
     flex-shrink: 0;
 }
+
+/* ---------- Gear button (phones and small screens) ---------- */
+
+.settings-toggle {
+    display: none; /* Desktop: controls are always visible, no gear */
+}
+
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .settings-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        z-index: 1003;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: none;
+        border-radius: 4px;
+        background: #fff;
+        color: #333;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+        cursor: pointer;
+    }
+
+    .settings-toggle svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    body.settings-open .settings-toggle {
+        background: #2b579a;
+        color: #fff;
+    }
+
+    /* Controls are hidden until the gear is tapped, then open below it */
+    .controls-stack {
+        display: none;
+        top: 58px;
+    }
+
+    body.settings-open .controls-stack {
+        display: flex;
+    }
+
+    .lidar-slider {
+        margin-top: 34px; /* Room for the slider's value bubble */
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+}

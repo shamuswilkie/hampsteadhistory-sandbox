@@ -471,4 +471,51 @@ toolsPanel.addEventListener("click", function (e) {
 
 setupToolsPanel();
 
+// 3. Gear button (phones/small screens only; the CSS hides it on desktop).
+// Opens the slider + tools panel; closes on a tap elsewhere or after a pause.
+const SETTINGS_AUTO_CLOSE_MS = 8000; // Time with no interaction before the panel closes
+
+function setupSettingsToggle() {
+    const toggleBtn = document.getElementById("settings-toggle");
+    const stack = document.getElementById("controls-stack");
+    let closeTimer = null;
+
+    function isOpen() {
+        return document.body.classList.contains("settings-open");
+    }
+
+    function setOpen(open) {
+        document.body.classList.toggle("settings-open", open);
+        toggleBtn.setAttribute("aria-expanded", String(open));
+        clearTimeout(closeTimer);
+        if (open) {
+            closeTimer = setTimeout(function () { setOpen(false); }, SETTINGS_AUTO_CLOSE_MS);
+        }
+    }
+
+    // Any use of the controls restarts the countdown
+    function keepOpen() {
+        if (isOpen()) setOpen(true);
+    }
+
+    toggleBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setOpen(!isOpen());
+    });
+
+    ["pointerdown", "click", "keydown"].forEach(function (evt) {
+        stack.addEventListener(evt, keepOpen);
+    });
+    slider.noUiSlider.on("slide", keepOpen);
+
+    // Tap/click anywhere outside the gear and the controls closes them
+    document.addEventListener("pointerdown", function (e) {
+        if (isOpen() && !stack.contains(e.target) && !toggleBtn.contains(e.target)) {
+            setOpen(false);
+        }
+    }, true);
+}
+
+setupSettingsToggle();
+
 }
