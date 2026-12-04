@@ -51,17 +51,57 @@ const darkBasemaps = new Set([
     "NH LiDAR Bare Earth (NE)"
 ]);
 
-let currentBasemapName = "ArcGIS Imagery (2022-2024)";
+let currentBasemapName = DEFAULT_BASEMAP;
 let stonewallUseMono = false;
 let isDarkBasemap = false;
 let activeLidar = null;
-var opac = 80;
+
+// Saved settings: remembered in this browser between visits (localStorage).
+// Storage can be unavailable (private browsing, blocked by settings), so every
+// read and write is wrapped in try/catch and the map falls back to the defaults.
+const SETTINGS_KEY = "hampsteadHistory.lidarMap.settings";
+
+function loadSettings() {
+    try {
+        return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    } catch (err) {
+        return {};
+    }
+}
+
+function saveSettings(changes) {
+    try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(loadSettings(), changes)));
+    } catch (err) {
+        // Not saved; the map still works for this visit
+    }
+}
+
+const saved = loadSettings();
+
+// Defaults for a first visit: LiDAR off, walls off, ArcGIS Imagery, centred on Hampstead
+const DEFAULT_CENTER = [42.8756, -71.1812];
+const DEFAULT_ZOOM = 14;
+const DEFAULT_BASEMAP = "ArcGIS Imagery (2022-2024)";
+
+var opac = (typeof saved.opacity === "number" && saved.opacity >= 0 && saved.opacity <= 100) ? saved.opacity : 80;
+const startLidar = ["NW", "NE", "OFF"].includes(saved.lidar) ? saved.lidar : "OFF";
+const startWalls = ["MONO", "COLOR", "OFF"].includes(saved.walls) ? saved.walls : "OFF";
+const startCenter = (Array.isArray(saved.center) && saved.center.length === 2 &&
+                     saved.center.every(Number.isFinite)) ? saved.center : DEFAULT_CENTER;
+const startZoom = Number.isFinite(saved.zoom) ? saved.zoom : DEFAULT_ZOOM;
 
 // 2. Initialize map and slider AFTER state variables exist
 const map = L.map("map", {
     maxZoom: 20,
     zoomControl: false // Added below in the bottom-right corner instead
-}).setView([42.8756, -71.1812], 14);// Centered on Hampstead, NH
+}).setView(startCenter, startZoom); // Last saved view, or centred on Hampstead, NH
+
+// Remember the map position and zoom whenever the user pans or zooms
+map.on("moveend", function () {
+    const c = map.getCenter();
+    saveSettings({ center: [c.lat, c.lng], zoom: map.getZoom() });
+});
 
 // Bottom-right corner, stacked above the attribution: + / - on top, locate below.
 // (Leaflet stacks bottom-corner controls upward, so locate is added first.)
@@ -90,7 +130,7 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
         "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
         "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
         // --- Satellite/Aerial ---
-        "ArcGIS Imagery (2022-2024)": getV2Basemap("arcgis/imagery").addTo(map),
+        "ArcGIS Imagery (2022-2024)": getV2Basemap("arcgis/imagery"),
 		"USGS Imagery (2017-2021)": L.tileLayer.wms(
 			"https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WMSServer",
 			{
@@ -156,6 +196,11 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 		})
     };
 
+    // Show the saved basemap (if it still exists), otherwise the default
+    if (Object.prototype.hasOwnProperty.call(basemapLayers, saved.basemap)) currentBasemapName = saved.basemap;
+    isDarkBasemap = (currentBasemapName === "ArcGIS Dark Gray");
+    basemapLayers[currentBasemapName].addTo(map);
+
     // Heading shown in the basemap list just above each named basemap
     const basemapGroupStarts = {
         "ArcGIS Navigation": "Basic",
@@ -210,8 +255,7 @@ function createLidarLayer(direction) {
 		NE: createLidarLayer("NE")
 	};
 
-	// Start with NW active
-	activeLidar = lidarLayers.NW.addTo(map);
+	// The saved LiDAR choice (default: Off) is applied by setLidar() when the tools panel is set up
 
 	// 4. Update active LiDAR opacity live as the slider moves
 	slider.noUiSlider.on("update", function (values) {
@@ -220,6 +264,11 @@ function createLidarLayer(direction) {
 			activeLidar.setOpacity(opac / 100);
 		}
 		refreshMonoWalls();
+	});
+
+	// Remember the opacity once the user lets go of the slider
+	slider.noUiSlider.on("change", function () {
+		saveSettings({ opacity: opac });
 	});
 
 
@@ -387,6 +436,7 @@ map.on("zoomend", function () {
 map.on("baselayerchange", function (e) {
     currentBasemapName = e.name;
     isDarkBasemap = (e.name === "ArcGIS Dark Gray");
+    saveSettings({ basemap: e.name });
 
     if (activeLidar) {
         activeLidar.bringToFront();
@@ -438,7 +488,7 @@ const toolsPanel = document.getElementById("map-tools");
 toolsPanel.innerHTML = `
     <div class="control-row" data-group="lidar">
         <span class="control-label">LiDAR:</span>
-        <button type="button" data-val="NW" class="active">NW</button>
+        <button type="button" data-val="NW">NW</button>
         <button type="button" data-val="NE">NE</button>
         <button type="button" data-val="OFF">Off</button>
     </div>
@@ -446,7 +496,7 @@ toolsPanel.innerHTML = `
         <span class="control-label">Walls:</span>
         <button type="button" data-val="MONO">Mono</button>
         <button type="button" data-val="COLOR">Color</button>
-        <button type="button" data-val="OFF" class="active">Off</button>
+        <button type="button" data-val="OFF">Off</button>
     </div>
     <div class="wall-legend" id="wall-legend">
         <div class="wall-legend-title">Wall Status</div>
@@ -456,54 +506,65 @@ toolsPanel.innerHTML = `
 
 const legendEl = toolsPanel.querySelector("#wall-legend");
 
+// Highlight the chosen button in a row
+function markActive(group, val) {
+    toolsPanel.querySelectorAll(`.control-row[data-group="${group}"] button`).forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-val") === val);
+    });
+}
+
+// LiDAR: "NW", "NE" or "OFF"
+function setLidar(val) {
+    const sliderEl = document.getElementById("slider");
+    if (activeLidar) {
+        map.removeLayer(activeLidar);
+        activeLidar = null;
+    }
+    if (val !== "OFF") {
+        activeLidar = lidarLayers[val];
+        activeLidar.setOpacity(opac / 100);
+        activeLidar.addTo(map);
+        activeLidar.bringToFront();
+        if (sliderEl) sliderEl.style.display = "";
+    } else {
+        if (sliderEl) sliderEl.style.display = "none";
+    }
+    refreshMonoWalls();
+    markActive("lidar", val);
+    saveSettings({ lidar: val });
+}
+
+// Stone walls: "MONO", "COLOR" or "OFF"
+function setWalls(val) {
+    if (val === "OFF") {
+        if (map.hasLayer(stonewallLayer)) map.removeLayer(stonewallLayer);
+        legendEl.classList.remove("visible");
+    } else {
+        stonewallUseMono = (val === "MONO");
+        stonewallLayer.setStyle(StonewallStyle);
+        if (!map.hasLayer(stonewallLayer)) stonewallLayer.addTo(map);
+        stonewallLayer.bringToFront();
+        legendEl.classList.toggle("visible", val === "COLOR");
+    }
+    markActive("walls", val);
+    saveSettings({ walls: val });
+}
+
 toolsPanel.addEventListener("click", function (e) {
     e.stopPropagation();
     const btn = e.target.closest("button");
     if (!btn) return;
 
-    const row = btn.closest(".control-row");
-    const group = row.getAttribute("data-group");
+    const group = btn.closest(".control-row").getAttribute("data-group");
     const val = btn.getAttribute("data-val");
 
-    // 1. LiDAR row
-    if (group === "lidar") {
-        const sliderEl = document.getElementById("slider");
-        if (activeLidar) {
-            map.removeLayer(activeLidar);
-            activeLidar = null;
-        }
-        if (val !== "OFF") {
-            activeLidar = lidarLayers[val];
-            activeLidar.setOpacity(opac / 100);
-            activeLidar.addTo(map);
-            activeLidar.bringToFront();
-            if (sliderEl) sliderEl.style.display = "";
-        } else {
-            if (sliderEl) sliderEl.style.display = "none";
-        }
-        refreshMonoWalls();
-    }
-
-    // 2. Stone Walls row
-    if (group === "walls") {
-        if (val === "OFF") {
-            if (map.hasLayer(stonewallLayer)) map.removeLayer(stonewallLayer);
-            legendEl.classList.remove("visible");
-        } else {
-            stonewallUseMono = (val === "MONO");
-            stonewallLayer.setStyle(StonewallStyle);
-            if (!map.hasLayer(stonewallLayer)) stonewallLayer.addTo(map);
-            stonewallLayer.bringToFront();
-            legendEl.classList.toggle("visible", val === "COLOR");
-        }
-    }
-
-
-
-    // Highlight clicked button in its row
-    row.querySelectorAll("button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    if (group === "lidar") setLidar(val);
+    if (group === "walls") setWalls(val);
 });
+
+// Start with the saved choices (or the defaults: LiDAR off, walls off)
+setLidar(startLidar);
+setWalls(startWalls);
 
 }
 
