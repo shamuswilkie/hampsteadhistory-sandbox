@@ -9,7 +9,8 @@
 //   basemaps.js  grouped basemap list
 //   lidar.js     LiDAR hillshade overlay, opacity, blend mode
 //   walls.js     stone walls and their legend entries
-//   panel.js     slider, LiDAR/Blend/Walls buttons, phone gear button
+//   plans.js     survey plans, their year slider and details card
+//   panel.js     slider, LiDAR/Blend/Walls/Plans buttons, phone gear button
 //   offline.js   starts sw.js, which stores viewed tiles and site files for offline use
 //   loading.js   "Loading imagery…" notice while tiles load
 //

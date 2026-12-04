@@ -23,6 +23,16 @@ html, body {
     height: 18px;
 }
 
+/* Look shared by the map's sliders (LiDAR opacity, plan years) */
+.map-slider {
+    background: #fff !important;
+    border: 1px solid #d3d3d3 !important;
+    border-radius: 4px !important;
+    box-shadow: inset 0 1px 1px #f0f0f0, 0 3px 6px -5px #bbb !important;
+    font-family: sans-serif;       /* Same font as the settings panel */
+    font-size: 12px;
+}
+
 /* "Show me where I am" arrow: centered at any button size
    (the plugin's own style only centers it in the standard 30px button) */
 .leaflet-control-locate a {

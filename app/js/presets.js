@@ -8,6 +8,7 @@
 //   blend:   "normal", "multiply" or "soft-light"
 //   opacity: LiDAR opacity, 0-100
 //   walls:   "MONO", "COLOR" or "OFF"
+//   plans:   "ON" or "OFF"
 //
 // Later, presets can also say which controls a page shows (e.g. a trails page
 // without the LiDAR buttons).
@@ -15,12 +16,17 @@
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
     full: {
-        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF" }
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF" }
     },
 
     // /lidar/: set up for looking at the LiDAR hillshade
     lidar: {
-        defaults: { basemap: "ArcGIS Navigation", lidar: "NW", blend: "normal", opacity: 80, walls: "OFF" }
+        defaults: { basemap: "ArcGIS Navigation", lidar: "NW", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF" }
+    },
+
+    // /plans/: set up for looking at the survey plans
+    plans: {
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ON" }
     }
 };
 
