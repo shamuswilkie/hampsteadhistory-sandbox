@@ -25,6 +25,10 @@ One page (`index.html`) with all features; simpler "pages" will be the same map 
 | `data/` | GeoJSON data |
 | `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
 
+## Ideas
+
+Future ideas and fixes are listed in [IDEAS.md](IDEAS.md).
+
 ## Updating
 
 When a file in `js/` or `css/` changes, bump its `?v=` number in `index.html` (the stylesheet links, and the import map for the JavaScript files) so browsers fetch the new copy. Bumping them all together is fine.
