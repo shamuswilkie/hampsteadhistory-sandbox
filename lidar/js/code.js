@@ -122,7 +122,7 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 			attribution: "NH GRANIT / UNH"
 		}),
 		"ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
-		"osm/streets": getV2Basemap("osm/streets"), 
+		"OpenStreetMaps": getV2Basemap("osm/streets"), 
         "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
         "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
 		"USA Scanned Topo": L.esri.tiledMapLayer({
