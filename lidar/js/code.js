@@ -51,7 +51,7 @@ const darkBasemaps = new Set([
     "NH LiDAR Bare Earth (NE)"
 ]);
 
-let currentBasemapName = DEFAULT_BASEMAP;
+let currentBasemapName; // Set once the basemaps are created (saved choice or the default)
 let stonewallUseMono = false;
 let isDarkBasemap = false;
 let activeLidar = null;
@@ -197,6 +197,7 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
     };
 
     // Show the saved basemap (if it still exists), otherwise the default
+    currentBasemapName = DEFAULT_BASEMAP;
     if (Object.prototype.hasOwnProperty.call(basemapLayers, saved.basemap)) currentBasemapName = saved.basemap;
     isDarkBasemap = (currentBasemapName === "ArcGIS Dark Gray");
     basemapLayers[currentBasemapName].addTo(map);
