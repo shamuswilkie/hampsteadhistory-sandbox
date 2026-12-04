@@ -25,7 +25,7 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper |
 | `app/js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
 | `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
-| `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button |
+| `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button, moving the map buttons out of the panel's way |
 | `app/js/offline.js` | Starts `sw.js` |
 | `app/js/loading.js` | "Loading map…" / "Loading imagery…" notice |
 | `app/css/` | Styles, split the same way |
