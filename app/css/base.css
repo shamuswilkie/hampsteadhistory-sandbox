@@ -22,3 +22,32 @@ html, body {
     width: 18px;
     height: 18px;
 }
+
+/* Touch screens: bigger map buttons and basemap list rows, easier to tap */
+@media (hover: none) and (pointer: coarse) {
+    .leaflet-touch .leaflet-bar a {
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+    }
+
+    .leaflet-touch .leaflet-control-zoom-in,
+    .leaflet-touch .leaflet-control-zoom-out {
+        font-size: 24px;
+    }
+
+    .leaflet-touch .leaflet-control-layers-base label {
+        padding: 5px 0;
+        font-size: 15px;
+    }
+
+    .leaflet-touch .leaflet-control-layers-base input {
+        width: 18px;
+        height: 18px;
+    }
+
+    .home-button svg {
+        width: 22px;
+        height: 22px;
+    }
+}
