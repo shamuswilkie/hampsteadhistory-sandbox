@@ -19,7 +19,7 @@ import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
-import { openGallery } from "../../assets/gallery/gallery.js";
+import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 
 // ---------- Settings ----------
 
@@ -93,7 +93,7 @@ fetchJSON(new URL("../data/HampsteadPlans.geojson", import.meta.url), function (
         style: planStyle,
         onEachFeature: function (feature, layer) {
             allPlans.push({ layer: layer, years: planYears(feature.properties) });
-            layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose });
+            layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose, dblclick: onDoubleClick });
         }
     });
     applyYears();
@@ -192,16 +192,33 @@ function numberHtml(number, full) {
     return `<a href="#" class="plan-info-link" data-plan="${esc(number)}" title="View this plan">${esc(number)}</a>${pages}`;
 }
 
-function openPlanImages(number) {
-    if (!pinned) return;
+// Show the chosen plan's images in the gallery: one plan number's pages
+// (number), all of them as tiles (no number), or keeping the gallery's
+// current layout (layout "same"). Returns false if the plan has none.
+let galleryPlan = null;   // The plan whose images the gallery is showing
+function openPlanImages(number, layout) {
+    if (!pinned) return false;
     const props = pinned.feature.properties;
     const { items, starts } = galleryItems(splitList(props.PLAN));
+    if (!items.length) return false;
     openGallery({
         title: clean(props.PlanName) || "Survey plan",
         items: items,
         start: number && number in starts ? starts[number] : 0,
-        layout: number ? "single" : "tiles"
+        layout: layout || (number ? "single" : "tiles")
     });
+    galleryPlan = pinned;
+    return true;
+}
+
+// While the gallery is open, choosing another plan shows that plan's images
+// instead (in the same layout), or closes the gallery if it has none
+function followChoice() {
+    if (!isGalleryOpen() || galleryPlan === pinned) return;
+    if (!openPlanImages(null, "same")) {
+        closeGallery();
+        galleryPlan = null;
+    }
 }
 
 // Card contents: only the details this plan has. Plan numbers and dates are
@@ -307,6 +324,17 @@ function onChoose(e) {
     previewCard.classList.remove("visible");
     showDocked();
     dockedCard.scrollTop = 0;
+    followChoice();
+}
+
+// Double click or double tap on a plan: chosen as by a single click (which
+// has already happened), and its images open in the gallery if it has any.
+// It doesn't zoom the map.
+function onDoubleClick(e) {
+    L.DomEvent.stopPropagation(e);
+    if (pinned !== e.target) onChoose(e);
+    if (isGalleryOpen() && galleryPlan === pinned) return;
+    openPlanImages(null, isGalleryOpen() ? "same" : "tiles");
 }
 
 function showDocked() {
