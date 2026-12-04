@@ -174,7 +174,7 @@
         border-radius: 4px;
     }
 
-    .wall-legend {
+    .lidar-toggle .wall-legend {   /* More specific than walls.css, which loads after this file */
         font-size: 13px;
         line-height: 1.6;
     }
