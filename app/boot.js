@@ -20,9 +20,10 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "27";
+    const VERSION = "28";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
+    const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
     const v = "?v=" + VERSION;
 
     // Map libraries, from CDNs (their addresses include their version numbers)
@@ -43,6 +44,9 @@
     const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "loading"];
     const APP_MODULES = ["main", "presets", "settings", "utils", "map", "basemaps",
                          "lidar", "walls", "plans", "panel", "offline", "loading"];
+    // Site-wide parts the map uses too (assets/), versioned the same way
+    const SITE_STYLES = ["gallery/gallery"];
+    const SITE_MODULES = ["gallery/gallery"];
 
     // The map, its controls and the loading notice
     const MARKUP = `
@@ -96,13 +100,17 @@
 
     // 1. Start loading the styles and libraries right away
     const styles = Promise.all(LIBRARY_STYLES.map(function (s) { return addStyle(s.href, s.crossOrigin); })
-        .concat(APP_STYLES.map(function (name) { return addStyle(app + "css/" + name + ".css" + v); })));
+        .concat(APP_STYLES.map(function (name) { return addStyle(app + "css/" + name + ".css" + v); }))
+        .concat(SITE_STYLES.map(function (name) { return addStyle(site + name + ".css" + v); })));
     const libraries = Promise.all(LIBRARY_SCRIPTS.map(function (s) { return addScript(s.src, s.crossOrigin); }));
 
     // 2. Import map: every module gets this VERSION, including when modules import each other
     const imports = {};
     APP_MODULES.forEach(function (name) {
         imports[app + "js/" + name + ".js"] = app + "js/" + name + ".js" + v;
+    });
+    SITE_MODULES.forEach(function (name) {
+        imports[site + name + ".js"] = site + name + ".js" + v;
     });
     const importMap = document.createElement("script");
     importMap.type = "importmap";
