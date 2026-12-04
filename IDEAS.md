@@ -13,6 +13,17 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 
 - [ ] **Instant switching back to Esri basemaps**: keep the last Esri basemap running in the background. Costs memory, which matters most on phones.
 
+## Live site: hampsteadhistory.com
+
+The live site will be **hampsteadhistory.com** (already owned), served by GitHub Pages, so the planned addresses become e.g. `hampsteadhistory.com/lidar/`.
+
+- [ ] **Connect the domain** (GitHub's guide: "Managing a custom domain for your GitHub Pages site"):
+  - Repo **Settings → Pages → Custom domain**: enter `hampsteadhistory.com` (this adds a `CNAME` file to the repo; keep it). Optionally verify the domain first (Settings → Pages in your GitHub account) to prevent takeovers.
+  - At the domain's DNS provider: four **A** records for `hampsteadhistory.com` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (and optionally the matching AAAA records), plus a **CNAME** for `www` → `shamuswilkie.github.io`. GitHub then redirects between `www` and the bare domain.
+  - Once DNS works, tick **Enforce HTTPS** (needed for the offline storage and location button).
+- [ ] **Restrict the Esri API key** to `hampsteadhistory.com` (and `www.`) in the ArcGIS developer settings.
+- [ ] After the switch, settings and stored tiles start fresh on the new address (browsers keep them per site). The code uses relative paths, so nothing else needs changing.
+
 ## Page structure (planned site layout)
 
 Goal: the main page becomes a landing page with Hampstead history content (linking into the map), and easy-to-remember addresses open the map set up for a particular use.
