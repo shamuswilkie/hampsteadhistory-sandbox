@@ -162,6 +162,8 @@ function galleryItems(numbers) {
                 src: imageUrl("screen/", p.name + ".webp"),
                 thumb: imageUrl("thumbs/", p.name + ".webp"),
                 original: imageUrl("", p.file),
+                width: p.width,
+                height: p.height,
                 caption: entry.pages.length > 1 || p.of > 1 ? `${number}, page ${p.page} of ${p.of}` : number
             });
         });

@@ -28,7 +28,8 @@ How file names are matched to plan numbers
     "-pg1of3", "pg2of3", "-pg01of11", "pg1-2of4" (pages 1-2 of 4), "pg1-2"
     (page 1 of 2). "pg10f4" (a zero typed for the letter o) is read as page 1 of 4.
 Copies are only remade when an original is new or has changed (each original's
-fingerprint is kept in the index), and copies whose original has gone are deleted.
+fingerprint is kept in the index) or the copy settings below have changed, and
+copies whose original has gone are deleted.
 """
 
 import csv
@@ -53,7 +54,7 @@ MISSING_CSV = os.path.join(ROOT, "plans-without-images.csv")
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff")
 SCREEN_MAX = 3000      # Longest side of the screen copy, in pixels (the scans are smaller)
 SCREEN_QUALITY = 82
-THUMB_MAX = 360        # Longest side of a thumbnail
+THUMB_MAX = 600        # Longest side of a thumbnail (sharp in the gallery's largest tiles)
 THUMB_QUALITY = 75
 
 # "-pg1of3", "pg01of11", "pg1-2of4", "pg1-2", "pg10f4" at the end of a name
@@ -156,10 +157,13 @@ def main():
     # ---------- The images ----------
     # Fingerprints of the originals the copies were last made from
     known = {}
+    settings = {"screen": [SCREEN_MAX, SCREEN_QUALITY], "thumb": [THUMB_MAX, THUMB_QUALITY]}
     if os.path.exists(INDEX_FILE):
         try:
             with open(INDEX_FILE, encoding="utf-8") as f:
-                for entry in json.load(f).get("images", {}).values():
+                previous = json.load(f)
+            if previous.get("copySettings") == settings:    # Otherwise every copy is remade
+                for entry in previous.get("images", {}).values():
                     for page in entry.get("pages", []):
                         known[page["file"]] = page.get("sha1")
         except (ValueError, KeyError):
@@ -206,7 +210,7 @@ def main():
         }
     with open(INDEX_FILE, "w", encoding="utf-8") as f:
         json.dump({"note": "Made by tools/build_plan_images.py; do not edit by hand.",
-                   "images": index}, f, ensure_ascii=False, indent=1)
+                   "copySettings": settings, "images": index}, f, ensure_ascii=False, indent=1)
 
     # ---------- Report ----------
     matched = {b for b in groups if match_key(b) in keys}
