@@ -257,7 +257,7 @@ function buildYearSlider() {
             mode: "values",
             values: decades,
             density: 100,
-            filter: v => (v % step === 0 ? 1 : 2)   // 1: labelled mark, 2: small mark
+            filter: v => (v % step === 0 ? 1 : 0)   // 1: labelled mark, 0: mark only
         }
     });
 
@@ -277,7 +277,7 @@ function buildYearSlider() {
 // The handles' big year labels sit where the decade labels are; hide decade
 // labels they'd overlap
 function hideLabelsNearHandles() {
-    const CLEARANCE = 17;   // Pixels between a handle's label and a decade label
+    const CLEARANCE = 20;   // Pixels between a handle's label and a decade label
     const yearsNear = CLEARANCE * (LAST_YEAR - FIRST_YEAR) / Math.max(1, yearSlider.clientHeight);
     yearSlider.querySelectorAll(".noUi-value").forEach(function (el) {
         const v = Number(el.textContent);
