@@ -217,9 +217,9 @@ function cardHtml(props, full) {
     }
 
     const imageCount = galleryItems(numbers).items.length;
-    if (imageCount && full) {
+    if (imageCount > 1 && full) {
         html += `<a href="#" class="plan-info-view-all" data-view-all>View all ${imageCount} image${imageCount > 1 ? "s" : ""}</a>`;
-    } else if (imageCount) {
+    } else if (imageCount && !full) {
         html += `<div class="plan-info-images">${imageCount} image${imageCount > 1 ? "s" : ""}: click the plan to view</div>`;
     }
     if (full) html += `<button type="button" class="plan-info-close" aria-label="Close">&times;</button>`;

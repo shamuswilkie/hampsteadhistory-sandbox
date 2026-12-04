@@ -250,13 +250,15 @@ function resized() {
 
 function showCaption() {
     const item = state.items[state.index];
-    const count = state.items.length > 1 ? ` · ${state.index + 1} of ${state.items.length}` : "";
+    const position = `${state.index + 1} of ${state.items.length}`;
+    // "3 of 11", unless the caption already says it ("D-12707, page 3 of 11")
+    const count = state.items.length > 1 && !(item.caption || "").endsWith(position) ? ` · ${position}` : "";
     el.querySelector(".gallery-caption").textContent = state.layout === "tiles"
         ? `${state.items.length} images`
         : (item.caption || "") + count;
     const original = el.querySelector('[data-act="original"]');
     original.href = item.original || item.src;
-    original.hidden = state.layout === "tiles";
+    original.classList.toggle("unavailable", state.layout === "tiles");   // Kept in place so the buttons don't move
     el.querySelector(".gallery-prev").hidden = state.items.length < 2;
     el.querySelector(".gallery-next").hidden = state.items.length < 2;
 }

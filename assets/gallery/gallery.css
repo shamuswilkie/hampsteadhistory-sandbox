@@ -112,6 +112,10 @@
     display: none;
 }
 
+.gallery-buttons .unavailable {
+    visibility: hidden;
+}
+
 .gallery-buttons svg {
     width: 22px;
     height: 22px;
