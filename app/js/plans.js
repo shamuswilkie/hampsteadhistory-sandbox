@@ -277,17 +277,22 @@ function buildYearSlider() {
 // The handles' big year labels sit where the decade labels are; hide decade
 // labels they'd overlap
 function hideLabelsNearHandles() {
-    const NEAR = 5 * builtLabelStep / 10;   // In years
+    const CLEARANCE = 17;   // Pixels between a handle's label and a decade label
+    const yearsNear = CLEARANCE * (LAST_YEAR - FIRST_YEAR) / Math.max(1, yearSlider.clientHeight);
     yearSlider.querySelectorAll(".noUi-value").forEach(function (el) {
-        const v = Number(el.dataset.value);
-        el.classList.toggle("near-handle", Math.abs(v - yearFrom) < NEAR || Math.abs(v - yearTo) < NEAR);
+        const v = Number(el.textContent);
+        el.classList.toggle("near-handle", Math.abs(v - yearFrom) < yearsNear || Math.abs(v - yearTo) < yearsNear);
     });
 }
 
 // Build when first shown, and again if its height changes which marks get labels
 // (it's hidden while Plans is off, and on phones while the settings are open)
 new ResizeObserver(function () {
-    if (yearSlider.clientHeight && labelStep() !== builtLabelStep) buildYearSlider();
+    requestAnimationFrame(function () {   // After this layout pass
+        if (!yearSlider.clientHeight) return;
+        if (labelStep() !== builtLabelStep) buildYearSlider();
+        else hideLabelsNearHandles();         // Spacing changed
+    });
 }).observe(yearSlider);
 
 // Year labels: dark text over light maps, light text over dark maps (same test as the mono walls)
