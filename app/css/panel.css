@@ -17,7 +17,7 @@
     top: 10px;
     bottom: 10px;                  /* The panel scrolls rather than running off a short screen */
     left: 60px;                    /* Clear of the basemap button */
-    right: 10px;
+    right: calc(10px + var(--gallery-dock, 0px));   /* Clear of a docked image gallery */
     z-index: 900;                  /* Above the map, below Leaflet's controls (1000) so the basemap list opens on top */
     display: flex;
     flex-direction: row;           /* Slider on the left, panel in the corner */
@@ -125,7 +125,7 @@
         justify-content: center;
         position: fixed;
         top: 10px;
-        right: 10px;
+        right: calc(10px + var(--gallery-dock, 0px));
         z-index: 1003;
         width: 44px;
         height: 44px;

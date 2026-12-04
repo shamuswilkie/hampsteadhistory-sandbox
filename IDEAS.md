@@ -67,6 +67,12 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 - [x] **Bring the plans map into the main page** as its own feature file (`app/js/plans.js`); the old `plans/js` and `plans/data` are gone, so `app/data` is the only copy of the data.
 - [ ] **Plans in a single year** instead of a range, if the range turns out to be more than people need.
 
+## Gallery
+
+- [ ] **Galleries on history pages**: a simple way to mark up a set of pictures in a page (e.g. links with `data-gallery`) that opens `assets/gallery/`.
+- [ ] **Limit what the service worker stores of plan images**: viewed screen copies are kept like any site file, with no cap (tiles are capped at 3,000).
+- [ ] **Deep zoom for the largest scans** (e.g. OpenSeadragon tiles), if the screen copies aren't detailed enough.
+
 ## Trails
 
 - [ ] **Bring the West Road conservation trails into the shared code** (the data is in `app/data`; the old plans map drew them).

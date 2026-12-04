@@ -32,6 +32,11 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/js/loading.js` | "Loading map…" / "Loading imagery…" notice |
 | `app/css/` | Styles, split the same way |
 | `app/data/` | GeoJSON data |
+| `assets/gallery/` | The site's image gallery (`gallery.js`, `gallery.css`): tiles, one image at a time with a thumbnail ribbon, docked beside the page or floating over it, full screen. Uses Viewer.js (MIT) for zoom and pan |
+| `assets/images/plans/` | Scanned survey plans (the originals), with `screen/` and `thumbs/` copies made by the script below |
+| `tools/build_plan_images.py` | Matches plan images to plan numbers, makes the copies, writes `app/data/PlanImages.json` and the report |
+| `PLAN-IMAGES-REPORT.md`, `plans-without-images.csv` | Images that match no plan, page problems, and plans with no image yet (made by the script; don't edit) |
+| `.github/workflows/plan-images.yml` | Runs the script on GitHub whenever plan images or the plans data change |
 | `sw.js` | Service worker (at the top level so it covers every page): stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
 | `assets/` | Landing page (and later history pages) styles and images |
 
@@ -43,6 +48,14 @@ The site's main page is a landing page (history content and big buttons into the
 ## Ideas
 
 Future ideas and fixes are listed in [IDEAS.md](IDEAS.md).
+
+## Adding plan images
+
+1. Put the scan in `assets/images/plans/`, named by its plan number as it appears in the plans data (`D-12345.png`). Case, spaces, dashes and brackets don't matter. A multi-page plan gets one file per page: `D-12345-pg1of3.png`, `D-12345-pg2of3.png`, …
+2. Push it to GitHub. The "Plan images" action makes the screen copy and thumbnail, updates the index and the report, and commits them (a minute or two). The plan's number then becomes a link in its card on the map.
+3. Check `PLAN-IMAGES-REPORT.md` for any image that didn't match a plan.
+
+To do the same by hand: `python3 tools/build_plan_images.py` (needs Pillow: `pip install Pillow`).
 
 ## Updating
 

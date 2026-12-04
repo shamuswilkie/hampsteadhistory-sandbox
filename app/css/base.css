@@ -10,6 +10,12 @@ html, body {
     height: 100%;
 }
 
+/* Room for the image gallery when it's docked beside the map (assets/gallery/);
+   the controls fixed to the right edge move over by the same amount */
+body.gallery-docked #map {
+    width: calc(100% - var(--gallery-dock, 0px));
+}
+
 /* Home button (bottom right, below "show me where I am"); see app/js/map.js */
 .home-button {
     display: flex !important;

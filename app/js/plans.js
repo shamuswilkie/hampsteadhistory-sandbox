@@ -9,12 +9,17 @@
 //     plan listed, docks in the bottom-left corner and stays while you point
 //     at other plans. The x on the card, a tap on empty map, or turning
 //     Plans off closes it.
+//   - Plan numbers with scanned images (assets/images/plans/, indexed in
+//     app/data/PlanImages.json by tools/build_plan_images.py) are links in the
+//     full card: one opens the gallery (assets/gallery/) at that plan, with the
+//     area's other plans a step away; "View all" opens them all as tiles.
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
+import { openGallery } from "../../assets/gallery/gallery.js";
 
 // ---------- Settings ----------
 
@@ -119,6 +124,71 @@ function esc(s) {
     return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// ---------- Plan images ----------
+
+const IMAGES_DIR = new URL("../../assets/images/plans/", import.meta.url);
+let planImages = {};   // Match key -> { label, pages: [{ name, file, page, of }] }
+
+fetchJSON(new URL("../data/PlanImages.json", import.meta.url), function (data) {
+    planImages = data.images || {};
+    if (pinned) showDocked();   // Its plan numbers can become links now
+});
+
+// Plan number or file name reduced for matching (same rule as tools/build_plan_images.py):
+// case, spaces, dashes and brackets don't count
+function matchKey(text) {
+    return text.toLowerCase().replace(/[\s\-()]/g, "");
+}
+
+function imagesFor(number) {
+    return planImages[matchKey(number)] || null;
+}
+
+function imageUrl(folder, name) {
+    return new URL(folder + encodeURIComponent(name), IMAGES_DIR).href;
+}
+
+// The gallery's images for a plan area: every page of every plan number that
+// has images, in the card's order; starts[number] is where that plan begins
+function galleryItems(numbers) {
+    const items = [];
+    const starts = {};
+    numbers.forEach(function (number) {
+        const entry = imagesFor(number);
+        if (!entry || number in starts) return;
+        starts[number] = items.length;
+        entry.pages.forEach(function (p) {
+            items.push({
+                src: imageUrl("screen/", p.name + ".webp"),
+                thumb: imageUrl("thumbs/", p.name + ".webp"),
+                original: imageUrl("", p.file),
+                caption: entry.pages.length > 1 || p.of > 1 ? `${number}, page ${p.page} of ${p.of}` : number
+            });
+        });
+    });
+    return { items: items, starts: starts };
+}
+
+// A plan number, as a link to its images when it has any (full card only)
+function numberHtml(number, full) {
+    const entry = imagesFor(number);
+    if (!entry || !full) return esc(number);
+    const pages = entry.pages.length > 1 ? ` <span class="plan-info-pages">${entry.pages.length} pages</span>` : "";
+    return `<a href="#" class="plan-info-link" data-plan="${esc(number)}" title="View this plan">${esc(number)}</a>${pages}`;
+}
+
+function openPlanImages(number) {
+    if (!pinned) return;
+    const props = pinned.feature.properties;
+    const { items, starts } = galleryItems(splitList(props.PLAN));
+    openGallery({
+        title: clean(props.PlanName) || "Survey plan",
+        items: items,
+        start: number && number in starts ? starts[number] : 0,
+        layout: number ? "single" : "tiles"
+    });
+}
+
 // Card contents: only the details this plan has. Plan numbers and dates are
 // paired up row by row when the data has one date per plan; otherwise
 // they're listed separately.
@@ -133,10 +203,10 @@ function cardHtml(props, full) {
 
     let rows;
     if (numbers.length && numbers.length === dates.length) {
-        rows = numbers.map((n, i) => `<tr><td>${esc(n)}</td><td>${esc(dates[i])}</td></tr>`);
+        rows = numbers.map((n, i) => `<tr><td>${numberHtml(n, full)}</td><td>${esc(dates[i])}</td></tr>`);
     } else {
         rows = [];
-        if (numbers.length) rows.push(`<tr><th>${numbers.length > 1 ? "Plans" : "Plan"}</th><td>${esc(numbers.join(", "))}</td></tr>`);
+        if (numbers.length) rows.push(`<tr><th>${numbers.length > 1 ? "Plans" : "Plan"}</th><td>${numbers.map(n => numberHtml(n, full)).join(", ")}</td></tr>`);
         if (dates.length) rows.push(`<tr><th>${dates.length > 1 ? "Dates" : "Date"}</th><td>${esc(dates.join(", "))}</td></tr>`);
     }
 
@@ -144,6 +214,13 @@ function cardHtml(props, full) {
     if (shown.length) html += `<table class="plan-info-plans">${shown.join("")}</table>`;
     if (shown.length < rows.length) {
         html += `<div class="plan-info-more">+ ${rows.length - shown.length} more (click to see all)</div>`;
+    }
+
+    const imageCount = galleryItems(numbers).items.length;
+    if (imageCount > 1 && full) {
+        html += `<a href="#" class="plan-info-view-all" data-view-all>View all ${imageCount} image${imageCount > 1 ? "s" : ""}</a>`;
+    } else if (imageCount && !full) {
+        html += `<div class="plan-info-images">${imageCount} image${imageCount > 1 ? "s" : ""}: click the plan to view</div>`;
     }
     if (full) html += `<button type="button" class="plan-info-close" aria-label="Close">&times;</button>`;
     return html;
@@ -213,9 +290,13 @@ function onChoose(e) {
     restyle(old);
     restyle(pinned);
     previewCard.classList.remove("visible");
+    showDocked();
+    dockedCard.scrollTop = 0;
+}
+
+function showDocked() {
     dockedCard.innerHTML = cardHtml(pinned.feature.properties, true);
     dockedCard.classList.add("visible");
-    dockedCard.scrollTop = 0;
     checkCardCovered();
 }
 
@@ -230,6 +311,11 @@ const canHover = window.matchMedia("(hover: hover)");
 
 dockedCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) unpin();
+    const link = e.target.closest("[data-plan], [data-view-all]");
+    if (link) {
+        e.preventDefault();
+        openPlanImages(link.dataset.plan || null);
+    }
 });
 
 // A tap or click on empty map closes the docked card, except a tap that
