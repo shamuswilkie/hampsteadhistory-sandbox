@@ -208,7 +208,7 @@ function setupLayoutAroundPanel() {
     }
 
     // Runs whenever the panel opens, closes or changes size (legend on/off, screen turned)
-    new ResizeObserver(update).observe(toolsPanel);
+    new ResizeObserver(function () { requestAnimationFrame(update); }).observe(toolsPanel);   // After this layout pass
     window.addEventListener("resize", update);
 }
 
