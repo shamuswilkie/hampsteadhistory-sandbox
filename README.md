@@ -6,12 +6,13 @@ This is the **sandbox**: work in progress, published at https://shamuswilkie.git
 
 ## Layout
 
-One set of map code (`app/`) shared by every map page. Each page names a **preset** (its starting choices; later also which controls it shows) and includes `app/boot.js`.
+The site's main page is a landing page (history content and big buttons into the maps). One set of map code (`app/`) is shared by every map page; each map page names a **preset** (its starting choices; later also which controls it shows) and includes `app/boot.js`.
 
-| Page | Address | Preset |
+| Page | Address | What it is |
 |---|---|---|
-| `index.html` | `/` | `full`: every feature (will become the history landing page, with the full map moving to `/map/`) |
-| `lidar/index.html` | `/lidar/` | `lidar`: ArcGIS Navigation, LiDAR NW, Normal blend, walls off |
+| `index.html` | `/` | Landing page; styles in `assets/site.css`, button pictures in `assets/images/` |
+| `map/index.html` | `/map/` | The full map, every feature (preset `full`) |
+| `lidar/index.html` | `/lidar/` | Preset `lidar`: ArcGIS Navigation, LiDAR NW, Normal blend, walls off |
 
 | File | What it holds |
 |---|---|
@@ -20,7 +21,7 @@ One set of map code (`app/`) shared by every map page. Each page names a **prese
 | `app/js/main.js` | Starting point of the map code; loads the others |
 | `app/js/settings.js` | Saved settings: each page remembers its own choices; the map position is shared |
 | `app/js/utils.js` | Small shared helpers (`fetchJSON`) |
-| `app/js/map.js` | The map, saved view, zoom/locate buttons |
+| `app/js/map.js` | The map, saved view, zoom / "show me where I am" / home buttons |
 | `app/js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper |
 | `app/js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
 | `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
@@ -30,6 +31,7 @@ One set of map code (`app/`) shared by every map page. Each page names a **prese
 | `app/css/` | Styles, split the same way |
 | `app/data/` | GeoJSON data |
 | `sw.js` | Service worker (at the top level so it covers every page): stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
+| `assets/` | Landing page (and later history pages) styles and images |
 | `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
 
 ### Adding a map page

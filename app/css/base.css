@@ -9,3 +9,16 @@ html, body {
     width: 100%;
     height: 100%;
 }
+
+/* Home button (bottom right, below "show me where I am"); see app/js/map.js */
+.home-button {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+}
+
+.home-button svg {
+    width: 18px;
+    height: 18px;
+}

@@ -1,13 +1,48 @@
 <!DOCTYPE html>
-<!-- The full map (every feature). This will become the history landing page,
-     with the full map moving to /map/. How each map page is set up: app/js/presets.js -->
+<!-- Landing page (address: /). History content goes here; the big buttons open
+     the map pages. Styles: assets/site.css. Button pictures: assets/images/ -->
 <html lang="en">
 <head>
-    <base target="_top">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hampstead History</title>
-    <script src="app/boot.js"></script>
+    <meta name="description" content="History and maps of Hampstead, New Hampshire.">
+    <link rel="stylesheet" href="assets/site.css?v=1">
 </head>
-<body></body>
+<body>
+
+<header class="site-header">
+    <h1>Hampstead History</h1>
+    <p class="tagline">History and maps of Hampstead, New Hampshire</p>
+</header>
+
+<main>
+    <section class="maps" aria-labelledby="maps-heading">
+        <h2 id="maps-heading">Explore the maps</h2>
+
+        <div class="map-cards">
+            <a class="map-card" href="map/" style="background-image: url('assets/images/map.jpg');">
+                <span class="map-card-text">
+                    <span class="map-card-title">Map</span>
+                    <span class="map-card-description">Aerial photos from 1962 to today, LiDAR and stone walls</span>
+                </span>
+            </a>
+
+            <a class="map-card" href="lidar/" style="background-image: url('assets/images/lidar.jpg');">
+                <span class="map-card-text">
+                    <span class="map-card-title">LiDAR</span>
+                    <span class="map-card-description">Bare-earth terrain from 2022 LiDAR</span>
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <!-- History content will go here -->
+</main>
+
+<footer class="site-footer">
+    <p>Button pictures: NH GRANIT (1962 aerial photography; 2022 LiDAR hillshade).</p>
+</footer>
+
+</body>
 </html>

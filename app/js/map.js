@@ -1,4 +1,4 @@
-// The Leaflet map: saved view, and the zoom/locate buttons.
+// The Leaflet map: saved view, and the zoom / locate / home buttons.
 //
 // Map layers ("panes") stack in this order, lowest first. Each feature file
 // creates its own pane:
@@ -7,7 +7,7 @@
 
 import { saved, saveSettings } from "./settings.js";
 
-// Default view for a first visit: centred on Hampstead, NH
+// Default view for a first visit (and the home button): centred on Hampstead, NH
 const DEFAULT_CENTER = [42.8756, -71.1812];
 const DEFAULT_ZOOM = 14;
 
@@ -28,7 +28,33 @@ map.on("moveend", function () {
     saveSettings({ center: [c.lat, c.lng], zoom: map.getZoom() });
 });
 
-// Bottom-right corner, stacked above the attribution: + / - on top, locate below.
-// (Leaflet stacks bottom-corner controls upward, so locate is added first.)
+// Home button: back to the default view of Hampstead
+const HomeControl = L.Control.extend({
+    options: { position: "bottomright" },
+
+    onAdd: function () {
+        const bar = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+        const button = L.DomUtil.create("a", "home-button", bar);
+        button.href = "#";
+        button.title = "Back to Hampstead";
+        button.setAttribute("role", "button");
+        button.setAttribute("aria-label", "Back to Hampstead");
+        button.innerHTML =
+            '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+            '<path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>';
+
+        L.DomEvent.disableClickPropagation(bar);
+        L.DomEvent.on(button, "click", function (e) {
+            L.DomEvent.preventDefault(e);
+            map.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+        });
+        return bar;
+    }
+});
+
+// Bottom-right corner, stacked above the attribution, from the top:
+// + / -, then "show me where I am", then home.
+// (Leaflet stacks bottom-corner controls upward, so they're added bottom first.)
+new HomeControl().addTo(map);
 L.control.locate({ position: "bottomright" }).addTo(map);
 L.control.zoom({ position: "bottomright" }).addTo(map);

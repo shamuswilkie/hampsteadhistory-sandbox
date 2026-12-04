@@ -52,11 +52,12 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 
 - [x] **Make data paths relative to the code files**, not the page (e.g. `new URL("../data/StoneWalls.geojson", import.meta.url)`), so map pages in different folders all work. First step before moving files.
 - [x] **Shared code, styles and data in `/app/`**, started by `app/boot.js`; the service worker stays at the site root so it covers every page.
-- [ ] **Move the full map to `/map/`** (when the landing page takes over `/`).
+- [x] **Full map at `/map/`.**
 - [x] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on. *(Done: starting choices. Still to do: hiding controls per preset.)*
 - [x] **`/lidar/` page** (ArcGIS Navigation, LiDAR NW, Normal blend, walls off).
 - [ ] **`/trails/` and `/plans/` pages**, once those features are in the shared code.
-- [ ] **Landing page** at `/`.
+- [x] **Landing page** at `/` with big picture buttons for Map and LiDAR (pictures from NH GRANIT layers, in `assets/images/`).
+- [ ] **History content** on the landing page and history pages.
 - [x] Decided: **each page remembers its own choices; the map position is shared.** (Alternative if wanted: a page always starts with its preset's choices.)
 - [ ] Decide: **how to write history pages**: plain HTML, or Markdown that GitHub Pages turns into pages with a shared header/menu (Jekyll, built in).
 
