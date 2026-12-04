@@ -59,10 +59,14 @@ var opac = 80;
 
 // 2. Initialize map and slider AFTER state variables exist
 const map = L.map("map", {
-    maxZoom: 20
+    maxZoom: 20,
+    zoomControl: false // Added below in the bottom-right corner instead
 }).setView([42.8756, -71.1812], 14);// Centered on Hampstead, NH
 
-L.control.locate().addTo(map);
+// Bottom-right corner, stacked above the attribution: + / - on top, locate below.
+// (Leaflet stacks bottom-corner controls upward, so locate is added first.)
+L.control.locate({ position: "bottomright" }).addTo(map);
+L.control.zoom({ position: "bottomright" }).addTo(map);
 
 var slider = document.getElementById("slider");
 noUiSlider.create(slider, {
@@ -77,7 +81,15 @@ noUiSlider.create(slider, {
 const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "ImageServices"].join("/");
 
 
+    // Basemaps, grouped under the headings in basemapGroupStarts below.
+    // Keep each group's entries together and in this order.
     const basemapLayers = {
+        // --- Basic ---
+		"ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
+		"OpenStreetMaps": getV2Basemap("osm/streets"),
+        "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
+        "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
+        // --- Satellite/Aerial ---
         "ArcGIS Imagery (2022-2024)": getV2Basemap("arcgis/imagery").addTo(map),
 		"USGS Imagery (2017-2021)": L.tileLayer.wms(
 			"https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WMSServer",
@@ -121,10 +133,7 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 			format: "jpgpng",
 			attribution: "NH GRANIT / UNH"
 		}),
-		"ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
-		"OpenStreetMaps": getV2Basemap("osm/streets"), 
-        "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
-        "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
+        // --- Topo/Terrain ---
 		"USA Scanned Topo": L.esri.tiledMapLayer({
 			url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
 			maxNativeZoom: 15,
@@ -146,6 +155,32 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 			attribution: "NH GRANIT / UNH"
 		})
     };
+
+    // Heading shown in the basemap list just above each named basemap
+    const basemapGroupStarts = {
+        "ArcGIS Navigation": "Basic",
+        "ArcGIS Imagery (2022-2024)": "Satellite/Aerial",
+        "USA Scanned Topo": "Topo/Terrain"
+    };
+
+    // Leaflet's layer control with category headings added to the basemap list.
+    // Leaflet rebuilds the list in _update(), so the headings are re-added there.
+    const GroupedLayersControl = L.Control.Layers.extend({
+        _update: function () {
+            L.Control.Layers.prototype._update.call(this);
+            const starts = this.options.groupStarts || {};
+            const list = this._baseLayersList;
+            list.querySelectorAll("label").forEach(function (label) {
+                const heading = starts[label.textContent.trim()];
+                if (heading) {
+                    const h = L.DomUtil.create("div", "basemap-group-header");
+                    h.textContent = heading;
+                    list.insertBefore(h, label);
+                }
+            });
+            return this;
+        }
+    });
 
 
 // Helper to apply the right blend mode class to the active LiDAR image
@@ -362,7 +397,10 @@ map.on("baselayerchange", function (e) {
 });
 
 // Basemap-only Layer Control (no overlay checkboxes)
-var layerControl = L.control.layers(basemapLayers, null, { position: "topleft" }).addTo(map);
+var layerControl = new GroupedLayersControl(basemapLayers, null, {
+    position: "topleft",
+    groupStarts: basemapGroupStarts
+}).addTo(map);
 
 // 2. Unified Control Panel: LiDAR + Walls + Dynamic Color Legend
 // The panel lives in #map-tools in index.html (outside the map), so it's
