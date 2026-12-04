@@ -1,0 +1,490 @@
+var opac = 85;
+
+var hampsteadPlansData;
+
+function FetchJSON(url, callback) {
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            callback(data); 
+        })
+        .catch(error => {
+            console.error("Error fetching JSON: ", error);
+        });
+}
+
+function PlansData(data) {
+   hampsteadPlansData = data;
+   FetchJSON('data/HampsteadParcels.geojson', ParcelsData);
+}
+
+function ParcelsData(data) {
+   hampsteadParcelsData = data;
+   DataLoaded();
+}
+
+FetchJSON('data/HampsteadPlans.geojson', PlansData);
+DataLoaded();
+
+function DataLoaded() {
+
+     // ESRI Basemaps
+
+    const apiKey = "AAPK2c931d6d2e7446b0b0e94be61e215b65pUaSLONFZnSdiBijCSI6pJck6ve_7CGCdQcO0-tE58DZlFz1tuy5E9bd1ccm0lIB";
+
+    function getV2Basemap(style) {
+        return L.esri.Vector.vectorBasemapLayer(style, {
+            apikey: apiKey,
+            version: 2
+        })
+    }
+
+ // 1. Declare state variables FIRST (before slider or map events run)
+const darkBasemaps = new Set([
+    "arcgis/imagery",
+    "arcgis/dark-gray",
+    "arcgis/hillshade (dark)",
+    "NH 1962 Aerial",
+    "NH LiDAR Hillshade (NW)",
+    "NH LiDAR Hillshade (NE)"
+]);
+
+let currentBasemapName = "arcgis/imagery";
+let stonewallUseMono = false;
+let isDarkBasemap = false;
+let activeLidar = null;
+var opac = 80;
+
+// 2. Initialize map and slider AFTER state variables exist
+const map = L.map("map", {
+    maxZoom: 20
+}).setView([42.8756, -71.1812], 14);// Centered on Hampstead, NH
+
+L.control.locate().addTo(map);
+
+var slider = document.getElementById("slider");
+noUiSlider.create(slider, {
+    range: { min:[0], max: [100] },
+    orientation: "horizontal",
+    start: [opac],
+    step: 1,
+    connect: [true, false],
+    tooltips: true
+});
+
+const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "ImageServices"].join("/");
+
+
+    const basemapLayers = {
+        "ArcGIS Imagery (2022-2024)": getV2Basemap("arcgis/imagery").addTo(map),
+		"USGS Imagery (2017-2021)": L.tileLayer.wms(
+			"https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WMSServer",
+			{
+				layers: "0",
+				format: "image/png",
+				minZoom: 0,
+				maxZoom: 20,
+				transparent: false,
+				attribution: "USGS The National Map"
+			}
+		),
+		"NH Aerial (2021/2022:6in)": L.esri.imageMapLayer({
+			url: [nhBase, "NH_2021_2022_6in_RGB", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / USGS"
+
+		}),
+		"NH Aerial (2018:60cm)": L.esri.imageMapLayer({
+			url: [nhBase, "NH_NAIP_2018_RGB", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / USDA"
+		}),
+		"NH Aerial (2012:1m)": L.esri.imageMapLayer({
+			url: [nhBase, "NH_NAIP_2012", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / USDA"
+		}),
+		"NH Aerial (2010–2011:1ft) ": L.esri.imageMapLayer({
+			url: [nhBase, "NH_2010_2011_1ft_RGB", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / UNH"
+		}),
+		"NH Aerial (1974)": L.esri.imageMapLayer({
+			url: [nhBase, "Regional1974Pan", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / UNH"
+		}), 
+		"NH Aerial (1962)": L.esri.imageMapLayer({
+			url: [nhBase, "Regional1962Pan", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / UNH"
+		}),
+		"arcgis/navigation": getV2Basemap("arcgis/navigation"),
+		"osm/streets": getV2Basemap("osm/streets"), 
+        "arcgis/light-gray": getV2Basemap("arcgis/light-gray"),
+        "arcgis/dark-gray": getV2Basemap("arcgis/dark-gray"),
+		"USA Scanned Topo": L.esri.tiledMapLayer({
+			url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
+			maxNativeZoom: 15,
+			maxZoom: 18,
+			attribution: "Esri, National Geographic, USGS"
+		}),
+		"ArcGIS Topo": getV2Basemap("arcgis/topographic"),
+        "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
+        "ArcGIS Hillshade (light)": getV2Basemap("arcgis/hillshade/light"),
+        "ArcGIS Hillshade (dark)": getV2Basemap("arcgis/hillshade/dark"),
+		"NH LiDAR Bare Earth (NW)": L.esri.imageMapLayer({
+			url: [nhBase, "LiDAR_Bare_Earth_NW_HS_NH_2022_img", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / UNH"
+		}),
+		"NH LiDAR Bare Earth (NE)": L.esri.imageMapLayer({
+			url: [nhBase, "LiDAR_Bare_Earth_NE_HS_NH_2022_img", "ImageServer"].join("/"),
+			format: "jpgpng",
+			attribution: "NH GRANIT / UNH"
+		})
+    };
+
+
+// Helper to apply the right blend mode class to the active LiDAR image
+function syncLidarBlend(layer) {
+    if (!layer || !layer._image) return;
+    layer._image.classList.add("lidar-overlay");
+    layer._image.classList.toggle("lidar-overlay-dark", isDarkBasemap);
+}
+
+function createLidarLayer(direction) {
+    const layer = L.esri.imageMapLayer({
+        url: [nhBase, `LiDAR_Bare_Earth_${direction}_HS_NH_2022_img`, "ImageServer"].join("/"),
+        format: "jpgpng",
+        opacity: opac / 100,
+        attribution: "NH GRANIT / UNH"
+    });
+
+    layer.on("load", function () {
+        syncLidarBlend(layer);
+    });
+
+    return layer;
+}
+
+// Keep LiDAR on top and switch blend mode automatically when changing basemaps
+map.on("baselayerchange", function (e) {
+    isDarkBasemap = (e.name === "arcgis/dark-gray");
+
+    if (activeLidar) {
+        activeLidar.bringToFront();
+        syncLidarBlend(activeLidar);
+    }
+});
+
+	const lidarLayers = {
+		NW: createLidarLayer("NW"),
+		NE: createLidarLayer("NE")
+	};
+
+	// Start with NW active
+	activeLidar = lidarLayers.NW.addTo(map);
+
+	// 4. Update active LiDAR opacity live as the slider moves
+	slider.noUiSlider.on("update", function (values) {
+		opac = parseFloat(values[0]);
+		if (activeLidar) {
+			activeLidar.setOpacity(opac / 100);
+		}
+		refreshMonoWalls();
+	});
+
+
+// 1. Hampstead Stone Walls Setup
+
+
+
+function getMonoWallColor() {
+    const baseIsDark = darkBasemaps.has(currentBasemapName);
+    const lidarMakesItDark = Boolean(activeLidar) && opac > 70;
+
+    return (baseIsDark || lidarMakesItDark) ? "#FFFFFF" : "#000000";
+}
+
+// Customize "Not There" fill color, outline color, and overall transparency
+const notThereFillColor    = "#848484";
+const notThereOutlineColor = "#333333"; // Change to any hex color (e.g., "#555555", "#8B0000", etc.)
+const notThereOpacity          = 0.45; // Used in Color mode
+const notThereMonoWhiteOpacity = 0.25; // Used in Mono mode when walls are white
+const notThereMonoBlackOpacity = 0.35; // Used in Mono mode when walls are black
+const blackOutlineColor	   = "#555555";
+
+function StonewallColor(s) {
+    if (stonewallUseMono) return getMonoWallColor();
+
+    return s === "Walked"            ? "black" :
+           s === "Walked-Plan"       ? "black" :
+           s === "Walked-Sparse"     ? "black" :
+           s === "Walked-Incomplete" ? "black" :
+           s === "Large"             ? "black" :
+           s === "Visual"            ? "yellow" :
+           s === "Deed"              ? "white" :
+           s === "Plan"              ? "white" :
+           s === "Plan-Sparse"       ? "white" :
+           s === "Lidar"             ? "white" :
+           s === "Not There"         ? "#848484" :
+           s === "Foundation"        ? "magenta" :
+           "cyan";
+}
+
+// Calculate pixel diameter so circles represent ~1.0 meter on the ground
+function getStoneDiameter() {
+    const zoom = map.getZoom();
+    // At zoom 18 (~0.6m/px in NH), 2.5px–3px ≈ 1.5m wide; scales 2x per zoom level
+    const diameter = 50 * Math.pow(2, zoom - 18);
+    // Clamp between 1.5px (town overview) and 14px (max zoom 20)
+    return Math.max(1.5, Math.min(8, diameter));
+}
+
+const HaloCanvas = L.Canvas.extend({
+    options: {
+        updateWhenZooming: false
+    },
+    _updatePoly: function (layer) {
+        if (!this._drawing || !layer._parts || !layer._parts.length) return;
+
+        const ctx = this._ctx;
+        const parts = layer._parts;
+        const origColor = layer.options.color;
+        const diameter = layer.options.weight || 4;
+        const radius = diameter / 2;
+        const status = layer.feature?.properties?.STATUS || "";
+        const isNotThere = (status.trim().toLowerCase() === "not there");
+        const normalizedColor = (origColor || "").trim().toLowerCase();
+        const isBlackFill = (normalizedColor === "#000000" || normalizedColor === "#000" || normalizedColor === "black");
+        const rimWidth = Math.max(1, diameter * 0.2);
+
+        let wallAlpha = 1;
+        if (isNotThere) {
+            if (stonewallUseMono) {
+                wallAlpha = isBlackFill ? notThereMonoBlackOpacity : notThereMonoWhiteOpacity;
+            } else {
+                wallAlpha = notThereOpacity;
+            }
+        }
+
+        ctx.save();
+        ctx.globalAlpha = wallAlpha;
+
+        for (let i = 0; i < parts.length; i++) {
+            const pts = parts[i];
+            if (!pts.length) continue;
+
+            let distCarry = 0;
+
+            for (let j = 0; j < pts.length; j++) {
+                if (j === 0) {
+                    drawStone(pts[0].x, pts[0].y);
+                    continue;
+                }
+
+                const p1 = pts[j - 1];
+                const p2 = pts[j];
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const segLen = Math.hypot(dx, dy);
+                if (segLen === 0) continue;
+
+                let d = diameter - distCarry;
+                while (d <= segLen) {
+                    const t = d / segLen;
+                    drawStone(p1.x + dx * t, p1.y + dy * t);
+                    d += diameter;
+                }
+                distCarry = segLen - (d - diameter);
+            }
+        }
+
+        function drawStone(x, y) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+            ctx.fillStyle = origColor;
+            ctx.fill();
+
+            ctx.lineWidth = rimWidth;
+            ctx.strokeStyle = (!stonewallUseMono && isNotThere) ? notThereOutlineColor :
+                              isBlackFill ? blackOutlineColor :
+                              "#111111";
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    }
+});
+
+const wallCanvas = new HaloCanvas();
+
+function StonewallStyle(feature) {
+    const d = getStoneDiameter();
+    return {
+        renderer: wallCanvas,
+        color: StonewallColor(feature.properties.STATUS),
+        weight: d,
+        opacity: 1,
+        lineCap: "round",
+        lineJoin: "round",
+        dashArray: `0, ${d}`,
+        interactive: false // Disables mouse-hover hit-testing so moving your mouse never triggers flashes
+    };
+}
+
+//  Stone Wall Layer Definition
+var stonewallLayer = L.geoJson.ajax("data/StoneWalls.geojson", {
+    renderer: wallCanvas,
+    style: StonewallStyle
+});
+
+//  Helper to re-apply Mono color whenever basemap, LiDAR, or opacity changes
+function refreshMonoWalls() {
+    if (stonewallUseMono && map.hasLayer(stonewallLayer)) {
+        stonewallLayer.setStyle(StonewallStyle);
+        stonewallLayer.bringToFront();
+    }
+}
+
+// Recalculate circle diameter and touching spacing whenever zoom changes
+map.on("zoomend", function () {
+    if (map.hasLayer(stonewallLayer)) {
+        stonewallLayer.setStyle(StonewallStyle);
+    }
+});
+
+map.on("baselayerchange", function (e) {
+    currentBasemapName = e.name;
+    isDarkBasemap = (e.name === "arcgis/dark-gray");
+
+    if (activeLidar) {
+        activeLidar.bringToFront();
+        syncLidarBlend(activeLidar);
+    }
+
+    refreshMonoWalls();
+});
+
+// Fetch GeoJSON once (starts hidden since "Off" is active by default)
+var stonewallLayer = L.geoJson.ajax("data/StoneWalls.geojson", {
+    style: StonewallStyle
+});
+
+// Basemap-only Layer Control (no overlay checkboxes)
+var layerControl = L.control.layers(basemapLayers, null, { position: "topleft" }).addTo(map);
+
+// 2. Unified Control Panel: LiDAR + Walls + Dynamic Color Legend
+const mapToolsControl = L.control({ position: "topright" });
+mapToolsControl.onAdd = function () {
+    const div = L.DomUtil.create("div", "lidar-toggle");
+
+    const legendEntries = [
+        { label: "Walked / Large",      color: "black" },
+        { label: "Visual",              color: "yellow" },
+        { label: "Deed / Plan / LiDAR", color: "white" },
+        { label: "Not There",           color: notThereFillColor, outline: notThereOutlineColor, opacity: notThereOpacity },
+        { label: "Foundation",          color: "magenta" },
+        { label: "Other",               color: "cyan" }
+    ];
+
+	const legendHtml = legendEntries.map(item => {
+        const c = (item.color || "").trim().toLowerCase();
+        const defaultBorder = (c === "#000000" || c === "black") ? "#FFFFFF" : "#111111";
+        const borderColor = item.outline ?? defaultBorder;
+
+        return `
+            <div class="legend-item">
+                <span class="legend-swatch" style="opacity: ${item.opacity ?? 1};">
+                    <span class="legend-dot" style="background-color: ${item.color}; border-color: ${borderColor};"></span>
+                    <span class="legend-dot" style="background-color: ${item.color}; border-color: ${borderColor};"></span>
+                    <span class="legend-dot" style="background-color: ${item.color}; border-color: ${borderColor};"></span>
+                </span>
+                <span>${item.label}</span>
+            </div>
+        `;
+    }).join("");
+
+
+const toolsPanel = document.getElementById("map-tools");
+
+toolsPanel.innerHTML = `
+    <div class="control-row" data-group="lidar">
+        <span class="control-label">LiDAR:</span>
+        <button type="button" data-val="NW" class="active">NW</button>
+        <button type="button" data-val="NE">NE</button>
+        <button type="button" data-val="OFF">Off</button>
+    </div>
+    <div class="control-row" data-group="walls">
+        <span class="control-label">Walls:</span>
+        <button type="button" data-val="MONO">Mono</button>
+        <button type="button" data-val="COLOR">Color</button>
+        <button type="button" data-val="OFF" class="active">Off</button>
+    </div>
+    <div class="wall-legend" id="wall-legend">
+        <div class="wall-legend-title">Wall Status</div>
+        ${legendHtml}
+    </div>
+`;
+
+const legendEl = toolsPanel.querySelector("#wall-legend");
+
+toolsPanel.addEventListener("click", function (e) {
+    e.stopPropagation();
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const row = btn.closest(".control-row");
+    const group = row.getAttribute("data-group");
+    const val = btn.getAttribute("data-val");
+
+    // 1. LiDAR row
+    if (group === "lidar") {
+        const sliderEl = document.getElementById("slider");
+        if (activeLidar) {
+            map.removeLayer(activeLidar);
+            activeLidar = null;
+        }
+        if (val !== "OFF") {
+            activeLidar = lidarLayers[val];
+            activeLidar.setOpacity(opac / 100);
+            activeLidar.addTo(map);
+            activeLidar.bringToFront();
+            if (sliderEl) sliderEl.style.display = "";
+        } else {
+            if (sliderEl) sliderEl.style.display = "none";
+        }
+        refreshMonoWalls();
+    }
+
+    // 2. Stone Walls row
+    if (group === "walls") {
+        if (val === "OFF") {
+            if (map.hasLayer(stonewallLayer)) map.removeLayer(stonewallLayer);
+            legendEl.classList.remove("visible");
+        } else {
+            stonewallUseMono = (val === "MONO");
+            stonewallLayer.setStyle(StonewallStyle);
+            if (!map.hasLayer(stonewallLayer)) stonewallLayer.addTo(map);
+            stonewallLayer.bringToFront();
+            legendEl.classList.toggle("visible", val === "COLOR");
+        }
+    }
+
+
+
+    // Highlight clicked button in its row
+    row.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+});
+
+
+ 
+
+};
+
+mapToolsControl.addTo(map);
+
+}

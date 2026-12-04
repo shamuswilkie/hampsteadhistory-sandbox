@@ -1,0 +1,181 @@
+.lidar-toggle {
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    font-family: sans-serif;
+    font-size: 12px;
+    min-width: 215px;
+}
+
+.lidar-toggle .control-row {
+    display: grid;
+    grid-template-columns: 46px repeat(3, 1fr);
+    align-items: center;
+    gap: 5px;
+}
+
+.lidar-toggle .control-row + .control-row {
+    margin-top: 12px;
+}
+
+.lidar-toggle .control-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.lidar-toggle button {
+    width: 100%;
+    text-align: center;
+    border: 1px solid #ccc;
+    background: #f8f8f8;
+    padding: 4px 6px;
+    cursor: pointer;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.lidar-toggle button.active {
+    background: #2b579a;
+    color: #fff;
+    border-color: #2b579a;
+    font-weight: bold;
+}
+
+/* Stone Wall Status Color Legend */
+.wall-legend {
+    display: none;
+    margin-top: 12px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.wall-legend.visible {
+    display: block;
+}
+
+.wall-legend-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.legend-swatch {
+    width: 18px;
+    height: 4px;
+    background-image: radial-gradient(circle, currentColor 2px, transparent 2.5px);
+    background-size: 5px 4px;
+    background-repeat: repeat-x;
+    flex-shrink: 0;
+}
+
+.controls-stack {
+    position: fixed;
+    top: 10px;
+    left: 60px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.lidar-slider {
+    align-self: stretch;
+    width: auto !important;
+    height: 18px !important;
+    background: #fff !important;
+    border: 1px solid #d3d3d3 !important;
+    border-radius: 4px !important;
+    box-shadow: inset 0 1px 1px #f0f0f0, 0 3px 6px -5px #bbb !important;
+    margin-top: 28px;
+    margin-left: 20px;
+    margin-right: 15px;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    pointer-events: auto !important;
+}
+
+.lidar-toggle {
+    position: relative;
+    z-index: 1002;                 /* Keeps buttons above slider touch targets */
+    background: #fff;
+    padding: 8px 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    font-family: sans-serif;
+    font-size: 12px;
+    min-width: 215px;
+    pointer-events: auto !important;
+}
+
+.lidar-toggle button {
+    pointer-events: auto !important;
+}
+
+.lidar-toggle button.active {
+    background: #2b579a;
+    color: #fff;
+    border-color: #2b579a;
+    font-weight: bold;
+}
+
+.lidar-overlay {
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+/* Stone Wall Status Color Legend */
+.wall-legend {
+    display: none; /* Hidden until "Color" mode is selected */
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e5e5;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.wall-legend.visible {
+    display: block;
+}
+
+.wall-legend-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.legend-swatch {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    gap: 0;
+    flex-shrink: 0;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    border-radius: 50%;
+    border: 1px solid #111111;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
