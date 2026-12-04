@@ -196,6 +196,7 @@
     }
 
     .lidar-toggle {
+        order: -1;                 /* Panel first (in the corner), slider under it */
         flex: 0 1 auto;            /* Gets shorter (and scrolls) to leave room for the slider */
     }
 

@@ -184,7 +184,8 @@ function setupButtonsStepAside() {
         const top = Math.min(...bars.map(r => r.top));
         const GAP = 10;
         const covers = panel.bottom + GAP > top && panel.left - GAP < right && panel.right > left;
-        if (covers) corner.style.setProperty("--bump", (right - panel.left + GAP) + "px");
+        const shift = right - panel.left + GAP;
+        if (covers && left - shift >= 0) corner.style.setProperty("--bump", shift + "px"); // Only if they still fit on screen
     }
 
     // Runs whenever the panel opens, closes or changes size (legend on/off, screen turned)
