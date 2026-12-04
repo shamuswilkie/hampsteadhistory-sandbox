@@ -216,6 +216,7 @@ function onChoose(e) {
     dockedCard.innerHTML = cardHtml(pinned.feature.properties, true);
     dockedCard.classList.add("visible");
     dockedCard.scrollTop = 0;
+    checkCardCovered();
 }
 
 function unpin() {
@@ -235,6 +236,24 @@ dockedCard.addEventListener("click", function (e) {
 map.on("click", function () {
     if (pinned) unpin();
 });
+
+// The open basemap list can reach down over the docked card (mostly on
+// phones); then the card steps out of the way until the list closes
+const layersBox = document.querySelector(".leaflet-control-layers");
+
+function overlaps(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function checkCardCovered() {
+    const listOpen = layersBox.classList.contains("leaflet-control-layers-expanded");
+    const covered = listOpen && dockedCard.classList.contains("visible") &&
+                    overlaps(layersBox.getBoundingClientRect(), dockedCard.getBoundingClientRect());
+    dockedCard.classList.toggle("covered", covered);
+}
+
+new MutationObserver(checkCardCovered).observe(layersBox, { attributes: true, attributeFilter: ["class"] });
+map.on("resize", checkCardCovered);
 
 // ---------- Year range slider ----------
 
