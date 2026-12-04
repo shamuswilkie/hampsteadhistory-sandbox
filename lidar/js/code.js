@@ -45,7 +45,7 @@ const darkBasemaps = new Set([
     "NH Aerial (2010–2011:1ft)",
     "NH Aerial (1974)",
     "NH Aerial (1962)",
-    "arcgis/dark-gray",
+    "ArcGIS Dark Gray",
     "ArcGIS Hillshade (dark)",
     "NH LiDAR Bare Earth (NW)",
     "NH LiDAR Bare Earth (NE)"
@@ -121,10 +121,10 @@ const nhBase = ["https:/", "nhgeodata.unh.edu", "image", "rest", "services", "Im
 			format: "jpgpng",
 			attribution: "NH GRANIT / UNH"
 		}),
-		"arcgis/navigation": getV2Basemap("arcgis/navigation"),
+		"ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
 		"osm/streets": getV2Basemap("osm/streets"), 
-        "arcgis/light-gray": getV2Basemap("arcgis/light-gray"),
-        "arcgis/dark-gray": getV2Basemap("arcgis/dark-gray"),
+        "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
+        "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
 		"USA Scanned Topo": L.esri.tiledMapLayer({
 			url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
 			maxNativeZoom: 15,
@@ -351,7 +351,7 @@ map.on("zoomend", function () {
 // Keep LiDAR on top, switch its blend mode, and recolor Mono walls when the basemap changes
 map.on("baselayerchange", function (e) {
     currentBasemapName = e.name;
-    isDarkBasemap = (e.name === "arcgis/dark-gray");
+    isDarkBasemap = (e.name === "ArcGIS Dark Gray");
 
     if (activeLidar) {
         activeLidar.bringToFront();
