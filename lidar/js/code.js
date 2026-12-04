@@ -33,7 +33,7 @@ function DataLoaded() {
         })
     }
 
- // 1. Declare state variables FIRST (before slider or map events run)
+ // Declare state variables FIRST (before slider or map events run)
 // These names must match the labels in basemapLayers below exactly.
 // Mono walls draw white on these and black on everything else.
 const darkBasemaps = new Set([
@@ -91,7 +91,7 @@ const startCenter = (Array.isArray(saved.center) && saved.center.length === 2 &&
                      saved.center.every(Number.isFinite)) ? saved.center : DEFAULT_CENTER;
 const startZoom = Number.isFinite(saved.zoom) ? saved.zoom : DEFAULT_ZOOM;
 
-// 2. Initialize map and slider AFTER state variables exist
+// Initialize map and slider AFTER state variables exist
 const map = L.map("map", {
     maxZoom: 20,
     zoomControl: false // Added below in the bottom-right corner instead
@@ -258,7 +258,7 @@ function createLidarLayer(direction) {
 
 	// The saved LiDAR choice (default: Off) is applied by setLidar() when the tools panel is set up
 
-	// 4. Update active LiDAR opacity live as the slider moves
+	// Update active LiDAR opacity live as the slider moves
 	slider.noUiSlider.on("update", function (values) {
 		opac = parseFloat(values[0]);
 		if (activeLidar) {
@@ -453,7 +453,7 @@ var layerControl = new GroupedLayersControl(basemapLayers, null, {
     groupStarts: basemapGroupStarts
 }).addTo(map);
 
-// 2. Unified Control Panel: LiDAR + Walls + Dynamic Color Legend
+// Unified Control Panel: LiDAR + Walls + Dynamic Color Legend
 // The panel lives in #map-tools in index.html (outside the map), so it's
 // set up directly rather than as a Leaflet control.
 function setupToolsPanel() {
