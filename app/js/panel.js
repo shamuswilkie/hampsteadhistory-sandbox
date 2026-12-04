@@ -125,14 +125,14 @@ function setupToolsPanel() {
             <button type="button" data-val="COLOR">Color</button>
             <button type="button" data-val="OFF">Off</button>
         </div>
-        <div class="wall-legend" id="wall-legend">
-            <div class="wall-legend-title">Wall Status</div>
-            ${legendHtml()}
-        </div>
         <div class="control-row" data-group="plans">
             <span class="control-label">Plans:</span>
             <button type="button" data-val="ON">On</button>
             <button type="button" data-val="OFF">Off</button>
+        </div>
+        <div class="wall-legend" id="wall-legend">
+            <div class="wall-legend-title">Wall Status</div>
+            ${legendHtml()}
         </div>
     `;
 

@@ -71,8 +71,19 @@
     gap: 5px;
 }
 
+/* Rows are spaced like the buttons within them, except that Blend sits
+   right under LiDAR, since the two work together */
 .lidar-toggle .control-row + .control-row {
-    margin-top: 12px;
+    margin-top: 5px;
+}
+
+.lidar-toggle .control-row[data-group="blend"] {
+    margin-top: 2px;
+}
+
+/* Plans has two buttons: On spans the first two columns, Off lines up with the other Offs */
+.lidar-toggle .control-row[data-group="plans"] button[data-val="ON"] {
+    grid-column: 2 / span 2;
 }
 
 .lidar-toggle .control-label {
@@ -155,10 +166,6 @@
 
     .lidar-toggle .control-row {
         grid-template-columns: 50px repeat(3, minmax(60px, 1fr));
-    }
-
-    .lidar-toggle .control-row + .control-row {
-        margin-top: 8px;
     }
 
     .lidar-toggle button {

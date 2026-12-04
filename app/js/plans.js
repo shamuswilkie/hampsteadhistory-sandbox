@@ -2,11 +2,13 @@
 // right-hand side, and the card with a plan's details.
 // The Plans On/Off buttons are in panel.js.
 //
-// The details card:
-//   - With a mouse, pointing at a plan shows a short card beside the pointer.
-//   - Clicking or tapping a plan keeps its card open, docked in the
-//     bottom-left corner, with every plan listed; the plan stays highlighted.
-//     The x on the card, a tap on empty map, or turning Plans off closes it.
+// The details cards:
+//   - With a mouse, pointing at a plan highlights it (orange) and shows a
+//     short card beside the pointer.
+//   - Clicking or tapping a plan chooses it (blue): its full card, with every
+//     plan listed, docks in the bottom-left corner and stays while you point
+//     at other plans. The x on the card, a tap on empty map, or turning
+//     Plans off closes it.
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
@@ -31,8 +33,10 @@ let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST
 
 // ---------- Plan outlines ----------
 
-const planStyle      = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
-const highlightStyle = { color: "#FF8F00", weight: 4, opacity: 1,   fillColor: "#FF8F00", fillOpacity: 0.5 };
+// Plain, under the mouse, and chosen (clicked or tapped; its card is docked)
+const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
+const hoverStyle    = { color: "#FF8F00", weight: 4, opacity: 1,   fillColor: "#FF8F00", fillOpacity: 0.5 };
+const selectedStyle = { color: "#00B7FF", weight: 4, opacity: 1,   fillColor: "#00B7FF", fillOpacity: 0.45 };
 
 // Plans get their own pane: above the LiDAR (420), below the walls (450)
 map.createPane("plans").style.zIndex = 430;
@@ -66,6 +70,7 @@ function applyYears() {
         if (show && !plansLayer.hasLayer(plan.layer)) plansLayer.addLayer(plan.layer);
         if (!show && plansLayer.hasLayer(plan.layer)) plansLayer.removeLayer(plan.layer);
     });
+    if (hovered && !plansLayer.hasLayer(hovered)) endHover();
     if (pinned && !plansLayer.hasLayer(pinned)) unpin();
 }
 
@@ -75,22 +80,31 @@ fetchJSON(new URL("../data/HampsteadPlans.geojson", import.meta.url), function (
         style: planStyle,
         onEachFeature: function (feature, layer) {
             allPlans.push({ layer: layer, years: planYears(feature.properties) });
-            layer.on({ mouseover: onPointAt, mousemove: onPointerMove, mouseout: onPointAway, click: onChoose });
+            layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose });
         }
     });
     applyYears();
 });
 
-// ---------- Details card ----------
+// ---------- Details cards ----------
+// Two cards: a short one beside the mouse pointer while pointing at a plan,
+// and the full one docked in the bottom-left corner for the chosen plan.
+// Both can show at once.
 
-const card = document.createElement("div");
-card.className = "plan-info";
-card.setAttribute("role", "status");
-document.body.appendChild(card);
+function makeCard(kind) {
+    const el = document.createElement("div");
+    el.className = "plan-info " + kind;
+    document.body.appendChild(el);
+    return el;
+}
+
+const previewCard = makeCard("preview");
+const dockedCard = makeCard("pinned");
+dockedCard.setAttribute("role", "status");
 
 const PREVIEW_ROWS = 5;     // Plans listed in the short (pointer) card
 let hovered = null;         // Plan under the mouse
-let pinned = null;          // Plan whose card is docked
+let pinned = null;          // Chosen plan, whose card is docked
 
 function splitList(value) {
     return String(value ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -135,87 +149,85 @@ function cardHtml(props, full) {
     return html;
 }
 
-function highlight(layer) {
-    layer.setStyle(highlightStyle);
-    layer.bringToFront();
-}
-
-function unhighlight(layer) {
-    if (layer && layer !== pinned && layer !== hovered) layer.setStyle(planStyle);
-}
-
-// Short card beside the mouse pointer
-function showPreview(layer, e) {
-    card.className = "plan-info preview";
-    card.innerHTML = cardHtml(layer.feature.properties, false);
-    placePreview(e);
+// Color a plan by its state: chosen, under the mouse, or plain
+function restyle(layer) {
+    if (!layer) return;
+    layer.setStyle(layer === pinned ? selectedStyle : layer === hovered ? hoverStyle : planStyle);
+    if (layer === pinned || layer === hovered) layer.bringToFront();
 }
 
 function placePreview(e) {
     const OFFSET = 16;
     const x = e.originalEvent.clientX, y = e.originalEvent.clientY;
-    const w = card.offsetWidth, h = card.offsetHeight;
+    const w = previewCard.offsetWidth, h = previewCard.offsetHeight;
     // Below-right of the pointer, flipped to the other side near the screen's edges
-    card.style.left = (x + OFFSET + w > innerWidth ? Math.max(0, x - OFFSET - w) : x + OFFSET) + "px";
-    card.style.top = (y + OFFSET + h > innerHeight ? Math.max(0, y - OFFSET - h) : y + OFFSET) + "px";
+    previewCard.style.left = (x + OFFSET + w > innerWidth ? Math.max(0, x - OFFSET - w) : x + OFFSET) + "px";
+    previewCard.style.top = (y + OFFSET + h > innerHeight ? Math.max(0, y - OFFSET - h) : y + OFFSET) + "px";
 }
 
-// Full card, docked in the bottom-left corner
-function showPinned() {
-    card.className = "plan-info pinned";
-    card.style.left = card.style.top = "";
-    card.innerHTML = cardHtml(pinned.feature.properties, true);
-    card.scrollTop = 0;
+// Mouse pointing at a plan (touch screens skip straight to onChoose).
+// No short card for the chosen plan: its full card is already docked.
+function onPointAt(e) {
+    if (!canHover.matches) return;
+    if (hovered !== e.target) endHover();
+    hovered = e.target;
+    restyle(hovered);
+    if (hovered === pinned) {
+        previewCard.classList.remove("visible");
+    } else {
+        previewCard.innerHTML = cardHtml(hovered.feature.properties, false);
+        previewCard.classList.add("visible");
+        placePreview(e);
+    }
 }
 
-function hideCard() {
-    card.className = "plan-info";
+function onPointerMove(e) {
+    if (hovered && previewCard.classList.contains("visible")) placePreview(e);
 }
 
-function pin(layer) {
+// The mouse has left the plan (or the map, or the window)
+function endHover() {
+    if (!hovered) return;
+    const old = hovered;
+    hovered = null;
+    restyle(old);
+    previewCard.classList.remove("visible");
+}
+
+// Leaflet's "mouseout" can go missing (e.g. when the mouse leaves the window,
+// or another app takes over), which left plans stuck highlighted. Instead,
+// any mouse movement that isn't over the hovered plan ends the hover, as do
+// the mouse leaving the map and the window losing focus.
+map.on("mousemove", function (e) {
+    if (hovered && e.originalEvent.target !== hovered.getElement()) endHover();
+});
+map.getContainer().addEventListener("mouseleave", endHover);
+window.addEventListener("blur", endHover);
+document.addEventListener("visibilitychange", endHover);
+
+// Click or tap on a plan: choose it and dock its card
+function onChoose(e) {
+    L.DomEvent.stopPropagation(e);   // Not a click on empty map
     const old = pinned;
-    pinned = layer;
-    unhighlight(old);
-    highlight(layer);
-    showPinned();
+    pinned = e.target;
+    restyle(old);
+    restyle(pinned);
+    previewCard.classList.remove("visible");
+    dockedCard.innerHTML = cardHtml(pinned.feature.properties, true);
+    dockedCard.classList.add("visible");
+    dockedCard.scrollTop = 0;
 }
 
 function unpin() {
     const old = pinned;
     pinned = null;
-    unhighlight(old);
-    if (!hovered) hideCard();
-}
-
-// Mouse pointing at a plan (touch screens skip straight to onChoose)
-function onPointAt(e) {
-    if (!canHover.matches) return;
-    hovered = e.target;
-    highlight(hovered);
-    if (hovered === pinned) showPinned(); else showPreview(hovered, e);
-}
-
-function onPointerMove(e) {
-    if (hovered && hovered !== pinned && card.classList.contains("preview")) placePreview(e);
-}
-
-function onPointAway(e) {
-    if (!canHover.matches) return;
-    const old = hovered;
-    hovered = null;
-    unhighlight(old);
-    if (pinned) showPinned(); else hideCard();
-}
-
-// Click or tap on a plan: dock its card
-function onChoose(e) {
-    L.DomEvent.stopPropagation(e);   // Not a click on empty map
-    pin(e.target);
+    restyle(old);
+    dockedCard.classList.remove("visible");
 }
 
 const canHover = window.matchMedia("(hover: hover)");
 
-card.addEventListener("click", function (e) {
+dockedCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) unpin();
 });
 
@@ -311,9 +323,8 @@ export function setPlans(val) {
     if (on && !map.hasLayer(plansLayer)) plansLayer.addTo(map);
     if (!on && map.hasLayer(plansLayer)) {
         map.removeLayer(plansLayer);
-        hovered = null;
+        endHover();
         unpin();
-        hideCard();
     }
     document.body.classList.toggle("plans-on", on);   // Shows the year slider (plans.css)
     saveSettings({ plans: val });
