@@ -28,6 +28,8 @@
     top: auto !important;
     right: auto !important;
     pointer-events: auto !important;
+    font-family: sans-serif;       /* Same font as the tools panel (value bubble inherits it) */
+    font-size: 12px;
 }
 
 /* ---------- Tools panel (LiDAR + Walls buttons) ---------- */
