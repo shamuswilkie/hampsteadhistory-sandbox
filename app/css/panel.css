@@ -147,4 +147,44 @@
         margin: 0;
         flex: none;
     }
+
+    /* Bigger buttons and text for fingers (about 40px tall) */
+    .lidar-toggle {
+        min-width: 0;
+        padding: 10px;
+        font-size: 13px;
+        box-sizing: border-box;
+        max-height: calc(100vh - 110px);  /* Scrolls instead of running off short screens */
+        max-height: calc(100dvh - 110px); /* (leaves room for the credits line at the bottom) */
+        overflow-y: auto;
+    }
+
+    .lidar-toggle .control-row {
+        grid-template-columns: 50px repeat(3, minmax(60px, 1fr));
+        gap: 5px;
+    }
+
+    .lidar-toggle .control-row + .control-row {
+        margin-top: 8px;
+    }
+
+    .lidar-toggle button {
+        min-height: 40px;
+        padding: 4px 6px;
+        font-size: 13px;
+        border-radius: 4px;
+    }
+
+    .lidar-toggle .wall-legend {   /* More specific than walls.css, which loads after this file */
+        font-size: 13px;
+        line-height: 1.6;
+    }
+}
+
+/* Phones turned sideways (short screens): keep the open panel clear of the
+   zoom / locate / home buttons in the bottom-right corner */
+@media (max-height: 500px) and (hover: none) and (pointer: coarse) {
+    .controls-stack .lidar-toggle {
+        margin-right: 52px;
+    }
 }
