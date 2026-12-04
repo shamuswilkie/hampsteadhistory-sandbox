@@ -88,13 +88,6 @@
     font-weight: bold;
 }
 
-/* ---------- LiDAR image blending ---------- */
-
-.lidar-overlay {
-    mix-blend-mode: multiply;
-    pointer-events: none;
-}
-
 /* ---------- Stone Wall Status Color Legend ---------- */
 
 .wall-legend {
@@ -126,12 +119,6 @@
 .legend-swatch {
     display: inline-flex;
     align-items: center;
-    width: auto;
-    height: 4px;
-    gap: 0;
-    background-image: radial-gradient(circle, currentColor 2px, transparent 2.5px);
-    background-size: 5px 4px;
-    background-repeat: repeat-x;
     flex-shrink: 0;
 }
 

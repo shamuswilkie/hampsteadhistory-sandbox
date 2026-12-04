@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<base target="_top">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-	<title>Hampstead History</title>
-
-	<link rel="shortcut icon" type="image/x-icon" href="./favicon.ico" />
+    <title>Hampstead History</title>
 
     <!-- Load Leaflet from CDN -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -17,60 +15,28 @@
     <script src="https://unpkg.com/esri-leaflet@3.0.12/dist/esri-leaflet.js"></script>
     <script src="https://unpkg.com/esri-leaflet-vector@4.2.5/dist/esri-leaflet-vector.js"></script>
 
-    <!-- Load Easy Button from CDN -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-easybutton@2/src/easy-button.css">
-    <script src="https://cdn.jsdelivr.net/npm/leaflet-easybutton@2/src/easy-button.js"></script>
-
     <!-- Load Locate Control from CDN -->
     <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.79.0/dist/L.Control.Locate.min.css">
-	
-	<!-- Load noUISlider Control from CDN -->
+
+    <!-- Load noUISlider Control from CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noUiSlider/15.7.1/nouislider.css">
 
-    <!-- My custom LiDAR toggle CSS
+    <!-- My map styles
          The ?v= number makes browsers fetch fresh copies after an update:
          bump it on this link AND the code.js link below whenever either file changes. -->
-    <link rel="stylesheet" href="css/lidar-controls.css?v=9" />
+    <link rel="stylesheet" href="css/lidar-controls.css?v=10" />
 
     <!-- My code (defer: runs after the page body, including #map, has loaded) -->
-    <script src="./js/code.js?v=9" defer></script>
+    <script src="./js/code.js?v=10" defer></script>
 
-	<style>
-		html, body {
-			height: 100%;
-			margin: 0;
-		}
-		.leaflet-container {
-			height: 100%;
-			width: 100%;
-			max-width: 100%;
-			max-height: 100%;
-		}
-		.leaflet-interactive {
-			height: 6px; /* diametre */
-			background: radial-gradient(circle closest-side, blue 90%, #0000) 0/14px 100%; /* 14px = 6px + 8px */
-		}
-		
-		.info {
-			padding: 6px 8px;
-			font: 14px/16px Arial, Helvetica, sans-serif;
-			background: white;
-			background: rgba(255,255,255,0.8);
-			box-shadow: 0 0 15px rgba(0,0,0,0.2);
-			border-radius: 5px;
-			width:300px;
-		}
-		
-		.info h4 {
-			margin: 0 0 5px;
-			color: #777;
-		}	
-
-	</style>
-
-
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+    </style>
 </head>
 <body>
 

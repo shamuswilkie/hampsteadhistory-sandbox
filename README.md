@@ -1,12 +1,19 @@
 # Hampstead History
 
-Interactive Leaflet maps of historical features in Hampstead, NH.
+Interactive Leaflet map of historical features in Hampstead, NH.
 
-- **`plans/`** – Historical survey plans, filtered by a year-range slider, with stone walls and the West Road conservation trails.
-- **`lidar/`** – NH GRANIT LiDAR bare-earth hillshade (NW/NE) with an opacity slider, historical NH aerials, and stone walls drawn by survey status (Mono or Color).
+Live site: https://shamuswilkie.github.io/hampstead-history/
 
-Each map is a static site: open its `index.html` through a web server (the GeoJSON files are loaded with `fetch`, which doesn't work from `file://`).
+## Layout
 
-## Data
+- `index.html`, `js/code.js`, `css/lidar-controls.css` – the main map: grouped basemaps (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT LiDAR bare-earth hillshade (NW/NE) with opacity and blend mode, and stone walls drawn by survey status (Mono or Color). Settings are remembered in the browser between visits.
+- `data/` – GeoJSON data for the main map.
+- `plans/` – the older plans map (historical survey plans filtered by year), to be folded into the main map.
 
-GeoJSON files are in each map's `data/` folder.
+The plan is one page with all features, where simpler "pages" are the same map with some controls hidden.
+
+## Updating
+
+When `js/code.js` or `css/lidar-controls.css` changes, bump the `?v=` number on both links in `index.html` so browsers fetch the new files.
+
+Pages load data with `fetch`, so open them through a web server rather than as `file://`.
