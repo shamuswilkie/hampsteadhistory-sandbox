@@ -153,8 +153,9 @@
         min-width: 0;
         padding: 10px;
         font-size: 13px;
-        max-height: calc(100vh - 90px);   /* Scrolls instead of running off short screens */
-        max-height: calc(100dvh - 90px);
+        box-sizing: border-box;
+        max-height: calc(100vh - 110px);  /* Scrolls instead of running off short screens */
+        max-height: calc(100dvh - 110px); /* (leaves room for the credits line at the bottom) */
         overflow-y: auto;
     }
 
