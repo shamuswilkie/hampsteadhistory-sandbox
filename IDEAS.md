@@ -13,10 +13,25 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 
 - [ ] **Instant switching back to Esri basemaps**: keep the last Esri basemap running in the background. Costs memory, which matters most on phones.
 
-## Page structure
+## Page structure (planned site layout)
 
-- [ ] **Choose features by address**, e.g. `?view=lidar` or `?view=plans`: one page with all features; simpler "pages" are the same map with some controls hidden.
-- [ ] **Landing page**, or redirect the old `/lidar/` address to the main map.
+Goal: the main page becomes a landing page with Hampstead history content (linking into the map), and easy-to-remember addresses open the map set up for a particular use.
+
+| Address | What it is |
+|---|---|
+| `/` | Landing page: history content, links into the map |
+| `/history/...` (or similar) | More history pages |
+| `/map/` | The full map, every feature |
+| `/lidar/`, `/trails/`, `/plans/` | The same map with a preset for that use |
+| `/app/` | Shared map code, styles and data used by all the map pages |
+
+- [ ] **Make data paths relative to the code files**, not the page (e.g. `new URL("../data/StoneWalls.geojson", import.meta.url)`), so map pages in different folders all work. First step before moving files.
+- [ ] **Move the map to `/map/`** with its shared code, styles and data in `/app/`; the service worker stays at the site root so it covers every page.
+- [ ] **Presets** (`presets.js`): for each setup, which features and controls appear, the starting basemap and layers, maybe a starting view. Feature files check the preset to decide whether to show their controls; `/map/` turns everything on.
+- [ ] **Short-link pages**: `/lidar/index.html`, `/trails/index.html`, `/plans/index.html`, each a tiny page that loads the shared code with its preset name. GitHub Pages serves them at `…/lidar/` etc. with no setup.
+- [ ] **Landing page** at `/`, and a redirect or link for anyone using the old `/lidar/` address in the meantime.
+- [ ] Decide: **saved settings per page or shared?** Leaning toward per-page settings (e.g. the trails page keeps its own basemap) with a shared map position.
+- [ ] Decide: **how to write history pages**: plain HTML, or Markdown that GitHub Pages turns into pages with a shared header/menu (Jekyll, built in).
 
 ## Plans map
 
