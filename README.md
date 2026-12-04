@@ -18,6 +18,8 @@ One page (`index.html`) with all features; simpler "pages" will be the same map 
 | `js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
 | `js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
 | `js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button |
+| `js/offline.js` | Starts `sw.js` |
+| `sw.js` | Service worker: stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
 | `css/base.css`, `css/basemaps.css`, `css/panel.css`, `css/walls.css` | Styles, split the same way |
 | `data/` | GeoJSON data |
 | `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
@@ -25,5 +27,7 @@ One page (`index.html`) with all features; simpler "pages" will be the same map 
 ## Updating
 
 When a file in `js/` or `css/` changes, bump its `?v=` number in `index.html` (the stylesheet links, and the import map for the JavaScript files) so browsers fetch the new copy. Bumping them all together is fine.
+
+`sw.js` has its own `VERSION`; bump it only to clear the stored site files (stored tiles are kept). Browsers check `sw.js` for changes on every visit.
 
 Pages load data with `fetch`, so open them through a web server rather than as `file://`.
