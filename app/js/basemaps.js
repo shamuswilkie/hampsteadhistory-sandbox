@@ -182,3 +182,9 @@ const restartLayersTimer = autoClose(
     function () { return layersBox.classList.contains("leaflet-control-layers-expanded"); }
 );
 new MutationObserver(restartLayersTimer).observe(layersBox, { attributes: true, attributeFilter: ["class"] });
+
+// Leaflet sizes the open list to fit the screen only as it opens, so size it
+// again when the screen changes (e.g. the phone is turned) while it's open
+map.on("resize", function () {
+    if (layersBox.classList.contains("leaflet-control-layers-expanded")) layersControl.expand();
+});
