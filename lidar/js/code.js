@@ -273,9 +273,11 @@ function createLidarLayer(direction) {
 	});
 
 
-// 1. Hampstead Stone Walls Setup
-
-
+// Hampstead Stone Walls
+// Each wall is drawn as a row of touching round "stones": a dotted line whose
+// dots are as wide as their spacing. A second, slightly larger dark dot drawn
+// underneath each stone gives it an outline. "Not There" walls are drawn solid
+// on their own layer, and that whole layer is faded (see restyleWalls).
 
 function getMonoWallColor() {
     const baseIsDark = darkBasemaps.has(currentBasemapName);
@@ -290,7 +292,8 @@ const notThereOutlineColor = "#333333"; // Change to any hex color (e.g., "#5555
 const notThereOpacity          = 0.45; // Used in Color mode
 const notThereMonoWhiteOpacity = 0.25; // Used in Mono mode when walls are white
 const notThereMonoBlackOpacity = 0.35; // Used in Mono mode when walls are black
-const blackOutlineColor	   = "#555555";
+const blackOutlineColor	   = "#555555"; // Outline for black stones
+const stoneOutlineColor    = "#111111"; // Outline for all other stones
 
 function StonewallColor(s) {
     if (stonewallUseMono) return getMonoWallColor();
@@ -305,7 +308,7 @@ function StonewallColor(s) {
            s === "Plan"              ? "white" :
            s === "Plan-Sparse"       ? "white" :
            s === "Lidar"             ? "white" :
-           s === "Not There"         ? "#848484" :
+           s === "Not There"         ? notThereFillColor :
            s === "Foundation"        ? "magenta" :
            "cyan";
 }
@@ -315,122 +318,83 @@ function getStoneDiameter() {
     const zoom = map.getZoom();
     // At zoom 18 (~0.6m/px in NH), 2.5px–3px ≈ 1.5m wide; scales 2x per zoom level
     const diameter = 50 * Math.pow(2, zoom - 18);
-    // Clamp between 1.5px (town overview) and 14px (max zoom 20)
+    // Clamp between 1.5px (town overview) and 8px
     return Math.max(1.5, Math.min(8, diameter));
 }
 
-const HaloCanvas = L.Canvas.extend({
-    options: {
-        updateWhenZooming: false
-    },
-    _updatePoly: function (layer) {
-        if (!this._drawing || !layer._parts || !layer._parts.length) return;
+function isNotThere(feature) {
+    return feature.properties.STATUS === "Not There";
+}
 
-        const ctx = this._ctx;
-        const parts = layer._parts;
-        const origColor = layer.options.color;
-        const diameter = layer.options.weight || 4;
-        const radius = diameter / 2;
-        const status = layer.feature?.properties?.STATUS || "";
-        const isNotThere = (status.trim().toLowerCase() === "not there");
-        const normalizedColor = (origColor || "").trim().toLowerCase();
-        const isBlackFill = (normalizedColor === "#000000" || normalizedColor === "#000" || normalizedColor === "black");
-        const rimWidth = Math.max(1, diameter * 0.2);
-
-        let wallAlpha = 1;
-        if (isNotThere) {
-            if (stonewallUseMono) {
-                wallAlpha = isBlackFill ? notThereMonoBlackOpacity : notThereMonoWhiteOpacity;
-            } else {
-                wallAlpha = notThereOpacity;
-            }
-        }
-
-        ctx.save();
-        ctx.globalAlpha = wallAlpha;
-
-        for (let i = 0; i < parts.length; i++) {
-            const pts = parts[i];
-            if (!pts.length) continue;
-
-            let distCarry = 0;
-
-            for (let j = 0; j < pts.length; j++) {
-                if (j === 0) {
-                    drawStone(pts[0].x, pts[0].y);
-                    continue;
-                }
-
-                const p1 = pts[j - 1];
-                const p2 = pts[j];
-                const dx = p2.x - p1.x;
-                const dy = p2.y - p1.y;
-                const segLen = Math.hypot(dx, dy);
-                if (segLen === 0) continue;
-
-                let d = diameter - distCarry;
-                while (d <= segLen) {
-                    const t = d / segLen;
-                    drawStone(p1.x + dx * t, p1.y + dy * t);
-                    d += diameter;
-                }
-                distCarry = segLen - (d - diameter);
-            }
-        }
-
-        function drawStone(x, y) {
-            ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-
-            ctx.fillStyle = origColor;
-            ctx.fill();
-
-            ctx.lineWidth = rimWidth;
-            ctx.strokeStyle = (!stonewallUseMono && isNotThere) ? notThereOutlineColor :
-                              isBlackFill ? blackOutlineColor :
-                              "#111111";
-            ctx.stroke();
-        }
-
-        ctx.restore();
-    }
-});
-
-const wallCanvas = new HaloCanvas();
-
-function StonewallStyle(feature) {
+// Style shared by the stones and their outlines: round dots spaced one stone apart
+function stoneStyle(feature, isOutline) {
     const d = getStoneDiameter();
+    const rim = Math.max(1, d * 0.2);             // Outline thickness
+    const color = StonewallColor(feature.properties.STATUS);
+    const isBlack = (color === "black" || color === "#000000");
+
+    const outlineColor = (isNotThere(feature) && !stonewallUseMono) ? notThereOutlineColor :
+                         isBlack ? blackOutlineColor : stoneOutlineColor;
+
     return {
-        renderer: wallCanvas,
-        color: StonewallColor(feature.properties.STATUS),
-        weight: d,
-        opacity: 1,
+        color: isOutline ? outlineColor : color,
+        weight: isOutline ? d + rim : Math.max(0.5, d - rim), // Dot sizes
+        dashArray: `0, ${d}`,                    // Zero-length dashes = dots, d apart
         lineCap: "round",
-        lineJoin: "round",
-        dashArray: `0, ${d}`,
-        interactive: false // Disables mouse-hover hit-testing so moving your mouse never triggers flashes
+        opacity: 1,
+        interactive: false                       // No mouse hit-testing
     };
 }
 
-//  Stone Wall Layer Definition (GeoJSON fetched once; starts hidden since "Off" is active by default)
-var stonewallLayer = L.geoJson.ajax("data/StoneWalls.geojson", {
-    renderer: wallCanvas,
-    style: StonewallStyle
+function StoneOutlineStyle(feature) { return stoneStyle(feature, true); }
+function StoneStyle(feature)        { return stoneStyle(feature, false); }
+
+// Walls get their own map layers ("panes") above the LiDAR and other overlays
+map.createPane("walls").style.zIndex = 450;
+map.createPane("wallsNotThere").style.zIndex = 451;
+
+// Outlines + stones for the walls that pass the filter, drawn on one canvas in
+// the given pane. Outlines are listed first so the stones draw on top of them.
+function makeWallLayers(pane, filter) {
+    const renderer = L.canvas({ pane: pane });
+    return [
+        L.geoJSON(null, { style: StoneOutlineStyle, renderer: renderer, filter: filter }),
+        L.geoJSON(null, { style: StoneStyle,        renderer: renderer, filter: filter })
+    ];
+}
+
+const wallLayers = [
+    ...makeWallLayers("walls", function (f) { return !isNotThere(f); }),
+    ...makeWallLayers("wallsNotThere", isNotThere)
+];
+var stonewallLayer = L.featureGroup(wallLayers);
+
+// The GeoJSON is fetched once; the walls start hidden until Mono or Color is chosen
+FetchJSON("data/StoneWalls.geojson", function (data) {
+    wallLayers.forEach(function (layer) { layer.addData(data); });
 });
+
+// Re-apply colors and sizes (after a mode, basemap, LiDAR, opacity or zoom change)
+function restyleWalls() {
+    wallLayers.forEach(function (layer) { layer.setStyle(layer.options.style); });
+
+    // Fade the "Not There" layer as a whole, so each stone keeps its outline
+    map.getPane("wallsNotThere").style.opacity =
+        !stonewallUseMono ? notThereOpacity :
+        getMonoWallColor() === "#000000" ? notThereMonoBlackOpacity : notThereMonoWhiteOpacity;
+}
 
 //  Helper to re-apply Mono color whenever basemap, LiDAR, or opacity changes
 function refreshMonoWalls() {
     if (stonewallUseMono && map.hasLayer(stonewallLayer)) {
-        stonewallLayer.setStyle(StonewallStyle);
+        restyleWalls();
         stonewallLayer.bringToFront();
     }
 }
 
-// Recalculate circle diameter and touching spacing whenever zoom changes
+// Recalculate stone size and spacing whenever zoom changes
 map.on("zoomend", function () {
-    if (map.hasLayer(stonewallLayer)) {
-        stonewallLayer.setStyle(StonewallStyle);
-    }
+    if (map.hasLayer(stonewallLayer)) restyleWalls();
 });
 
 // Keep LiDAR on top, switch its blend mode, and recolor Mono walls when the basemap changes
@@ -542,7 +506,7 @@ function setWalls(val) {
         legendEl.classList.remove("visible");
     } else {
         stonewallUseMono = (val === "MONO");
-        stonewallLayer.setStyle(StonewallStyle);
+        restyleWalls();
         if (!map.hasLayer(stonewallLayer)) stonewallLayer.addTo(map);
         stonewallLayer.bringToFront();
         legendEl.classList.toggle("visible", val === "COLOR");
@@ -571,7 +535,7 @@ setWalls(startWalls);
 
 setupToolsPanel();
 
-// 3. Gear button (phones/small screens only; the CSS hides it on desktop).
+// Gear button (phones/small screens only; the CSS hides it on desktop).
 // Opens the slider + tools panel; closes on a tap elsewhere or after a pause.
 const SETTINGS_AUTO_CLOSE_MS = 8000; // Time with no interaction before the panel closes
 

@@ -5,7 +5,7 @@
     top: 10px;
     left: 60px;                    /* Clear of the zoom/locate/layers buttons */
     right: 10px;
-    z-index: 1000;
+    z-index: 900;                  /* Above the map, below Leaflet's controls (1000) so the basemap list opens on top */
     display: flex;
     flex-direction: row;           /* Slider on the left, panel in the corner */
     align-items: flex-start;
