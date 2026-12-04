@@ -3,6 +3,7 @@
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset } from "./presets.js";
+import { autoClose } from "./utils.js";
 
 // ESRI Basemaps
 
@@ -167,7 +168,17 @@ const GroupedLayersControl = L.Control.Layers.extend({
 });
 
 // Basemap-only Layer Control (no overlay checkboxes)
-new GroupedLayersControl(basemapLayers, null, {
+const layersControl = new GroupedLayersControl(basemapLayers, null, {
     position: "topleft",
     groupStarts: basemapGroupStarts
 }).addTo(map);
+
+// Like the settings panel, the open list closes on a tap elsewhere or after
+// a pause (see autoClose in utils.js); opening it starts the countdown
+const layersBox = layersControl.getContainer();
+const restartLayersTimer = autoClose(
+    [layersBox],
+    function () { layersControl.collapse(); },
+    function () { return layersBox.classList.contains("leaflet-control-layers-expanded"); }
+);
+new MutationObserver(restartLayersTimer).observe(layersBox, { attributes: true, attributeFilter: ["class"] });

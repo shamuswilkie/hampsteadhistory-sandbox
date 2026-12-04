@@ -23,6 +23,25 @@ html, body {
     height: 18px;
 }
 
+/* "Show me where I am" arrow: centered at any button size
+   (the plugin's own style only centers it in the standard 30px button) */
+.leaflet-control-locate a {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+.leaflet-control-locate a .leaflet-control-locate-location-arrow,
+.leaflet-control-locate a .leaflet-control-locate-spinner {
+    margin: 0;
+}
+
+/* Map buttons in the bottom-right corner step left when the settings panel
+   would cover them; app/js/panel.js sets --bump to the distance needed */
+.leaflet-bottom.leaflet-right .leaflet-bar {
+    transform: translateX(calc(-1 * var(--bump, 0px)));
+}
+
 /* Touch screens: bigger map buttons and basemap list rows, easier to tap */
 @media (hover: none) and (pointer: coarse) {
     .leaflet-touch .leaflet-bar a {

@@ -1,22 +1,31 @@
 // The map's control panel: LiDAR opacity slider, LiDAR / Blend / Walls buttons,
-// the walls legend, and the gear button that shows them on phones.
+// the walls legend, the gear button that shows them on phones, and moving the
+// map buttons out of the panel's way.
 // The panel lives in index.html (#controls-stack), outside the map, so it's set
 // up directly rather than as a Leaflet control. The features it controls are in
 // lidar.js and walls.js.
 
 import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity } from "./lidar.js";
 import { startWalls, setWalls, legendEntries } from "./walls.js";
+import { autoClose } from "./utils.js";
 
 const slider = document.getElementById("slider");
 const toolsPanel = document.getElementById("map-tools");
 let legendEl, blendRow;
 
-// LiDAR opacity slider (0-100)
-function setupSlider() {
+// LiDAR opacity slider (0-100). Lies flat beside the panel, or stands upright
+// under it on narrow screens (same test as the CSS in app/css/panel.css);
+// it's rebuilt, keeping its value, when the screen turns.
+const narrowScreen = window.matchMedia("(max-width: 600px)");
+let keepSettingsOpen = function () {}; // Set up by setupSettingsToggle()
+
+function buildSlider(start) {
+    const upright = narrowScreen.matches;
     noUiSlider.create(slider, {
         range: { min: [0], max: [100] },
-        orientation: "horizontal",
-        start: [startOpacity],
+        orientation: upright ? "vertical" : "horizontal",
+        direction: upright ? "rtl" : "ltr",   // Upright: 100 at the top
+        start: [start],
         step: 1,
         connect: [true, false],
         tooltips: true
@@ -29,6 +38,18 @@ function setupSlider() {
 
     // Remember the opacity once the user lets go of the slider
     slider.noUiSlider.on("change", saveLidarOpacity);
+
+    // A long drag still counts as using the controls
+    slider.noUiSlider.on("slide", function () { keepSettingsOpen(); });
+}
+
+function setupSlider() {
+    buildSlider(startOpacity);
+    narrowScreen.addEventListener("change", function () {
+        const value = slider.noUiSlider.get();
+        slider.noUiSlider.destroy();
+        buildSlider(value);
+    });
 }
 
 // Legend rows: three sample stones and a label for each wall status
@@ -122,13 +143,11 @@ function setupToolsPanel() {
 }
 
 // Gear button (phones/small screens only; the CSS hides it on desktop).
-// Opens the slider + tools panel; closes on a tap elsewhere or after a pause.
-const SETTINGS_AUTO_CLOSE_MS = 8000; // Time with no interaction before the panel closes
-
+// Opens the slider and panel in its place; like the basemap list, they close
+// on a tap elsewhere or after a pause (see autoClose in utils.js).
 function setupSettingsToggle() {
     const toggleBtn = document.getElementById("settings-toggle");
     const stack = document.getElementById("controls-stack");
-    let closeTimer = null;
 
     function isOpen() {
         return document.body.classList.contains("settings-open");
@@ -137,33 +156,41 @@ function setupSettingsToggle() {
     function setOpen(open) {
         document.body.classList.toggle("settings-open", open);
         toggleBtn.setAttribute("aria-expanded", String(open));
-        clearTimeout(closeTimer);
-        if (open) {
-            closeTimer = setTimeout(function () { setOpen(false); }, SETTINGS_AUTO_CLOSE_MS);
-        }
+        keepSettingsOpen();
     }
 
-    // Any use of the controls restarts the countdown
-    function keepOpen() {
-        if (isOpen()) setOpen(true);
-    }
+    keepSettingsOpen = autoClose([stack, toggleBtn], function () { setOpen(false); }, isOpen);
 
     toggleBtn.addEventListener("click", function (e) {
         e.stopPropagation();
         setOpen(!isOpen());
     });
+}
 
-    ["pointerdown", "click", "keydown"].forEach(function (evt) {
-        stack.addEventListener(evt, keepOpen);
-    });
-    slider.noUiSlider.on("slide", keepOpen);
+// The map buttons in the bottom-right corner step left when the panel would
+// cover them (e.g. a phone turned sideways with the legend showing).
+// base.css moves them by --bump.
+function setupButtonsStepAside() {
+    const corner = document.querySelector(".leaflet-bottom.leaflet-right");
 
-    // Tap/click anywhere outside the gear and the controls closes them
-    document.addEventListener("pointerdown", function (e) {
-        if (isOpen() && !stack.contains(e.target) && !toggleBtn.contains(e.target)) {
-            setOpen(false);
-        }
-    }, true);
+    function update() {
+        corner.style.setProperty("--bump", "0px");   // Measure from where they normally sit
+        const bars = [...corner.querySelectorAll(".leaflet-bar")].map(b => b.getBoundingClientRect());
+        const panel = toolsPanel.getBoundingClientRect();
+        if (!bars.length || !panel.width) return;     // Panel closed
+
+        const left = Math.min(...bars.map(r => r.left));
+        const right = Math.max(...bars.map(r => r.right));
+        const top = Math.min(...bars.map(r => r.top));
+        const GAP = 10;
+        const covers = panel.bottom + GAP > top && panel.left - GAP < right && panel.right > left;
+        const shift = right - panel.left + GAP;
+        if (covers && left - shift >= 0) corner.style.setProperty("--bump", shift + "px"); // Only if they still fit on screen
+    }
+
+    // Runs whenever the panel opens, closes or changes size (legend on/off, screen turned)
+    new ResizeObserver(update).observe(toolsPanel);
+    window.addEventListener("resize", update);
 }
 
 // Build the panel and apply the saved choices (or the defaults)
@@ -171,6 +198,7 @@ export function setupPanel() {
     setupSlider();
     setupToolsPanel();
     setupSettingsToggle();
+    setupButtonsStepAside();
 
     chooseBlend(startBlend);
     chooseLidar(startLidar);
