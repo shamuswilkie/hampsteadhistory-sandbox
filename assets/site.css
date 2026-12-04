@@ -62,7 +62,7 @@ main, .site-header, .site-footer {
 
 .map-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));   /* Three across on wide screens, one on phones */
     gap: 20px;
 }
 

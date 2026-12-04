@@ -8,8 +8,7 @@
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
-import { isDarkBasemap } from "./basemaps.js";
-import { isLidarOn, getLidarOpacity } from "./lidar.js";
+import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
 
 // Saved choice, or this page's default (presets.js)
@@ -19,8 +18,7 @@ let stonewallUseMono = false;
 
 // Mono walls are white over dark basemaps or a strong LiDAR overlay, otherwise black
 function getMonoWallColor() {
-    const lidarMakesItDark = isLidarOn() && getLidarOpacity() > 70;
-    return (isDarkBasemap() || lidarMakesItDark) ? "#FFFFFF" : "#000000";
+    return isMapDark() ? "#FFFFFF" : "#000000";
 }
 
 // Customize "Not There" fill color, outline color, and overall transparency
@@ -95,9 +93,13 @@ function stoneStyle(feature, isOutline) {
 function StoneOutlineStyle(feature) { return stoneStyle(feature, true); }
 function StoneStyle(feature)        { return stoneStyle(feature, false); }
 
-// Walls get their own panes, above the LiDAR
-map.createPane("walls").style.zIndex = 450;
-map.createPane("wallsNotThere").style.zIndex = 451;
+// Walls get their own panes, above the LiDAR and the plans. Walls don't
+// respond to the mouse, so taps and hovers pass through them to the plans.
+["walls", "wallsNotThere"].forEach(function (name, i) {
+    const pane = map.createPane(name);
+    pane.style.zIndex = 450 + i;
+    pane.style.pointerEvents = "none";
+});
 
 // Outlines + stones for the walls that pass the filter, drawn on one canvas in
 // the given pane. Outlines are listed first so the stones draw on top of them.

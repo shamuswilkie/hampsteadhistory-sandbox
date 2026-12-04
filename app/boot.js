@@ -20,7 +20,7 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "24";
+    const VERSION = "25";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const v = "?v=" + VERSION;
@@ -40,9 +40,9 @@
     ];
 
     // Our own styles (app/css/) and code modules (app/js/)
-    const APP_STYLES = ["base", "basemaps", "panel", "walls", "loading"];
+    const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "loading"];
     const APP_MODULES = ["main", "presets", "settings", "utils", "map", "basemaps",
-                         "lidar", "walls", "panel", "offline", "loading"];
+                         "lidar", "walls", "plans", "panel", "offline", "loading"];
 
     // The map, its controls and the loading notice
     const MARKUP = `
@@ -56,7 +56,7 @@
         </button>
 
         <div id="controls-stack" class="controls-stack">
-            <div id="slider" class="lidar-slider"></div>
+            <div id="slider" class="lidar-slider map-slider"></div>
             <div id="map-tools" class="lidar-toggle"></div>
         </div>
 

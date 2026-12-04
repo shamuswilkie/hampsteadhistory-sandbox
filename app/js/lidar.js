@@ -2,11 +2,11 @@
 // and its blend mode. The buttons and slider for these are in panel.js.
 //
 // Whenever LiDAR is turned on/off or its opacity changes, this fires a
-// "lidarchange" event on the map so other features (walls.js) can react.
+// "lidarchange" event on the map so other features (walls.js, plans.js) can react.
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
-import { nhImageLayer } from "./basemaps.js";
+import { nhImageLayer, isDarkBasemap } from "./basemaps.js";
 import { preset } from "./presets.js";
 
 // How the LiDAR combines with the basemap under it (CSS blend modes):
@@ -38,6 +38,12 @@ export function isLidarOn() {
 
 export function getLidarOpacity() {
     return opacity;
+}
+
+// True when the map underneath is dark: a dark basemap, or a strong LiDAR
+// overlay. Used to pick white or black marks on the map (mono walls, plan years).
+export function isMapDark() {
+    return isDarkBasemap() || (isLidarOn() && opacity > 70);
 }
 
 // LiDAR: "NW", "NE" or "OFF"

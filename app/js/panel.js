@@ -1,4 +1,4 @@
-// The map's control panel: LiDAR opacity slider, LiDAR / Blend / Walls buttons,
+// The map's control panel: LiDAR opacity slider, LiDAR / Blend / Walls / Plans buttons,
 // the walls legend, the gear button that shows them on phones, and moving the
 // map buttons out of the panel's way.
 // The panel lives in index.html (#controls-stack), outside the map, so it's set
@@ -7,6 +7,7 @@
 
 import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity } from "./lidar.js";
 import { startWalls, setWalls, legendEntries } from "./walls.js";
+import { startPlans, setPlans } from "./plans.js";
 import { autoClose } from "./utils.js";
 
 const slider = document.getElementById("slider");
@@ -98,6 +99,11 @@ function chooseWalls(val) {
     markActive("walls", val);
 }
 
+function choosePlans(val) {
+    setPlans(val);
+    markActive("plans", val);
+}
+
 // LiDAR / Blend / Walls buttons and the legend
 function setupToolsPanel() {
     toolsPanel.innerHTML = `
@@ -123,6 +129,11 @@ function setupToolsPanel() {
             <div class="wall-legend-title">Wall Status</div>
             ${legendHtml()}
         </div>
+        <div class="control-row" data-group="plans">
+            <span class="control-label">Plans:</span>
+            <button type="button" data-val="ON">On</button>
+            <button type="button" data-val="OFF">Off</button>
+        </div>
     `;
 
     legendEl = toolsPanel.querySelector("#wall-legend");
@@ -139,6 +150,7 @@ function setupToolsPanel() {
         if (group === "lidar") chooseLidar(val);
         if (group === "blend") chooseBlend(val);
         if (group === "walls") chooseWalls(val);
+        if (group === "plans") choosePlans(val);
     });
 }
 
@@ -167,16 +179,23 @@ function setupSettingsToggle() {
     });
 }
 
-// The map buttons in the bottom-right corner step left when the panel would
-// cover them (e.g. a phone turned sideways with the legend showing).
-// base.css moves them by --bump.
-function setupButtonsStepAside() {
+// Fitting things around the panel in the top-right corner:
+//   - the map buttons in the bottom-right corner step left when the panel
+//     would cover them (e.g. a phone turned sideways with the legend showing);
+//     base.css moves them by --bump
+//   - the plans' year slider starts below whatever is in that corner (the
+//     panel, or the gear when the panel is closed); plans.css uses --top-right-bottom
+function setupLayoutAroundPanel() {
     const corner = document.querySelector(".leaflet-bottom.leaflet-right");
+    const gear = document.getElementById("settings-toggle");
 
     function update() {
         corner.style.setProperty("--bump", "0px");   // Measure from where they normally sit
         const bars = [...corner.querySelectorAll(".leaflet-bar")].map(b => b.getBoundingClientRect());
         const panel = toolsPanel.getBoundingClientRect();
+        const gearBox = gear.getBoundingClientRect();
+        const topRightBottom = panel.width ? panel.bottom : gearBox.width ? gearBox.bottom : 10;
+        document.documentElement.style.setProperty("--top-right-bottom", Math.round(topRightBottom) + "px");
         if (!bars.length || !panel.width) return;     // Panel closed
 
         const left = Math.min(...bars.map(r => r.left));
@@ -189,7 +208,7 @@ function setupButtonsStepAside() {
     }
 
     // Runs whenever the panel opens, closes or changes size (legend on/off, screen turned)
-    new ResizeObserver(update).observe(toolsPanel);
+    new ResizeObserver(function () { requestAnimationFrame(update); }).observe(toolsPanel);   // After this layout pass
     window.addEventListener("resize", update);
 }
 
@@ -198,9 +217,10 @@ export function setupPanel() {
     setupSlider();
     setupToolsPanel();
     setupSettingsToggle();
-    setupButtonsStepAside();
+    setupLayoutAroundPanel();
 
     chooseBlend(startBlend);
     chooseLidar(startLidar);
     chooseWalls(startWalls);
+    choosePlans(startPlans);
 }

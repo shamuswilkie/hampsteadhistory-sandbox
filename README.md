@@ -13,26 +13,27 @@ The site's main page is a landing page (history content and big buttons into the
 | `index.html` | `/` | Landing page; styles in `assets/site.css`, button pictures in `assets/images/` |
 | `map/index.html` | `/map/` | The full map, every feature (preset `full`) |
 | `lidar/index.html` | `/lidar/` | Preset `lidar`: ArcGIS Navigation, LiDAR NW, Normal blend, walls off |
+| `plans/index.html` | `/plans/` | Preset `plans`: ArcGIS Imagery, survey plans on, LiDAR and walls off |
 
 | File | What it holds |
 |---|---|
 | `app/boot.js` | Shared start-up: loads the map libraries, styles and code, adds the map and controls to the page. Holds the `VERSION` number |
-| `app/js/presets.js` | How each page is set up (starting basemap, LiDAR, blend, opacity, walls) |
+| `app/js/presets.js` | How each page is set up (starting basemap, LiDAR, blend, opacity, walls, plans) |
 | `app/js/main.js` | Starting point of the map code; loads the others |
 | `app/js/settings.js` | Saved settings: each page remembers its own choices; the map position is shared |
-| `app/js/utils.js` | Small shared helpers (`fetchJSON`) |
+| `app/js/utils.js` | Small shared helpers (`fetchJSON`; closing pop-out panels on a tap elsewhere or a pause) |
 | `app/js/map.js` | The map, saved view, zoom / "show me where I am" / home buttons |
 | `app/js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper |
 | `app/js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
 | `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
-| `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls buttons, phone gear button, moving the map buttons out of the panel's way |
+| `app/js/plans.js` | Survey plans: outlines, the year range slider and the plan details card |
+| `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls/Plans buttons, phone gear button, fitting the map buttons and year slider around the panel |
 | `app/js/offline.js` | Starts `sw.js` |
 | `app/js/loading.js` | "Loading map…" / "Loading imagery…" notice |
 | `app/css/` | Styles, split the same way |
 | `app/data/` | GeoJSON data |
 | `sw.js` | Service worker (at the top level so it covers every page): stores viewed NH GRANIT and USGS tiles (up to 3,000) and the site's files, so viewed areas load instantly and work offline. Esri basemaps are not stored (Esri's terms) and only work online |
 | `assets/` | Landing page (and later history pages) styles and images |
-| `plans/` | The older plans map (historical survey plans filtered by year), to be folded into the main map |
 
 ### Adding a map page
 
