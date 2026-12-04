@@ -189,7 +189,7 @@
 
 @media (max-width: 600px) {
     .controls-stack {
-        bottom: 80px;              /* Above the row of map buttons and the credits line */
+        bottom: 80px;              /* Just above the row of map buttons and the credits line */
         flex-direction: column;
         align-items: flex-end;
         justify-content: flex-start;
@@ -204,8 +204,8 @@
         flex: 1 1 auto;
         width: 18px !important;
         height: auto !important;
-        min-height: 100px;         /* The panel scrolls before the slider gets shorter than this */
-        max-height: 300px;
-        margin: 15px 12px 10px 0;  /* Room for the handle at each end */
+        min-height: 100px;         /* Fills the space down to the map buttons; the panel */
+                                   /* scrolls before the slider gets shorter than this    */
+        margin: 15px 12px 5px 0;   /* Room for the handle at each end */
     }
 }
