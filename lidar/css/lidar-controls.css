@@ -175,19 +175,28 @@
         color: #fff;
     }
 
-    /* Controls are hidden until the gear is tapped, then open below it */
+    /* Controls are hidden until the gear is tapped; the panel opens below it */
     .controls-stack {
         display: none;
-        top: 58px;
+        top: 74px; /* Below the gear row, with room for the slider's value bubble */
     }
 
     body.settings-open .controls-stack {
         display: flex;
     }
 
-    .lidar-slider {
-        margin-top: 34px; /* Room for the slider's value bubble */
-        margin-left: 10px;
-        margin-right: 10px;
+    /* Slider sits on the same row as the gear, between the map buttons and the gear */
+    .controls-stack .lidar-slider {
+        position: fixed !important;
+        top: 23px !important;   /* Vertically centred on the 44px gear at top: 10px */
+        left: 64px;
+        right: 66px !important;
+        margin: 0;
+    }
+
+    /* Value bubble goes below the handle, since there's no room above it at the top edge */
+    .controls-stack .lidar-slider .noUi-tooltip {
+        bottom: auto;
+        top: 120%;
     }
 }
