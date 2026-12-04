@@ -33,7 +33,7 @@ const HomeControl = L.Control.extend({
     options: { position: "bottomright" },
 
     onAdd: function () {
-        const bar = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+        const bar = L.DomUtil.create("div", "leaflet-bar leaflet-control home-control");
         const button = L.DomUtil.create("a", "home-button", bar);
         button.href = "#";
         button.title = "Back to Hampstead";
@@ -55,6 +55,8 @@ const HomeControl = L.Control.extend({
 // Bottom-right corner, stacked above the attribution, from the top:
 // + / -, then "show me where I am", then home.
 // (Leaflet stacks bottom-corner controls upward, so they're added bottom first.)
+// On phones and small screens base.css lays them out in one row instead:
+// - +, home, then "show me where I am" in the corner.
 new HomeControl().addTo(map);
 L.control.locate({ position: "bottomright" }).addTo(map);
 L.control.zoom({ position: "bottomright" }).addTo(map);
