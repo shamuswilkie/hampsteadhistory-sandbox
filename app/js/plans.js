@@ -232,9 +232,16 @@ dockedCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) unpin();
 });
 
-// A tap or click on empty map closes the docked card
+// A tap or click on empty map closes the docked card, except a tap that
+// just closes the open basemap list (the list closes as the tap starts, so
+// note whether it was open before that)
+let tapClosedList = false;
+window.addEventListener("pointerdown", function () {
+    tapClosedList = layersBox.classList.contains("leaflet-control-layers-expanded");
+}, true);
+
 map.on("click", function () {
-    if (pinned) unpin();
+    if (pinned && !tapClosedList) unpin();
 });
 
 // The open basemap list can reach down over the docked card (mostly on
