@@ -26,9 +26,8 @@ let activeLidar = null;     // The LiDAR layer showing, or null when off
 map.createPane("lidar").style.zIndex = 420;
 
 const lidarLayers = {
-    // "jpgpng" keeps the overlay see-through outside New Hampshire (e.g. at the Massachusetts border)
-    NW: nhImageLayer("LiDAR_Bare_Earth_NW_HS_NH_2022_img", "NH GRANIT / UNH", { pane: "lidar", opacity: opacity / 100, format: "jpgpng" }),
-    NE: nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH", { pane: "lidar", opacity: opacity / 100, format: "jpgpng" })
+    NW: nhImageLayer("LiDAR_Bare_Earth_NW_HS_NH_2022_img", "NH GRANIT / UNH", { pane: "lidar", opacity: opacity / 100 }),
+    NE: nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH", { pane: "lidar", opacity: opacity / 100 })
 };
 
 export function isLidarOn() {

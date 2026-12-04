@@ -44,14 +44,13 @@ const NHImageTiles = L.TileLayer.extend({
     }
 });
 
-// Image format: "jpg" for basemaps (small tiles that the browser reliably
-// reuses; nothing shows through a basemap anyway). Overlays that need to be
-// see-through outside their data pass format: "jpgpng" (the server then sends
-// PNG, about 5x larger, for any tile that has "no data" areas).
+// Image format "jpgpng": the server sends JPEG tiles, except tiles with "no
+// data" areas, which come as (larger) PNG so those areas stay see-through and
+// show the map's gray background instead of black.
 export function nhImageLayer(service, attribution, options) {
     return new NHImageTiles(nhBase + "/" + service + "/ImageServer", Object.assign({
         attribution: attribution,
-        format: "jpg",
+        format: "jpgpng",
         bounds: NH_BOUNDS,
         tileSize: 512,     // Larger tiles: about a quarter as many requests as 256px tiles
         maxZoom: 20
