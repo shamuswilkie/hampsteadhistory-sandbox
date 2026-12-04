@@ -185,7 +185,7 @@
    of map buttons so it can use the full height of the screen */
 @media (max-height: 500px) and (hover: none) and (pointer: coarse) {
     .controls-stack .lidar-toggle {
-        margin-right: 190px;
+        margin-right: 210px;
         max-height: calc(100vh - 110px);
         max-height: calc(100dvh - 110px);
     }
