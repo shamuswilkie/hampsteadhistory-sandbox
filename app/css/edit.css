@@ -148,3 +148,6 @@
 .editing .marker-icon {
     border-color: #00B7FF;
 }
+
+/* Editing walls: no plan cards popping up over them */
+.editing-walls .plan-info.preview { display: none; }

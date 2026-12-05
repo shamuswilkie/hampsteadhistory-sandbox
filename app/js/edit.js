@@ -467,8 +467,10 @@ function featureAt(key, latlng) {
     return best !== null ? best : inside;
 }
 
+let lastDrag = 0;   // When a point was last dragged: the click that ends a drag isn't a pick
+
 function onPick(latlng, target) {
-    if (drawing) return;
+    if (drawing || Date.now() - lastDrag < 400) return;
     // Clicks on the points of the one being edited are Geoman's
     if (target && target.closest && target.closest(".marker-icon, .edit-panel")) return;
     if (!isLayerShown(active) && !selected) return;
@@ -492,6 +494,7 @@ function select(key, id, zoom) {
     layer.addTo(map);
     layer.pm.enable({ snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" });
     layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () { geometryEdited(); });
+    layer.on("pm:markerdragstart pm:markerdragend", function () { lastDrag = Date.now(); });
     redraw(key);
     if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
     renderForm();
@@ -995,6 +998,7 @@ function setActive(key) {
     finish();
     active = key;
     layerSelect.value = key;
+    document.body.classList.toggle("editing-walls", key === "walls");
     writeLocal(LAYER_KEY, key);
     refreshPanel();
 }
@@ -1025,6 +1029,7 @@ document.addEventListener("keydown", function (e) {
 // ---------- Start ----------
 
 document.body.classList.add("editing");
+document.body.classList.toggle("editing-walls", active === "walls");
 refreshPanel();
 setHint("Loading…");
 
