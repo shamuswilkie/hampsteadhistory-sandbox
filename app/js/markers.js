@@ -31,6 +31,7 @@ import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
+import { highlight } from "./highlight.js";
 
 // "ALL", "LINES" or "OFF" ("ON" is the old name for "ALL")
 function markersChoice(val) {
@@ -53,10 +54,10 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
-// Under the mouse, and with its card open: the same orange and blue as the
-// plans (plans.js): colored rim, see-through colored middle
-const HOVER = { color: "#FF8F00", fillColor: "#FF8F00", fillOpacity: 0.5 };
-const CHOSEN = { color: "#00B7FF", fillColor: "#00B7FF", fillOpacity: 0.45 };
+// Under the mouse, and with its card open: the shared highlight (highlight.js)
+// for a solid feature: bright rim, darker solid middle
+const HOVER = highlight("hover", true);
+const CHOSEN = highlight("chosen", true);
 
 function markerStyle(props, state) {
     const triple = townsOf(props).length > 2;
