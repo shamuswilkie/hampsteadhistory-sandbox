@@ -5,7 +5,8 @@
 // up directly rather than as a Leaflet control. The features it controls are in
 // lidar.js and walls.js.
 
-import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity } from "./lidar.js";
+import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity, isMapDark } from "./lidar.js";
+import { map } from "./map.js";
 import { startWalls, setWalls, legendEntries } from "./walls.js";
 import { startPlans, setPlans } from "./plans.js";
 import { autoClose } from "./utils.js";
@@ -29,7 +30,7 @@ function buildSlider(start) {
         start: [start],
         step: 1,
         connect: [true, false],
-        tooltips: true
+        tooltips: { to: v => Math.round(v) + "%" }   // Shown as bold colored text (base.css)
     });
 
     // Update the LiDAR opacity live as the slider moves
@@ -44,8 +45,15 @@ function buildSlider(start) {
     slider.noUiSlider.on("slide", function () { keepSettingsOpen(); });
 }
 
+// The value's text: dark on light maps, light on dark ones (like the plans' year slider)
+function updateSliderContrast() {
+    slider.classList.toggle("on-dark", isMapDark());
+}
+
 function setupSlider() {
     buildSlider(startOpacity);
+    map.on("baselayerchange lidarchange", updateSliderContrast);
+    updateSliderContrast();
     narrowScreen.addEventListener("change", function () {
         const value = slider.noUiSlider.get();
         slider.noUiSlider.destroy();

@@ -57,14 +57,13 @@ Open `/edit/` in **Chrome or Edge** on a computer (other browsers can edit, but 
 
 1. **Choose folder…** and pick your website folder (`C:\HampsteadHistoryWebsite`), then allow editing. The walls and plans are then read from its `app/data/`. The browser remembers the folder; on a later visit click **Reconnect folder**.
 2. **Editing:** picks Walls or Plans. The settings panel still turns layers on and off (the year slider filters plans).
-3. Walls or plans under the mouse light up orange; click one to edit it:
-   - drag a point to move it (it snaps to nearby points and edges of the walls and plans on show, when zoomed in to 15 or closer; while dragging or drawing, the points of the wall or plan nearby show faintly);
-   - drag a **+** between two points to add a point;
-   - click a point (it turns red) and press **Delete**, or right-click it, to delete it;
-   - on a wall, click the **+** just past either end to add points to that end (double-click the last one);
-   - **Undo** (or Ctrl+Z) steps back through this one's changes; **Revert** undoes all of them;
-   - the form below the buttons edits its details; problems show in red.
-4. **New wall / New plan:** click to add points, double-click to finish (Esc cancels). **Add part:** draws a separate part of the one being edited. **Delete**, **Done**.
+3. Walls or plans under the mouse light up orange; click one to edit it. Its name shows with icon buttons on the right: **Undo** (Ctrl+Z, steps back through its changes), **Revert** (undoes all of them), **Delete** and **Done** (Esc).
+   - Drag a point to move it. It snaps to nearby points and edges of the walls and plans on show, when zoomed in to 15 or closer; while dragging or drawing, the points of the wall or plan nearby show faintly.
+   - Drag a **+** between two points to add a point.
+   - Click a point (it turns red) and press **Delete** (or Backspace, or the Delete button), or right-click it, to delete it. With no point picked, Delete removes the whole wall or plan, after asking.
+   - On a wall, click the **+** just past either end to add points to that end (double-click the last one).
+   - The form below edits its details; problems show in red.
+4. **New:** the **+** beside the Editing list draws a new wall or plan: click to add points, double-click to finish (Esc or the same button cancels).
 5. **Check all** lists every wall or plan that breaks the rules; click one to go to it.
 6. **Save** writes every changed file. Changed walls and plans must pass their rules first. The old file is kept first in `app/data/backups/` with the date and time in its name. Wall MILES are worked out for changed walls (and any with none).
 
