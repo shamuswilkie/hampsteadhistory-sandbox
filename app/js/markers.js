@@ -315,12 +315,12 @@ function draw(data) {
         const marker = L.circleMarker(latlngOf(f), markerStyle(f.properties));
         marker.feature = f;
         marker.on("mouseover", function () {
-            if (!canHover.matches) return;
+            if (!canHover.matches || !tooltipsOn) return;   // Off in the editor, which highlights for itself
             if (marker !== chosen) marker.setStyle(markerStyle(f.properties, "hover"));
-            if (tooltipsOn) showCard(marker);
+            showCard(marker);
         });
         marker.on("mouseout", function () {
-            if (!canHover.matches) return;
+            if (!canHover.matches || !tooltipsOn) return;
             if (marker !== chosen) marker.setStyle(markerStyle(f.properties));
             hideCard();
         });
@@ -437,7 +437,8 @@ export function overrideMarkerChoice(fn) {
     chooseOverride = fn;
 }
 
-// The details card on or off (off in the editor, where the form shows the details)
+// The short card and orange highlight on or off (off in the editor, which
+// highlights only the layer being edited, and whose form shows the details)
 export function setMarkerTooltips(on) {
     tooltipsOn = on;
     if (!on) { hideCard(); unchoose(); }
