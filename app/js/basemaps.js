@@ -194,8 +194,8 @@ function apply() {
         look();
         setTimeout(look, 0);   // MapLibre's canvas may only be there once it's added
     });
-    currentBasemapName = list[0];
-    saveSettings({ basemap: list[0], basemapOverlay: overlay, basemapStack: stack, basemapOpacity: opacity });
+    if (!overlay) stack = [currentBasemapName];
+    saveSettings({ basemap: currentBasemapName, basemapOverlay: overlay, basemapStack: stack, basemapOpacity: opacity });
     const signal = list[0] + "|" + isDarkBasemap();
     if (signal !== lastSignal) {
         lastSignal = signal;
@@ -281,7 +281,7 @@ const BasemapControl = L.Control.extend({
                     </div>
                     ${bottom ? `<div class="basemap-solid">Bottom: solid</div>` : `
                     <div class="basemap-opacity">
-                        <input type="range" min="5" max="100" step="5" value="${pct}" data-opacity aria-label="How solid ${esc(name)} is">
+                        <input type="range" min="0" max="100" step="1" value="${pct}" data-opacity aria-label="How solid ${esc(name)} is">
                         <span class="basemap-opacity-value">${pct}%</span>
                     </div>`}
                 </div>`;
@@ -302,7 +302,8 @@ const BasemapControl = L.Control.extend({
         const input = e.target;
         if (input.hasAttribute("data-overlay")) {
             overlay = input.checked;
-            stack = [currentBasemapName];   // Starts from the basemap showing
+            if (overlay) stack = [currentBasemapName];   // Starts from the basemap showing
+            else currentBasemapName = stack[stack.length - 1];   // Back to one: the bottom one
         } else if (input.name === "basemap") {
             const name = input.value;
             if (!overlay) {
