@@ -135,7 +135,7 @@ function setupToolsPanel() {
         </div>
         <div class="control-row" data-group="markers">
             <span class="control-label">Bounds:</span>
-            <button type="button" data-val="ALL" title="Town line and boundary markers">All</button>
+            <button type="button" data-val="ALL" title="Town line and boundary markers">Markers</button>
             <button type="button" data-val="LINES" title="Just the town line">Lines</button>
             <button type="button" data-val="OFF">Off</button>
         </div>
