@@ -42,22 +42,36 @@
 .basemap-stack-top { display: flex; align-items: center; gap: 3px; }
 .basemap-stack-top .basemap-row { flex: 1 1 auto; }
 
-.basemap-move {
-    width: 22px;
-    height: 20px;
-    padding: 0;
-    font-size: 10px;
-    line-height: 18px;
-    border: 1px solid #bbb;
-    border-radius: 3px;
-    background: #f6f6f6;
-    cursor: pointer;
+/* Grip to drag a basemap up or down the stack */
+.basemap-grip {
+    flex: 0 0 auto;
+    width: 18px;
+    font-size: 16px;
+    line-height: 20px;
+    text-align: center;
+    color: #888;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
-.basemap-move:hover:not(:disabled) { background: #e8e8e8; }
-.basemap-move:disabled { opacity: 0.35; cursor: default; }
+.basemap-grip:hover { color: #333; }
 
-.basemap-opacity { display: flex; align-items: center; gap: 8px; padding: 2px 0 0 20px; }
-.basemap-solid { padding: 2px 0 0 20px; font-size: 11px; color: #777; }
+.basemap-stack-row.basemap-dragging {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    border-radius: 4px;
+    cursor: grabbing;
+}
+.basemap-stack-row.basemap-dragging .basemap-grip { cursor: grabbing; color: #333; }
+
+/* While a see-through slider is held, only the stack shows */
+.basemap-adjusting .leaflet-control-layers-base { display: none; }
+.basemap-adjusting .basemap-stack { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+
+.basemap-opacity { display: flex; align-items: center; gap: 8px; padding: 2px 0 0 41px; }
+.basemap-solid { padding: 2px 0 0 41px; font-size: 11px; color: #777; }
 
 /* Small slider in the see-through style of the map's sliders (base.css) */
 .basemap-opacity input[type="range"] {
@@ -96,6 +110,6 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-    .basemap-move { width: 30px; height: 28px; font-size: 13px; }
+    .basemap-grip { width: 28px; font-size: 22px; line-height: 28px; }
     .basemap-opacity input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
 }
