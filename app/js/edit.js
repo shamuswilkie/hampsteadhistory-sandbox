@@ -454,7 +454,7 @@ function insidePolygon(lng, lat, geometry) {
 //   options: near (pixels; default 8), edgesOnly (not inside polygons), exclude (an id)
 function featureAt(key, latlng, options) {
     options = options || {};
-    const NEAR = options.near || 8;
+    const NEAR = options.near || 10;
     const layer = data[key];
     const shown = shownIds(key);
     const p = map.latLngToContainerPoint(latlng);
@@ -520,12 +520,24 @@ function select(key, id, zoom, keepHistory) {
     clearHover();
     layer.addTo(map);
     layer.pm.enable(EDIT_OPTIONS);
-    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () {
+    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function (e) {
+        // A point added by dragging a + is one Undo step with the drag that follows
+        if (e.type === "pm:vertexadded") {
+            addingVertex = true;
+            setTimeout(function () { if (addingVertex && !dragging) { addingVertex = false; record(); refreshPanel(); } }, 800);
+        }
         geometryEdited();
         afterLayout();
     });
     layer.on("pm:markerdragstart", function () { lastDrag = Date.now(); dragging = true; pickVertex(null); });
-    layer.on("pm:markerdragend", function () { lastDrag = Date.now(); dragging = false; clearGhosts(); });
+    layer.on("pm:markerdragend", function () {
+        lastDrag = Date.now();
+        dragging = false;
+        addingVertex = false;
+        clearGhosts();
+        record();
+        refreshPanel();
+    });
     layer.on("pm:markerdrag", function (e) {
         if (e.markerEvent && e.markerEvent.target) showGhosts(e.markerEvent.target.getLatLng());
         afterLayout();
@@ -538,11 +550,13 @@ function select(key, id, zoom, keepHistory) {
     refreshPanel();
 }
 
+let addingVertex = false;   // Between a + being grabbed and its drag ending
+
 function geometryEdited() {
     if (!selected) return;
     const f = data[selected.key].byId.get(selected.id);
     f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
-    record();
+    if (!dragging && !addingVertex) record();
     changed(selected.key);
 }
 

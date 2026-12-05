@@ -162,8 +162,8 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     border-color: #FF8F00;
 }
 .editing .marker-icon.edit-vertex-picked {
-    background: #e53935;
-    border-color: #b71c1c;
+    background: #e53935 !important;
+    border-color: #b71c1c !important;
 }
 
 /* A + (two bars), turned to line up with its side; also used past the ends */
