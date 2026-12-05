@@ -520,22 +520,21 @@ function select(key, id, zoom, keepHistory) {
     clearHover();
     layer.addTo(map);
     layer.pm.enable(EDIT_OPTIONS);
-    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function (e) {
-        // A point added by dragging a + is one Undo step with the drag that follows
-        if (e.type === "pm:vertexadded") {
-            addingVertex = true;
-            setTimeout(function () { if (addingVertex && !dragging) { addingVertex = false; record(); refreshPanel(); } }, 800);
-        }
+    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () {
         geometryEdited();
         afterLayout();
     });
-    layer.on("pm:markerdragstart", function () { lastDrag = Date.now(); dragging = true; pickVertex(null); });
+    layer.on("pm:markerdragstart", function () {
+        lastDrag = Date.now();
+        dragging = true;
+        clearTimeout(recordTimer);   // The drag's end makes the Undo step
+        pickVertex(null);
+    });
     layer.on("pm:markerdragend", function () {
         lastDrag = Date.now();
         dragging = false;
-        addingVertex = false;
         clearGhosts();
-        record();
+        record(true);
         refreshPanel();
     });
     layer.on("pm:markerdrag", function (e) {
@@ -550,19 +549,18 @@ function select(key, id, zoom, keepHistory) {
     refreshPanel();
 }
 
-let addingVertex = false;   // Between a + being grabbed and its drag ending
-
 function geometryEdited() {
     if (!selected) return;
     const f = data[selected.key].byId.get(selected.id);
     f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
-    if (!dragging && !addingVertex) record();
+    if (!dragging) record();
     changed(selected.key);
 }
 
 // Stop editing (keeping the changes)
 function finish() {
     if (!selected) return;
+    clearTimeout(recordTimer);
     const { key, layer } = selected;
     pickVertex(null);
     layer.pm.disable();
@@ -578,7 +576,16 @@ function finish() {
 // ---------- Undo ----------
 // Each change to the one being edited adds a step (a copy of it as it now is)
 
-function record() {
+// Changes close together (Geoman reports a few for one drag of a +) make one
+// step: a step is taken after a short pause, or right away when now is true
+let recordTimer = null;
+
+function record(now) {
+    clearTimeout(recordTimer);
+    if (!now) {
+        recordTimer = setTimeout(function () { record(true); refreshPanel(); }, 400);
+        return;
+    }
     if (!selected) return;
     const json = JSON.stringify(data[selected.key].byId.get(selected.id));
     if (json !== selected.history[selected.history.length - 1]) selected.history.push(json);
@@ -591,7 +598,9 @@ function replaceFeature(key, id, f) {
 }
 
 function undo() {
-    if (!selected || drawing || selected.history.length < 2) return;
+    if (!selected || drawing) return;
+    record(true);   // Any change still waiting to become a step
+    if (selected.history.length < 2) return;
     const { key, id } = selected;
     selected.history.pop();
     replaceFeature(key, id, JSON.parse(selected.history[selected.history.length - 1]));
@@ -808,7 +817,7 @@ form.addEventListener("input", function (e) {
     form.querySelector(".edit-title").textContent = LAYERS[selected.key].name(data[selected.key].byId.get(selected.id).properties) +
         (isNew(selected.key, selected.id) ? " (new)" : "");
 });
-form.addEventListener("change", function () { record(); refreshPanel(); });   // An Undo step per field change
+form.addEventListener("change", function () { record(true); refreshPanel(); });   // An Undo step per field change
 form.addEventListener("submit", function (e) { e.preventDefault(); });
 
 function isNew(key, id) {
@@ -885,7 +894,7 @@ map.on("pm:create", function (e) {
         }
         extendTarget = null;
         select(key, id, false, true);
-        record();
+        record(true);
         changed(key);
         setNote(how);
     }
