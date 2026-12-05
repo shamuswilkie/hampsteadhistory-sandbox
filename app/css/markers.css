@@ -36,3 +36,8 @@
 }
 
 .marker-tip-more { margin-top: 3px; font-size: 11px; color: #555; }
+
+/* The full card shares the plans' card's look and corner (plans.css); it steps
+   aside while the basemap list is open */
+body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
+.marker-card .marker-tip-photo { max-width: 100%; }

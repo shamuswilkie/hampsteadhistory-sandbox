@@ -365,6 +365,7 @@ function onChoose(e) {
     previewCard.classList.remove("visible");
     showDocked();
     dockedCard.scrollTop = 0;
+    map.fire("planchosen");   // A marker's card closes (markers.js)
     followChoice();
 }
 
@@ -390,6 +391,22 @@ function unpin() {
     pinned = null;
     restyle(old);
     dockedCard.classList.remove("visible");
+}
+
+// ---------- For the boundary markers (markers.js) ----------
+
+// The gallery's images for these plan numbers (and where each plan starts)
+export function planGalleryItems(numbers) {
+    return galleryItems(numbers);
+}
+
+export function planHasImages(number) {
+    return !!imagesFor(number);
+}
+
+// Close this card when a marker's card opens (they share the corner)
+export function unpinPlan() {
+    if (pinned) unpin();
 }
 
 const canHover = window.matchMedia("(hover: hover)");

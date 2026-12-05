@@ -140,7 +140,7 @@ const LAYERS = {
         fields: [
             { key: "ID", label: "ID", type: "text", hint: "The towns' letters, with a number between three-town markers (e.g. AHP, HP3, AH5a)" },
             { key: "Towns", label: "Towns", type: "text", hint: "Two or three towns, separated by dashes (e.g. Hampstead-Plaistow)" },
-            { key: "OffTownLine", label: "Off the town line (the line doesn't go through it)", type: "checkbox" },
+            { key: "OffTownLine", label: "Off the town line", type: "checkbox" },
             { key: "Longitude", label: "GPS longitude", type: "number", hint: "Empty until measured. Entering both moves the marker there" },
             { key: "Latitude", label: "GPS latitude", type: "number" },
             { key: "Plans", label: "Plans", type: "list", hint: "Plan numbers, separated by commas" },
