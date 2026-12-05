@@ -1060,4 +1060,4 @@ setHint("Loading…");
 })();
 
 // For checking things from the browser's console
-window.hhEditor = { data: data, featureAt: featureAt, select: select, finish: finish, get selected() { return selected; } };
+window.hhEditor = { data: data, featureAt: featureAt, select: select, finish: finish, fileText: fileText, miles: miles, addPart: addPart, get selected() { return selected; } };
