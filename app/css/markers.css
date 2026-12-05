@@ -36,34 +36,3 @@
 }
 
 .marker-tip-more { margin-top: 3px; font-size: 11px; color: #555; }
-
-/* Legend (panel.js) */
-.marker-legend {
-    display: none;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #e5e5e5;
-    font-size: 11px;
-    line-height: 1.4;
-}
-.marker-legend.visible { display: block; }
-
-.marker-legend-dot {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 2.5px solid;
-    box-sizing: border-box;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-    flex-shrink: 0;
-}
-.marker-legend-dot.small { width: 10px; height: 10px; margin: 0 1px; }
-
-.marker-legend-line {
-    display: inline-block;
-    width: 24px;
-    height: 0;
-    border-top: 3px dashed;
-    flex-shrink: 0;
-}

@@ -9,12 +9,12 @@ import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpaci
 import { map } from "./map.js";
 import { startWalls, setWalls, legendEntries } from "./walls.js";
 import { startPlans, setPlans } from "./plans.js";
-import { startMarkers, setMarkers, markerLegendEntries, markerLineColor } from "./markers.js";
+import { startMarkers, setMarkers } from "./markers.js";
 import { autoClose } from "./utils.js";
 
 const slider = document.getElementById("slider");
 const toolsPanel = document.getElementById("map-tools");
-let legendEl, markerLegendEl, blendRow;
+let legendEl, blendRow;
 
 // LiDAR opacity slider (0-100). Lies flat beside the panel, or stands upright
 // under it on narrow screens (same test as the CSS in app/css/panel.css);
@@ -79,18 +79,6 @@ function legendHtml() {
     }).join("");
 }
 
-// Legend for the town line and its markers
-function markerLegendHtml() {
-    return `
-        <div class="legend-item"><span class="marker-legend-line" style="border-color: ${markerLineColor};"></span><span>Town line</span></div>
-        ${markerLegendEntries.map(item => `
-            <div class="legend-item">
-                <span class="marker-legend-dot${item.small ? " small" : ""}" style="background: ${item.fill}; border-color: ${item.rim};"></span>
-                <span>${item.label}</span>
-            </div>`).join("")}
-    `;
-}
-
 // Highlight the chosen button in a row
 function markActive(group, val) {
     toolsPanel.querySelectorAll(`.control-row[data-group="${group}"] button`).forEach(function (b) {
@@ -127,8 +115,7 @@ function choosePlans(val) {
 
 function chooseMarkers(val) {
     setMarkers(val);
-    markerLegendEl.classList.toggle("visible", val === "ON");
-    markActive("markers", val);
+    markActive("markers", val === "ON" ? "ALL" : val);
 }
 
 // LiDAR / Blend / Walls buttons and the legend
@@ -146,6 +133,12 @@ function setupToolsPanel() {
             <button type="button" data-val="multiply" title="Darkens the basemap where the hillshade is dark">Multiply</button>
             <button type="button" data-val="soft-light" title="Adds relief while keeping the basemap's colors">Soft</button>
         </div>
+        <div class="control-row" data-group="markers">
+            <span class="control-label">Bounds:</span>
+            <button type="button" data-val="ALL" title="Town line and boundary markers">All</button>
+            <button type="button" data-val="LINES" title="Just the town line">Lines</button>
+            <button type="button" data-val="OFF">Off</button>
+        </div>
         <div class="control-row" data-group="walls">
             <span class="control-label">Walls:</span>
             <button type="button" data-val="MONO">Mono</button>
@@ -158,23 +151,13 @@ function setupToolsPanel() {
             <button type="button" data-val="IMAGES" title="Only plans that have scanned images">w/PNGs</button>
             <button type="button" data-val="OFF">Off</button>
         </div>
-        <div class="control-row" data-group="markers">
-            <span class="control-label">Bounds:</span>
-            <button type="button" data-val="ON" title="Town line and boundary markers">On</button>
-            <button type="button" data-val="OFF">Off</button>
-        </div>
         <div class="wall-legend" id="wall-legend">
             <div class="wall-legend-title">Wall Status</div>
             ${legendHtml()}
         </div>
-        <div class="marker-legend" id="marker-legend">
-            <div class="wall-legend-title">Town line</div>
-            ${markerLegendHtml()}
-        </div>
     `;
 
     legendEl = toolsPanel.querySelector("#wall-legend");
-    markerLegendEl = toolsPanel.querySelector("#marker-legend");
     blendRow = toolsPanel.querySelector('.control-row[data-group="blend"]');
 
     toolsPanel.addEventListener("click", function (e) {

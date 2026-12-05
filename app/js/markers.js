@@ -4,9 +4,9 @@
 // along Hampstead's town line. Their ID says where they are:
 //   - three towns' letters (AHP, DaHK, ADH...) for a marker where three towns meet;
 //   - two towns' letters and a number (HP1, HP2...) for the markers in between,
-//     numbered from one three-town marker to the next ("AH5b" comes after "AH5");
-//   - an ID ending in "a" (AH5a, AH13a...) for an extra marker that isn't on the
-//     line: drawn as a point, but the line doesn't go through it.
+//     numbered from one three-town marker to the next ("AH5a" comes after "AH5").
+// A marker with OffTownLine: true (set in the editor) isn't on the line: it's
+// drawn, but the line doesn't go through it.
 // The town line is drawn straight from marker to marker in that order, all the
 // way round, so it always follows the markers.
 //
@@ -20,7 +20,8 @@
 //
 // Hovering (or tapping) a marker shows its details and photo; double-clicking
 // opens its photos in the gallery, and while the gallery is open a single click
-// shows that marker's photos instead. The On/Off buttons are in panel.js.
+// shows that marker's photos instead. The All / Lines / Off buttons are in panel.js
+// (Lines: the town line without the markers).
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
@@ -28,7 +29,12 @@ import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 
-export const startMarkers = ["ON", "OFF"].includes(saved.markers) ? saved.markers : (preset.defaults.markers || "ON");
+// "ALL", "LINES" or "OFF" ("ON" is the old name for "ALL")
+function markersChoice(val) {
+    if (val === "ON") return "ALL";
+    return ["ALL", "LINES", "OFF"].includes(val) ? val : null;
+}
+export const startMarkers = markersChoice(saved.markers) || markersChoice(preset.defaults.markers) || "ALL";
 
 const PHOTO_FOLDER = "TownBoundaryMarkers";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
@@ -38,34 +44,28 @@ map.createPane("markers").style.zIndex = 460;    // Above the walls
 
 // ---------- Look ----------
 
-const LINE_COLOR = "#d32f2f";
-const MARKER_FILL = "#d32f2f";
+const LINE_COLOR = "#000000";         // The town line, over a gray band
+const LINE_HALO = "#9e9e9e";
+const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
+const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
 
 function markerStyle(props) {
     const triple = townsOf(props).length > 2;
-    const extra = isExtra(props);
+    const offLine = isExtra(props);
     return {
         pane: "markers",
-        radius: triple ? 8 : extra ? 5 : 6,
-        color: isMeasured(props) ? MEASURED_RIM : UNMEASURED_RIM,
+        radius: triple ? 8 : 6,
+        color: offLine ? OFF_LINE_RIM : isMeasured(props) ? MEASURED_RIM : UNMEASURED_RIM,
         weight: 2.5,
         opacity: 1,
-        fillColor: extra ? "#ffffff" : MARKER_FILL,
-        fillOpacity: extra ? 0.9 : 1,
+        fillColor: MARKER_FILL,
+        fillOpacity: 1,
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true
     };
 }
-
-// Legend rows (drawn by panel.js)
-export const markerLegendEntries = [
-    { label: "Located with GPS", fill: MARKER_FILL, rim: MEASURED_RIM },
-    { label: "Still to be measured", fill: MARKER_FILL, rim: UNMEASURED_RIM },
-    { label: "Extra, not on the line", fill: "#ffffff", rim: MEASURED_RIM, small: true }
-];
-export const markerLineColor = LINE_COLOR;
 
 // ---------- Reading the data ----------
 
@@ -83,8 +83,9 @@ function idParts(id) {
     return m ? { number: Number(m[1]), letter: m[2] } : { number: 0, letter: "" };
 }
 
+// Not on the town line (the editor's "Off the town line" box)
 export function isExtra(props) {
-    return idParts(props.ID).letter === "a";
+    return props.OffTownLine === true;
 }
 
 function splitList(value) {
@@ -220,7 +221,7 @@ function tooltipHtml(props) {
     if (props.Notes) rows.push(`<div class="marker-tip-notes">${esc(props.Notes)}</div>`);
     return `
         <div class="marker-tip-title">${esc(props.ID)}</div>
-        <div class="marker-tip-towns">${esc(towns.join(" · "))}${isExtra(props) ? " (extra marker, not on the line)" : ""}</div>
+        <div class="marker-tip-towns">${esc(towns.join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
         <div class="marker-tip-where ${isMeasured(props) ? "measured" : "unmeasured"}">${isMeasured(props) ? "Located with GPS" : "Still to be measured (position approximate)"}</div>
         ${rows.join("")}
         ${thumb ? `<img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}">` : ""}
@@ -270,7 +271,7 @@ map.getContainer().addEventListener("mouseleave", hideCard);
 
 const markersLayer = L.featureGroup();
 const lineLayer = L.featureGroup();
-const allLayers = L.layerGroup([lineLayer, markersLayer]);
+
 let tooltipsOn = true;
 let chooseOverride = null;
 let current = null;   // The data on show
@@ -287,8 +288,8 @@ function draw(data) {
         const latlngs = ring.map(latlngOf);
         latlngs.push(latlngs[0]);   // All the way round
         const options = { pane: "townline", interactive: false, snapIgnore: true, pmIgnore: true };
-        L.polyline(latlngs, Object.assign({ color: "#ffffff", weight: 6, opacity: 0.55 }, options)).addTo(lineLayer);
-        L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 3, opacity: 0.95, dashArray: "14 5 3 5" }, options)).addTo(lineLayer);
+        L.polyline(latlngs, Object.assign({ color: LINE_HALO, weight: 7, opacity: 0.8 }, options)).addTo(lineLayer);
+        L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 2.5, opacity: 1 }, options)).addTo(lineLayer);
     }
     features.forEach(function (f) {
         if (hiddenId !== null && f.properties.id === hiddenId) return;
@@ -321,10 +322,11 @@ fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), funct
     if (!dataReplaced) draw(data);
 });
 
-// "ON" or "OFF"
+// "ALL" (line and markers), "LINES" (just the line) or "OFF"
 export function setMarkers(val) {
-    if (val === "OFF") map.removeLayer(allLayers);
-    else allLayers.addTo(map);
+    val = markersChoice(val) || "OFF";
+    if (val === "OFF") map.removeLayer(lineLayer); else lineLayer.addTo(map);
+    if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); }
     saveSettings({ markers: val });
     map.fire("markerschange");   // For the editor (edit.js)
 }
@@ -339,7 +341,7 @@ export function setMarkersData(data, hide) {
 }
 
 export function markersShown() {
-    return map.hasLayer(allLayers);
+    return map.hasLayer(markersLayer);
 }
 
 // While set, a click on a marker goes to this function instead
