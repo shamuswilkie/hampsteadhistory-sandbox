@@ -13,3 +13,89 @@
     padding-top: 0;
     border-top: none;
 }
+
+/* ---------- Basemap list rows (basemaps.js) ---------- */
+
+.basemap-control .leaflet-control-layers-list { overflow-y: auto; }
+
+.basemap-row { display: block; cursor: pointer; }
+
+.basemap-overlay {
+    display: block;
+    font-weight: 600;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+}
+
+/* The basemaps showing, at the top, in stacking order */
+.basemap-stack {
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 2px solid #999;
+}
+
+.basemap-stack-row { padding: 3px 0; }
+.basemap-stack-row + .basemap-stack-row { border-top: 1px dotted #ddd; }
+
+.basemap-stack-top { display: flex; align-items: center; gap: 3px; }
+.basemap-stack-top .basemap-row { flex: 1 1 auto; }
+
+.basemap-move {
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    font-size: 10px;
+    line-height: 18px;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    background: #f6f6f6;
+    cursor: pointer;
+}
+.basemap-move:hover:not(:disabled) { background: #e8e8e8; }
+.basemap-move:disabled { opacity: 0.35; cursor: default; }
+
+.basemap-opacity { display: flex; align-items: center; gap: 8px; padding: 2px 0 0 20px; }
+.basemap-solid { padding: 2px 0 0 20px; font-size: 11px; color: #777; }
+
+/* Small slider in the see-through style of the map's sliders (base.css) */
+.basemap-opacity input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 120px;
+    height: 6px;
+    margin: 6px 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #ddd;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.basemap-opacity input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #333;
+}
+.basemap-opacity input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #333;
+}
+
+.basemap-opacity-value {
+    min-width: 36px;
+    text-align: right;
+    font: bold 13px sans-serif;
+    color: #b34700;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .basemap-move { width: 30px; height: 28px; font-size: 13px; }
+    .basemap-opacity input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; }
+}
