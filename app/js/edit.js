@@ -1001,6 +1001,7 @@ async function reload() {
 function setActive(key) {
     if (drawing) stopDrawing();
     finish();
+    setNote("");
     active = key;
     layerSelect.value = key;
     document.body.classList.toggle("editing-walls", key === "walls");
