@@ -53,23 +53,25 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
-const HOVER_FILL = "#FF8F00";         // Under the mouse (as plans)
-const CHOSEN_FILL = "#00B7FF";        // Its card is open (as plans)
+// Under the mouse, and with its card open: the same orange and blue as the
+// plans (plans.js): colored rim, see-through colored middle
+const HOVER = { color: "#FF8F00", fillColor: "#FF8F00", fillOpacity: 0.5 };
+const CHOSEN = { color: "#00B7FF", fillColor: "#00B7FF", fillOpacity: 0.45 };
 
 function markerStyle(props, state) {
     const triple = townsOf(props).length > 2;
     const offLine = isExtra(props);
-    return {
+    return Object.assign({
         pane: "markers",
         radius: triple ? 8 : 6,
         color: offLine ? OFF_LINE_RIM : isMeasured(props) ? MEASURED_RIM : UNMEASURED_RIM,
         weight: 2.5,
         opacity: 1,
-        fillColor: state === "chosen" ? CHOSEN_FILL : state === "hover" ? HOVER_FILL : MARKER_FILL,
+        fillColor: MARKER_FILL,
         fillOpacity: 1,
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true
-    };
+    }, state === "chosen" ? CHOSEN : state === "hover" ? HOVER : {}, state ? { weight: 3 } : {});
 }
 
 // ---------- Reading the data ----------
