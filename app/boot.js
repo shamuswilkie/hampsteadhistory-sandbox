@@ -20,7 +20,7 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "37";
+    const VERSION = "38";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
@@ -49,9 +49,9 @@
     }
 
     // Our own styles (app/css/) and code modules (app/js/)
-    const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "loading"].concat(editing ? ["edit"] : []);
+    const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "markers", "loading"].concat(editing ? ["edit"] : []);
     const APP_MODULES = ["main", "presets", "settings", "utils", "map", "basemaps",
-                         "lidar", "walls", "plans", "panel", "offline", "loading", "edit"];
+                         "lidar", "walls", "plans", "markers", "panel", "offline", "loading", "edit"];
     // Site-wide parts the map uses too (assets/), versioned the same way
     const SITE_STYLES = ["gallery/gallery"];
     const SITE_MODULES = ["gallery/gallery"];
