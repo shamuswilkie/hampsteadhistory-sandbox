@@ -209,8 +209,9 @@ apply();
 // Basemaps under their category headings. Unticked "Overlay": one basemap,
 // chosen with round buttons. Ticked: tick boxes; ticked basemaps move up to
 // the top, above a line, in stacking order (top of the list on top), each with
-// ▲▼ to reorder and, but for the bottom one, a see-through slider. Unticking
-// one puts it back in its category. Keeps Leaflet's layer control classes, so
+// a grip (⠿) to drag it up or down and, but for the bottom one, a see-through
+// slider. While a slider is being dragged, the list below the line hides so
+// more of the map shows. Unticking one puts it back in its category. Keeps Leaflet's layer control classes, so
 // its look and the other files' checks ("leaflet-control-layers-expanded")
 // still apply.
 
@@ -235,7 +236,7 @@ const BasemapControl = L.Control.extend({
         this._section = L.DomUtil.create("section", "leaflet-control-layers-list", box);
         this._section.addEventListener("change", this._onChange.bind(this));
         this._section.addEventListener("input", this._onInput.bind(this));
-        this._section.addEventListener("click", this._onClick.bind(this));
+        this._section.addEventListener("pointerdown", this._onPointerDown.bind(this));
         this._render();
 
         // Like Leaflet's: opens on hover (mouse) or a tap/click on the button
@@ -275,9 +276,8 @@ const BasemapControl = L.Control.extend({
                 const pct = opacityOf(name, i, stack);
                 return `<div class="basemap-stack-row" data-name="${esc(name)}">
                     <div class="basemap-stack-top">
+                        <span class="basemap-grip" data-grip title="Drag up or down (higher is drawn on top)" aria-hidden="true">⠿</span>
                         <label class="basemap-row"><input type="checkbox" name="basemap" value="${esc(name)}" checked${stack.length === 1 ? " disabled" : ""}> <span>${esc(name)}</span></label>
-                        <button type="button" class="basemap-move" data-move="up" title="Up (drawn over the ones below)"${i ? "" : " disabled"}>▲</button>
-                        <button type="button" class="basemap-move" data-move="down" title="Down"${bottom ? " disabled" : ""}>▼</button>
                     </div>
                     ${bottom ? `<div class="basemap-solid">Bottom: solid</div>` : `
                     <div class="basemap-opacity">
@@ -329,15 +329,63 @@ const BasemapControl = L.Control.extend({
         apply();
     },
 
-    _onClick: function (e) {
-        const btn = e.target.closest("[data-move]");
-        if (!btn || btn.disabled) return;
-        const name = btn.closest("[data-name]").dataset.name;
-        const i = stack.indexOf(name), j = btn.dataset.move === "up" ? i - 1 : i + 1;
-        if (j < 0 || j >= stack.length) return;
-        [stack[i], stack[j]] = [stack[j], stack[i]];
-        apply();
-        this._render();
+    _onPointerDown: function (e) {
+        if (e.target.hasAttribute("data-opacity")) return this._startAdjusting();
+        const grip = e.target.closest("[data-grip]");
+        if (grip && stack.length > 1) this._startDrag(grip.closest("[data-name]"), e);
+    },
+
+    // While a see-through slider is held, hide the list below the line
+    _startAdjusting: function () {
+        const box = this._container;
+        box.classList.add("basemap-adjusting");
+        const done = () => {
+            box.classList.remove("basemap-adjusting");
+            window.removeEventListener("pointerup", done);
+            window.removeEventListener("pointercancel", done);
+        };
+        window.addEventListener("pointerup", done);
+        window.addEventListener("pointercancel", done);
+    },
+
+    // Drag a basemap up or down the stack by its grip; the map follows as it
+    // passes the others
+    _startDrag: function (row, e) {
+        e.preventDefault();
+        const list = row.parentNode;
+        const grabOffset = e.clientY - row.getBoundingClientRect().top;
+        const order = () => [...list.children].map(r => r.dataset.name);
+        const before = order().join("|");
+        row.classList.add("basemap-dragging");
+        // Listened for on the window: moving the row in the page would drop a
+        // pointer capture on it
+
+        const move = ev => {
+            if (ev.pointerId !== e.pointerId) return;
+            const y = ev.clientY;
+            const others = [...list.children].filter(r => r !== row);
+            const next = others.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+            if ((next || null) !== row.nextElementSibling || (!next && list.lastElementChild !== row)) {
+                list.insertBefore(row, next || null);
+                stack = order();
+                apply();
+            }
+            row.style.transform = "none";
+            const shift = y - grabOffset - row.getBoundingClientRect().top;
+            row.style.transform = `translateY(${shift}px)`;
+        };
+        const end = () => {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", end);
+            window.removeEventListener("pointercancel", end);
+            row.classList.remove("basemap-dragging");
+            row.style.transform = "";
+            if (order().join("|") !== before) { stack = order(); apply(); }
+            this._render();   // Slider for the new bottom one, etc.
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", end);
+        window.addEventListener("pointercancel", end);
     }
 });
 
