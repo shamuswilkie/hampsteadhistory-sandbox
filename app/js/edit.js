@@ -1053,3 +1053,6 @@ setHint("Loading…");
     else if (!dataDir) setNote(savedHandle ? "Click Reconnect folder to read and save the files in your website folder." :
         "Showing the site's copy of the files. Choose your website folder to edit and save the files there.");
 })();
+
+// For checking things from the browser's console
+window.hhEditor = { data: data, featureAt: featureAt, select: select, finish: finish, get selected() { return selected; } };
