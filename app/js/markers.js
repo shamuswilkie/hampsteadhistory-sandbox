@@ -197,7 +197,7 @@ function showPhotos(props) {
         title: `Boundary marker ${props.ID}`,
         items: photos.map(function (file) {
             const u = photoUrls(file);
-            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: `${props.ID}: ${file}` };
+            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
         }),
         start: 0,
         layout: isGalleryOpen() ? "same" : "single"

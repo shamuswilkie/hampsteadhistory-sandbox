@@ -242,3 +242,52 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 
 /* Editing walls: no plan cards popping up over them */
 .editing-walls .plan-info.preview { display: none; }
+
+/* The marker being edited */
+.edit-point {
+    border-radius: 50%;
+    background: rgba(0, 183, 255, 0.35);
+    border: 3px solid #00B7FF;
+    box-sizing: border-box;
+    cursor: move;
+}
+.edit-point:hover { border-color: #FF8F00; }
+
+.edit-panel textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-weight: normal;
+    padding: 4px 6px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+/* A feature's photos: thumbnail, name, star (tooltip photo), order, remove */
+.edit-photos { display: flex; flex-direction: column; gap: 4px; font-weight: normal; }
+
+.edit-photo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.edit-photo img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 3px;
+    background: #eee;
+    flex: 0 0 auto;
+}
+.edit-photo-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+.edit-panel .edit-photo .edit-icon { width: 24px; height: 24px; font-size: 14px; }
+.edit-panel .edit-photo .edit-icon.on { color: #e6a700; }
+.edit-photos select { width: 100%; }
