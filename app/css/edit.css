@@ -246,7 +246,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 /* The marker being edited */
 .edit-point {
     border-radius: 50%;
-    background: rgba(0, 183, 255, 0.35);
+    background: rgba(0, 183, 255, 0.45);   /* As a chosen plan or marker */
     border: 3px solid #00B7FF;
     box-sizing: border-box;
     cursor: move;

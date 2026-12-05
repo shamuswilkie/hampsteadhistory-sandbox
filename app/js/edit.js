@@ -132,7 +132,7 @@ const LAYERS = {
         },
         name: function (p) { return `Plan ${p.id}` + (p.PlanName ? ` · ${p.PlanName}` : p.PLAN ? ` · ${splitList(p.PLAN)[0]}` : ""); },
         show: setPlansData,
-        style: { color: "#00B7FF", weight: 3, opacity: 1, fillColor: "#00B7FF", fillOpacity: 0.15 }
+        style: { color: "#00B7FF", weight: 4, opacity: 1, fillColor: "#00B7FF", fillOpacity: 0.45 }   // As a chosen plan (plans.js)
     },
     markers: {
         label: "Bound markers", one: "marker", file: "TownBoundaryMarkers.geojson", shape: "Point",
@@ -792,8 +792,8 @@ const hoverLayer = L.layerGroup().addTo(map);
 let hoverId = null;
 const HOVER = {
     Line: { color: "#FF8F00", weight: 6, opacity: 0.9 },
-    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.25 },
-    Point: { color: "#FF8F00", weight: 3, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.35, pane: "hover", interactive: false }
+    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.5 },   // As plans.js
+    Point: { color: "#FF8F00", weight: 3, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.5, pane: "hover", interactive: false }
 };
 
 function clearHover() {
