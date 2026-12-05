@@ -39,14 +39,17 @@ function splitList(value) {
 // Plan numbers: D-123, C-123, B-123, 123, (D-)123 (newer plans: D- shown on
 // the plan but not used in the Registry of Deeds search), D-123/4, 123B...
 const PLAN_NUMBER = /^(?:\(D-\)|[A-Z]-)?\d+(?:[A-Z]|[/-]\d+)?$/;
+// Plans that aren't in the Registry of Deeds, such as NH DOT plans: NH:S-3187
+const OTHER_PLAN = /^NH:[A-Z0-9][A-Z0-9()/-]*$/;
 // Dates: M/YYYY, M/D/YYYY, or YYYY for old plans known only by year
 const DATE = /^(?:(\d{1,2})\/(?:(\d{1,2})\/)?)?(\d{4})$/;
 
-function planNumberProblem(value) {
+// optional: may be empty; also: other values allowed as they are (e.g. DFMP)
+function planNumberProblem(value, optional, also) {
     const items = splitList(value);
-    if (!items.length) return "Enter at least one plan number";
-    const bad = items.filter(n => !PLAN_NUMBER.test(n));
-    if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017; separate with commas)`;
+    if (!items.length) return optional ? "" : "Enter at least one plan number";
+    const bad = items.filter(n => !PLAN_NUMBER.test(n) && !OTHER_PLAN.test(n) && !(also || []).includes(n));
+    if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017, NH:S-3187; separate with commas)`;
     return "";
 }
 
@@ -79,7 +82,7 @@ const LAYERS = {
         label: "Walls", one: "wall", file: "StoneWalls.geojson", shape: "Line",
         fields: [
             { key: "STATUS", label: "Status", type: "select", options: WALL_STATUSES },
-            { key: "Plan", label: "Plans", type: "list", hint: "Plan numbers, separated by commas" },
+            { key: "Plan", label: "Plans", type: "list", hint: "Plan numbers, separated by commas (NH:S-3187 for non-deed plans; DFMP)" },
             { key: "Sparse", label: "Sparse (stones spaced apart)", type: "checkbox" },
             { key: "MILES", label: "Miles", type: "shown", hint: "Worked out when saved" }
         ],
@@ -90,6 +93,8 @@ const LAYERS = {
             if (!WALL_STATUSES.includes(p.STATUS)) {
                 problems.STATUS = p.STATUS ? `"${p.STATUS}" is no longer used: choose another status` : "Choose a status";
             }
+            const plan = planNumberProblem(p.Plan, true, ["DFMP"]);
+            if (plan) problems.Plan = plan;
             return problems;
         },
         name: function (p) { return `Wall ${p.id}` + (p.STATUS ? ` · ${p.STATUS}` : ""); },

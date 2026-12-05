@@ -89,6 +89,7 @@ One unlinked `/edit/` page for all editable layers (not part of the public site)
 - **Visibility:** to start, the existing settings panel controls which layers show. Later maybe edit-mode controls, e.g. each other layer's transparency set separately. The picker, the toolbar's tools (lines for walls, shapes for plans and parcels) and the attribute form all come from one settings entry per layer (file, geometry type, fields, style), like the page presets.
 - **Tools:** move a point, add a point in the middle, continue a line from either end, delete a point, draw a new wall or shape, delete a feature, and edit its attributes in a form (walls: STATUS, Plan, Sparse; plans: PLAN, Date, PlanName, Owner).
 - **Form rules** (a feature can't be saved until its form passes; problems shown next to the field):
+  - Walls: Plan field: plan numbers like the plans', or NH:S-3187 (non-deed plans), or DFMP; may be empty. Bulk-fixed 2026-12-05: missing commas and dashes, NH S-3187 -> NH:S-3187.
   - Walls: STATUS picked from a fixed list: Plan, Walked, Visual, Not There, Lidar, Structure. "Deed" (11 walls) and "Not There Assumed" (2) are still in the data, to be cleaned up in the editor (flag them in "check all"). Sparse is a checkbox (true/false column). 174 walls have no MILES yet; fill in when saved.
   - Plans: PLAN and Date are comma-separated lists in set formats, and must have the same number of entries.
   - Existing data that breaks the rules is flagged when opened, not blocked; plus a "check all" list (like the plan-images report) to work through.
