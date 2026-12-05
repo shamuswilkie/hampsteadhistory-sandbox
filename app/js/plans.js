@@ -67,11 +67,9 @@ function yearOf(text) {
     return null;
 }
 
-// Every year a plan was drawn or revised (from its Date field; DECADE if none)
+// Every year a plan was drawn or revised (from its Date field)
 function planYears(props) {
-    const years = splitList(props.Date).map(yearOf).filter(Boolean);
-    if (!years.length && props.DECADE) years.push(Number(props.DECADE));
-    return years;
+    return splitList(props.Date).map(yearOf).filter(Boolean);
 }
 
 // A plan shows when any of its years is within the range (and, with
