@@ -597,6 +597,8 @@ function isNew(key, id) {
 function startDrawing(mode) {
     const cfg = LAYERS[active];
     if (mode === "new") finish();
+    // Its points would catch the clicks meant for the new line; it can still be snapped to
+    if (mode === "part" && selected) selected.layer.pm.disable();
     drawing = mode;
     map.doubleClickZoom.disable();
     map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
@@ -610,6 +612,9 @@ function stopDrawing() {
     if (!drawing) return;
     drawing = null;
     map.pm.disableDraw();
+    if (selected && !selected.layer.pm.enabled()) {
+        selected.layer.pm.enable({ snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" });
+    }
     setTimeout(function () { map.doubleClickZoom.enable(); }, 300);   // After the finishing double-click
     refreshPanel();
 }
