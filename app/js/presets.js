@@ -27,6 +27,11 @@ export const PRESETS = {
     // /plans/: set up for looking at the survey plans
     plans: {
         defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL" }
+    },
+
+    // /edit/: the editor for walls and plans (not linked from the site)
+    edit: {
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL" }
     }
 };
 
