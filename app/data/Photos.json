@@ -32,6 +32,12 @@
     "height": 800,
     "sha1": "f013d19c7321947c8f82e412a332bcdd65b43148"
    },
+   "AHP-2026GroupPhoto.jpg": {
+    "name": "AHP-2026GroupPhoto",
+    "width": 2160,
+    "height": 3840,
+    "sha1": "e83aec60a67146f5d2f0af04ce2b0f2ac8f8c2f9"
+   },
    "DaH1-2026.png": {
     "name": "DaH1-2026",
     "width": 700,
@@ -145,12 +151,6 @@
     "width": 700,
     "height": 800,
     "sha1": "3889560e5e7b149ae3886651f0e9b4eb97cd00c4"
-   },
-   "HPA-2026GroupPhoto.jpg": {
-    "name": "HPA-2026GroupPhoto",
-    "width": 2160,
-    "height": 3840,
-    "sha1": "e83aec60a67146f5d2f0af04ce2b0f2ac8f8c2f9"
    }
   }
  }

@@ -9,7 +9,7 @@
 //   opacity: LiDAR opacity, 0-100
 //   walls:   "MONO", "COLOR" or "OFF"
 //   plans:   "ALL", "IMAGES" (only plans with images) or "OFF"
-//   markers: "ON" or "OFF" (town line and boundary markers)
+//   markers: "ALL" or "OFF" (town line and boundary markers)
 //
 // Later, presets can also say which controls a page shows (e.g. a trails page
 // without the LiDAR buttons).
@@ -17,22 +17,22 @@
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
     full: {
-        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ON" }
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL" }
     },
 
     // /lidar/: set up for looking at the LiDAR hillshade
     lidar: {
-        defaults: { basemap: "ArcGIS Navigation", lidar: "NW", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ON" }
+        defaults: { basemap: "ArcGIS Navigation", lidar: "NW", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL" }
     },
 
     // /plans/: set up for looking at the survey plans
     plans: {
-        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL", markers: "ON" }
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL", markers: "ALL" }
     },
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
     edit: {
-        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ON" }
+        defaults: { basemap: "ArcGIS Imagery (2022-2024)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL" }
     }
 };
 
