@@ -18,9 +18,11 @@
 // empty). Both are set in the editor. Copies for the website are made by
 // tools/build_photo_copies.py, which lists them in app/data/Photos.json.
 //
-// Hovering (or tapping) a marker shows its details and photo; double-clicking
-// opens its photos in the gallery, and while the gallery is open a single click
-// shows that marker's photos instead. The All / Lines / Off buttons are in panel.js
+// Hovering a marker shows a short card with its photo (and turns it orange).
+// Clicking (or tapping) it shows its full card in the bottom-left corner, like
+// the plans', with links to its photos and its plans' images; double-clicking
+// opens them all in the gallery (photos first, then the plans), and while the
+// gallery is open a single click shows that marker's instead. The All / Lines / Off buttons are in panel.js
 // (Lines: the town line without the markers).
 
 import { map } from "./map.js";
@@ -28,6 +30,7 @@ import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
+import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
 
 // "ALL", "LINES" or "OFF" ("ON" is the old name for "ALL")
 function markersChoice(val) {
@@ -50,8 +53,10 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
+const HOVER_FILL = "#FF8F00";         // Under the mouse (as plans)
+const CHOSEN_FILL = "#00B7FF";        // Its card is open (as plans)
 
-function markerStyle(props) {
+function markerStyle(props, state) {
     const triple = townsOf(props).length > 2;
     const offLine = isExtra(props);
     return {
@@ -60,7 +65,7 @@ function markerStyle(props) {
         color: offLine ? OFF_LINE_RIM : isMeasured(props) ? MEASURED_RIM : UNMEASURED_RIM,
         weight: 2.5,
         opacity: 1,
-        fillColor: MARKER_FILL,
+        fillColor: state === "chosen" ? CHOSEN_FILL : state === "hover" ? HOVER_FILL : MARKER_FILL,
         fillOpacity: 1,
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true
@@ -191,17 +196,28 @@ function thumbnailOf(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
-function showPhotos(props) {
-    const photos = photosOf(props);
-    if (!photos.length) return false;
+// The gallery's images for a marker: its photos, then its plans' images.
+// starts: where its photos and each plan begin.
+function galleryFor(props) {
+    const items = photosOf(props).map(function (file) {
+        const u = photoUrls(file);
+        return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
+    });
+    const starts = { photos: 0 };
+    const plans = planGalleryItems(splitList(props.Plans));
+    Object.keys(plans.starts).forEach(n => { starts[n] = items.length + plans.starts[n]; });
+    return { items: items.concat(plans.items), starts: starts };
+}
+
+// at: "photos", a plan number, or nothing (all, as tiles)
+function showImages(props, at, layout) {
+    const { items, starts } = galleryFor(props);
+    if (!items.length) return false;
     openGallery({
         title: `Boundary marker ${props.ID}`,
-        items: photos.map(function (file) {
-            const u = photoUrls(file);
-            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
-        }),
-        start: 0,
-        layout: isGalleryOpen() ? "same" : "single"
+        items: items,
+        start: at && at in starts ? starts[at] : 0,
+        layout: layout || (at ? "single" : "tiles")
     });
     return true;
 }
@@ -264,7 +280,7 @@ function hideCard() {
     card.classList.remove("visible");
 }
 
-map.on("click movestart zoomstart", hideCard);
+map.on("click movestart zoomstart", hideCard);   // The short card
 map.getContainer().addEventListener("mouseleave", hideCard);
 
 // ---------- Drawing ----------
@@ -289,14 +305,26 @@ function draw(data) {
         latlngs.push(latlngs[0]);   // All the way round
         const options = { pane: "townline", interactive: false, snapIgnore: true, pmIgnore: true };
         L.polyline(latlngs, Object.assign({ color: LINE_HALO, weight: 7, opacity: 0.8 }, options)).addTo(lineLayer);
-        L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 2.5, opacity: 1 }, options)).addTo(lineLayer);
+        L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 2.5, opacity: 1, dashArray: "14 5 3 5" }, options)).addTo(lineLayer);
     }
     features.forEach(function (f) {
         if (hiddenId !== null && f.properties.id === hiddenId) return;
         const marker = L.circleMarker(latlngOf(f), markerStyle(f.properties));
         marker.feature = f;
-        marker.on("mouseover", function () { if (tooltipsOn && canHover.matches) showCard(marker); });
-        marker.on("mouseout", function () { if (canHover.matches) hideCard(); });
+        marker.on("mouseover", function () {
+            if (!canHover.matches) return;
+            if (marker !== chosen) marker.setStyle(markerStyle(f.properties, "hover"));
+            if (tooltipsOn) showCard(marker);
+        });
+        marker.on("mouseout", function () {
+            if (!canHover.matches) return;
+            if (marker !== chosen) marker.setStyle(markerStyle(f.properties));
+            hideCard();
+        });
+        if (chosen && chosen.feature.properties.id === f.properties.id) {
+            chosen = marker;
+            marker.setStyle(markerStyle(f.properties, "chosen"));
+        }
         marker.on("click", onClick);
         marker.on("dblclick", onDoubleClick);
         marker.addTo(markersLayer);
@@ -306,16 +334,73 @@ function draw(data) {
 function onClick(e) {
     L.DomEvent.stopPropagation(e);
     if (chooseOverride) return chooseOverride(e);
-    if (tooltipsOn && !canHover.matches) showCard(e.target);   // Touch: a tap shows the details
-    // With the gallery open, a click shows this marker's photos
-    if (isGalleryOpen() && !showPhotos(e.target.feature.properties)) closeGallery();
+    hideCard();
+    choose(e.target);
+    // With the gallery open, a click shows this marker's images instead
+    if (isGalleryOpen() && !showImages(e.target.feature.properties, null, "same")) closeGallery();
 }
 
 function onDoubleClick(e) {
     L.DomEvent.stopPropagation(e);   // Not a zoom
     if (chooseOverride) return;
-    showPhotos(e.target.feature.properties);
+    choose(e.target);
+    showImages(e.target.feature.properties, null, isGalleryOpen() ? "same" : null);
 }
+
+// ---------- The full card (bottom-left corner, where the plans' card goes) ----------
+
+const fullCard = document.createElement("div");
+fullCard.className = "plan-info pinned marker-card";
+fullCard.setAttribute("role", "status");
+document.body.appendChild(fullCard);
+let chosen = null;   // The marker whose card is open
+
+function fullCardHtml(props) {
+    const photos = photosOf(props);
+    const thumb = thumbnailOf(props);
+    const plans = splitList(props.Plans);
+    const plansHtml = plans.map(n => planHasImages(n)
+        ? `<a href="#" class="plan-info-link" data-plan="${esc(n)}" title="View this plan">${esc(n)}</a>`
+        : esc(n)).join(", ");
+    const count = galleryFor(props).items.length;
+    return `
+        <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
+        <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
+        <div class="marker-tip-where ${isMeasured(props) ? "measured" : "unmeasured"}">${isMeasured(props) ? "Located with GPS" : "Still to be measured (position approximate)"}</div>
+        ${props.Notes ? `<div class="marker-tip-notes">${esc(props.Notes)}</div>` : ""}
+        ${plans.length ? `<table class="plan-info-plans"><tr><th>${plans.length > 1 ? "Plans" : "Plan"}</th><td>${plansHtml}</td></tr></table>` : ""}
+        ${thumb ? `<a href="#" data-photos title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}"></a>` : ""}
+        ${photos.length ? `<a href="#" class="plan-info-view-all" data-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
+        ${count > photos.length && count > 1 ? `<a href="#" class="plan-info-view-all" data-view-all>View all ${count} images</a>` : ""}
+        <button type="button" class="plan-info-close" aria-label="Close">&times;</button>
+    `;
+}
+
+function choose(marker) {
+    if (chosen && chosen !== marker) chosen.setStyle(markerStyle(chosen.feature.properties));
+    chosen = marker;
+    marker.setStyle(markerStyle(marker.feature.properties, "chosen"));
+    unpinPlan();
+    fullCard.innerHTML = fullCardHtml(marker.feature.properties);
+    fullCard.classList.add("visible");
+    fullCard.scrollTop = 0;
+}
+
+function unchoose() {
+    if (chosen) chosen.setStyle(markerStyle(chosen.feature.properties));
+    chosen = null;
+    fullCard.classList.remove("visible");
+}
+
+fullCard.addEventListener("click", function (e) {
+    if (e.target.closest(".plan-info-close")) return unchoose();
+    const link = e.target.closest("[data-plan], [data-photos], [data-view-all]");
+    if (!link || !chosen) return;
+    e.preventDefault();
+    showImages(chosen.feature.properties, link.dataset.plan || (link.hasAttribute("data-photos") ? "photos" : null));
+});
+
+map.on("click planchosen", unchoose);   // Empty map, or a plan chosen
 
 let dataReplaced = false;
 fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), function (data) {
@@ -326,7 +411,7 @@ fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), funct
 export function setMarkers(val) {
     val = markersChoice(val) || "OFF";
     if (val === "OFF") map.removeLayer(lineLayer); else lineLayer.addTo(map);
-    if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); }
+    if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); unchoose(); }
     saveSettings({ markers: val });
     map.fire("markerschange");   // For the editor (edit.js)
 }
@@ -352,5 +437,5 @@ export function overrideMarkerChoice(fn) {
 // The details card on or off (off in the editor, where the form shows the details)
 export function setMarkerTooltips(on) {
     tooltipsOn = on;
-    if (!on) hideCard();
+    if (!on) { hideCard(); unchoose(); }
 }
