@@ -228,6 +228,44 @@ function tooltipHtml(props) {
     `;
 }
 
+// The details card: beside the marker, kept inside the map
+const canHover = window.matchMedia("(hover: hover)");
+const card = document.createElement("div");
+card.className = "marker-tip";
+card.setAttribute("role", "tooltip");
+document.body.appendChild(card);
+let cardMarker = null;
+
+function placeCard() {
+    if (!cardMarker) return;
+    const box = map.getContainer().getBoundingClientRect();
+    const p = map.latLngToContainerPoint(cardMarker.getLatLng());
+    const w = card.offsetWidth, h = card.offsetHeight, GAP = 14, EDGE = 8;
+    let x = p.x + GAP;
+    if (x + w > box.width - EDGE) x = p.x - GAP - w;                       // No room on the right
+    x = Math.max(EDGE, Math.min(x, box.width - w - EDGE));
+    const y = Math.max(EDGE, Math.min(p.y - h / 2, box.height - h - EDGE));
+    card.style.left = Math.round(box.left + x) + "px";
+    card.style.top = Math.round(box.top + y) + "px";
+}
+
+function showCard(marker) {
+    cardMarker = marker;
+    card.innerHTML = tooltipHtml(marker.feature.properties);
+    card.classList.add("visible");
+    placeCard();
+    const img = card.querySelector("img");
+    if (img) img.addEventListener("load", placeCard);   // Taller once the photo is in
+}
+
+function hideCard() {
+    cardMarker = null;
+    card.classList.remove("visible");
+}
+
+map.on("click movestart zoomstart", hideCard);
+map.getContainer().addEventListener("mouseleave", hideCard);
+
 // ---------- Drawing ----------
 
 const markersLayer = L.featureGroup();
@@ -253,11 +291,8 @@ function draw(data) {
     features.forEach(function (f) {
         const marker = L.circleMarker(latlngOf(f), markerStyle(f.properties));
         marker.feature = f;
-        if (tooltipsOn) {
-            marker.bindTooltip(() => tooltipHtml(f.properties), {
-                direction: "top", offset: [0, -8], opacity: 1, className: "marker-tip"
-            });
-        }
+        marker.on("mouseover", function () { if (tooltipsOn && canHover.matches) showCard(marker); });
+        marker.on("mouseout", function () { if (canHover.matches) hideCard(); });
         marker.on("click", onClick);
         marker.on("dblclick", onDoubleClick);
         marker.addTo(markersLayer);
@@ -267,6 +302,7 @@ function draw(data) {
 function onClick(e) {
     L.DomEvent.stopPropagation(e);
     if (chooseOverride) return chooseOverride(e);
+    if (tooltipsOn && !canHover.matches) showCard(e.target);   // Touch: a tap shows the details
     // With the gallery open, a click shows this marker's photos
     if (isGalleryOpen() && !showPhotos(e.target.feature.properties)) closeGallery();
 }
@@ -306,8 +342,8 @@ export function overrideMarkerChoice(fn) {
     chooseOverride = fn;
 }
 
-// Tooltips on or off (off in the editor, where the form shows the details)
+// The details card on or off (off in the editor, where the form shows the details)
 export function setMarkerTooltips(on) {
     tooltipsOn = on;
-    if (current) draw(current);
+    if (!on) hideCard();
 }
