@@ -78,3 +78,13 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 
 - [ ] **Bring the West Road conservation trails into the shared code** (the data is in `app/data`; the old plans map drew them).
 - [ ] **Fix the "Green" trail color**: the old code drew it in blue.
+
+## Editing (walls now; plans and parcels later)
+
+One unlinked `/edit/` page for all editable layers (not part of the public site).
+
+- **Choosing the layer:** an "Editing:" picker at the top (Walls / Plans / Parcels). Only that layer can be edited; the others stay visible, faded, as reference and for snapping. The picker, the toolbar's tools (lines for walls, shapes for plans and parcels) and the attribute form all come from one settings entry per layer (file, geometry type, fields, style), like the page presets.
+- **Tools:** move a point, add a point in the middle, continue a line from either end, delete a point, draw a new wall or shape, delete a feature, and edit its attributes in a form (walls: STATUS, Plan; plans: PLAN, Date, PlanName, Owner, DECADE). Snapping to nearby points matters for plans and parcels that share edges; Leaflet-Geoman has it built in, so check it covers continuing a line from the end before choosing between it and Leaflet.Editable.
+- **Data notes:** walls are MultiLineString (2,705), plans MultiPolygon (1,090); `id` is empty in both, so give every feature a stable id first. Recalculate wall MILES when a wall changes.
+- **Saving:** "Save" overwrites the original file in the local folder and first keeps the old one as a timestamped backup, e.g. `app/data/backups/StoneWalls_2026-12-05_04-29.geojson`. Uses the browser's file access (Chrome or Edge on a computer): pick the local folder once; the page then opens the files from there and saves back to the same place. Warn before saving if the file changed since it was opened. Edits are kept in the browser as you go until saved. Fallback in other browsers: download the file.
+- **Publishing:** saved files reach the site the usual way (push to the sandbox, then go live). Keep `backups/` out of the deploy.
