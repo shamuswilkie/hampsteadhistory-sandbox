@@ -1,0 +1,69 @@
+/* Town boundary markers (app/js/markers.js): the tooltip and the legend */
+
+/* The details card beside a marker (placed by markers.js) */
+.marker-tip {
+    display: none;
+    position: fixed;
+    z-index: 1002;
+    width: 240px;
+    box-sizing: border-box;
+    pointer-events: none;
+    background: #fff;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    font: 12px/1.4 sans-serif;
+    color: #222;
+}
+
+.marker-tip.visible { display: block; }
+
+.marker-tip-title { font-weight: bold; font-size: 14px; }
+.marker-tip-towns { color: #555; }
+.marker-tip-where { margin-top: 2px; font-size: 11px; }
+.marker-tip-where.measured { color: #2e7d32; }
+.marker-tip-where.unmeasured { color: #8d6e00; }
+.marker-tip-plans,
+.marker-tip-notes { margin-top: 4px; }
+
+.marker-tip-photo {
+    display: block;
+    max-width: 220px;
+    max-height: 180px;
+    margin-top: 6px;
+    border-radius: 3px;
+}
+
+.marker-tip-more { margin-top: 3px; font-size: 11px; color: #555; }
+
+/* Legend (panel.js) */
+.marker-legend {
+    display: none;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e5e5;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.marker-legend.visible { display: block; }
+
+.marker-legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2.5px solid;
+    box-sizing: border-box;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+}
+.marker-legend-dot.small { width: 10px; height: 10px; margin: 0 1px; }
+
+.marker-legend-line {
+    display: inline-block;
+    width: 24px;
+    height: 0;
+    border-top: 3px dashed;
+    flex-shrink: 0;
+}

@@ -35,6 +35,7 @@
 import { map } from "./map.js";
 import { setWallsData, wallsShown } from "./walls.js";
 import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover } from "./plans.js";
+import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 
 // ---------- Rules ----------
 
@@ -132,6 +133,47 @@ const LAYERS = {
         name: function (p) { return `Plan ${p.id}` + (p.PlanName ? ` · ${p.PlanName}` : p.PLAN ? ` · ${splitList(p.PLAN)[0]}` : ""); },
         show: setPlansData,
         style: { color: "#00B7FF", weight: 3, opacity: 1, fillColor: "#00B7FF", fillOpacity: 0.15 }
+    },
+    markers: {
+        label: "Bound markers", one: "marker", file: "TownBoundaryMarkers.geojson", shape: "Point",
+        photoFolder: "TownBoundaryMarkers",
+        fields: [
+            { key: "ID", label: "ID", type: "text", hint: "The towns' letters, with a number between three-town markers (e.g. AHP, HP3); ending in a: an extra marker, not on the line" },
+            { key: "Towns", label: "Towns", type: "text", hint: "Two or three towns, separated by dashes (e.g. Hampstead-Plaistow)" },
+            { key: "Longitude", label: "GPS longitude", type: "number", hint: "Empty until measured. Entering both moves the marker there" },
+            { key: "Latitude", label: "GPS latitude", type: "number" },
+            { key: "Plans", label: "Plans", type: "list", hint: "Plan numbers, separated by commas" },
+            { key: "Notes", label: "Notes", type: "textarea" },
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows in the tooltip" }
+        ],
+        order: ["id", "Longitude", "Latitude", "ID", "Towns", "Plans", "Notes", "ID-OLD", "Photos", "Photo"],
+        blank: { Longitude: null, Latitude: null, ID: "", Towns: "", Plans: null, Notes: null, Photos: null, Photo: null },
+        check: function (p, f) {
+            const problems = {};
+            const id = String(p.ID || "");
+            if (!id) problems.ID = "Enter an ID";
+            else if (!/^[A-Z][A-Za-z]*\d*[a-z]?$/.test(id)) problems.ID = "Letters for the towns, then a number if it's between three-town markers (e.g. HP3, AH5b, AHP)";
+            else if (data.markers && data.markers.features.some(g => g !== f && !data.markers.removed.has(g.properties.id) && g.properties.ID === id)) problems.ID = `Another marker is also ${id}`;
+            const towns = String(p.Towns || "").split("-").filter(Boolean);
+            if (towns.length < 2 || towns.length > 3) problems.Towns = "Two or three towns, separated by dashes";
+            else if (/\d/.test(id) === (towns.length === 3)) problems.Towns = towns.length === 3 ? "Three towns, but the ID has a number: is it a three-town marker?" : "Two towns, but the ID has no number: a three-town marker needs all three towns";
+            const lng = p.Longitude, lat = p.Latitude;
+            const hasLng = lng !== null && lng !== "" && lng !== undefined, hasLat = lat !== null && lat !== "" && lat !== undefined;
+            if (hasLng && (typeof lng !== "number" || lng < -72 || lng > -70)) problems.Longitude = "Not a longitude around Hampstead (about -71.1 to -71.3)";
+            if (hasLat && (typeof lat !== "number" || lat < 42 || lat > 43.5)) problems.Latitude = "Not a latitude around Hampstead (about 42.85 to 42.92)";
+            if (hasLng !== hasLat) problems[hasLng ? "Latitude" : "Longitude"] = "Enter both, or neither until it's measured";
+            if (hasLng && hasLat && !problems.Longitude && !problems.Latitude && f) {
+                const c = f.geometry.coordinates[0];
+                const off = L.latLng(c[1], c[0]).distanceTo(L.latLng(lat, lng));
+                if (off > 1) problems.Longitude = `The marker is ${off.toFixed(1)} m from this GPS position: retype a value to move it there, or correct the position`;
+            }
+            const plan = planNumberProblem(p.Plans, true);
+            if (plan) problems.Plans = plan;
+            return problems;
+        },
+        name: function (p) { return `Marker ${p.ID || p.id}`; },
+        show: setMarkersData,
+        style: { color: "#00B7FF", weight: 3 }
     }
 };
 
@@ -259,6 +301,7 @@ function setNote(text, warn) {
 function defaultHint() {
     const cfg = LAYERS[active];
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
+    if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
     return selected
         ? "Drag a point to move it; drag a + to add one; click a point and press Delete (or right-click it) to delete it." +
           (LAYERS[selected.key].shape === "Line" ? " The + past each end adds points to that end." : "") + " Points snap to nearby walls and plans."
@@ -327,8 +370,10 @@ async function loadLayer(key) {
         fc: fc, features: features, byId: new Map(), original: new Map(),
         removed: new Set(), lastModified: lastModified, source: source
     };
+    let next = features.reduce((max, f) => Math.max(max, Number(f.properties.id) || 0), 0);
     features.forEach(function (f) {
         toMulti(f.geometry);
+        if (f.properties.id == null) f.properties = Object.assign({ id: ++next }, f.properties);   // Every feature needs one
         layer.byId.set(f.properties.id, f);
         layer.original.set(f.properties.id, JSON.stringify(f));
     });
@@ -402,18 +447,23 @@ function changed(key) {
 function redraw(key) {
     const layer = data[key];
     const hide = selected && selected.key === key ? selected.id : null;
-    const features = layer.features.filter(f => !layer.removed.has(f.properties.id) && f.properties.id !== hide);
-    LAYERS[key].show(Object.assign({}, layer.fc, { features: features }));
+    // Markers: the town line still goes through the one being edited, so all go, with its id
+    const keep = LAYERS[key].shape === "Point" ? f => !layer.removed.has(f.properties.id)
+        : f => !layer.removed.has(f.properties.id) && f.properties.id !== hide;
+    LAYERS[key].show(Object.assign({}, layer.fc, { features: layer.features.filter(keep) }), hide);
     scheduleSnapTargets();
 }
 
 function isLayerShown(key) {
-    return key === "walls" ? wallsShown() : shownPlanIds().size > 0 || (selected && selected.key === key);
+    if (key === "walls") return wallsShown();
+    if (key === "markers") return markersShown();
+    return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
 
 // Ids on show for a layer (null: all of them)
 function shownIds(key) {
     if (key === "walls") return wallsShown() ? null : new Set();
+    if (key === "markers") return markersShown() ? null : new Set();
     return shownPlanIds();
 }
 
@@ -421,6 +471,7 @@ function shownIds(key) {
 function toMulti(geometry) {
     if (geometry.type === "LineString") { geometry.type = "MultiLineString"; geometry.coordinates = [geometry.coordinates]; }
     if (geometry.type === "Polygon") { geometry.type = "MultiPolygon"; geometry.coordinates = [geometry.coordinates]; }
+    if (geometry.type === "Point") { geometry.type = "MultiPoint"; geometry.coordinates = [geometry.coordinates]; }
     return geometry;
 }
 
@@ -450,8 +501,9 @@ function eachPoint(geometry, fn) {
     })(geometry.coordinates);
 }
 
-// Lines (or polygon rings) of a Multi geometry
+// Lines (or polygon rings) of a Multi geometry (none for points)
 function rings(geometry) {
+    if (geometry.type === "MultiPoint") return [];
     return geometry.type === "MultiPolygon" ? [].concat(...geometry.coordinates) : geometry.coordinates;
 }
 
@@ -496,6 +548,12 @@ function featureAt(key, latlng, options) {
         if (latlng.lng < box[0] - tolLng || latlng.lng > box[2] + tolLng ||
             latlng.lat < box[1] - tolLat || latlng.lat > box[3] + tolLat) return;
         const f = layer.byId.get(id);
+        if (f.geometry.type === "MultiPoint") {
+            f.geometry.coordinates.forEach(function (c) {
+                const d = map.latLngToContainerPoint([c[1], c[0]]).distanceTo(p);
+                if (d < bestDistance + 4) { bestDistance = d - 4; best = id; }
+            });
+        }
         rings(f.geometry).forEach(function (line) {
             let prev = null;
             line.forEach(function (c) {
@@ -530,6 +588,8 @@ function onPick(latlng, target) {
 
 map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
 overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
+overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
+setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
 // ---------- Editing one feature ----------
@@ -543,7 +603,11 @@ function select(key, id, zoom, keepHistory) {
     const cfg = LAYERS[key];
     const f = data[key].byId.get(id);
     if (!f) return;
-    const layer = L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
+    const layer = cfg.shape === "Point"
+        ? L.marker(L.latLng(f.geometry.coordinates[0][1], f.geometry.coordinates[0][0]), {
+            icon: L.divIcon({ className: "edit-point", iconSize: [20, 20] }), snapIgnore: true
+        })
+        : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
     clearHover();
     layer.addTo(map);
@@ -570,8 +634,20 @@ function select(key, id, zoom, keepHistory) {
         afterLayout();
     });
     layer.on("pm:vertexclick", function (e) { if (e.markerEvent) pickVertex(e.markerEvent.target); });
+    layer.on("pm:dragstart", function () { lastDrag = Date.now(); dragging = true; clearTimeout(recordTimer); });
+    layer.on("pm:drag", function () { showGhosts(layer.getLatLng()); });
+    layer.on("pm:dragend", function () {
+        lastDrag = Date.now();
+        dragging = false;
+        clearGhosts();
+        geometryEdited();
+        record(true);
+        renderForm();   // A GPS position problem may show
+        refreshPanel();
+    });
     redraw(key);
-    if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
+    if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
+    else if (zoom) map.setView(layer.getLatLng(), Math.max(map.getZoom(), 17));
     renderForm();
     afterLayout();
     refreshPanel();
@@ -583,6 +659,7 @@ function geometryEdited() {
     f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
     if (!dragging) record();
     changed(selected.key);
+    if (LAYERS[selected.key].shape === "Point") redraw(selected.key);   // The town line follows
 }
 
 // Stop editing (keeping the changes)
@@ -714,7 +791,8 @@ const hoverLayer = L.layerGroup().addTo(map);
 let hoverId = null;
 const HOVER = {
     Line: { color: "#FF8F00", weight: 6, opacity: 0.9 },
-    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.25 }
+    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.25 },
+    Point: { color: "#FF8F00", weight: 3, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.35, pane: "hover", interactive: false }
 };
 
 function clearHover() {
@@ -731,7 +809,8 @@ function showHover(latlng) {
     if (id === null) return;
     hoverId = id;
     L.geoJSON(data[active].byId.get(id), {
-        style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true
+        style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
+        pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: 10 }, HOVER.Point))
     }).addTo(hoverLayer);
     map.getContainer().style.cursor = "pointer";
 }
@@ -802,6 +881,10 @@ function renderForm() {
             </select>`;
         } else if (field.type === "checkbox") {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
+        } else if (field.type === "textarea") {
+            input = `<textarea name="${field.key}" rows="3">${esc(value)}</textarea>`;
+        } else if (field.type === "photos") {
+            input = photosHtml(p);
         } else if (field.type === "shown") {
             input = `<span class="edit-value">${value == null ? "–" : esc(typeof value === "number" ? value.toFixed(3) : value)}</span>`;
         } else {
@@ -821,7 +904,8 @@ function renderForm() {
 function showProblems() {
     if (!selected) return;
     const cfg = LAYERS[selected.key];
-    const problems = cfg.check(data[selected.key].byId.get(selected.id).properties);
+    const f = data[selected.key].byId.get(selected.id);
+    const problems = cfg.check(f.properties, f);
     form.querySelectorAll(".edit-field").forEach(function (el) {
         const problem = problems[el.dataset.field] || "";
         el.querySelector(".edit-problem").textContent = problem;
@@ -833,8 +917,117 @@ function fieldValue(field, el) {
     if (field.type === "checkbox") return el.checked;
     const text = el.value.trim();
     if (!text) return field.key in LAYERS[selected.key].blank ? LAYERS[selected.key].blank[field.key] : null;
+    if (field.type === "number") return isFinite(Number(text)) ? Number(text) : text;   // Not a number: kept, and flagged
     return field.type === "list" ? splitList(text).join(",") : text;
 }
+
+// ---------- Photos (a feature's Photos and Photo fields) ----------
+// The files in the layer's photo folder (assets/images/<photoFolder>/): from the
+// website folder when it's open, or else from the site's photo index
+
+const photoFiles = {};    // Folder -> file names
+const localPhotos = {};   // "folder/file" -> object URL of the file in the website folder
+
+async function loadPhotoFiles() {
+    for (const key of Object.keys(LAYERS)) {
+        const folder = LAYERS[key].photoFolder;
+        if (!folder) continue;
+        let names = null;
+        if (rootDir) {
+            try {
+                const dir = await (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+                names = [];
+                for await (const [name, handle] of dir.entries()) {
+                    if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?)$/i.test(name)) names.push(name);
+                }
+            } catch (err) { names = null; }
+        }
+        if (!names) {
+            try {
+                const index = await (await fetch(new URL("../data/Photos.json", import.meta.url), { cache: "no-store" })).json();
+                names = Object.keys((index.folders && index.folders[folder]) || {});
+            } catch (err) { names = []; }
+        }
+        photoFiles[folder] = names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    }
+    if (selected && LAYERS[selected.key].photoFolder) renderForm();
+}
+
+// A photo not on the site yet: shown from the website folder instead
+async function showLocalPhoto(img) {
+    const folder = img.dataset.folder, file = img.dataset.file, key = folder + "/" + file;
+    if (!localPhotos[key] && rootDir) {
+        try {
+            const dir = await (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+            localPhotos[key] = URL.createObjectURL(await (await dir.getFileHandle(file)).getFile());
+        } catch (err) { return; }
+    }
+    if (localPhotos[key]) img.src = localPhotos[key];
+}
+
+function photosHtml(p) {
+    const folder = LAYERS[selected.key].photoFolder;
+    const photos = photosOf(p);
+    const star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
+    const others = (photoFiles[folder] || []).filter(f => !photos.includes(f));
+    const id = String(p.ID || "");
+    // Likely ones first: names starting with the ID
+    others.sort((a, b) => (b.startsWith(id) - a.startsWith(id)) || a.localeCompare(b, undefined, { numeric: true }));
+    return `<div class="edit-photos">
+        ${photos.map((file, i) => `
+            <div class="edit-photo">
+                <img src="${esc(photoUrls(file).thumb)}" data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" loading="lazy">
+                <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
+                <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
+                <button type="button" class="edit-icon" data-photo="up" data-i="${i}" title="Earlier in the gallery"${i ? "" : " disabled"}>↑</button>
+                <button type="button" class="edit-icon" data-photo="down" data-i="${i}" title="Later in the gallery"${i < photos.length - 1 ? "" : " disabled"}>↓</button>
+                <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
+            </div>`).join("")}
+        <select data-photo="add">
+            <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
+            ${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}
+        </select>
+    </div>`;
+}
+
+function setPhotos(photos, star) {
+    const p = data[selected.key].byId.get(selected.id).properties;
+    p.Photos = photos.length ? photos.join(",") : null;
+    p.Photo = star && photos.includes(star) ? star : (photos[0] || null);
+    changed(selected.key);
+    record(true);
+    renderForm();
+    refreshPanel();
+}
+
+form.addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-photo]");
+    if (!btn || !selected) return;
+    const p = data[selected.key].byId.get(selected.id).properties;
+    const photos = photosOf(p);
+    const i = Number(btn.dataset.i);
+    let star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
+    if (btn.dataset.photo === "star") star = photos[i];
+    if (btn.dataset.photo === "up" && i > 0) [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]];
+    if (btn.dataset.photo === "down" && i < photos.length - 1) [photos[i + 1], photos[i]] = [photos[i], photos[i + 1]];
+    if (btn.dataset.photo === "remove") photos.splice(i, 1);
+    setPhotos(photos, star);
+});
+
+form.addEventListener("change", function (e) {
+    if (!selected || e.target.dataset.photo !== "add" || !e.target.value) return;
+    const p = data[selected.key].byId.get(selected.id).properties;
+    const photos = photosOf(p).concat(e.target.value);
+    setPhotos(photos, p.Photo || photos[0]);
+});
+
+// A photo whose website copy isn't there: try the file in the website folder
+form.addEventListener("error", function (e) {
+    if (e.target.tagName === "IMG" && e.target.dataset.file && !e.target.dataset.tried) {
+        e.target.dataset.tried = "1";
+        showLocalPhoto(e.target);
+    }
+}, true);
 
 form.addEventListener("input", function (e) {
     if (!selected) return;
@@ -845,7 +1038,23 @@ form.addEventListener("input", function (e) {
     changed(selected.key);
 
 });
-form.addEventListener("change", function () { record(true); refreshPanel(); });   // An Undo step per field change
+form.addEventListener("change", function (e) {
+    // Both GPS fields filled in: the marker moves there
+    if (selected && (e.target.name === "Longitude" || e.target.name === "Latitude")) {
+        const f = data[selected.key].byId.get(selected.id);
+        const lng = f.properties.Longitude, lat = f.properties.Latitude;
+        if (typeof lng === "number" && typeof lat === "number" && !LAYERS[selected.key].check(f.properties).Latitude &&
+            lng > -72 && lng < -70 && lat > 42 && lat < 43.5) {
+            f.geometry = { type: "MultiPoint", coordinates: [[lng, lat]] };
+            selected.layer.setLatLng([lat, lng]);
+            changed(selected.key);
+            redraw(selected.key);
+            showProblems();
+        }
+    }
+    record(true);
+    refreshPanel();
+});   // An Undo step per field change
 form.addEventListener("submit", function (e) { e.preventDefault(); });
 
 function isNew(key, id) {
@@ -863,8 +1072,14 @@ function startDrawing(mode) {
     clearHover();
     endHandles.clearLayers();
     map.doubleClickZoom.disable();
-    map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
-    setHint(mode === "extend"
+    if (cfg.shape === "Point") {
+        map.pm.enableDraw("Marker", { snappable: true, snapDistance: 15, continueDrawing: false,
+            markerStyle: { icon: L.divIcon({ className: "edit-point", iconSize: [20, 20] }) } });
+    } else {
+        map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
+    }
+    setHint(cfg.shape === "Point" ? "Click where the new marker goes; Esc cancels."
+        : mode === "extend"
         ? "Click to add points to this end, double-click the last one to finish; Esc cancels."
         : "Click to add points, double-click to finish; Esc cancels.");
     refreshPanel();
@@ -982,9 +1197,9 @@ function discardAll() {
 // ---------- Check all ----------
 
 function problemsOf(key, f) {
-    const problems = Object.values(LAYERS[key].check(f.properties));
+    const problems = Object.values(LAYERS[key].check(f.properties, f));
     const min = LAYERS[key].shape === "Line" ? 2 : 4;
-    if (rings(f.geometry).some(r => r.length < min)) problems.push("A part has too few points");
+    if (LAYERS[key].shape !== "Point" && rings(f.geometry).some(r => r.length < min)) problems.push("A part has too few points");
     return problems;
 }
 
@@ -999,12 +1214,17 @@ function refreshCheckList() {
         const problems = problemsOf(key, f);
         if (problems.length) rows.push({ id: f.properties.id, name: LAYERS[key].name(f.properties), problems: problems });
     });
+    if (key === "markers") {
+        townLine(data[key].features.filter(f => !data[key].removed.has(f.properties.id))).problems.forEach(function (text) {
+            rows.push({ id: null, name: "Town line", problems: [text] });
+        });
+    }
     details.querySelector("summary").textContent = rows.length
         ? `Check all: ${rows.length} ${LAYERS[key].label.toLowerCase()} with problems`
         : `Check all: no problems in the ${LAYERS[key].label.toLowerCase()}`;
     if (!details.open) return;   // Listed when opened
     details.querySelector("ol").innerHTML = rows.map(r =>
-        `<li><a href="#" data-id="${r.id}">${esc(r.name)}</a><div>${r.problems.map(esc).join("<br>")}</div></li>`).join("");
+        `<li>${r.id === null ? esc(r.name) : `<a href="#" data-id="${r.id}">${esc(r.name)}</a>`}<div>${r.problems.map(esc).join("<br>")}</div></li>`).join("");
 }
 
 $(".edit-check").addEventListener("toggle", refreshCheckList);
@@ -1043,6 +1263,9 @@ function updateSnapTargets() {
             if (selected && selected.key === key && selected.id === id) return;
             if (box[2] < w || box[0] > e || box[3] < s || box[1] > n) return;
             const f = data[key].byId.get(id);
+            if (f.geometry.type === "MultiPoint") {
+                f.geometry.coordinates.forEach(c => snapTargets.addLayer(L.circleMarker([c[1], c[0]], options)));
+            }
             rings(f.geometry).forEach(function (line) {
                 const latlngs = line.map(c => [c[1], c[0]]);
                 snapTargets.addLayer(LAYERS[key].shape === "Line" ? L.polyline(latlngs, options) : L.polygon(latlngs, options));
@@ -1052,7 +1275,7 @@ function updateSnapTargets() {
 }
 
 map.on("moveend", scheduleSnapTargets);
-map.on("wallschange planschange", function () { scheduleSnapTargets(); if (!drawing) setHint(defaultHint()); });
+map.on("wallschange planschange markerschange", function () { scheduleSnapTargets(); if (!drawing) setHint(defaultHint()); });
 
 // ---------- Saving ----------
 
@@ -1214,7 +1437,8 @@ async function useFolder(root) {
     savedHandle = root;
     try { await idb("readwrite", store => store.put(root, "folder")); } catch (err) { /* Remembered for this visit only */ }
     await reload();
-    setNote(`Using ${root.name}: the walls and plans are read from there and saved back there.`);
+    loadPhotoFiles();
+    setNote(`Using ${root.name}: the files are read from there and saved back there.`);
     return true;
 }
 
@@ -1325,6 +1549,7 @@ setHint("Loading…");
         redraw(key);
     }
     refreshPanel();
+    loadPhotoFiles();
     if (restored) setNote(`${restored} unsaved change${restored > 1 ? "s" : ""} from last time ${restored > 1 ? "are" : "is"} still here.`);
     else if (!dataDir) setNote(savedHandle ? "Click Reconnect folder to read and save the files in your website folder." :
         "Showing the site's copy of the files. Choose your website folder to edit and save the files there.");

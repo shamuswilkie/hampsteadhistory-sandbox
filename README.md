@@ -29,6 +29,8 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
 | `app/js/plans.js` | Survey plans: outlines, the year range slider and the plan details card |
 | `app/js/panel.js` | Opacity slider, LiDAR/Blend/Walls/Plans buttons, phone gear button, fitting the map buttons and year slider around the panel |
+| `app/js/markers.js` | Town boundary markers and the town line drawn through them; their details card and photos (double-click: gallery) |
+| `tools/build_photo_copies.py` | Makes website copies of the photos in `assets/images/TownBoundaryMarkers/` and lists them in `app/data/Photos.json` (run by the GitHub Action) |
 | `app/js/edit.js` | The editor (only on `/edit/`): selecting, editing, snapping, drawing, the details form and its rules, "Check all", saving to your folder with backups. Uses Leaflet-Geoman (MIT) |
 | `app/js/offline.js` | Starts `sw.js` |
 | `app/js/loading.js` | "Loading map…" / "Loading imagery…" notice |
