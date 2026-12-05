@@ -83,19 +83,54 @@ function applyYears() {
     });
     if (hovered && !plansLayer.hasLayer(hovered)) endHover();
     if (pinned && !plansLayer.hasLayer(pinned)) unpin();
+    map.fire("planschange");   // For the editor (edit.js)
 }
 
-fetchJSON(new URL("../data/HampsteadPlans.geojson", import.meta.url), function (data) {
+function addPlans(data) {
     L.geoJSON(data, {
         pane: "plans",
         style: planStyle,
+        snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
+        pmIgnore: true,
         onEachFeature: function (feature, layer) {
             allPlans.push({ layer: layer, years: planYears(feature.properties) });
             layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose, dblclick: onDoubleClick });
         }
     });
     applyYears();
+}
+
+let dataReplaced = false;
+fetchJSON(new URL("../data/HampsteadPlans.geojson", import.meta.url), function (data) {
+    if (!dataReplaced) addPlans(data);
 });
+
+// ---------- For the editor (edit.js) ----------
+
+// Draw these plans instead of the ones loaded from the site
+export function setPlansData(data) {
+    dataReplaced = true;
+    endHover();
+    unpin();
+    allPlans.forEach(function (plan) { plansLayer.removeLayer(plan.layer); });
+    allPlans.length = 0;
+    addPlans(data);
+}
+
+// The ids of the plans on show (Plans on, within the year range)
+export function shownPlanIds() {
+    const ids = new Set();
+    if (!map.hasLayer(plansLayer)) return ids;
+    plansLayer.eachLayer(function (layer) { ids.add(layer.feature.properties.id); });
+    return ids;
+}
+
+// While set, a click or tap on a plan goes to this function (with the
+// Leaflet event) instead of choosing the plan
+let chooseOverride = null;
+export function overridePlanChoice(fn) {
+    chooseOverride = fn;
+}
 
 // ---------- Details cards ----------
 // Two cards: a short one beside the mouse pointer while pointing at a plan,
@@ -315,6 +350,7 @@ document.addEventListener("visibilitychange", endHover);
 // Click or tap on a plan: choose it and dock its card
 function onChoose(e) {
     L.DomEvent.stopPropagation(e);   // Not a click on empty map
+    if (chooseOverride) return chooseOverride(e);
     const old = pinned;
     pinned = e.target;
     restyle(old);
@@ -330,6 +366,7 @@ function onChoose(e) {
 // It doesn't zoom the map.
 function onDoubleClick(e) {
     L.DomEvent.stopPropagation(e);
+    if (chooseOverride) return;
     if (pinned !== e.target) onChoose(e);
     if (isGalleryOpen() && galleryPlan === pinned) return;
     openPlanImages(null, isGalleryOpen() ? "same" : "tiles");
@@ -482,6 +519,7 @@ export function setPlans(val) {
         endHover();
         unpin();
     }
-    document.body.classList.toggle("plans-on", on);   // Shows the year slider (plans.css)
+    document.body.classList.toggle("plans-on", on);
+    map.fire("planschange");   // Shows the year slider (plans.css)
     saveSettings({ plans: val });
 }

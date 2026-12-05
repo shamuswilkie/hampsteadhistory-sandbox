@@ -1,0 +1,1055 @@
+// The editor (/edit/): change the stone walls and survey plans, and save them
+// back over the files in your own copy of the website.
+//
+// Loaded by app/boot.js on the "edit" page only, after the map is set up, with
+// Leaflet-Geoman (https://geoman.io, MIT licence) for editing, drawing and snapping.
+//
+// How it works:
+//   - "Editing:" chooses the layer to work on (walls or plans; parcels later).
+//     The settings panel still controls which layers show.
+//   - Click a wall or plan to edit it. Drag its points to move them, drag the
+//     small in-between points to add one, right-click a point to delete it.
+//     Points snap to points and edges of the walls and plans on show.
+//   - "New" draws a new one; "Extend / add part" draws a line that joins on to
+//     an end of the chosen wall (or, elsewhere, becomes a new part of it).
+//   - The form under the buttons edits its details. Each layer's fields and
+//     rules are in LAYERS below; a changed wall or plan can't be saved until
+//     its form passes. "Check all" lists every one that breaks the rules.
+//   - Changes are kept in this browser (localStorage) until saved, so closing
+//     the page loses nothing.
+//   - Save: in Chrome or Edge, choose your website folder (C:\HampsteadHistoryWebsite)
+//     once. The files are then read from there, and saving first copies the
+//     old file to app/data/backups/ with the date and time in its name, then
+//     writes the new one over it. Other browsers download the files instead.
+//
+// The map's own files draw the walls and plans as usual; this file hands them
+// the edited data (setWallsData, setPlansData) and draws the one being edited
+// on top.
+
+import { map } from "./map.js";
+import { setWallsData, wallsShown } from "./walls.js";
+import { setPlansData, shownPlanIds, overridePlanChoice } from "./plans.js";
+
+// ---------- Rules ----------
+
+function splitList(value) {
+    return String(value == null ? "" : value).split(",").map(s => s.trim()).filter(Boolean);
+}
+
+// Plan numbers: D-123, C-123, B-123, 123, (D-)123 (newer plans: D- shown on
+// the plan but not used in the Registry of Deeds search), D-123/4, 123B...
+const PLAN_NUMBER = /^(?:\(D-\)|[A-Z]-)?\d+(?:[A-Z]|[/-]\d+)?$/;
+// Dates: M/YYYY, M/D/YYYY, or YYYY for old plans known only by year
+const DATE = /^(?:(\d{1,2})\/(?:(\d{1,2})\/)?)?(\d{4})$/;
+
+function planNumberProblem(value) {
+    const items = splitList(value);
+    if (!items.length) return "Enter at least one plan number";
+    const bad = items.filter(n => !PLAN_NUMBER.test(n));
+    if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017; separate with commas)`;
+    return "";
+}
+
+function dateProblem(value) {
+    const items = splitList(value);
+    if (!items.length) return "Enter at least one date";
+    const bad = items.filter(function (d) {
+        const m = d.match(DATE);
+        if (!m) return true;
+        const month = m[1] ? Number(m[1]) : 1, day = m[2] ? Number(m[2]) : 1, year = Number(m[3]);
+        return month < 1 || month > 12 || day < 1 || day > 31 || year < 1700 || year > 2100;
+    });
+    if (bad.length) return `Not a date: ${bad.join(", ")} (use M/YYYY, M/D/YYYY or YYYY; separate with commas)`;
+    return "";
+}
+
+// Wall statuses; "Deed" and "Not There Assumed" are still in the data, to be changed
+const WALL_STATUSES = ["Walked", "Visual", "Plan", "Lidar", "Structure", "Not There"];
+
+// ---------- The layers that can be edited ----------
+//   file:   its file in app/data/
+//   shape:  "Line" or "Polygon" (stored as MultiLineString / MultiPolygon)
+//   fields: the form, in order. type: select, text, list (comma-separated),
+//           checkbox, or shown (not editable)
+//   order:  property order in the saved file
+//   check:  { field: problem } for a feature's properties
+
+const LAYERS = {
+    walls: {
+        label: "Walls", one: "wall", file: "StoneWalls.geojson", shape: "Line",
+        fields: [
+            { key: "STATUS", label: "Status", type: "select", options: WALL_STATUSES },
+            { key: "Plan", label: "Plans", type: "list", hint: "Plan numbers, separated by commas" },
+            { key: "Sparse", label: "Sparse (stones spaced apart)", type: "checkbox" },
+            { key: "MILES", label: "Miles", type: "shown", hint: "Worked out when saved" }
+        ],
+        order: ["id", "STATUS", "MILES", "Plan", "Sparse"],
+        blank: { STATUS: "", MILES: null, Plan: null, Sparse: false },
+        check: function (p) {
+            const problems = {};
+            if (!WALL_STATUSES.includes(p.STATUS)) {
+                problems.STATUS = p.STATUS ? `"${p.STATUS}" is no longer used: choose another status` : "Choose a status";
+            }
+            return problems;
+        },
+        name: function (p) { return `Wall ${p.id}` + (p.STATUS ? ` · ${p.STATUS}` : ""); },
+        show: setWallsData,
+        style: { color: "#00B7FF", weight: 4, opacity: 1 }
+    },
+    plans: {
+        label: "Plans", one: "plan", file: "HampsteadPlans.geojson", shape: "Polygon",
+        fields: [
+            { key: "PLAN", label: "Plan numbers", type: "list", hint: "e.g. D-12345, C-123, (D-)41017" },
+            { key: "Date", label: "Dates", type: "list", hint: "One per plan number: M/YYYY, M/D/YYYY or YYYY" },
+            { key: "PlanName", label: "Plan name", type: "text" },
+            { key: "Owner", label: "Owner", type: "text" }
+        ],
+        order: ["id", "Owner", "PlanName", "PLAN", "Date"],
+        blank: { Owner: null, PlanName: null, PLAN: "", Date: "" },
+        check: function (p) {
+            const problems = {};
+            const plan = planNumberProblem(p.PLAN);
+            const date = dateProblem(p.Date);
+            if (plan) problems.PLAN = plan;
+            if (date) problems.Date = date;
+            const n = splitList(p.PLAN).length, d = splitList(p.Date).length;
+            if (!plan && !date && n !== d) {
+                problems.Date = `${n} plan number${n > 1 ? "s" : ""} but ${d} date${d > 1 ? "s" : ""}: give one date per plan number, in the same order`;
+            }
+            return problems;
+        },
+        name: function (p) { return `Plan ${p.id}` + (p.PlanName ? ` · ${p.PlanName}` : p.PLAN ? ` · ${splitList(p.PLAN)[0]}` : ""); },
+        show: setPlansData,
+        style: { color: "#00B7FF", weight: 3, opacity: 1, fillColor: "#00B7FF", fillOpacity: 0.15 }
+    }
+};
+
+const LAYER_KEY = "hampsteadHistory.edit.layer";
+const EDITS_KEY = "hampsteadHistory.edits.";   // + layer: unsaved changes
+
+// ---------- State ----------
+
+// Per layer: { fc (the file as loaded, without features), features (in file
+// order), byId, original (id -> JSON as loaded), removed (ids), lastModified, source }
+const data = {};
+let active = readLocal(LAYER_KEY) in LAYERS ? readLocal(LAYER_KEY) : "walls";
+let selected = null;      // { key, id, layer }
+let drawing = null;       // "new" or "part" while drawing
+let dataDir = null;       // The website folder's app/data (File System Access)
+let rootDir = null;       // The folder chosen
+
+function readLocal(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (err) { return null; }
+}
+
+function writeLocal(key, value) {
+    try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {
+        setNote("Couldn't keep changes in this browser (storage full or blocked): save soon.", true);
+    }
+}
+
+// ---------- Panes ----------
+
+map.createPane("editing").style.zIndex = 590;          // The feature being edited, above walls (450)
+const snapPane = map.createPane("snapping");
+snapPane.style.display = "none";                       // Snap targets: never drawn
+
+map.pm.setGlobalOptions({
+    snappable: true,
+    snapDistance: 15,
+    snapSegment: true,
+    allowSelfIntersection: true,
+    removeVertexOn: "contextmenu",
+    finishOn: "dblclick",
+    panes: { layerPane: "editing", vertexPane: "markerPane", markerPane: "markerPane" },
+    templineStyle: { color: "#00B7FF", weight: 3 },
+    hintlineStyle: { color: "#00B7FF", dashArray: [5, 5] },
+    pathOptions: { color: "#00B7FF", weight: 3, fillOpacity: 0.15 }
+});
+
+// ---------- The panel ----------
+
+const panel = document.createElement("div");
+panel.className = "edit-panel";
+panel.innerHTML = `
+    <div class="edit-row edit-head">
+        <label>Editing:
+            <select class="edit-layer">
+                ${Object.keys(LAYERS).map(k => `<option value="${k}">${LAYERS[k].label}</option>`).join("")}
+                <option disabled>Parcels (later)</option>
+            </select>
+        </label>
+    </div>
+    <div class="edit-row edit-folder">
+        <span class="edit-folder-name"></span>
+        <button type="button" data-act="folder"></button>
+    </div>
+    <div class="edit-row edit-tools">
+        <button type="button" data-act="new"></button>
+        <button type="button" data-act="part"></button>
+        <button type="button" data-act="delete">Delete</button>
+        <button type="button" data-act="revert" title="Undo this one's unsaved changes">Revert</button>
+        <button type="button" data-act="done">Done</button>
+    </div>
+    <div class="edit-hint"></div>
+    <form class="edit-form" autocomplete="off"></form>
+    <div class="edit-row edit-save">
+        <span class="edit-count"></span>
+        <button type="button" data-act="discard" title="Undo every unsaved change">Discard all</button>
+        <button type="button" data-act="save" class="edit-primary">Save</button>
+    </div>
+    <div class="edit-note" role="status" aria-live="polite"></div>
+    <details class="edit-check">
+        <summary></summary>
+        <ol></ol>
+    </details>
+`;
+document.body.appendChild(panel);
+L.DomEvent.disableClickPropagation(panel);
+L.DomEvent.disableScrollPropagation(panel);
+
+const $ = sel => panel.querySelector(sel);
+const layerSelect = $(".edit-layer");
+const form = $(".edit-form");
+layerSelect.value = active;
+
+function setHint(text) { $(".edit-hint").textContent = text; }
+
+function setNote(text, warn) {
+    const note = $(".edit-note");
+    note.textContent = text || "";
+    note.classList.toggle("warn", !!warn);
+}
+
+function defaultHint() {
+    const cfg = LAYERS[active];
+    if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
+    return selected
+        ? "Drag a point to move it; drag a small middle point to add one; right-click a point to delete it. Points snap to nearby walls and plans."
+        : `Click a ${cfg.one} to edit it, or "New ${cfg.one}" to draw one.`;
+}
+
+// Buttons and counts, after anything changes
+function refreshPanel() {
+    const cfg = LAYERS[active];
+    $('[data-act="new"]').textContent = "New " + cfg.one;
+    $('[data-act="part"]').textContent = cfg.shape === "Line" ? "Extend / add part" : "Add part";
+    $('[data-act="part"]').disabled = !selected || !!drawing;
+    $('[data-act="new"]').disabled = !!drawing || !data[active];
+    $('[data-act="delete"]').disabled = !selected || !!drawing;
+    $('[data-act="revert"]').disabled = !selected || !!drawing || !isChanged(selected.key, selected.id);
+    $('[data-act="done"]').disabled = !selected && !drawing;
+    $('[data-act="done"]').textContent = drawing ? "Cancel" : "Done";
+
+    const n = Object.keys(LAYERS).reduce((sum, k) => sum + changedIds(k).length, 0);
+    $(".edit-count").textContent = n ? `${n} unsaved change${n > 1 ? "s" : ""}` : "No unsaved changes";
+    $('[data-act="save"]').disabled = !n;
+    $('[data-act="discard"]').disabled = !n;
+
+    $(".edit-folder-name").textContent = dataDir ? `Folder: ${rootDir.name}` : "No folder chosen (saving needs one)";
+    $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
+    $('[data-act="folder"]').hidden = !("showDirectoryPicker" in window);
+    if (!("showDirectoryPicker" in window)) $(".edit-folder-name").textContent = "This browser can't save to a folder: Save downloads the files instead (Chrome or Edge can save in place).";
+
+    if (!drawing) setHint(defaultHint());
+    refreshCheckList();
+}
+
+// ---------- Loading ----------
+
+const SITE_DATA = new URL("../data/", import.meta.url);
+
+async function loadLayer(key) {
+    const cfg = LAYERS[key];
+    let text, lastModified = null, source;
+    if (dataDir) {
+        const file = await (await dataDir.getFileHandle(cfg.file)).getFile();
+        text = await file.text();
+        lastModified = file.lastModified;
+        source = "folder";
+    } else {
+        text = await (await fetch(new URL(cfg.file, SITE_DATA), { cache: "no-store" })).text();
+        source = "site";
+    }
+    const fc = JSON.parse(text);
+    const features = fc.features || [];
+    delete fc.features;
+    const layer = {
+        fc: fc, features: features, byId: new Map(), original: new Map(),
+        removed: new Set(), lastModified: lastModified, source: source
+    };
+    features.forEach(function (f) {
+        toMulti(f.geometry);
+        layer.byId.set(f.properties.id, f);
+        layer.original.set(f.properties.id, JSON.stringify(f));
+    });
+    data[key] = layer;
+    applyStoredEdits(key);
+}
+
+// Unsaved changes from earlier visits: { changes: { id: feature, or null if deleted } }
+function applyStoredEdits(key) {
+    const stored = readLocal(EDITS_KEY + key);
+    if (!stored || !stored.changes) return 0;
+    const layer = data[key];
+    let n = 0;
+    Object.keys(stored.changes).forEach(function (idText) {
+        const id = Number(idText);
+        const f = stored.changes[idText];
+        if (f === null) {
+            if (layer.byId.has(id)) { layer.removed.add(id); n++; }
+            return;
+        }
+        if (!layer.byId.has(id)) layer.features.push(f);
+        else layer.features[layer.features.indexOf(layer.byId.get(id))] = f;
+        layer.byId.set(id, f);
+        n++;
+    });
+    return n;
+}
+
+function storeEdits(key) {
+    const layer = data[key];
+    const changes = {};
+    changedIds(key).forEach(function (id) {
+        changes[id] = layer.removed.has(id) ? null : layer.byId.get(id);
+    });
+    writeLocal(EDITS_KEY + key, Object.keys(changes).length ? { changes: changes } : null);
+}
+
+// ---------- Changes ----------
+
+function isChanged(key, id) {
+    const layer = data[key];
+    if (layer.removed.has(id)) return true;
+    const f = layer.byId.get(id);
+    return !!f && JSON.stringify(f) !== layer.original.get(id);
+}
+
+function changedIds(key) {
+    const layer = data[key];
+    if (!layer) return [];
+    const ids = [];
+    layer.byId.forEach(function (f, id) { if (isChanged(key, id)) ids.push(id); });
+    return ids;
+}
+
+function nextId(key) {
+    let max = 0;
+    data[key].byId.forEach(function (f, id) { if (id > max) max = id; });
+    return max + 1;
+}
+
+function changed(key) {
+    storeEdits(key);
+    bboxCache.delete(key);
+    refreshPanel();
+}
+
+// ---------- Drawing the layers ----------
+
+// Hand the layer's features to the map's own drawing (walls.js / plans.js),
+// leaving out deleted ones and the one being edited (drawn on top instead)
+function redraw(key) {
+    const layer = data[key];
+    const hide = selected && selected.key === key ? selected.id : null;
+    const features = layer.features.filter(f => !layer.removed.has(f.properties.id) && f.properties.id !== hide);
+    LAYERS[key].show(Object.assign({}, layer.fc, { features: features }));
+    scheduleSnapTargets();
+}
+
+function isLayerShown(key) {
+    return key === "walls" ? wallsShown() : shownPlanIds().size > 0 || (selected && selected.key === key);
+}
+
+// Ids on show for a layer (null: all of them)
+function shownIds(key) {
+    if (key === "walls") return wallsShown() ? null : new Set();
+    return shownPlanIds();
+}
+
+// GeoJSON Line/Polygon -> Multi (the files use Multi throughout)
+function toMulti(geometry) {
+    if (geometry.type === "LineString") { geometry.type = "MultiLineString"; geometry.coordinates = [geometry.coordinates]; }
+    if (geometry.type === "Polygon") { geometry.type = "MultiPolygon"; geometry.coordinates = [geometry.coordinates]; }
+    return geometry;
+}
+
+// ---------- Finding what was clicked ----------
+
+const bboxCache = new Map();   // key -> Map(id -> [west, south, east, north])
+
+function bboxes(key) {
+    if (bboxCache.has(key)) return bboxCache.get(key);
+    const boxes = new Map();
+    data[key].byId.forEach(function (f, id) {
+        let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+        eachPoint(f.geometry, function (c) {
+            if (c[0] < w) w = c[0]; if (c[0] > e) e = c[0];
+            if (c[1] < s) s = c[1]; if (c[1] > n) n = c[1];
+        });
+        boxes.set(id, [w, s, e, n]);
+    });
+    bboxCache.set(key, boxes);
+    return boxes;
+}
+
+function eachPoint(geometry, fn) {
+    (function walk(c) {
+        if (typeof c[0] === "number") fn(c);
+        else c.forEach(walk);
+    })(geometry.coordinates);
+}
+
+// Lines (or polygon rings) of a Multi geometry
+function rings(geometry) {
+    return geometry.type === "MultiPolygon" ? [].concat(...geometry.coordinates) : geometry.coordinates;
+}
+
+function segmentDistance(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+function insideRing(lng, lat, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+        if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+}
+
+function insidePolygon(lng, lat, geometry) {
+    return geometry.coordinates.some(function (polygon) {
+        return insideRing(lng, lat, polygon[0]) && !polygon.slice(1).some(hole => insideRing(lng, lat, hole));
+    });
+}
+
+// The feature of this layer at a point: the nearest line within a few pixels;
+// for polygons, a nearby edge, or else the smallest one the point is inside
+function featureAt(key, latlng) {
+    const NEAR = 8;   // Pixels
+    const layer = data[key];
+    const shown = shownIds(key);
+    const p = map.latLngToContainerPoint(latlng);
+    const corner = map.containerPointToLatLng(p.add([NEAR, NEAR]));
+    const tolLng = Math.abs(corner.lng - latlng.lng), tolLat = Math.abs(corner.lat - latlng.lat);
+    let best = null, bestDistance = NEAR, inside = null, insideSize = Infinity;
+
+    bboxes(key).forEach(function (box, id) {
+        if (layer.removed.has(id)) return;
+        if (shown && !shown.has(id) && !(selected && selected.key === key && selected.id === id)) return;
+        if (latlng.lng < box[0] - tolLng || latlng.lng > box[2] + tolLng ||
+            latlng.lat < box[1] - tolLat || latlng.lat > box[3] + tolLat) return;
+        const f = layer.byId.get(id);
+        rings(f.geometry).forEach(function (line) {
+            let prev = null;
+            line.forEach(function (c) {
+                const pt = map.latLngToContainerPoint([c[1], c[0]]);
+                if (prev) {
+                    const d = segmentDistance(p, prev, pt);
+                    if (d < bestDistance) { bestDistance = d; best = id; }
+                }
+                prev = pt;
+            });
+        });
+        if (LAYERS[key].shape === "Polygon" && insidePolygon(latlng.lng, latlng.lat, f.geometry)) {
+            const size = (box[2] - box[0]) * (box[3] - box[1]);
+            if (size < insideSize) { insideSize = size; inside = id; }
+        }
+    });
+    return best !== null ? best : inside;
+}
+
+function onPick(latlng, target) {
+    if (drawing) return;
+    // Clicks on the points of the one being edited are Geoman's
+    if (target && target.closest && target.closest(".marker-icon, .edit-panel")) return;
+    if (!isLayerShown(active) && !selected) return;
+    const id = featureAt(active, latlng);
+    if (id === null) finish();
+    else if (!selected || selected.key !== active || selected.id !== id) select(active, id);
+}
+
+map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
+overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
+
+// ---------- Editing one feature ----------
+
+function select(key, id, zoom) {
+    finish();
+    const cfg = LAYERS[key];
+    const f = data[key].byId.get(id);
+    if (!f) return;
+    const layer = L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
+    selected = { key: key, id: id, layer: layer };
+    layer.addTo(map);
+    layer.pm.enable({ snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" });
+    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () { geometryEdited(); });
+    redraw(key);
+    if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
+    renderForm();
+    refreshPanel();
+}
+
+function geometryEdited() {
+    if (!selected) return;
+    const f = data[selected.key].byId.get(selected.id);
+    f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
+    changed(selected.key);
+}
+
+// Stop editing (keeping the changes)
+function finish() {
+    if (!selected) return;
+    const { key, layer } = selected;
+    layer.pm.disable();
+    map.removeLayer(layer);
+    selected = null;
+    form.innerHTML = "";
+    redraw(key);
+    refreshPanel();
+}
+
+// ---------- The form ----------
+
+function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function renderForm() {
+    if (!selected) { form.innerHTML = ""; return; }
+    const cfg = LAYERS[selected.key];
+    const p = data[selected.key].byId.get(selected.id).properties;
+    let html = `<div class="edit-title">${esc(cfg.name(p))}${isNew(selected.key, selected.id) ? " (new)" : ""}</div>`;
+    cfg.fields.forEach(function (field) {
+        const value = p[field.key];
+        let input;
+        if (field.type === "select") {
+            const options = field.options.includes(value) || !value ? field.options : [value].concat(field.options);
+            input = `<select name="${field.key}">
+                ${value ? "" : `<option value="" selected>Choose…</option>`}
+                ${options.map(o => `<option value="${esc(o)}"${o === value ? " selected" : ""}>${esc(o)}${field.options.includes(o) ? "" : " (no longer used)"}</option>`).join("")}
+            </select>`;
+        } else if (field.type === "checkbox") {
+            input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
+        } else if (field.type === "shown") {
+            input = `<span class="edit-value">${value == null ? "–" : esc(typeof value === "number" ? value.toFixed(3) : value)}</span>`;
+        } else {
+            input = `<input type="text" name="${field.key}" value="${esc(value)}">`;
+        }
+        const checkbox = field.type === "checkbox";
+        html += `<div class="edit-field${checkbox ? " edit-checkbox" : ""}" data-field="${field.key}">
+            ${checkbox ? `<label>${input} ${esc(field.label)}</label>` : `<label>${esc(field.label)}${input}</label>`}
+            ${field.hint ? `<div class="edit-field-hint">${esc(field.hint)}</div>` : ""}
+            <div class="edit-problem"></div>
+        </div>`;
+    });
+    form.innerHTML = html;
+    showProblems();
+}
+
+function showProblems() {
+    if (!selected) return;
+    const cfg = LAYERS[selected.key];
+    const problems = cfg.check(data[selected.key].byId.get(selected.id).properties);
+    form.querySelectorAll(".edit-field").forEach(function (el) {
+        const problem = problems[el.dataset.field] || "";
+        el.querySelector(".edit-problem").textContent = problem;
+        el.classList.toggle("bad", !!problem);
+    });
+}
+
+function fieldValue(field, el) {
+    if (field.type === "checkbox") return el.checked;
+    const text = el.value.trim();
+    if (!text) return field.key in LAYERS[selected.key].blank ? LAYERS[selected.key].blank[field.key] : null;
+    return field.type === "list" ? splitList(text).join(",") : text;
+}
+
+form.addEventListener("input", function (e) {
+    if (!selected) return;
+    const field = LAYERS[selected.key].fields.find(f => f.key === e.target.name);
+    if (!field) return;
+    data[selected.key].byId.get(selected.id).properties[field.key] = fieldValue(field, e.target);
+    showProblems();
+    changed(selected.key);
+    form.querySelector(".edit-title").textContent = LAYERS[selected.key].name(data[selected.key].byId.get(selected.id).properties) +
+        (isNew(selected.key, selected.id) ? " (new)" : "");
+});
+form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+function isNew(key, id) {
+    return !data[key].original.has(id);
+}
+
+// ---------- New features and parts ----------
+
+function startDrawing(mode) {
+    const cfg = LAYERS[active];
+    if (mode === "new") finish();
+    drawing = mode;
+    map.doubleClickZoom.disable();
+    map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
+    setHint(mode === "part" && cfg.shape === "Line"
+        ? "Start on either end of the wall to extend it (or anywhere else for a separate part). Click to add points, double-click to finish; Esc cancels."
+        : "Click to add points, double-click to finish; Esc cancels.");
+    refreshPanel();
+}
+
+function stopDrawing() {
+    if (!drawing) return;
+    drawing = null;
+    map.pm.disableDraw();
+    setTimeout(function () { map.doubleClickZoom.enable(); }, 300);   // After the finishing double-click
+    refreshPanel();
+}
+
+map.on("pm:create", function (e) {
+    const mode = drawing;
+    const geometry = e.layer.toGeoJSON(false).geometry;
+    map.removeLayer(e.layer);
+    stopDrawing();
+    if (mode === "new") {
+        const id = nextId(active);
+        const f = {
+            type: "Feature",
+            properties: Object.assign({ id: id }, LAYERS[active].blank),
+            geometry: toMulti(geometry)
+        };
+        data[active].features.push(f);
+        data[active].byId.set(id, f);
+        changed(active);
+        select(active, id);
+        setNote(`New ${LAYERS[active].one} ${id}: fill in its details below.`);
+    } else if (mode === "part" && selected) {
+        const { key, id } = selected;
+        const f = data[key].byId.get(id);
+        const how = addPart(f.geometry, geometry);
+        changed(key);
+        select(key, id);
+        setNote(how);
+    }
+});
+
+map.on("pm:drawend", function () { if (drawing) stopDrawing(); });
+
+// Join a new line to the end of one of the wall's lines it starts or ends on,
+// or add it (or a new polygon) as a separate part
+function addPart(target, added) {
+    if (added.type === "Polygon") {
+        target.coordinates.push(added.coordinates);
+        return "Added as a new part.";
+    }
+    const line = added.coordinates;
+    const near = function (a, b) {
+        const pa = map.latLngToContainerPoint([a[1], a[0]]), pb = map.latLngToContainerPoint([b[1], b[0]]);
+        return pa.distanceTo(pb) < 3;
+    };
+    for (const part of target.coordinates) {
+        const first = part[0], last = part[part.length - 1];
+        const start = line[0], end = line[line.length - 1];
+        if (near(start, last))  { part.push(...line.slice(1)); return "Wall extended."; }
+        if (near(end, first))   { part.unshift(...line.slice(0, -1)); return "Wall extended."; }
+        if (near(start, first)) { part.unshift(...line.slice(1).reverse()); return "Wall extended."; }
+        if (near(end, last))    { part.push(...line.slice(0, -1).reverse()); return "Wall extended."; }
+    }
+    target.coordinates.push(line);
+    return "It didn't start or end on an end of the wall, so it was added as a separate part.";
+}
+
+// ---------- Delete, revert, discard ----------
+
+function deleteSelected() {
+    const { key, id } = selected;
+    const cfg = LAYERS[key];
+    if (!confirm(`Delete ${cfg.name(data[key].byId.get(id).properties)}? (It isn't gone from the file until you save; Discard all brings it back.)`)) return;
+    finish();
+    if (isNew(key, id)) {
+        const f = data[key].byId.get(id);
+        data[key].features.splice(data[key].features.indexOf(f), 1);
+        data[key].byId.delete(id);
+    } else {
+        data[key].removed.add(id);
+    }
+    redraw(key);
+    changed(key);
+}
+
+function revertOne(key, id) {
+    const layer = data[key];
+    layer.removed.delete(id);
+    const f = layer.byId.get(id);
+    const index = layer.features.indexOf(f);
+    if (!layer.original.has(id)) {
+        layer.features.splice(index, 1);
+        layer.byId.delete(id);
+    } else {
+        const original = JSON.parse(layer.original.get(id));
+        layer.features[index] = original;
+        layer.byId.set(id, original);
+    }
+}
+
+function revertSelected() {
+    const { key, id } = selected;
+    finish();
+    revertOne(key, id);
+    changed(key);
+    redraw(key);
+    if (data[key].byId.has(id)) select(key, id);
+}
+
+function discardAll() {
+    const n = Object.keys(LAYERS).reduce((sum, k) => sum + changedIds(k).length, 0);
+    if (!confirm(`Undo all ${n} unsaved change${n > 1 ? "s" : ""}? This can't be undone.`)) return;
+    finish();
+    Object.keys(LAYERS).forEach(function (key) {
+        changedIds(key).forEach(id => revertOne(key, id));
+        changed(key);
+        redraw(key);
+    });
+    setNote("All unsaved changes undone.");
+}
+
+// ---------- Check all ----------
+
+function problemsOf(key, f) {
+    const problems = Object.values(LAYERS[key].check(f.properties));
+    const min = LAYERS[key].shape === "Line" ? 2 : 4;
+    if (rings(f.geometry).some(r => r.length < min)) problems.push("A part has too few points");
+    return problems;
+}
+
+function refreshCheckList() {
+    const key = active;
+    const details = $(".edit-check");
+    if (!data[key]) { details.hidden = true; return; }
+    details.hidden = false;
+    const rows = [];
+    data[key].features.forEach(function (f) {
+        if (data[key].removed.has(f.properties.id)) return;
+        const problems = problemsOf(key, f);
+        if (problems.length) rows.push({ id: f.properties.id, name: LAYERS[key].name(f.properties), problems: problems });
+    });
+    details.querySelector("summary").textContent = rows.length
+        ? `Check all: ${rows.length} ${LAYERS[key].label.toLowerCase()} with problems`
+        : `Check all: no problems in the ${LAYERS[key].label.toLowerCase()}`;
+    if (!details.open) return;   // Listed when opened
+    details.querySelector("ol").innerHTML = rows.map(r =>
+        `<li><a href="#" data-id="${r.id}">${esc(r.name)}</a><div>${r.problems.map(esc).join("<br>")}</div></li>`).join("");
+}
+
+$(".edit-check").addEventListener("toggle", refreshCheckList);
+$(".edit-check ol").addEventListener("click", function (e) {
+    const link = e.target.closest("[data-id]");
+    if (!link) return;
+    e.preventDefault();
+    select(active, Number(link.dataset.id), true);
+});
+
+// ---------- Snapping ----------
+// Geoman snaps to every layer on the map unless told not to, which is slow
+// with thousands of walls and plans. So the map's own walls and plans are
+// marked snapIgnore, and copies of just those near the view (on show, and not
+// the one being edited) go in a hidden layer that Geoman does snap to.
+
+const snapTargets = L.layerGroup().addTo(map);
+let snapTimer = null;
+
+function scheduleSnapTargets() {
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(updateSnapTargets, 150);
+}
+
+function updateSnapTargets() {
+    snapTargets.clearLayers();
+    if (map.getZoom() < 15) return;   // Too many to snap to when zoomed out
+    const view = map.getBounds().pad(0.3);
+    const w = view.getWest(), s = view.getSouth(), e = view.getEast(), n = view.getNorth();
+    const options = { pane: "snapping", interactive: false, pmIgnore: true, snapIgnore: false };
+    Object.keys(LAYERS).forEach(function (key) {
+        if (!data[key]) return;
+        const shown = shownIds(key);
+        bboxes(key).forEach(function (box, id) {
+            if (data[key].removed.has(id) || (shown && !shown.has(id))) return;
+            if (selected && selected.key === key && selected.id === id) return;
+            if (box[2] < w || box[0] > e || box[3] < s || box[1] > n) return;
+            const f = data[key].byId.get(id);
+            rings(f.geometry).forEach(function (line) {
+                const latlngs = line.map(c => [c[1], c[0]]);
+                snapTargets.addLayer(LAYERS[key].shape === "Line" ? L.polyline(latlngs, options) : L.polygon(latlngs, options));
+            });
+        });
+    });
+}
+
+map.on("moveend", scheduleSnapTargets);
+map.on("wallschange planschange", function () { scheduleSnapTargets(); if (!drawing) setHint(defaultHint()); });
+
+// ---------- Saving ----------
+
+// Saved file: the usual layout (one feature per line), properties in the
+// layer's order
+function fileText(key) {
+    const layer = data[key];
+    const order = LAYERS[key].order;
+    const head = Object.assign({}, layer.fc);
+    delete head.type;
+    const features = layer.features.filter(f => !layer.removed.has(f.properties.id)).map(function (f) {
+        const props = {};
+        order.forEach(k => { props[k] = k in f.properties ? f.properties[k] : null; });
+        Object.keys(f.properties).forEach(k => { if (!(k in props)) props[k] = f.properties[k]; });
+        return JSON.stringify({ type: "Feature", properties: props, geometry: f.geometry });
+    });
+    return "{\n\"type\": \"FeatureCollection\",\n" +
+        Object.keys(head).map(k => `${JSON.stringify(k)}: ${JSON.stringify(head[k])},\n`).join("") +
+        "\"features\": [\n" + features.join(",\n") + "\n]\n}\n";
+}
+
+// Wall length in miles, along the ground
+function miles(geometry) {
+    let metres = 0;
+    geometry.coordinates.forEach(function (line) {
+        for (let i = 1; i < line.length; i++) {
+            metres += L.latLng(line[i - 1][1], line[i - 1][0]).distanceTo(L.latLng(line[i][1], line[i][0]));
+        }
+    });
+    return Math.round(metres / 1609.344 * 1e11) / 1e11;
+}
+
+function stamp() {
+    const d = new Date(), two = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}`;
+}
+
+async function save() {
+    const keys = Object.keys(LAYERS).filter(k => changedIds(k).length);
+    if (!keys.length) return;
+
+    // Changed ones must pass their rules
+    for (const key of keys) {
+        const bad = changedIds(key).filter(id => !data[key].removed.has(id) && problemsOf(key, data[key].byId.get(id)).length);
+        if (bad.length) {
+            if (active !== key) setActive(key);
+            select(key, bad[0], true);
+            setNote(`Not saved: ${bad.length} changed ${LAYERS[key].one}${bad.length > 1 ? "s" : ""} still ${bad.length > 1 ? "have" : "has"} problems (see the form; "Check all" lists them).`, true);
+            return;
+        }
+    }
+
+    finish();
+    if (!dataDir && "showDirectoryPicker" in window) {
+        setNote("Choose your website folder to save into.");
+        if (!await chooseFolder()) return;
+    }
+
+    // Miles for changed walls, and for any that have none yet
+    if (keys.includes("walls")) {
+        data.walls.features.forEach(function (f) {
+            if (isChanged("walls", f.properties.id) || f.properties.MILES == null) f.properties.MILES = miles(f.geometry);
+        });
+    }
+
+    const saved = [];
+    for (const key of keys) {
+        const cfg = LAYERS[key];
+        const text = fileText(key);
+        try {
+            if (dataDir) {
+                const handle = await dataDir.getFileHandle(cfg.file, { create: true });
+                const current = await handle.getFile();
+                if (data[key].source === "folder" && current.lastModified !== data[key].lastModified &&
+                    !confirm(`${cfg.file} in your folder has changed since the editor opened it (maybe edited elsewhere). Save over it anyway?`)) {
+                    continue;
+                }
+                const backups = await dataDir.getDirectoryHandle("backups", { create: true });
+                const backupName = cfg.file.replace(/\.geojson$/, "") + "_" + stamp() + ".geojson";
+                await writeFile(await backups.getFileHandle(backupName, { create: true }), await current.text());
+                await writeFile(handle, text);
+                data[key].lastModified = (await handle.getFile()).lastModified;
+                data[key].source = "folder";
+                saved.push(`${cfg.file} (old one kept as backups/${backupName})`);
+            } else {
+                download(cfg.file, text);
+                saved.push(`${cfg.file} (downloaded)`);
+            }
+        } catch (err) {
+            console.error(err);
+            setNote(`Couldn't save ${cfg.file}: ${err.message}`, true);
+            return;
+        }
+        // What's saved is now the starting point
+        const layer = data[key];
+        layer.features = layer.features.filter(f => !layer.removed.has(f.properties.id));
+        layer.removed.clear();
+        layer.original.clear();
+        layer.features.forEach(f => layer.original.set(f.properties.id, JSON.stringify(f)));
+        changed(key);
+        redraw(key);
+    }
+    if (saved.length) setNote("Saved " + saved.join("; ") + ". Publish them the usual way when ready.");
+}
+
+async function writeFile(handle, text) {
+    const writable = await handle.createWritable();
+    await writable.write(text);
+    await writable.close();
+}
+
+function download(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/geo+json" }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+// ---------- The website folder ----------
+// The chosen folder is remembered (in IndexedDB); the browser asks again for
+// permission on a later visit.
+
+let savedHandle = null;
+
+function idb(mode, fn) {
+    return new Promise(function (resolve, reject) {
+        const open = indexedDB.open("hampsteadHistoryEditor", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("handles");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = function () {
+            const tx = open.result.transaction("handles", mode);
+            const req = fn(tx.objectStore("handles"));
+            tx.oncomplete = () => resolve(req && req.result);
+            tx.onerror = () => reject(tx.error);
+        };
+    });
+}
+
+// The folder's app/data (or the folder itself, if that's what was chosen)
+async function findDataDir(root) {
+    try {
+        return await (await root.getDirectoryHandle("app")).getDirectoryHandle("data");
+    } catch (err) {
+        try { await root.getFileHandle(LAYERS.walls.file); return root; } catch (err2) { return null; }
+    }
+}
+
+async function useFolder(root) {
+    const dir = await findDataDir(root);
+    if (!dir) {
+        setNote(`"${root.name}" doesn't look like the website folder (no app/data/${LAYERS.walls.file} in it). Choose C:\\HampsteadHistoryWebsite.`, true);
+        return false;
+    }
+    rootDir = root;
+    dataDir = dir;
+    savedHandle = root;
+    try { await idb("readwrite", store => store.put(root, "folder")); } catch (err) { /* Remembered for this visit only */ }
+    await reload();
+    setNote(`Using ${root.name}: the walls and plans are read from there and saved back there.`);
+    return true;
+}
+
+async function chooseFolder() {
+    try {
+        const root = await window.showDirectoryPicker({ id: "hampsteadHistory", mode: "readwrite" });
+        return await useFolder(root);
+    } catch (err) {
+        if (err.name !== "AbortError") setNote("Couldn't use that folder: " + err.message, true);
+        return false;
+    }
+}
+
+async function reconnect() {
+    try {
+        if (await savedHandle.requestPermission({ mode: "readwrite" }) === "granted") return await useFolder(savedHandle);
+    } catch (err) { /* Fall through */ }
+    return chooseFolder();
+}
+
+// Read both layers again (from the folder now), keeping unsaved changes
+async function reload() {
+    const key = selected && selected.key, id = selected && selected.id;
+    finish();
+    for (const k of Object.keys(LAYERS)) {
+        storeEdits(k);
+        await loadLayer(k);
+        bboxCache.delete(k);
+        redraw(k);
+    }
+    if (key && data[key].byId.has(id)) select(key, id);
+    refreshPanel();
+}
+
+// ---------- Buttons and keys ----------
+
+function setActive(key) {
+    if (drawing) stopDrawing();
+    finish();
+    active = key;
+    layerSelect.value = key;
+    writeLocal(LAYER_KEY, key);
+    refreshPanel();
+}
+
+layerSelect.addEventListener("change", function () { setActive(layerSelect.value); });
+
+panel.addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn || btn.disabled) return;
+    setNote("");
+    const act = btn.dataset.act;
+    if (act === "folder") (dataDir || !savedHandle ? chooseFolder() : reconnect());
+    if (act === "new") startDrawing("new");
+    if (act === "part") startDrawing("part");
+    if (act === "delete") deleteSelected();
+    if (act === "revert") revertSelected();
+    if (act === "done") { if (drawing) stopDrawing(); else finish(); }
+    if (act === "save") save();
+    if (act === "discard") discardAll();
+});
+
+document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.target.closest("input, select, textarea")) return;
+    if (drawing) stopDrawing();
+    else finish();
+});
+
+// ---------- Start ----------
+
+document.body.classList.add("editing");
+refreshPanel();
+setHint("Loading…");
+
+(async function start() {
+    try {
+        savedHandle = await idb("readonly", store => store.get("folder"));
+    } catch (err) { savedHandle = null; }
+    if (savedHandle && await savedHandle.queryPermission({ mode: "readwrite" }) === "granted") {
+        rootDir = savedHandle;
+        dataDir = await findDataDir(savedHandle);
+    }
+    let restored = 0;
+    for (const key of Object.keys(LAYERS)) {
+        try {
+            await loadLayer(key);
+        } catch (err) {
+            console.error(err);
+            dataDir = null;   // Folder gone or unreadable: use the site's copy
+            await loadLayer(key);
+        }
+        restored += changedIds(key).length;
+        redraw(key);
+    }
+    refreshPanel();
+    if (restored) setNote(`${restored} unsaved change${restored > 1 ? "s" : ""} from last time ${restored > 1 ? "are" : "is"} still here.`);
+    else if (!dataDir) setNote(savedHandle ? "Click Reconnect folder to read and save the files in your website folder." :
+        "Showing the site's copy of the files. Choose your website folder to edit and save the files there.");
+})();
