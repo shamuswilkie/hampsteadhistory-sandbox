@@ -14,6 +14,7 @@
 //     full card: one opens the gallery (assets/gallery/) at that plan, with the
 //     area's other plans a step away; "View all" opens them all as tiles.
 
+import { highlight } from "./highlight.js";
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
@@ -46,8 +47,8 @@ let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST
 
 // Plain, under the mouse, and chosen (clicked or tapped; its card is docked)
 const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
-const hoverStyle    = { color: "#FF8F00", weight: 4, opacity: 1,   fillColor: "#FF8F00", fillOpacity: 0.5 };
-const selectedStyle = { color: "#00B7FF", weight: 4, opacity: 1,   fillColor: "#00B7FF", fillOpacity: 0.45 };
+const hoverStyle    = Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false));    // See highlight.js
+const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false));
 
 // Plans get their own pane: above the LiDAR (420), below the walls (450)
 map.createPane("plans").style.zIndex = 430;

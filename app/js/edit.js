@@ -35,6 +35,7 @@
 import { map } from "./map.js";
 import { setWallsData, wallsShown } from "./walls.js";
 import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover } from "./plans.js";
+import { highlight, HIGHLIGHT } from "./highlight.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 
 // ---------- Rules ----------
@@ -132,7 +133,7 @@ const LAYERS = {
         },
         name: function (p) { return `Plan ${p.id}` + (p.PlanName ? ` · ${p.PlanName}` : p.PLAN ? ` · ${splitList(p.PLAN)[0]}` : ""); },
         show: setPlansData,
-        style: { color: "#00B7FF", weight: 4, opacity: 1, fillColor: "#00B7FF", fillOpacity: 0.45 }   // As a chosen plan (plans.js)
+        style: Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false))   // As a chosen plan (highlight.js)
     },
     markers: {
         label: "Bound markers", one: "marker", file: "TownBoundaryMarkers.geojson", shape: "Point",
@@ -791,9 +792,9 @@ map.on("zoomend", afterLayout);
 const hoverLayer = L.layerGroup().addTo(map);
 let hoverId = null;
 const HOVER = {
-    Line: { color: "#FF8F00", weight: 6, opacity: 0.9 },
-    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.5 },   // As plans.js
-    Point: { color: "#FF8F00", weight: 3, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.5, pane: "hover", interactive: false }
+    Line: { color: HIGHLIGHT.hover.edge, weight: 6, opacity: 0.9 },
+    Polygon: Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false)),   // See-through, as plans (highlight.js)
+    Point: Object.assign({ weight: 3, opacity: 1, pane: "hover", interactive: false }, highlight("hover", true))   // Solid, as markers
 };
 
 function clearHover() {
