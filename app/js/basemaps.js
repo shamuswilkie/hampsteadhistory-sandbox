@@ -162,7 +162,8 @@ function setLayerLook(layer, percent, z) {
     if (gl) {
         if (gl.setOpacity) gl.setOpacity(percent / 100);
         const box = gl.getContainer && gl.getContainer();
-        if (box) { box.style.zIndex = z; box.style.opacity = percent / 100; }
+        // Positioned, so its stacking order counts against the image tiles'
+        if (box) { box.style.position = "absolute"; box.style.zIndex = z; box.style.opacity = percent / 100; }
     } else {
         if (layer.setOpacity) layer.setOpacity(percent / 100);
         if (layer.setZIndex) layer.setZIndex(z);
