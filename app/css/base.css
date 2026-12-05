@@ -25,8 +25,8 @@ body.gallery-docked #map {
 }
 
 .home-button svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
 }
 
 /* Look shared by the map's sliders (LiDAR opacity, plan years): a see-through
@@ -88,6 +88,23 @@ body.gallery-docked #map {
     margin: 0;
 }
 
+/* The plugin's arrow fills its whole box in black, so it looked bigger and
+   heavier than the home icon: drawn smaller, in the home icon's color (the
+   same arrow, used as a shape and filled with that color) */
+.leaflet-control-locate a .leaflet-control-locate-location-arrow {
+    width: 14px;
+    height: 14px;
+    -webkit-mask: var(--locate-arrow) center / contain no-repeat;
+    mask: var(--locate-arrow) center / contain no-repeat;
+    background: #333 !important;
+}
+/* The plugin's colors for "on" (blue) and "following you" (orange) */
+.leaflet-control-locate.active a .leaflet-control-locate-location-arrow { background: rgb(32, 116, 182) !important; }
+.leaflet-control-locate.following a .leaflet-control-locate-location-arrow { background: rgb(252, 132, 40) !important; }
+.leaflet-control-locate {
+    --locate-arrow: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M445 4 29 195c-48 23-32 93 19 93h176v176c0 51 70 67 93 19L508 67c16-38-25-79-63-63z'/></svg>");
+}
+
 /* Map buttons in the bottom-right corner step left when the settings panel
    would cover them; app/js/panel.js sets --bump to the distance needed */
 .leaflet-bottom.leaflet-right .leaflet-bar {
@@ -118,8 +135,13 @@ body.gallery-docked #map {
     }
 
     .home-button svg {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
+    }
+
+    .leaflet-control-locate a .leaflet-control-locate-location-arrow {
+        width: 17px;
+        height: 17px;
     }
 }
 
