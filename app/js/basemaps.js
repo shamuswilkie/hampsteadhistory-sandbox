@@ -357,9 +357,11 @@ const BasemapControl = L.Control.extend({
         const order = () => [...list.children].map(r => r.dataset.name);
         const before = order().join("|");
         row.classList.add("basemap-dragging");
-        row.setPointerCapture && row.setPointerCapture(e.pointerId);
+        // Listened for on the window: moving the row in the page would drop a
+        // pointer capture on it
 
         const move = ev => {
+            if (ev.pointerId !== e.pointerId) return;
             const y = ev.clientY;
             const others = [...list.children].filter(r => r !== row);
             const next = others.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
@@ -373,17 +375,17 @@ const BasemapControl = L.Control.extend({
             row.style.transform = `translateY(${shift}px)`;
         };
         const end = () => {
-            row.removeEventListener("pointermove", move);
-            row.removeEventListener("pointerup", end);
-            row.removeEventListener("pointercancel", end);
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", end);
+            window.removeEventListener("pointercancel", end);
             row.classList.remove("basemap-dragging");
             row.style.transform = "";
             if (order().join("|") !== before) { stack = order(); apply(); }
             this._render();   // Slider for the new bottom one, etc.
         };
-        row.addEventListener("pointermove", move);
-        row.addEventListener("pointerup", end);
-        row.addEventListener("pointercancel", end);
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", end);
+        window.addEventListener("pointercancel", end);
     }
 });
 
