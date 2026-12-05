@@ -73,16 +73,42 @@
     font-size: 12px;
 }
 
-/* The form for the wall or plan being edited */
-.edit-form:not(:empty) {
+/* Icon buttons (with tooltips) */
+.edit-panel .edit-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    padding: 0;
+}
+
+.edit-head .edit-icon { margin-left: auto; }
+
+/* The wall or plan being edited: its name with its buttons on the right, then the form */
+.edit-selected {
     border-top: 1px solid #ddd;
     padding-top: 8px;
     margin-bottom: 8px;
 }
 
+.edit-selected-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
 .edit-title {
+    flex: 1 1 auto;
+    min-width: 0;
     font-weight: 600;
-    margin-bottom: 6px;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 4px;
+    flex: 0 0 auto;
 }
 
 .edit-field { margin-bottom: 8px; }
@@ -115,7 +141,8 @@
 .edit-field.bad input,
 .edit-field.bad select { border-color: #b00020; background: #fff5f5; }
 
-.edit-save {
+/* Saving: the folder (below the line), then the count and buttons */
+.edit-folder {
     border-top: 1px solid #ddd;
     padding-top: 8px;
 }

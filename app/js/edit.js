@@ -15,7 +15,9 @@
 //     dragging or drawing, the points of the wall or plan nearby show faintly.
 //   - Undo steps back through the changes to the one being edited; Revert
 //     undoes all of its unsaved changes.
-//   - "New" draws a new one; "Add part" draws a separate part of the chosen one.
+//   - The + beside "Editing:" draws a new one. The buttons beside the name of
+//     the one being edited: Undo, Revert, Delete (the picked point, or else the
+//     whole wall or plan, which asks first; the Delete key does the same), Done.
 //   - The form under the buttons edits its details. Each layer's fields and
 //     rules are in LAYERS below; a changed wall or plan can't be saved until
 //     its form passes. "Check all" lists every one that breaks the rules.
@@ -143,7 +145,7 @@ const EDITS_KEY = "hampsteadHistory.edits.";   // + layer: unsaved changes
 const data = {};
 let active = readLocal(LAYER_KEY) in LAYERS ? readLocal(LAYER_KEY) : "walls";
 let selected = null;      // { key, id, layer, history (JSON of each state, for Undo) }
-let drawing = null;       // "new", "part" or "extend" while drawing
+let drawing = null;       // "new" or "extend" while drawing
 let extendTarget = null;  // { part, atStart } while adding points to an end of a wall
 let pickedVertex = null;  // The point clicked (red), for the Delete key
 let dragging = false;     // A point is being dragged
@@ -186,6 +188,17 @@ map.pm.setGlobalOptions({
 
 // ---------- The panel ----------
 
+// Button icons (outline style, after Tabler Icons, MIT licence)
+const icon = paths => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+    plus: icon('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+    undo: icon('<path d="M9 14l-4-4l4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>'),
+    revert: icon('<path d="M12 8v4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/>'),
+    trash: icon('<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>'),
+    check: icon('<path d="M5 12l5 5l10-10"/>'),
+    cancel: icon('<path d="M18 6L6 18"/><path d="M6 6l12 12"/>')
+};
+
 const panel = document.createElement("div");
 panel.className = "edit-panel";
 panel.innerHTML = `
@@ -196,17 +209,21 @@ panel.innerHTML = `
                 <option disabled>Parcels (later)</option>
             </select>
         </label>
-    </div>
-    <div class="edit-row edit-tools">
-        <button type="button" data-act="new"></button>
-        <button type="button" data-act="part" title="Draw a separate part of this one">Add part</button>
-        <button type="button" data-act="delete">Delete</button>
-        <button type="button" data-act="undo" title="Undo the last change to this one (Ctrl+Z)">Undo</button>
-        <button type="button" data-act="revert" title="Undo all of this one's unsaved changes">Revert</button>
-        <button type="button" data-act="done">Done</button>
+        <button type="button" class="edit-icon" data-act="new"></button>
     </div>
     <div class="edit-hint"></div>
-    <form class="edit-form" autocomplete="off"></form>
+    <div class="edit-selected" hidden>
+        <div class="edit-selected-head">
+            <span class="edit-title"></span>
+            <span class="edit-actions">
+                <button type="button" class="edit-icon" data-act="undo" title="Undo the last change (Ctrl+Z)">${ICONS.undo}</button>
+                <button type="button" class="edit-icon" data-act="revert">${ICONS.revert}</button>
+                <button type="button" class="edit-icon" data-act="delete">${ICONS.trash}</button>
+                <button type="button" class="edit-icon" data-act="done"></button>
+            </span>
+        </div>
+        <form class="edit-form" autocomplete="off"></form>
+    </div>
     <div class="edit-row edit-folder">
         <span class="edit-folder-name"></span>
         <button type="button" data-act="folder"></button>
@@ -245,20 +262,31 @@ function defaultHint() {
     return selected
         ? "Drag a point to move it; drag a + to add one; click a point and press Delete (or right-click it) to delete it." +
           (LAYERS[selected.key].shape === "Line" ? " The + past each end adds points to that end." : "") + " Points snap to nearby walls and plans."
-        : `Click a ${cfg.one} to edit it, or "New ${cfg.one}" to draw one.`;
+        : `Click a ${cfg.one} to edit it, or + (beside ${cfg.label}) to draw a new one.`;
 }
 
 // Buttons and counts, after anything changes
 function refreshPanel() {
     const cfg = LAYERS[active];
-    $('[data-act="new"]').textContent = "New " + cfg.one;
-    $('[data-act="part"]').disabled = !selected || !!drawing;
-    $('[data-act="undo"]').disabled = !selected || !!drawing || selected.history.length < 2;
-    $('[data-act="new"]').disabled = !!drawing || !data[active];
-    $('[data-act="delete"]').disabled = !selected || !!drawing;
-    $('[data-act="revert"]').disabled = !selected || !!drawing || !isChanged(selected.key, selected.id);
-    $('[data-act="done"]').disabled = !selected && !drawing;
-    $('[data-act="done"]').textContent = drawing ? "Cancel" : "Done";
+    const newBtn = $('[data-act="new"]');
+    newBtn.innerHTML = drawing === "new" ? ICONS.cancel : ICONS.plus;
+    newBtn.title = drawing === "new" ? "Cancel the new " + cfg.one + " (Esc)" : "New " + cfg.one;
+    newBtn.disabled = !data[active] || (!!drawing && drawing !== "new");
+
+    // The one being edited: its name, buttons and form
+    $(".edit-selected").hidden = !selected;
+    if (selected) {
+        const one = LAYERS[selected.key].one;
+        $(".edit-title").textContent = LAYERS[selected.key].name(data[selected.key].byId.get(selected.id).properties) +
+            (isNew(selected.key, selected.id) ? " (new)" : "");
+        $('[data-act="undo"]').disabled = !!drawing || selected.history.length < 2;
+        $('[data-act="revert"]').disabled = !!drawing || !isChanged(selected.key, selected.id);
+        $('[data-act="revert"]').title = `Undo all of this ${one}'s unsaved changes`;
+        $('[data-act="delete"]').disabled = !!drawing;
+        $('[data-act="delete"]').title = pickedVertex ? "Delete the selected point (Delete)" : `Delete this ${one} (Delete)`;
+        $('[data-act="done"]').innerHTML = drawing ? ICONS.cancel : ICONS.check;
+        $('[data-act="done"]').title = drawing ? "Stop adding points (Esc)" : "Done (Esc)";
+    }
 
     const n = Object.keys(LAYERS).reduce((sum, k) => sum + changedIds(k).length, 0);
     $(".edit-count").textContent = n ? `${n} unsaved change${n > 1 ? "s" : ""}` : "No unsaved changes";
@@ -614,6 +642,7 @@ function pickVertex(marker) {
     if (pickedVertex && pickedVertex._icon) pickedVertex._icon.classList.remove("edit-vertex-picked");
     pickedVertex = marker;
     if (marker && marker._icon) marker._icon.classList.add("edit-vertex-picked");
+    if (selected) refreshPanel();   // The Delete button's tooltip
 }
 
 function deletePickedVertex() {
@@ -761,7 +790,7 @@ function renderForm() {
     if (!selected) { form.innerHTML = ""; return; }
     const cfg = LAYERS[selected.key];
     const p = data[selected.key].byId.get(selected.id).properties;
-    let html = `<div class="edit-title">${esc(cfg.name(p))}${isNew(selected.key, selected.id) ? " (new)" : ""}</div>`;
+    let html = "";
     cfg.fields.forEach(function (field) {
         const value = p[field.key];
         let input;
@@ -814,8 +843,7 @@ form.addEventListener("input", function (e) {
     data[selected.key].byId.get(selected.id).properties[field.key] = fieldValue(field, e.target);
     showProblems();
     changed(selected.key);
-    form.querySelector(".edit-title").textContent = LAYERS[selected.key].name(data[selected.key].byId.get(selected.id).properties) +
-        (isNew(selected.key, selected.id) ? " (new)" : "");
+
 });
 form.addEventListener("change", function () { record(true); refreshPanel(); });   // An Undo step per field change
 form.addEventListener("submit", function (e) { e.preventDefault(); });
@@ -879,19 +907,14 @@ map.on("pm:create", function (e) {
         changed(active);
         select(active, id);
         setNote(`New ${LAYERS[active].one} ${id}: fill in its details below.`);
-    } else if ((mode === "part" || mode === "extend") && selected) {
+    } else if (mode === "extend" && selected && extendTarget) {
         const { key, id } = selected;
         const f = data[key].byId.get(id);
-        let how;
-        if (mode === "extend" && extendTarget) {
-            const line = f.geometry.coordinates[extendTarget.part];
-            const added = geometry.coordinates.slice(1);   // After the end it started from
-            if (extendTarget.atStart) line.unshift(...added.reverse());
-            else line.push(...added);
-            how = `Added ${added.length} point${added.length > 1 ? "s" : ""}.`;
-        } else {
-            how = addPart(f.geometry, geometry);
-        }
+        const line = f.geometry.coordinates[extendTarget.part];
+        const added = geometry.coordinates.slice(1);   // After the end it started from
+        if (extendTarget.atStart) line.unshift(...added.reverse());
+        else line.push(...added);
+        const how = `Added ${added.length} point${added.length > 1 ? "s" : ""}.`;
         extendTarget = null;
         select(key, id, false, true);
         record(true);
@@ -901,30 +924,6 @@ map.on("pm:create", function (e) {
 });
 
 map.on("pm:drawend", function () { if (drawing) stopDrawing(); });
-
-// Join a new line to the end of one of the wall's lines it starts or ends on,
-// or add it (or a new polygon) as a separate part
-function addPart(target, added) {
-    if (added.type === "Polygon") {
-        target.coordinates.push(added.coordinates);
-        return "Added as a new part.";
-    }
-    const line = added.coordinates;
-    const near = function (a, b) {
-        const pa = map.latLngToContainerPoint([a[1], a[0]]), pb = map.latLngToContainerPoint([b[1], b[0]]);
-        return pa.distanceTo(pb) < 3;
-    };
-    for (const part of target.coordinates) {
-        const first = part[0], last = part[part.length - 1];
-        const start = line[0], end = line[line.length - 1];
-        if (near(start, last))  { part.push(...line.slice(1)); return "Wall extended."; }
-        if (near(end, first))   { part.unshift(...line.slice(0, -1)); return "Wall extended."; }
-        if (near(start, first)) { part.unshift(...line.slice(1).reverse()); return "Wall extended."; }
-        if (near(end, last))    { part.push(...line.slice(0, -1).reverse()); return "Wall extended."; }
-    }
-    target.coordinates.push(line);
-    return "It didn't start or end on an end of the wall, so it was added as a separate part.";
-}
 
 // ---------- Delete, revert, discard ----------
 
@@ -1271,9 +1270,8 @@ panel.addEventListener("click", function (e) {
     setNote("");
     const act = btn.dataset.act;
     if (act === "folder") (dataDir || !savedHandle ? chooseFolder() : reconnect());
-    if (act === "new") startDrawing("new");
-    if (act === "part") startDrawing("part");
-    if (act === "delete") deleteSelected();
+    if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
+    if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();
     if (act === "undo") undo();
     if (act === "done") { if (drawing) stopDrawing(); else finish(); }
@@ -1287,9 +1285,10 @@ document.addEventListener("keydown", function (e) {
         if (drawing) stopDrawing();
         else if (pickedVertex) pickVertex(null);
         else finish();
-    } else if ((e.key === "Delete" || e.key === "Backspace") && pickedVertex) {
+    } else if ((e.key === "Delete" || e.key === "Backspace") && selected && !drawing) {
         e.preventDefault();
-        deletePickedVertex();
+        if (pickedVertex) deletePickedVertex();   // No need to ask: Undo brings it back
+        else deleteSelected();                    // The whole one: asks first
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && selected) {
         e.preventDefault();
         undo();
@@ -1332,4 +1331,4 @@ setHint("Loading…");
 })();
 
 // For checking things from the browser's console
-window.hhEditor = { data: data, featureAt: featureAt, select: select, finish: finish, fileText: fileText, miles: miles, addPart: addPart, get selected() { return selected; } };
+window.hhEditor = { data: data, featureAt: featureAt, select: select, finish: finish, fileText: fileText, miles: miles, get selected() { return selected; } };
