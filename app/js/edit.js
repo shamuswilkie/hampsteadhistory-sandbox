@@ -447,8 +447,10 @@ function changed(key) {
 function redraw(key) {
     const layer = data[key];
     const hide = selected && selected.key === key ? selected.id : null;
-    const features = layer.features.filter(f => !layer.removed.has(f.properties.id) && f.properties.id !== hide);
-    LAYERS[key].show(Object.assign({}, layer.fc, { features: features }));
+    // Markers: the town line still goes through the one being edited, so all go, with its id
+    const keep = LAYERS[key].shape === "Point" ? f => !layer.removed.has(f.properties.id)
+        : f => !layer.removed.has(f.properties.id) && f.properties.id !== hide;
+    LAYERS[key].show(Object.assign({}, layer.fc, { features: layer.features.filter(keep) }), hide);
     scheduleSnapTargets();
 }
 
@@ -657,6 +659,7 @@ function geometryEdited() {
     f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
     if (!dragging) record();
     changed(selected.key);
+    if (LAYERS[selected.key].shape === "Point") redraw(selected.key);   // The town line follows
 }
 
 // Stop editing (keeping the changes)
@@ -1045,6 +1048,7 @@ form.addEventListener("change", function (e) {
             f.geometry = { type: "MultiPoint", coordinates: [[lng, lat]] };
             selected.layer.setLatLng([lat, lng]);
             changed(selected.key);
+            redraw(selected.key);
             showProblems();
         }
     }

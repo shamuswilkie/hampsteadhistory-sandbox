@@ -275,6 +275,8 @@ let tooltipsOn = true;
 let chooseOverride = null;
 let current = null;   // The data on show
 
+let hiddenId = null;   // The marker the editor is moving (drawn by the editor instead)
+
 function draw(data) {
     current = data;
     markersLayer.clearLayers();
@@ -289,6 +291,7 @@ function draw(data) {
         L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 3, opacity: 0.95, dashArray: "14 5 3 5" }, options)).addTo(lineLayer);
     }
     features.forEach(function (f) {
+        if (hiddenId !== null && f.properties.id === hiddenId) return;
         const marker = L.circleMarker(latlngOf(f), markerStyle(f.properties));
         marker.feature = f;
         marker.on("mouseover", function () { if (tooltipsOn && canHover.matches) showCard(marker); });
@@ -328,8 +331,10 @@ export function setMarkers(val) {
 
 // ---------- For the editor (edit.js) ----------
 
-export function setMarkersData(data) {
+// hide: the id of a marker to leave out (the line still goes through it)
+export function setMarkersData(data, hide) {
     dataReplaced = true;
+    hiddenId = hide == null ? null : hide;
     draw(data);
 }
 
