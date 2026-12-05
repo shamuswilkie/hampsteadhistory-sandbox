@@ -145,6 +145,7 @@ const LAYERS = {
             { key: "Longitude", label: "GPS longitude", type: "number", hint: "Empty until measured. Entering both moves the marker there" },
             { key: "Latitude", label: "GPS latitude", type: "number" },
             { key: "Plans", label: "Plans", type: "list", hint: "Plan numbers, separated by commas" },
+            { key: "ID-OLD", label: "Old ID", type: "text" },
             { key: "Notes", label: "Notes", type: "textarea" },
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows in the tooltip" }
         ],
@@ -801,15 +802,72 @@ function clearHover() {
     hoverLayer.clearLayers();
     hoverId = null;
     map.getContainer().style.cursor = "";
+    hoverCard.classList.remove("visible");
+}
+
+// The card beside the one under the mouse: its ID, its fields (as in the
+// form), whether it has unsaved changes, and its Check all problems
+const hoverCard = document.createElement("div");
+hoverCard.className = "marker-tip edit-tip";
+hoverCard.setAttribute("role", "tooltip");
+document.body.appendChild(hoverCard);
+
+function shownValue(field, value) {
+    if (field.type === "checkbox") return value === true ? "Yes" : "";
+    if (value == null || value === "") return "";
+    if (field.type === "shown" && typeof value === "number") return value.toFixed(3);
+    if (field.type === "list") return splitList(value).join(", ");
+    return String(value);
+}
+
+function hoverCardHtml(key, f) {
+    const cfg = LAYERS[key];
+    const p = f.properties;
+    let html = `<div class="marker-tip-title">${esc(cfg.name(p))}</div><div class="edit-tip-id">ID ${esc(p.id)}</div>`;
+    let thumb = "";
+    cfg.fields.forEach(function (field) {
+        if (field.type === "photos") {
+            const photos = photosOf(p);
+            if (!photos.length) return;
+            const star = p.Photo && photos.includes(p.Photo) ? p.Photo : null;
+            html += `<div class="edit-tip-row"><b>Photos:</b> ${photos.length}${star ? ", ★ set" : ", none starred (the first shows)"}</div>`;
+            thumb = `<img class="marker-tip-photo" src="${esc(photoUrls(star || photos[0]).thumb)}" alt="">`;
+            return;
+        }
+        const value = shownValue(field, p[field.key]);
+        if (value) html += `<div class="edit-tip-row"><b>${esc(field.label)}:</b> ${esc(value)}</div>`;
+    });
+    html += thumb;
+    if (isChanged(key, p.id)) html += `<div class="edit-tip-changed">Unsaved changes</div>`;
+    const problems = problemsOf(key, f);
+    if (problems.length) html += `<div class="edit-tip-problems">${problems.map(esc).join("<br>")}</div>`;
+    return html;
+}
+
+function placeHoverCard(latlng) {
+    const box = map.getContainer().getBoundingClientRect();
+    const p = map.latLngToContainerPoint(latlng);
+    const w = hoverCard.offsetWidth, h = hoverCard.offsetHeight, GAP = 16, EDGE = 8;
+    let x = p.x + GAP;
+    if (x + w > box.width - EDGE) x = p.x - GAP - w;
+    x = Math.max(EDGE, Math.min(x, box.width - w - EDGE));
+    const y = Math.max(EDGE, Math.min(p.y - h / 2, box.height - h - EDGE));
+    hoverCard.style.left = Math.round(box.left + x) + "px";
+    hoverCard.style.top = Math.round(box.top + y) + "px";
 }
 
 function showHover(latlng) {
     if (drawing || dragging || !data[active] || !isLayerShown(active)) return clearHover();
     const id = featureAt(active, latlng, { exclude: selected && selected.key === active ? selected.id : null });
-    if (id === hoverId) return;
+    if (id === hoverId) { if (id !== null) placeHoverCard(latlng); return; }
     clearHover();
     if (id === null) return;
     hoverId = id;
+    hoverCard.innerHTML = hoverCardHtml(active, data[active].byId.get(id));
+    hoverCard.classList.add("visible");
+    placeHoverCard(latlng);
+    const img = hoverCard.querySelector("img");
+    if (img) img.addEventListener("load", function () { if (hoverId === id) placeHoverCard(latlng); });
     L.geoJSON(data[active].byId.get(id), {
         style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
         pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: 10 }, HOVER.Point))
