@@ -25,18 +25,19 @@ Two repos, because each repo publishes one GitHub Pages site:
 "Publishing" = copying the sandbox's current files into the live repo (one commit per published version, so going back is easy).
 
 - [ ] **Keep the sandbox out of search engines**: add `<meta name="robots" content="noindex">` to the sandbox's pages, and make sure publishing leaves it out of the live copy.
-- [ ] **First publish**: copy the sandbox into the `hampsteadhistory.com` repo and turn on its GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).
+- [x] **First publish**: the site is copied into the `hampsteadhistory.com` repo (one starting commit; later changes are copied over when it's time to go live).
 
 ## Live site: hampsteadhistory.com
 
-The live site will be **hampsteadhistory.com** (already owned), served by GitHub Pages from the `hampsteadhistory.com` repo, so the planned addresses become e.g. `hampsteadhistory.com/lidar/`.
+The live site is **hampsteadhistory.com**, hosted on a friend's server (the domain is at Namecheap and already points there). GitHub Pages is not used for it, so no DNS changes are needed. The files were first copied up by hand.
 
-- [ ] **Connect the domain** (GitHub's guide: "Managing a custom domain for your GitHub Pages site"):
-  - In the **`hampsteadhistory.com` repo**: **Settings → Pages → Custom domain**: enter `hampsteadhistory.com` (this adds a `CNAME` file to the repo; keep it). Optionally verify the domain first (Settings → Pages in your GitHub account) to prevent takeovers.
-  - At the domain's DNS provider: four **A** records for `hampsteadhistory.com` → 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 (and optionally the matching AAAA records), plus a **CNAME** for `www` → `shamuswilkie.github.io`. GitHub then redirects between `www` and the bare domain.
-  - Once DNS works, tick **Enforce HTTPS** (needed for the offline storage and location button).
+- [ ] **Automatic deployment** (do this before the next deploy): a GitHub Action in the `hampsteadhistory.com` repo that uploads changed files to the friend's server on every push to `main`, after the plan image copies are rebuilt. Uses SamKirkland/FTP-Deploy-Action (FTP/FTPS) or its SFTP companion; only changed files go up after the first run.
+  - Needed from the friend: the protocol (FTP, FTPS or SFTP), the server address (and port if not standard), the username, and the site's folder on the server (e.g. `public_html/`).
+  - You add the password yourself in the repo: **Settings → Secrets and variables → Actions** (name to be given when the workflow is written). Never put it in a file or a chat.
+  - The `CNAME` file in the repo is only for GitHub Pages; remove it when this is set up.
+- [ ] Until then, a manual deploy means copying the files up, **including** `assets/images/plans/screen/`, `thumbs/` and `app/data/PlanImages.json` from the repo (they're generated on GitHub and aren't in the local folder).
 - [ ] **Restrict the Esri API key** to `hampsteadhistory.com` (and `www.`) in the ArcGIS developer settings.
-- [ ] After the switch, settings and stored tiles start fresh on the new address (browsers keep them per site). The code uses relative paths, so nothing else needs changing.
+- [ ] Settings and stored tiles start fresh on the new address (browsers keep them per site). The code uses relative paths, so nothing else needs changing.
 
 ## Page structure (planned site layout)
 
