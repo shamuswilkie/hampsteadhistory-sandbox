@@ -231,6 +231,15 @@ function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// GPS-located or not (with the position), and the old ID
+function whereHtml(props) {
+    const gps = isMeasured(props)
+        ? `Located with GPS: ${Number(props.Latitude).toFixed(6)}, ${Number(props.Longitude).toFixed(6)}`
+        : "Still to be measured (position approximate)";
+    return `<div class="marker-tip-where ${isMeasured(props) ? "measured" : "unmeasured"}">${esc(gps)}</div>` +
+        (props["ID-OLD"] != null && props["ID-OLD"] !== "" ? `<div class="marker-tip-old">Old ID: ${esc(props["ID-OLD"])}</div>` : "");
+}
+
 function tooltipHtml(props) {
     const thumb = thumbnailOf(props);
     const photos = photosOf(props);
@@ -241,7 +250,7 @@ function tooltipHtml(props) {
     return `
         <div class="marker-tip-title">${esc(props.ID)}</div>
         <div class="marker-tip-towns">${esc(towns.join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
-        <div class="marker-tip-where ${isMeasured(props) ? "measured" : "unmeasured"}">${isMeasured(props) ? "Located with GPS" : "Still to be measured (position approximate)"}</div>
+        ${whereHtml(props)}
         ${rows.join("")}
         ${thumb ? `<img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}">` : ""}
         ${photos.length ? `<div class="marker-tip-more">${photos.length} photo${photos.length > 1 ? "s" : ""}: double-click to view</div>` : ""}
@@ -369,7 +378,7 @@ function fullCardHtml(props) {
     return `
         <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
         <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
-        <div class="marker-tip-where ${isMeasured(props) ? "measured" : "unmeasured"}">${isMeasured(props) ? "Located with GPS" : "Still to be measured (position approximate)"}</div>
+        ${whereHtml(props)}
         ${props.Notes ? `<div class="marker-tip-notes">${esc(props.Notes)}</div>` : ""}
         ${plans.length ? `<table class="plan-info-plans"><tr><th>${plans.length > 1 ? "Plans" : "Plan"}</th><td>${plansHtml}</td></tr></table>` : ""}
         ${thumb ? `<a href="#" data-photos title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}"></a>` : ""}
