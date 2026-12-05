@@ -132,6 +132,13 @@ export function overridePlanChoice(fn) {
     chooseOverride = fn;
 }
 
+// Highlighting and the short card under the mouse (off in the editor)
+let hoverOn = true;
+export function setPlanHover(on) {
+    hoverOn = on;
+    if (!on) endHover();
+}
+
 // ---------- Details cards ----------
 // Two cards: a short one beside the mouse pointer while pointing at a plan,
 // and the full one docked in the bottom-left corner for the chosen plan.
@@ -310,7 +317,7 @@ function placePreview(e) {
 // Mouse pointing at a plan (touch screens skip straight to onChoose).
 // No short card for the chosen plan: its full card is already docked.
 function onPointAt(e) {
-    if (!canHover.matches) return;
+    if (!canHover.matches || !hoverOn) return;
     if (hovered !== e.target) endHover();
     hovered = e.target;
     restyle(hovered);

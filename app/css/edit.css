@@ -144,10 +144,74 @@
 .edit-check li { margin-bottom: 5px; }
 .edit-check li div { color: #b00020; }
 
-/* Geoman's points: a little bigger, for easier grabbing */
+/* The basemap list opens in the same corner: the panel steps aside meanwhile */
+body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
+
+/* Until the website folder is chosen, only the folder row (and notes) show */
+.edit-panel.needs-folder > :not(.edit-folder):not(.edit-note) { display: none; }
+
+/* No pointer cursor over plans just for being plans (the editor sets the cursor) */
+.editing .leaflet-plans-pane .leaflet-interactive { cursor: inherit; }
+
+/* Geoman's points */
 .editing .marker-icon {
     border-color: #00B7FF;
 }
+.editing .marker-icon:not(.marker-icon-middle):hover {
+    background: #FF8F00;
+    border-color: #FF8F00;
+}
+.editing .marker-icon.edit-vertex-picked {
+    background: #e53935 !important;
+    border-color: #b71c1c !important;
+}
+
+/* A + (two bars), turned to line up with its side; also used past the ends */
+.edit-plus {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+}
+.edit-plus::before,
+.edit-plus::after {
+    content: "";
+    position: absolute;
+    background: #00B7FF;
+    box-shadow: 0 0 0 1px #fff;
+    border-radius: 1px;
+}
+.edit-plus::before { left: 0; right: 0; top: 5.5px; height: 3px; }
+.edit-plus::after { top: 0; bottom: 0; left: 5.5px; width: 3px; }
+
+/* Geoman's in-between points: just the + */
+.editing .marker-icon.marker-icon-middle {
+    background: transparent !important;
+    border: none !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: -9px 0 0 -9px !important;
+    opacity: 1 !important;
+    cursor: pointer;
+}
+.editing .marker-icon-middle:hover .edit-plus::before,
+.editing .marker-icon-middle:hover .edit-plus::after { background: #FF8F00; }
+
+/* The + past each end of a wall */
+.edit-end-plus {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid #00B7FF;
+    border-radius: 50%;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+.edit-end-plus .edit-plus::before,
+.edit-end-plus .edit-plus::after { box-shadow: none; }
+.edit-end-plus:hover { border-color: #FF8F00; background: #fff3e0; }
+.edit-end-plus:hover .edit-plus::before,
+.edit-end-plus:hover .edit-plus::after { background: #FF8F00; }
 
 /* Editing walls: no plan cards popping up over them */
 .editing-walls .plan-info.preview { display: none; }

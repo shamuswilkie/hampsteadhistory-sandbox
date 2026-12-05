@@ -7,11 +7,15 @@
 // How it works:
 //   - "Editing:" chooses the layer to work on (walls or plans; parcels later).
 //     The settings panel still controls which layers show.
-//   - Click a wall or plan to edit it. Drag its points to move them, drag the
-//     small in-between points to add one, right-click a point to delete it.
-//     Points snap to points and edges of the walls and plans on show.
-//   - "New" draws a new one; "Extend / add part" draws a line that joins on to
-//     an end of the chosen wall (or, elsewhere, becomes a new part of it).
+//   - Walls or plans under the mouse light up orange; click one to edit it.
+//     Drag its points to move them; drag a + between two points to add one;
+//     click a point (it turns red) and press Delete, or right-click it, to
+//     delete it. The + just past each end of a wall adds points to that end.
+//     Points snap to points and edges of the walls and plans on show; while
+//     dragging or drawing, the points of the wall or plan nearby show faintly.
+//   - Undo steps back through the changes to the one being edited; Revert
+//     undoes all of its unsaved changes.
+//   - "New" draws a new one; "Add part" draws a separate part of the chosen one.
 //   - The form under the buttons edits its details. Each layer's fields and
 //     rules are in LAYERS below; a changed wall or plan can't be saved until
 //     its form passes. "Check all" lists every one that breaks the rules.
@@ -28,7 +32,7 @@
 
 import { map } from "./map.js";
 import { setWallsData, wallsShown } from "./walls.js";
-import { setPlansData, shownPlanIds, overridePlanChoice } from "./plans.js";
+import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover } from "./plans.js";
 
 // ---------- Rules ----------
 
@@ -138,8 +142,11 @@ const EDITS_KEY = "hampsteadHistory.edits.";   // + layer: unsaved changes
 // order), byId, original (id -> JSON as loaded), removed (ids), lastModified, source }
 const data = {};
 let active = readLocal(LAYER_KEY) in LAYERS ? readLocal(LAYER_KEY) : "walls";
-let selected = null;      // { key, id, layer }
-let drawing = null;       // "new" or "part" while drawing
+let selected = null;      // { key, id, layer, history (JSON of each state, for Undo) }
+let drawing = null;       // "new", "part" or "extend" while drawing
+let extendTarget = null;  // { part, atStart } while adding points to an end of a wall
+let pickedVertex = null;  // The point clicked (red), for the Delete key
+let dragging = false;     // A point is being dragged
 let dataDir = null;       // The website folder's app/data (File System Access)
 let rootDir = null;       // The folder chosen
 
@@ -158,6 +165,8 @@ function writeLocal(key, value) {
 
 // ---------- Panes ----------
 
+map.createPane("hover").style.zIndex = 585;            // Orange: the wall or plan under the mouse
+map.getPane("hover").style.pointerEvents = "none";
 map.createPane("editing").style.zIndex = 590;          // The feature being edited, above walls (450)
 const snapPane = map.createPane("snapping");
 snapPane.style.display = "none";                       // Snap targets: never drawn
@@ -188,19 +197,20 @@ panel.innerHTML = `
             </select>
         </label>
     </div>
-    <div class="edit-row edit-folder">
-        <span class="edit-folder-name"></span>
-        <button type="button" data-act="folder"></button>
-    </div>
     <div class="edit-row edit-tools">
         <button type="button" data-act="new"></button>
-        <button type="button" data-act="part"></button>
+        <button type="button" data-act="part" title="Draw a separate part of this one">Add part</button>
         <button type="button" data-act="delete">Delete</button>
-        <button type="button" data-act="revert" title="Undo this one's unsaved changes">Revert</button>
+        <button type="button" data-act="undo" title="Undo the last change to this one (Ctrl+Z)">Undo</button>
+        <button type="button" data-act="revert" title="Undo all of this one's unsaved changes">Revert</button>
         <button type="button" data-act="done">Done</button>
     </div>
     <div class="edit-hint"></div>
     <form class="edit-form" autocomplete="off"></form>
+    <div class="edit-row edit-folder">
+        <span class="edit-folder-name"></span>
+        <button type="button" data-act="folder"></button>
+    </div>
     <div class="edit-row edit-save">
         <span class="edit-count"></span>
         <button type="button" data-act="discard" title="Undo every unsaved change">Discard all</button>
@@ -233,7 +243,8 @@ function defaultHint() {
     const cfg = LAYERS[active];
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
     return selected
-        ? "Drag a point to move it; drag a small middle point to add one; right-click a point to delete it. Points snap to nearby walls and plans."
+        ? "Drag a point to move it; drag a + to add one; click a point and press Delete (or right-click it) to delete it." +
+          (LAYERS[selected.key].shape === "Line" ? " The + past each end adds points to that end." : "") + " Points snap to nearby walls and plans."
         : `Click a ${cfg.one} to edit it, or "New ${cfg.one}" to draw one.`;
 }
 
@@ -241,8 +252,8 @@ function defaultHint() {
 function refreshPanel() {
     const cfg = LAYERS[active];
     $('[data-act="new"]').textContent = "New " + cfg.one;
-    $('[data-act="part"]').textContent = cfg.shape === "Line" ? "Extend / add part" : "Add part";
     $('[data-act="part"]').disabled = !selected || !!drawing;
+    $('[data-act="undo"]').disabled = !selected || !!drawing || selected.history.length < 2;
     $('[data-act="new"]').disabled = !!drawing || !data[active];
     $('[data-act="delete"]').disabled = !selected || !!drawing;
     $('[data-act="revert"]').disabled = !selected || !!drawing || !isChanged(selected.key, selected.id);
@@ -258,6 +269,8 @@ function refreshPanel() {
     $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
     $('[data-act="folder"]').hidden = !("showDirectoryPicker" in window);
     if (!("showDirectoryPicker" in window)) $(".edit-folder-name").textContent = "This browser can't save to a folder: Save downloads the files instead (Chrome or Edge can save in place).";
+    // Until a folder is chosen, only the folder button shows (where saving to a folder works)
+    panel.classList.toggle("needs-folder", "showDirectoryPicker" in window && !dataDir);
 
     if (!drawing) setHint(defaultHint());
     refreshCheckList();
@@ -438,8 +451,10 @@ function insidePolygon(lng, lat, geometry) {
 
 // The feature of this layer at a point: the nearest line within a few pixels;
 // for polygons, a nearby edge, or else the smallest one the point is inside
-function featureAt(key, latlng) {
-    const NEAR = 8;   // Pixels
+//   options: near (pixels; default 8), edgesOnly (not inside polygons), exclude (an id)
+function featureAt(key, latlng, options) {
+    options = options || {};
+    const NEAR = options.near || 10;
     const layer = data[key];
     const shown = shownIds(key);
     const p = map.latLngToContainerPoint(latlng);
@@ -448,7 +463,7 @@ function featureAt(key, latlng) {
     let best = null, bestDistance = NEAR, inside = null, insideSize = Infinity;
 
     bboxes(key).forEach(function (box, id) {
-        if (layer.removed.has(id)) return;
+        if (layer.removed.has(id) || id === options.exclude) return;
         if (shown && !shown.has(id) && !(selected && selected.key === key && selected.id === id)) return;
         if (latlng.lng < box[0] - tolLng || latlng.lng > box[2] + tolLng ||
             latlng.lat < box[1] - tolLat || latlng.lat > box[3] + tolLat) return;
@@ -464,7 +479,7 @@ function featureAt(key, latlng) {
                 prev = pt;
             });
         });
-        if (LAYERS[key].shape === "Polygon" && insidePolygon(latlng.lng, latlng.lat, f.geometry)) {
+        if (!options.edgesOnly && LAYERS[key].shape === "Polygon" && insidePolygon(latlng.lng, latlng.lat, f.geometry)) {
             const size = (box[2] - box[0]) * (box[3] - box[1]);
             if (size < insideSize) { insideSize = size; inside = id; }
         }
@@ -477,7 +492,8 @@ let lastDrag = 0;   // When a point was last dragged: the click that ends a drag
 function onPick(latlng, target) {
     if (drawing || Date.now() - lastDrag < 400) return;
     // Clicks on the points of the one being edited are Geoman's
-    if (target && target.closest && target.closest(".marker-icon, .edit-panel")) return;
+    if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
+    pickVertex(null);
     if (!isLayerShown(active) && !selected) return;
     const id = featureAt(active, latlng);
     if (id === null) finish();
@@ -486,23 +502,50 @@ function onPick(latlng, target) {
 
 map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
 overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
+setPlanHover(false);   // The editor does its own highlighting
 
 // ---------- Editing one feature ----------
 
-function select(key, id, zoom) {
+const EDIT_OPTIONS = { snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" };
+
+// keepHistory: the same one again (after Undo, or adding points), keeping its Undo steps
+function select(key, id, zoom, keepHistory) {
+    const history = keepHistory && selected && selected.key === key && selected.id === id ? selected.history : null;
     finish();
     const cfg = LAYERS[key];
     const f = data[key].byId.get(id);
     if (!f) return;
     const layer = L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
-    selected = { key: key, id: id, layer: layer };
+    selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
+    clearHover();
     layer.addTo(map);
-    layer.pm.enable({ snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" });
-    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () { geometryEdited(); });
-    layer.on("pm:markerdragstart pm:markerdragend", function () { lastDrag = Date.now(); });
+    layer.pm.enable(EDIT_OPTIONS);
+    layer.on("pm:edit pm:vertexremoved pm:vertexadded pm:markerdragend", function () {
+        geometryEdited();
+        afterLayout();
+    });
+    layer.on("pm:markerdragstart", function () {
+        lastDrag = Date.now();
+        dragging = true;
+        clearTimeout(recordTimer);   // The drag's end makes the Undo step
+        pickVertex(null);
+    });
+    layer.on("pm:markerdragend", function () {
+        lastDrag = Date.now();
+        dragging = false;
+        clearGhosts();
+        record(true);
+        refreshPanel();
+    });
+    layer.on("pm:markerdrag", function (e) {
+        if (e.markerEvent && e.markerEvent.target) showGhosts(e.markerEvent.target.getLatLng());
+        afterLayout();
+    });
+    layer.on("pm:vertexclick", function (e) { if (e.markerEvent) pickVertex(e.markerEvent.target); });
     redraw(key);
     if (zoom) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
     renderForm();
+    afterLayout();
     refreshPanel();
 }
 
@@ -510,20 +553,203 @@ function geometryEdited() {
     if (!selected) return;
     const f = data[selected.key].byId.get(selected.id);
     f.geometry = toMulti(selected.layer.toGeoJSON(false).geometry);
+    if (!dragging) record();
     changed(selected.key);
 }
 
 // Stop editing (keeping the changes)
 function finish() {
     if (!selected) return;
+    clearTimeout(recordTimer);
     const { key, layer } = selected;
+    pickVertex(null);
     layer.pm.disable();
     map.removeLayer(layer);
     selected = null;
+    endHandles.clearLayers();
+    clearGhosts();
     form.innerHTML = "";
     redraw(key);
     refreshPanel();
 }
+
+// ---------- Undo ----------
+// Each change to the one being edited adds a step (a copy of it as it now is)
+
+// Changes close together (Geoman reports a few for one drag of a +) make one
+// step: a step is taken after a short pause, or right away when now is true
+let recordTimer = null;
+
+function record(now) {
+    clearTimeout(recordTimer);
+    if (!now) {
+        recordTimer = setTimeout(function () { record(true); refreshPanel(); }, 400);
+        return;
+    }
+    if (!selected) return;
+    const json = JSON.stringify(data[selected.key].byId.get(selected.id));
+    if (json !== selected.history[selected.history.length - 1]) selected.history.push(json);
+}
+
+function replaceFeature(key, id, f) {
+    const layer = data[key];
+    layer.features[layer.features.indexOf(layer.byId.get(id))] = f;
+    layer.byId.set(id, f);
+}
+
+function undo() {
+    if (!selected || drawing) return;
+    record(true);   // Any change still waiting to become a step
+    if (selected.history.length < 2) return;
+    const { key, id } = selected;
+    selected.history.pop();
+    replaceFeature(key, id, JSON.parse(selected.history[selected.history.length - 1]));
+    changed(key);
+    select(key, id, false, true);
+}
+
+// ---------- Points: picking one for Delete, + to add one, + at the ends ----------
+
+function pickVertex(marker) {
+    if (pickedVertex && pickedVertex._icon) pickedVertex._icon.classList.remove("edit-vertex-picked");
+    pickedVertex = marker;
+    if (marker && marker._icon) marker._icon.classList.add("edit-vertex-picked");
+}
+
+function deletePickedVertex() {
+    if (!selected || !pickedVertex) return;
+    const marker = pickedVertex;
+    pickVertex(null);
+    selected.layer.pm._removeMarker({ target: marker });   // As right-click does
+}
+
+// Geoman's in-between points become a + lined up with their side
+function decorateMiddles() {
+    if (!selected || !selected.layer.pm._markerGroup) return;
+    selected.layer.pm._markerGroup.eachLayer(function (m) {
+        if (!m.leftM || !m.rightM || !m._icon || !m._icon.classList.contains("marker-icon-middle")) return;
+        const a = map.latLngToLayerPoint(m.leftM.getLatLng()), b = map.latLngToLayerPoint(m.rightM.getLatLng());
+        const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+        m._icon.innerHTML = `<span class="edit-plus" style="transform: rotate(${angle.toFixed(1)}deg)"></span>`;
+        m._icon.title = "Drag to add a point";
+    });
+}
+
+// A + just past each end of each line of the wall being edited, joined to
+// it by a dashed line: click it to add points to that end
+const endHandles = L.layerGroup().addTo(map);
+const END_OFFSET = 26;   // Pixels past the end
+
+function drawEndHandles() {
+    endHandles.clearLayers();
+    if (!selected || drawing || LAYERS[selected.key].shape !== "Line") return;
+    let parts = selected.layer.getLatLngs();
+    if (!Array.isArray(parts[0])) parts = [parts];
+    parts.forEach(function (part, index) {
+        if (part.length < 2) return;
+        [[0, 1, true], [part.length - 1, part.length - 2, false]].forEach(function ([end, next, atStart]) {
+            const pe = map.latLngToLayerPoint(part[end]), pn = map.latLngToLayerPoint(part[next]);
+            let d = pe.subtract(pn);
+            const len = Math.hypot(d.x, d.y) || 1;
+            const handle = map.layerPointToLatLng(pe.add(d.multiplyBy(END_OFFSET / len)));
+            L.polyline([part[end], handle], {
+                pane: "editing", interactive: false, color: "#00B7FF", weight: 2, opacity: 0.7,
+                dashArray: "3,4", pmIgnore: true, snapIgnore: true
+            }).addTo(endHandles);
+            L.marker(handle, {
+                icon: L.divIcon({ className: "edit-end-plus", html: "<span class=\"edit-plus\"></span>", iconSize: [20, 20] }),
+                title: "Add points to this end", keyboard: false, pmIgnore: true, snapIgnore: true
+            }).on("click", function (e) {
+                L.DomEvent.stop(e);
+                startExtend(index, atStart, part[end]);
+            }).addTo(endHandles);
+        });
+    });
+}
+
+// After the shape or the view changes: the + signs follow (once per frame)
+let layoutFrame = null;
+function afterLayout() {
+    if (layoutFrame) return;
+    layoutFrame = requestAnimationFrame(function () {
+        layoutFrame = null;
+        decorateMiddles();
+        drawEndHandles();
+    });
+}
+map.on("zoomend", afterLayout);
+
+// ---------- Orange under the mouse, and faint points to aim at ----------
+
+const hoverLayer = L.layerGroup().addTo(map);
+let hoverId = null;
+const HOVER = {
+    Line: { color: "#FF8F00", weight: 6, opacity: 0.9 },
+    Polygon: { color: "#FF8F00", weight: 4, opacity: 1, fillColor: "#FF8F00", fillOpacity: 0.25 }
+};
+
+function clearHover() {
+    hoverLayer.clearLayers();
+    hoverId = null;
+    map.getContainer().style.cursor = "";
+}
+
+function showHover(latlng) {
+    if (drawing || dragging || !data[active] || !isLayerShown(active)) return clearHover();
+    const id = featureAt(active, latlng, { exclude: selected && selected.key === active ? selected.id : null });
+    if (id === hoverId) return;
+    clearHover();
+    if (id === null) return;
+    hoverId = id;
+    L.geoJSON(data[active].byId.get(id), {
+        style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true
+    }).addTo(hoverLayer);
+    map.getContainer().style.cursor = "pointer";
+}
+
+// While dragging a point or drawing: the points of the walls and plans near
+// the pointer, faintly, to make them easier to snap to
+const ghostLayer = L.layerGroup().addTo(map);
+let ghostIds = "";
+
+function clearGhosts() {
+    ghostLayer.clearLayers();
+    ghostIds = "";
+}
+
+function showGhosts(latlng) {
+    const found = [];
+    Object.keys(LAYERS).forEach(function (key) {
+        if (!data[key] || !isLayerShown(key)) return;
+        const exclude = selected && selected.key === key ? selected.id : null;
+        const id = featureAt(key, latlng, { near: 30, edgesOnly: true, exclude: exclude });
+        if (id !== null) found.push([key, id]);
+    });
+    const ids = found.map(f => f.join(":")).join(",");
+    if (ids === ghostIds) return;
+    clearGhosts();
+    ghostIds = ids;
+    found.forEach(function ([key, id]) {
+        eachPoint(data[key].byId.get(id).geometry, function (c) {
+            L.circleMarker([c[1], c[0]], {
+                pane: "hover", radius: 5, weight: 1.5, color: "#ffffff", opacity: 0.8,
+                fillColor: "#00B7FF", fillOpacity: 0.35, interactive: false, pmIgnore: true, snapIgnore: true
+            }).addTo(ghostLayer);
+        });
+    });
+}
+
+let moveFrame = null, moveLatLng = null;
+map.on("mousemove", function (e) {
+    moveLatLng = e.latlng;
+    if (moveFrame) return;
+    moveFrame = requestAnimationFrame(function () {
+        moveFrame = null;
+        if (drawing) showGhosts(moveLatLng);
+        else showHover(moveLatLng);
+    });
+});
+map.on("mouseout", function () { clearHover(); if (!drawing) clearGhosts(); });
 
 // ---------- The form ----------
 
@@ -591,6 +817,7 @@ form.addEventListener("input", function (e) {
     form.querySelector(".edit-title").textContent = LAYERS[selected.key].name(data[selected.key].byId.get(selected.id).properties) +
         (isNew(selected.key, selected.id) ? " (new)" : "");
 });
+form.addEventListener("change", function () { record(true); refreshPanel(); });   // An Undo step per field change
 form.addEventListener("submit", function (e) { e.preventDefault(); });
 
 function isNew(key, id) {
@@ -603,22 +830,33 @@ function startDrawing(mode) {
     const cfg = LAYERS[active];
     if (mode === "new") finish();
     // Its points would catch the clicks meant for the new line; it can still be snapped to
-    if (mode === "part" && selected) selected.layer.pm.disable();
+    if (mode !== "new" && selected) { pickVertex(null); selected.layer.pm.disable(); }
     drawing = mode;
+    clearHover();
+    endHandles.clearLayers();
     map.doubleClickZoom.disable();
     map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
-    setHint(mode === "part" && cfg.shape === "Line"
-        ? "Start on either end of the wall to extend it (or anywhere else for a separate part). Click to add points, double-click to finish; Esc cancels."
+    setHint(mode === "extend"
+        ? "Click to add points to this end, double-click the last one to finish; Esc cancels."
         : "Click to add points, double-click to finish; Esc cancels.");
     refreshPanel();
+}
+
+// Add points to one end of a wall: drawing starts from that end
+function startExtend(part, atStart, latlng) {
+    extendTarget = { part: part, atStart: atStart };
+    startDrawing("extend");
+    map.pm.Draw.Line._createVertex({ latlng: L.latLng(latlng) });   // The first point: the end itself
 }
 
 function stopDrawing() {
     if (!drawing) return;
     drawing = null;
     map.pm.disableDraw();
+    clearGhosts();
     if (selected && !selected.layer.pm.enabled()) {
-        selected.layer.pm.enable({ snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" });
+        selected.layer.pm.enable(EDIT_OPTIONS);
+        afterLayout();
     }
     setTimeout(function () { map.doubleClickZoom.enable(); }, 300);   // After the finishing double-click
     refreshPanel();
@@ -641,12 +879,23 @@ map.on("pm:create", function (e) {
         changed(active);
         select(active, id);
         setNote(`New ${LAYERS[active].one} ${id}: fill in its details below.`);
-    } else if (mode === "part" && selected) {
+    } else if ((mode === "part" || mode === "extend") && selected) {
         const { key, id } = selected;
         const f = data[key].byId.get(id);
-        const how = addPart(f.geometry, geometry);
+        let how;
+        if (mode === "extend" && extendTarget) {
+            const line = f.geometry.coordinates[extendTarget.part];
+            const added = geometry.coordinates.slice(1);   // After the end it started from
+            if (extendTarget.atStart) line.unshift(...added.reverse());
+            else line.push(...added);
+            how = `Added ${added.length} point${added.length > 1 ? "s" : ""}.`;
+        } else {
+            how = addPart(f.geometry, geometry);
+        }
+        extendTarget = null;
+        select(key, id, false, true);
+        record(true);
         changed(key);
-        select(key, id);
         setNote(how);
     }
 });
@@ -716,7 +965,7 @@ function revertSelected() {
     revertOne(key, id);
     changed(key);
     redraw(key);
-    if (data[key].byId.has(id)) select(key, id);
+    if (data[key].byId.has(id)) select(key, id);   // Starts a fresh Undo list
 }
 
 function discardAll() {
@@ -1026,16 +1275,28 @@ panel.addEventListener("click", function (e) {
     if (act === "part") startDrawing("part");
     if (act === "delete") deleteSelected();
     if (act === "revert") revertSelected();
+    if (act === "undo") undo();
     if (act === "done") { if (drawing) stopDrawing(); else finish(); }
     if (act === "save") save();
     if (act === "discard") discardAll();
 });
 
 document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape" || e.target.closest("input, select, textarea")) return;
-    if (drawing) stopDrawing();
-    else finish();
+    if (e.target.closest("input, select, textarea")) return;
+    if (e.key === "Escape") {
+        if (drawing) stopDrawing();
+        else if (pickedVertex) pickVertex(null);
+        else finish();
+    } else if ((e.key === "Delete" || e.key === "Backspace") && pickedVertex) {
+        e.preventDefault();
+        deletePickedVertex();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && selected) {
+        e.preventDefault();
+        undo();
+    }
 });
+
+// The basemap list opens over the panel: the panel steps aside meanwhile (edit.css)
 
 // ---------- Start ----------
 
