@@ -50,9 +50,9 @@ let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST
 const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
 const hoverStyle    = Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false));    // See highlight.js
 const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false));
-// Search (search.js): a match when highlighting; the others when ghosting
+// Search (search.js): a match when highlighting (green); the others when ghosting (gray)
 const matchStyle    = Object.assign({ weight: 3, opacity: 1 }, highlight("match", false));
-const ghostStyle    = { color: "yellow",  weight: 1, opacity: 0.25, fillColor: "yellow",  fillOpacity: 0.06 };
+const ghostStyle    = { color: "#A0A0A0", weight: 1.5, opacity: 0.7, fillColor: "#A0A0A0", fillOpacity: 0.2 };
 
 // Plans get their own pane: above the LiDAR (420), below the walls (450)
 map.createPane("plans").style.zIndex = 430;
