@@ -243,7 +243,11 @@ function build() {
 
     button.addEventListener("click", openSearch);
     clearBtn.addEventListener("click", closeSearch);
-    modeButtons.forEach(b => b.addEventListener("click", () => setSearch(input.value, b.dataset.mode)));
+    modeButtons.forEach(function (b) {
+        // Clicking one keeps the field focused (so an empty bubble stays open)
+        b.addEventListener("pointerdown", e => e.preventDefault());
+        b.addEventListener("click", () => setSearch(input.value, b.dataset.mode));
+    });
 
     input.addEventListener("input", function () {
         showSuggestions();
@@ -253,7 +257,9 @@ function build() {
     });
     input.addEventListener("keydown", onKey);
     input.addEventListener("focus", function () { showSuggestions(); updateFloats(); });
-    input.addEventListener("blur", function () {
+    input.addEventListener("blur", function (e) {
+        // Moving to the bubble's own buttons (e.g. by Tab) isn't leaving it
+        if (e.relatedTarget && root.contains(e.relatedTarget)) { hideSuggestions(); return; }
         hideSuggestions();
         clearTimeout(typeTimer);
         if (input.value.trim() !== query) setSearch(input.value, mode);
