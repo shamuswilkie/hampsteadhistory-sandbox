@@ -104,7 +104,7 @@ function readSharedLink() {
     out.pick = s ? { kind: s[1], id: Number(s[2]) } : null;
 
     // Back to the plain address
-    try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (err) { /* Fine as it is */ }
+    try { history.replaceState(history.state, "", location.origin + location.pathname + location.hash); } catch (err) { /* Fine as it is */ }
     return out;
 }
 
