@@ -11,6 +11,8 @@ import { saved, saveSettings } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
+import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
+import { HIGHLIGHT } from "./highlight.js";
 
 // Saved choice, or this page's default (presets.js)
 export const startWalls = ["MONO", "COLOR", "OFF"].includes(saved.walls) ? saved.walls : preset.defaults.walls;
@@ -80,15 +82,24 @@ function stoneStyle(feature, isOutline) {
     const color = StonewallColor(feature.properties.STATUS);
     const isBlack = (color === "black" || color === "#000000");
 
-    const outlineColor = (isNotThere(feature) && !stonewallUseMono) ? notThereOutlineColor :
+    let outlineColor = (isNotThere(feature) && !stonewallUseMono) ? notThereOutlineColor :
                          isBlack ? blackOutlineColor : stoneOutlineColor;
+
+    // Search (search.js, editor only): a match gets a thick red rim when
+    // highlighting; the others fade (ghost) or go (hide)
+    const found = searchState(feature.properties, "walls");
+    const how = searchMode();
+    let opacity = 1, outlineWeight = d + rim;
+    if (found === "match" && how === "highlight") { outlineColor = HIGHLIGHT.match.edge; outlineWeight = d + Math.max(3, d * 0.6); }
+    if (found === "other" && how === "ghost") opacity = 0.15;
+    if (found === "other" && how === "hide") opacity = 0;
 
     return {
         color: isOutline ? outlineColor : color,
-        weight: isOutline ? d + rim : Math.max(0.5, d - rim), // Dot sizes
+        weight: isOutline ? outlineWeight : Math.max(0.5, d - rim), // Dot sizes
         dashArray: `0, ${spacing}`,              // Zero-length dashes = dots, spacing apart
         lineCap: "round",
-        opacity: 1,
+        opacity: opacity,
         interactive: false                       // No mouse hit-testing
     };
 }
@@ -134,7 +145,27 @@ export function setWallsData(data) {
         layer.clearLayers();
         layer.addData(data);
     });
+    searchDataChanged();
 }
+
+// Search (search.js): walls are searched in the editor only
+registerSearch({
+    key: "walls", one: "wall", many: "walls", editorOnly: true, order: 1,
+    fields: [
+        { field: "Plan", label: "Wall plan number", list: true },
+        { field: "STATUS", label: "Wall status" }
+    ],
+    features: function () {
+        const all = [];
+        [wallLayers[0], wallLayers[2]].forEach(layer => layer.eachLayer(l => all.push(l.feature.properties)));
+        return all;
+    },
+    shown: () => map.hasLayer(stonewallLayer)
+});
+
+map.on("searchchange", function () {
+    if (map.hasLayer(stonewallLayer)) restyleWalls();
+});
 
 export function wallsShown() {
     return map.hasLayer(stonewallLayer);

@@ -1,8 +1,8 @@
 // Share button (top left, under the basemap button): makes a link to the view
 // on screen, to send to someone. Opening the link shows them the same map:
 // position and zoom, basemaps (with Overlay, their order and how solid each
-// is), LiDAR, walls, plans, bounds, plan years and the open plan or marker
-// card. settings.js reads the links; its notes list what's in them.
+// is), LiDAR, walls, plans, bounds, plan years, the open plan or marker card
+// and the search. settings.js reads the links; its notes list what's in them.
 //
 // The button opens a small box with the link, a Copy button, and on phones
 // (and other browsers that offer it) a Share… button for the system's share
@@ -15,6 +15,7 @@ import { basemapsForLink } from "./basemaps.js";
 import { chosenPlanId } from "./plans.js";
 import { chosenMarkerId } from "./markers.js";
 import { autoClose } from "./utils.js";
+import { searchForLink } from "./search.js";
 
 // The address for the view on screen
 export function shareLink() {
@@ -37,6 +38,8 @@ export function shareLink() {
     const plan = chosenPlanId(), marker = chosenMarkerId();
     if (plan !== null) parts.push("s=plan-" + plan);
     else if (marker !== null) parts.push("s=marker-" + marker);
+    const search = searchForLink();
+    if (search) parts.push("q=" + encodeURIComponent(search.q) + "&qm=" + search.mode);
     return location.origin + location.pathname + "?" + parts.join("&");
 }
 
