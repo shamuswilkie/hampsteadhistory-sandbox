@@ -190,6 +190,16 @@ export function photoUrls(file) {
     } : { screen: photoUrl("", file), thumb: photoUrl("", file), original: photoUrl("", file) };
 }
 
+// A photo not on the website (e.g. listed before the photo itself was put
+// live): hidden in the marker cards instead of a broken picture. The editor's
+// cards handle this themselves (edit.js), so they're left alone.
+document.addEventListener("error", function (e) {
+    const img = e.target;
+    if (img.tagName === "IMG" && img.classList.contains("marker-tip-photo") && !img.closest(".edit-tip")) {
+        (img.closest("a[data-photos]") || img).hidden = true;
+    }
+}, true);
+
 export function photosOf(props) {
     return splitList(props.Photos);
 }
