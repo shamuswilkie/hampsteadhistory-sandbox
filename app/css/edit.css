@@ -290,7 +290,9 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 }
 .edit-panel .edit-photo .edit-icon { width: 24px; height: 24px; font-size: 14px; }
 .edit-panel .edit-photo .edit-icon.on { color: #e6a700; }
-.edit-photos select { width: 100%; }
+.edit-photo-add { display: flex; align-items: center; gap: 4px; }
+.edit-photos select { flex: 1 1 auto; min-width: 0; }
+.edit-panel .edit-photo-add .edit-icon { width: 28px; height: 24px; font-size: 14px; font-weight: bold; }
 
 /* The card beside the wall, plan or marker under the mouse (edit.js; looks like markers.css's card) */
 .edit-tip .edit-tip-id { font-size: 11px; color: #777; margin-bottom: 3px; }
