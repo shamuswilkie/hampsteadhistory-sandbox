@@ -9,6 +9,16 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 - [ ] **Stop each aerial at its real level of detail**: the 1962, 1974 and 2012 imagery is about 1 m per pixel, so zoom 17 shows all of it. Beyond that, enlarge those tiles instead of downloading new ones (Leaflet's `maxNativeZoom`). Fewer downloads, both browsing and for offline.
 - [ ] **Offline fallback for Esri basemaps**: when offline and the saved basemap is an Esri one (which can't be stored), switch to an NH aerial automatically.
 
+## Sharing
+
+- [ ] **Keep the address bar up to date** as the view changes (position, basemaps, LiDAR, panel choices, years, open card), using the same address format as the Share button. Then the address itself is the share link, bookmarks keep a view, and Back/Forward don't jump between views.
+  - Replace the address rather than adding history entries (`history.replaceState`), so Back still leaves the site instead of stepping through every pan.
+  - Update after a pause (e.g. half a second after a pan, zoom or slider stops), not on every movement.
+  - Opening a plain address keeps working as now (saved settings); with this, a reload shows the address's view, which is the same thing.
+  - The service worker already stores pages without what's after the "?", so offline use isn't affected.
+  - Keep the Share button (Copy / the phone's share sheet are handier than copying from the address bar, especially on phones).
+- [ ] **Gallery in shared links**: open the same photo or plan image in the gallery.
+
 ## Basemaps
 
 - [ ] **Instant switching back to Esri basemaps**: keep the last Esri basemap running in the background. Costs memory, which matters most on phones.
@@ -20,7 +30,7 @@ Two repos, because each repo publishes one GitHub Pages site:
 | | Repo | Address | Purpose |
 |---|---|---|---|
 | Sandbox | `hampsteadhistory-sandbox` (this one) | https://shamuswilkie.github.io/hampsteadhistory-sandbox/ | Where work happens; every push to `main` is published here |
-| Live | `hampsteadhistory.com` (created, empty) | hampsteadhistory.com | Only changes when deliberately published |
+| Live | `hampsteadhistory.com` | hampsteadhistory.com | Only changes when deliberately published |
 
 "Publishing" = copying the sandbox's current files into the live repo (one commit per published version, so going back is easy).
 
@@ -31,11 +41,8 @@ Two repos, because each repo publishes one GitHub Pages site:
 
 The live site is **hampsteadhistory.com**, hosted on a friend's server (the domain is at Namecheap and already points there). GitHub Pages is not used for it, so no DNS changes are needed. The files were first copied up by hand.
 
-- [ ] **Automatic deployment** (do this before the next deploy): a GitHub Action in the `hampsteadhistory.com` repo that uploads changed files to the friend's server on every push to `main`, after the plan image copies are rebuilt. Uses SamKirkland/FTP-Deploy-Action (FTP/FTPS) or its SFTP companion; only changed files go up after the first run.
-  - Needed from the friend: the protocol (FTP, FTPS or SFTP), the server address (and port if not standard), the username, and the site's folder on the server (e.g. `public_html/`).
-  - You add the password yourself in the repo: **Settings → Secrets and variables → Actions** (name to be given when the workflow is written). Never put it in a file or a chat.
-  - The `CNAME` file in the repo is only for GitHub Pages; remove it when this is set up.
-- [ ] Until then, a manual deploy means copying the files up, **including** `assets/images/plans/screen/`, `thumbs/` and `app/data/PlanImages.json` from the repo (they're generated on GitHub and aren't in the local folder).
+- [x] **Automatic deployment**: the "Deploy to live server" workflow in the `hampsteadhistory.com` repo uploads over SFTP (run it from the Actions tab; "Dry run" to preview). See README "Going live".
+- [ ] The `CNAME` file in the live repo is only for GitHub Pages; it can be removed (the deploy doesn't upload it).
 - [ ] **Restrict the Esri API key** to `hampsteadhistory.com` (and `www.`) in the ArcGIS developer settings.
 - [ ] Settings and stored tiles start fresh on the new address (browsers keep them per site). The code uses relative paths, so nothing else needs changing.
 
