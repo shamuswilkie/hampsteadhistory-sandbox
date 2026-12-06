@@ -109,7 +109,7 @@
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    width: 240px;                  /* Under the bubble */
+    width: 320px;                  /* Under the bubble, reaching a little further left */
     display: flex;
     flex-direction: column;
     align-items: stretch;
