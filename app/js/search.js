@@ -17,6 +17,7 @@
 //       fields: [{ field: "PlanName", label: "Plan name" }, { field: "PLAN", label: "Plan number", list: true }],
 //       features: () => [...],           // Every feature's properties
 //       shown: props => true,            // Optional: on the map now (e.g. within the year range)
+//       on: () => true,                  // Optional: the layer is turned on (the search shows only while one is)
 //       editorOnly: true,                // Optional: searched on the editor page only
 //       order: 1                         // Optional: where it's listed among the kinds (default 0)
 //   });
@@ -358,9 +359,16 @@ function countText() {
     return parts.join(", ") + (outside.length ? "; " + outside.join("; ") : "");
 }
 
+// Something searchable is on the map (e.g. Plans isn't Off): otherwise the
+// search is out of sight (a search that's on stays on, and shows again with it)
+function anythingOn() {
+    return activeKinds().some(k => !k.on || k.on());
+}
+
 // The button, or the bubble with its buttons
 function show() {
     if (!root) return;
+    root.hidden = !anythingOn();
     const on = open || words.length > 0;
     root.classList.toggle("open", on);
     if (on && input.value.trim() !== query && document.activeElement !== input) input.value = query;
@@ -404,7 +412,7 @@ export function setupSearch() {
     if (!activeKinds().length) return;
     build();
     smallScreen.addEventListener("change", place);
-    map.on("planschange wallschange", function () { if (words.length) updateFloats(); });
+    map.on("planschange wallschange", show);   // Turned on or off, or fewer or more showing
     // A shared link's search (settings.js)
     if (sharedSearch) {
         input.value = sharedSearch.q;
