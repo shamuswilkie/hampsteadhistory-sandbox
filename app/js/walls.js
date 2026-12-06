@@ -160,7 +160,8 @@ registerSearch({
         [wallLayers[0], wallLayers[2]].forEach(layer => layer.eachLayer(l => all.push(l.feature.properties)));
         return all;
     },
-    shown: () => map.hasLayer(stonewallLayer)
+    shown: () => map.hasLayer(stonewallLayer),
+    on: () => map.hasLayer(stonewallLayer)
 });
 
 map.on("searchchange", function () {

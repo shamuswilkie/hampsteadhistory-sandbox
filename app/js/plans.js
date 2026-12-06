@@ -146,6 +146,7 @@ registerSearch({
         { field: "PLAN", label: "Plan number", list: true }
     ],
     features: () => allPlans.map(plan => plan.layer.feature.properties),
+    on: () => map.hasLayer(plansLayer),
     shown: props => { const plan = planOf.get(props); return !plan || plan.inFilters !== false; }
 });
 

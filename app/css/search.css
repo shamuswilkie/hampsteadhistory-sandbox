@@ -11,6 +11,8 @@
     font-family: sans-serif;
 }
 
+.search-control[hidden] { display: none; }
+
 .search-row {
     display: flex;
     align-items: center;
