@@ -833,7 +833,9 @@ function hoverCardHtml(key, f) {
             if (!photos.length) return;
             const star = p.Photo && photos.includes(p.Photo) ? p.Photo : null;
             html += `<div class="edit-tip-row"><b>Photos:</b> ${photos.length}${star ? ", ★ set" : ", none starred (the first shows)"}</div>`;
-            thumb = `<img class="marker-tip-photo" src="${esc(photoUrls(star || photos[0]).thumb)}" alt="">`;
+            const file = star || photos[0];
+            thumb = `<img class="marker-tip-photo" src="${esc(photoUrls(file).thumb)}" data-folder="${esc(cfg.photoFolder)}" data-file="${esc(file)}" alt="">` +
+                `<div class="edit-tip-offsite" hidden>Not on the website yet: shown here from your folder; it shows on the map once it's pushed live.</div>`;
             return;
         }
         const value = shownValue(field, p[field.key]);
@@ -869,7 +871,21 @@ function showHover(latlng) {
     hoverCard.classList.add("visible");
     placeHoverCard(latlng);
     const img = hoverCard.querySelector("img");
-    if (img) img.addEventListener("load", function () { if (hoverId === id) placeHoverCard(latlng); });
+    if (img) {
+        img.addEventListener("load", function () { if (hoverId === id) placeHoverCard(latlng); });
+        // Not on the website yet (added since the last push): from your folder, with a note
+        img.addEventListener("error", function () {
+            if (img.dataset.tried) { img.hidden = true; }
+            else { img.dataset.tried = "1"; showLocalPhoto(img); }
+            const note = hoverCard.querySelector(".edit-tip-offsite");
+            if (note) {
+                note.hidden = false;
+                if (!photosDir) note.textContent = "Not on the website yet: it shows once it's pushed live (or choose the website's top folder to see it here now).";
+            }
+            if (!photosDir) img.hidden = true;
+            if (hoverId === id) placeHoverCard(latlng);
+        });
+    }
     L.geoJSON(data[active].byId.get(id), {
         style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
         pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: 10 }, HOVER.Point))

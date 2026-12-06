@@ -300,5 +300,6 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-tip .edit-tip-id { font-size: 11px; color: #777; margin-bottom: 3px; }
 .edit-tip .edit-tip-row { margin-top: 1px; }
 .edit-tip .edit-tip-row b { font-weight: 600; color: #444; }
+.edit-tip .edit-tip-offsite { margin-top: 3px; font-size: 11px; color: #8a5a00; max-width: 220px; }
 .edit-tip .edit-tip-changed { margin-top: 4px; color: #1565c0; font-weight: 600; }
 .edit-tip .edit-tip-problems { margin-top: 4px; color: #b00020; }
