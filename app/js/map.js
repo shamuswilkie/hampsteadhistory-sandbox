@@ -152,7 +152,19 @@ zoomButtons.addTo(map);
 const NOTCH_PX = 100;       // A wheel notch, in the browser's units (lines are about 33)
 const EASE = 0.3;           // Share of the way to the goal moved each frame
 const SETTLE_MS = 200;      // Done this long after the last wheel step, once at the goal
+const REDRAW_MS = 150;      // While zooming out, overlays are redrawn this often
 let goal = null, wheelPoint = null, wheelLatLng = null, lastWheel = 0, frame = null, moved = false;
+let lastRedraw = 0, redrawZoom = null;
+
+// Walls, plans and markers are drawn for the area on screen (plus a margin)
+// and only shrink with the map while zooming out, leaving the rest of the
+// screen empty until the zoom ends. While gliding out they're redrawn for the
+// whole screen every REDRAW_MS. (Leaflet's own redraw at the end of a zoom.)
+function redrawOverlays() {
+    Object.values(map._layers).forEach(function (layer) {
+        if (layer instanceof L.Renderer) { layer._onZoomEnd(); layer._update(); }
+    });
+}
 
 map.getContainer().addEventListener("wheel", function (e) {
     e.preventDefault();   // No page scrolling, and no page zoom with Ctrl
@@ -194,6 +206,13 @@ function glide() {
         // As a pinch: layers only shift and scale what they have, without
         // starting their tiles over each frame
         map._move(center, zoom, { pinch: true });
+        const t = performance.now();
+        if (redrawZoom === null) redrawZoom = now;
+        if (zoom < redrawZoom - 0.2 && t - lastRedraw > REDRAW_MS) {
+            redrawOverlays();
+            lastRedraw = t;
+            redrawZoom = zoom;
+        }
     }
     if (zoom !== goal || performance.now() - lastWheel < SETTLE_MS) {
         frame = requestAnimationFrame(glide);
@@ -202,6 +221,7 @@ function glide() {
     // Arrived, and the wheel has stopped: finish (tiles load, overlays redraw, the view is saved)
     goal = null;
     wheelPoint = null;
+    redrawZoom = null;
     if (moved) map._moveEnd(true);
 }
 
