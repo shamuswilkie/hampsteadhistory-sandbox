@@ -36,6 +36,7 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/js/offline.js` | Starts `sw.js` |
 | `app/js/loading.js` | "Loading map…" / "Loading… 3/12" notice, in line with the lowest bottom-right buttons |
 | `app/js/search.js` | Search button (left of the panel) opens a search bubble: finds plans by name, owner or number (and, in the editor, walls by plan number or status), with suggestions as you type. Three joined buttons beside it show matches highlighted (green), the rest grayed, or the rest hidden; the match count floats below; × turns it off. Layers sign up with `registerSearch()` |
+| `app/js/pick.js` | Picking among overlapping features (map pages): the smallest under the pointer wins (markers before plans, small plans before big); clicking the same spot again chooses the next one down. Layers sign up with `registerPick()` and draw their biggest features first |
 | `app/js/share.js` | Share button (top left): a link to the view on screen (position, basemaps and overlays, LiDAR, walls, plans, bounds, plan years, open card); `settings.js` reads such links |
 | `app/css/` | Styles, split the same way |
 | `app/data/` | GeoJSON data |

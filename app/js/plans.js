@@ -22,6 +22,7 @@ import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
+import { registerPick, pickClick, pickDouble, pickingOn, insideGeometry, measureGeometry } from "./pick.js";
 
 // ---------- Settings ----------
 
@@ -54,8 +55,15 @@ const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen
 const matchStyle    = Object.assign({ weight: 3, opacity: 1 }, highlight("match", false));
 const ghostStyle    = { color: "#A0A0A0", weight: 1.5, opacity: 0.7, fillColor: "#A0A0A0", fillOpacity: 0.2 };
 
-// Plans get their own pane: above the LiDAR (420), below the walls (450)
+// Plans get their own pane: above the LiDAR (420), below the walls (450).
+// The outline of the plan under the mouse or chosen is drawn again just above
+// all the plans, so it shows whole without moving that plan to the top (which
+// would cover smaller plans and make them hard to reach; see pick.js).
 map.createPane("plans").style.zIndex = 430;
+const outlinePane = map.createPane("planOutlines");
+outlinePane.style.zIndex = 435;
+outlinePane.style.pointerEvents = "none";
+const outlineLayer = L.layerGroup().addTo(map);
 
 const plansLayer = L.featureGroup();  // The plans within the year range
 const allPlans = [];                  // { layer, years, inFilters } for every plan
@@ -97,16 +105,21 @@ function applyYears() {
 }
 
 function addPlans(data) {
+    // Biggest first, so smaller plans are drawn on top of the ones around them
+    const sized = (data.features || []).map(f => ({ f: f, area: f.geometry ? measureGeometry(f.geometry).area : 0 }));
+    sized.sort((a, b) => b.area - a.area);
+    data = Object.assign({}, data, { features: sized.map(s => s.f) });
     L.geoJSON(data, {
         pane: "plans",
         style: planStyle,
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true,
         onEachFeature: function (feature, layer) {
-            const plan = { layer: layer, years: planYears(feature.properties) };
+            const plan = Object.assign({ layer: layer, years: planYears(feature.properties) }, measureGeometry(feature.geometry));
             allPlans.push(plan);
             planOf.set(feature.properties, plan);
-            layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose, dblclick: onDoubleClick });
+            layer.plan = plan;
+            layer.on({ click: onChoose, dblclick: onDoubleClick });
         }
     });
     applyYears();
@@ -340,7 +353,20 @@ function cardHtml(props, full) {
 function restyle(layer) {
     if (!layer) return;
     layer.setStyle(layer === pinned ? selectedStyle : layer === hovered ? hoverStyle : plainStyle(layer));
-    if (layer === pinned || layer === hovered || layer.options.color === matchStyle.color) layer.bringToFront();
+    drawOutlines();
+}
+
+// The chosen plan's and the hovered plan's outlines, drawn whole above the others
+function drawOutlines() {
+    outlineLayer.clearLayers();
+    [pinned, hovered].forEach(function (layer) {
+        if (!layer || !plansLayer.hasLayer(layer)) return;
+        const style = layer === pinned ? selectedStyle : hoverStyle;
+        L.geoJSON(layer.feature, {
+            pane: "planOutlines", interactive: false, pmIgnore: true, snapIgnore: true,
+            style: { color: style.color, weight: style.weight, opacity: 1, fill: false }
+        }).addTo(outlineLayer);
+    });
 }
 
 // A plan that isn't chosen or under the mouse: as it is, or as the search shows it
@@ -361,12 +387,17 @@ function placePreview(e) {
     previewCard.style.top = (y + OFFSET + h > innerHeight ? Math.max(0, y - OFFSET - h) : y + OFFSET) + "px";
 }
 
-// Mouse pointing at a plan (touch screens skip straight to onChoose).
-// No short card for the chosen plan: its full card is already docked.
-function onPointAt(e) {
+// Mouse pointing at a plan (pick.js decides which one, when they overlap;
+// touch screens skip straight to choosing). No short card for the chosen
+// plan: its full card is already docked.
+function pointAt(layer, e) {
     if (!canHover.matches || !hoverOn) return;
-    if (hovered !== e.target) endHover();
-    hovered = e.target;
+    if (hovered === layer) {
+        if (previewCard.classList.contains("visible")) placePreview(e);
+        return;
+    }
+    endHover();
+    hovered = layer;
     restyle(hovered);
     if (hovered === pinned) {
         previewCard.classList.remove("visible");
@@ -375,10 +406,6 @@ function onPointAt(e) {
         previewCard.classList.add("visible");
         placePreview(e);
     }
-}
-
-function onPointerMove(e) {
-    if (hovered && previewCard.classList.contains("visible")) placePreview(e);
 }
 
 // The mouse has left the plan (or the map, or the window)
@@ -390,22 +417,21 @@ function endHover() {
     previewCard.classList.remove("visible");
 }
 
-// Leaflet's "mouseout" can go missing (e.g. when the mouse leaves the window,
-// or another app takes over), which left plans stuck highlighted. Instead,
-// any mouse movement that isn't over the hovered plan ends the hover, as do
-// the mouse leaving the map and the window losing focus.
-map.on("mousemove", function (e) {
-    if (hovered && e.originalEvent.target !== hovered.getElement()) endHover();
-});
+// The mouse leaving the map or the window losing focus ends the hover (pick.js)
 map.getContainer().addEventListener("mouseleave", endHover);
 window.addEventListener("blur", endHover);
 document.addEventListener("visibilitychange", endHover);
 
-// Click or tap on a plan: choose it and dock its card
+// Click or tap on a plan: pick.js chooses among everything there; the editor
+// does its own choosing
 function onChoose(e) {
     L.DomEvent.stopPropagation(e);   // Not a click on empty map
     if (chooseOverride) return chooseOverride(e);
-    pin(e.target);
+    pickClick(e);
+}
+
+function choosePlan(layer) {
+    pin(layer);
     followChoice();
 }
 
@@ -426,10 +452,35 @@ function pin(layer) {
 function onDoubleClick(e) {
     L.DomEvent.stopPropagation(e);
     if (chooseOverride) return;
-    if (pinned !== e.target) onChoose(e);
+    pickDouble(e);
+}
+
+function openPlan(layer) {
+    if (pinned !== layer) choosePlan(layer);
     if (isGalleryOpen() && galleryPlan === pinned) return;
     openPlanImages(null, isGalleryOpen() ? "same" : "tiles");
 }
+
+// ---------- Picking (pick.js) ----------
+
+registerPick({
+    key: "plans",
+    on: () => pickingOn && map.hasLayer(plansLayer),
+    hits: function (latlng) {
+        const found = [];
+        allPlans.forEach(function (plan) {
+            const b = plan.box;
+            if (latlng.lng < b[0] || latlng.lng > b[2] || latlng.lat < b[1] || latlng.lat > b[3]) return;
+            if (!plansLayer.hasLayer(plan.layer)) return;
+            if (insideGeometry(latlng.lng, latlng.lat, plan.layer.feature.geometry)) found.push({ item: plan.layer, size: plan.area });
+        });
+        return found;
+    },
+    hover: (layer, e) => (layer ? pointAt(layer, e) : endHover()),
+    choose: choosePlan,
+    open: openPlan,
+    chosen: () => pinned
+});
 
 function showDocked() {
     dockedCard.innerHTML = cardHtml(pinned.feature.properties, true);
