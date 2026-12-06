@@ -1,4 +1,5 @@
-// The Leaflet map: saved view, zooming, and the zoom / locate / home buttons.
+// The Leaflet map: saved view, zooming (wheel, buttons, drag to zoom), and the
+// zoom / locate / home buttons.
 //
 // Map layers ("panes") stack in this order, lowest first. Each feature file
 // creates its own pane:
@@ -234,3 +235,110 @@ map.on("dragstart", function () {
     wheelPoint = null;
     redrawZoom = null;
 });
+
+// ---------- Drag to zoom ----------
+// Smooth zooming by dragging, about the spot first pressed, using the glide
+// above:
+//   - right mouse button drag (as in ArcGIS and other GIS programs), or Ctrl
+//     (⌘ on a Mac) + left drag: up zooms in, down zooms out;
+//   - phones and tablets: tap twice and keep the finger down, then slide:
+//     down zooms in, up zooms out (as in Google and Apple Maps).
+// A press that doesn't move does what it did before (a right click, a Ctrl
+// click, a double tap that zooms in).
+const DRAG_PX_PER_LEVEL = 150;     // Mouse: pixels of dragging for one zoom level
+const TOUCH_PX_PER_LEVEL = 120;    // Finger: the same
+const DRAG_START_PX = 4;           // Moving less than this is still a click
+const DOUBLE_TAP_MS = 300, DOUBLE_TAP_PX = 30;
+
+// Aim the glide at a zoom, about a point (container pixels)
+function aimZoom(point, latlng, zoom) {
+    if (goal === null) { map.stop(); moved = false; }
+    wheelPoint = point;
+    wheelLatLng = latlng;
+    goal = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), zoom));
+    lastWheel = performance.now();
+    if (!frame) frame = requestAnimationFrame(glide);
+}
+
+// After a drag-zoom, the click (or right-click menu) that ends it is dropped
+function swallowNext(type) {
+    const stop = e => { e.preventDefault(); e.stopPropagation(); };
+    window.addEventListener(type, stop, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener(type, stop, { capture: true }), 400);
+}
+
+const mapBox = map.getContainer();
+
+mapBox.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse") return;
+    const right = e.button === 2;
+    const ctrlLeft = e.button === 0 && (e.ctrlKey || e.metaKey);
+    if (!right && !ctrlLeft) return;
+    if (e.target.closest(".leaflet-control, .leaflet-marker-icon, .leaflet-popup")) return;   // Buttons, the editor's points...
+    const start = map.mouseEventToContainerPoint(e);
+    const startLatLng = map.containerPointToLatLng(start);
+    const startZoom = map.getZoom();
+    let zooming = false;
+    const panning = map.dragging.enabled();
+    if (ctrlLeft && panning) map.dragging.disable();   // Not a pan
+
+    function onMove(ev) {
+        const dy = start.y - map.mouseEventToContainerPoint(ev).y;
+        if (!zooming && Math.abs(dy) < DRAG_START_PX) return;
+        zooming = true;
+        aimZoom(start, startLatLng, startZoom + dy / DRAG_PX_PER_LEVEL);
+    }
+    function onUp() {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (ctrlLeft && panning) map.dragging.enable();
+        if (zooming) swallowNext(right ? "contextmenu" : "click");
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+});
+
+// One finger: tap, then press again and slide
+let lastTap = null;   // { time, x, y }
+
+mapBox.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) { lastTap = null; return; }
+    const t = e.touches[0];
+    const now = performance.now();
+    const second = lastTap && now - lastTap.time < DOUBLE_TAP_MS &&
+                   Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < DOUBLE_TAP_PX;
+    lastTap = { time: now, x: t.clientX, y: t.clientY };
+    if (!second || e.target.closest(".leaflet-control")) return;
+    lastTap = null;
+
+    const start = map.mouseEventToContainerPoint(t);
+    const startLatLng = map.containerPointToLatLng(start);
+    const startZoom = map.getZoom();
+    const startY = t.clientY;
+    let zooming = false;
+
+    function onMove(ev) {
+        if (ev.touches.length !== 1) return onEnd();
+        const dy = ev.touches[0].clientY - startY;   // Down: in
+        if (!zooming && Math.abs(dy) < DRAG_START_PX * 2) return;
+        if (!zooming) {
+            zooming = true;
+            map.dragging.disable();
+            map.doubleClickZoom.disable();   // The double tap that started this isn't also a zoom-in
+        }
+        ev.preventDefault();
+        aimZoom(start, startLatLng, startZoom + dy / TOUCH_PX_PER_LEVEL);
+    }
+    function onEnd() {
+        mapBox.removeEventListener("touchmove", onMove);
+        mapBox.removeEventListener("touchend", onEnd);
+        mapBox.removeEventListener("touchcancel", onEnd);
+        if (zooming) {
+            map.dragging.enable();
+            setTimeout(() => map.doubleClickZoom.enable(), DOUBLE_TAP_MS + 100);
+        }
+    }
+    mapBox.addEventListener("touchmove", onMove, { passive: false });
+    mapBox.addEventListener("touchend", onEnd);
+    mapBox.addEventListener("touchcancel", onEnd);
+}, { passive: true });
