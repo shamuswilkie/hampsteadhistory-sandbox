@@ -23,7 +23,7 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/js/main.js` | Starting point of the map code; loads the others |
 | `app/js/settings.js` | Saved settings: each page remembers its own choices; the map position is shared |
 | `app/js/utils.js` | Small shared helpers (`fetchJSON`; closing pop-out panels on a tap elsewhere or a pause) |
-| `app/js/map.js` | The map, saved view, zoom / "show me where I am" / home buttons |
+| `app/js/map.js` | The Leaflet map, saved view, zooming (half a level per wheel notch or +/- press, a tenth with Ctrl; smooth trackpads and pinches) and the zoom / locate / home buttons |
 | `app/js/basemaps.js` | Grouped basemap list (Basic, Satellite/Aerial, Topo/Terrain), NH GRANIT layer helper. "Overlay basemaps" stacks several: ticked ones move to the top, in drawing order (drag the ⠿ grip to reorder), each above the bottom one with a see-through slider (0–100%). Unticking Overlay keeps the bottom one |
 | `app/js/lidar.js` | NH GRANIT LiDAR hillshade (NW/NE), opacity, blend mode |
 | `app/js/walls.js` | Stone walls drawn by survey status (Mono or Color), legend entries |
