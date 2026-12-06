@@ -29,11 +29,18 @@ export const ZOOM_STEP = 0.5;
 export const FINE_STEP = 0.1;
 
 // Tiled layers (aerials, LiDAR, topo...) come in whole zoom levels. Between
-// levels Leaflet would switch to the nearest level, throwing away the tiles on
-// screen and loading a new set every other half step, which flashes. Instead a
-// layer keeps its tile level (stretching or shrinking its tiles a little)
-// until the map is more than TILE_LEVEL_SLACK levels away from it.
-const TILE_LEVEL_SLACK = 0.7;
+// levels Leaflet would switch to the nearest level, dropping the tiles on
+// screen (and any still loading) and asking for a new set every other half
+// step, which flashes. Instead a layer keeps its tile level, enlarging its
+// tiles, while the map is up to TILE_STRETCH levels closer in than that
+// level; otherwise it takes the level just below the map's zoom (rounding up
+// from .6). Tiles are never shrunk, which would need more of them.
+const TILE_STRETCH = 0.6;   // Tiles shown up to about 1.5 times their size
+
+function tileLevelFor(zoom, current) {
+    if (current !== undefined && zoom >= current && zoom - current <= TILE_STRETCH) return current;
+    return Math.floor(zoom + 0.4);
+}
 const originalSetView = L.GridLayer.prototype._setView;
 const originalClampZoom = L.GridLayer.prototype._clampZoom;
 L.GridLayer.include({
@@ -44,9 +51,7 @@ L.GridLayer.include({
     },
     _clampZoom: function (tileZoom) {
         const z = this._viewZoom;
-        if (z !== undefined && this._tileZoom !== undefined && Math.abs(z - this._tileZoom) <= TILE_LEVEL_SLACK) {
-            tileZoom = this._tileZoom;   // Close enough: keep the tiles there are
-        }
+        if (z !== undefined) tileZoom = tileLevelFor(z, this._tileZoom);
         return originalClampZoom.call(this, tileZoom);
     }
 });
