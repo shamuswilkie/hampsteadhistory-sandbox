@@ -15,6 +15,7 @@
 //   offline.js   starts sw.js, which stores viewed tiles and site files for offline use
 //   loading.js   "Loading…" notice while tiles load
 //   share.js     Share button: a link to the view on screen
+//   search.js    Search button: find plans (and walls, in the editor) by their details
 //
 // The version number for these files is in app/boot.js.
 
@@ -23,7 +24,9 @@ import { setupPanel } from "./panel.js";
 import { setupOffline } from "./offline.js";
 import { setupLoadingIndicator } from "./loading.js";
 import "./share.js";
+import { setupSearch } from "./search.js";
 
 setupLoadingIndicator();
 setupPanel();
 setupOffline();
+setupSearch();

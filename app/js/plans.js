@@ -21,6 +21,7 @@ import { fetchJSON } from "./utils.js";
 import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
+import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 
 // ---------- Settings ----------
 
@@ -49,12 +50,16 @@ let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST
 const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
 const hoverStyle    = Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false));    // See highlight.js
 const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false));
+// Search (search.js): a match when highlighting; the others when ghosting
+const matchStyle    = Object.assign({ weight: 3, opacity: 1 }, highlight("match", false));
+const ghostStyle    = { color: "yellow",  weight: 1, opacity: 0.25, fillColor: "yellow",  fillOpacity: 0.06 };
 
 // Plans get their own pane: above the LiDAR (420), below the walls (450)
 map.createPane("plans").style.zIndex = 430;
 
 const plansLayer = L.featureGroup();  // The plans within the year range
-const allPlans = [];                  // { layer, years } for every plan
+const allPlans = [];                  // { layer, years, inFilters } for every plan
+const planOf = new WeakMap();         // A plan's properties -> its entry above
 
 // Year from one date as written in the data: "3/1980", "1911", "8/20/90", "12/73"
 function yearOf(text) {
@@ -74,12 +79,16 @@ function planYears(props) {
 }
 
 // A plan shows when any of its years is within the range (and, with
-// "w/PNGs", when at least one of its plan numbers has images)
+// "w/PNGs", when at least one of its plan numbers has images, and with a
+// search set to "Hide others", when it matches)
 function applyYears() {
+    const hideOthers = searchMode() === "hide";
     allPlans.forEach(function (plan) {
-        const show = plan.years.some(y => y >= yearFrom && y <= yearTo) &&
-                     (!onlyWithImages || hasImages(plan.layer.feature.properties));
-        if (show && !plansLayer.hasLayer(plan.layer)) plansLayer.addLayer(plan.layer);
+        const props = plan.layer.feature.properties;
+        plan.inFilters = plan.years.some(y => y >= yearFrom && y <= yearTo) &&
+                         (!onlyWithImages || hasImages(props));
+        const show = plan.inFilters && !(hideOthers && searchState(props, "plans") === "other");
+        if (show && !plansLayer.hasLayer(plan.layer)) { plansLayer.addLayer(plan.layer); restyle(plan.layer); }
         if (!show && plansLayer.hasLayer(plan.layer)) plansLayer.removeLayer(plan.layer);
     });
     if (hovered && !plansLayer.hasLayer(hovered)) endHover();
@@ -94,7 +103,9 @@ function addPlans(data) {
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true,
         onEachFeature: function (feature, layer) {
-            allPlans.push({ layer: layer, years: planYears(feature.properties) });
+            const plan = { layer: layer, years: planYears(feature.properties) };
+            allPlans.push(plan);
+            planOf.set(feature.properties, plan);
             layer.on({ mouseover: onPointAt, mousemove: onPointerMove, click: onChoose, dblclick: onDoubleClick });
         }
     });
@@ -122,7 +133,26 @@ export function setPlansData(data) {
     allPlans.forEach(function (plan) { plansLayer.removeLayer(plan.layer); });
     allPlans.length = 0;
     addPlans(data);
+    searchDataChanged();
 }
+
+// ---------- Search (search.js) ----------
+
+registerSearch({
+    key: "plans", one: "plan", many: "plans",
+    fields: [
+        { field: "PlanName", label: "Plan name" },
+        { field: "Owner", label: "Owner" },
+        { field: "PLAN", label: "Plan number", list: true }
+    ],
+    features: () => allPlans.map(plan => plan.layer.feature.properties),
+    shown: props => { const plan = planOf.get(props); return !plan || plan.inFilters !== false; }
+});
+
+map.on("searchchange", function () {
+    applyYears();
+    allPlans.forEach(function (plan) { if (plansLayer.hasLayer(plan.layer)) restyle(plan.layer); });
+});
 
 // The ids of the plans on show (Plans on, within the year range)
 export function shownPlanIds() {
@@ -308,8 +338,17 @@ function cardHtml(props, full) {
 // Color a plan by its state: chosen, under the mouse, or plain
 function restyle(layer) {
     if (!layer) return;
-    layer.setStyle(layer === pinned ? selectedStyle : layer === hovered ? hoverStyle : planStyle);
-    if (layer === pinned || layer === hovered) layer.bringToFront();
+    layer.setStyle(layer === pinned ? selectedStyle : layer === hovered ? hoverStyle : plainStyle(layer));
+    if (layer === pinned || layer === hovered || layer.options.color === matchStyle.color) layer.bringToFront();
+}
+
+// A plan that isn't chosen or under the mouse: as it is, or as the search shows it
+function plainStyle(layer) {
+    const state = searchState(layer.feature.properties, "plans");
+    const m = searchMode();
+    if (state === "match" && m === "highlight") return matchStyle;
+    if (state === "other" && m === "ghost") return ghostStyle;
+    return planStyle;
 }
 
 function placePreview(e) {

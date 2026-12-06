@@ -60,6 +60,7 @@ export function saveSettings(changes) {
 //   w  walls, p  plans, m  bounds (markers): the panel's choices
 //   y  plan years, from-to
 //   s  the plan or marker whose card is open
+//   q  a search (search.js), and qm how its matches show: highlight, ghost or hide
 // Opening one shows that view and makes it this page's saved settings (as if
 // you'd chosen it), then the address goes back to plain, so a reload doesn't
 // undo later changes. The editor ignores them.
@@ -72,7 +73,7 @@ function readSharedLink() {
     if (presetName === "edit") return null;
     let q;
     try { q = new URLSearchParams(location.search); } catch (err) { return null; }
-    const keys = ["v", "b", "l", "w", "p", "m", "y", "s"];
+    const keys = ["v", "b", "l", "w", "p", "m", "y", "s", "q"];
     if (!keys.some(k => q.has(k))) return null;
     const out = {};
     const lower = k => (q.get(k) || "").toLowerCase();
@@ -102,6 +103,8 @@ function readSharedLink() {
     if (y.length === 2 && y.every(Number.isInteger) && y[0] <= y[1]) out.planYears = y;
     const s = /^(plan|marker)-(\d+)$/.exec(lower("s"));
     out.pick = s ? { kind: s[1], id: Number(s[2]) } : null;
+    const text = (q.get("q") || "").trim().slice(0, 100);
+    out.search = text ? { q: text, mode: lower("qm") || "highlight" } : null;
 
     // Back to the plain address
     try { history.replaceState(history.state, "", location.origin + location.pathname + location.hash); } catch (err) { /* Fine as it is */ }
@@ -116,11 +119,13 @@ if (shared) {
     const toSave = Object.assign({}, shared);
     delete toSave.sharedBasemaps;
     delete toSave.pick;
+    delete toSave.search;
     saveSettings(toSave);
 }
 
-// The plan or marker whose card a shared link opens, if any
+// The plan or marker whose card a shared link opens, if any, and its search
 export const sharedPick = shared ? shared.pick : null;
+export const sharedSearch = shared ? shared.search : null;
 
 // The settings as they were when the page loaded (a shared link's included)
 export const saved = Object.assign(loadSettings(), shared && shared.sharedBasemaps ? { sharedBasemaps: shared.sharedBasemaps } : {});

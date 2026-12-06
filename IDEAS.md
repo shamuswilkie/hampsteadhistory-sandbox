@@ -9,6 +9,15 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 - [ ] **Stop each aerial at its real level of detail**: the 1962, 1974 and 2012 imagery is about 1 m per pixel, so zoom 17 shows all of it. Beyond that, enlarge those tiles instead of downloading new ones (Leaflet's `maxNativeZoom`). Fewer downloads, both browsing and for offline.
 - [ ] **Offline fallback for Esri basemaps**: when offline and the saved basemap is an Esri one (which can't be stored), switch to an NH aerial automatically.
 
+## Search
+
+- [ ] **Choose what to search**: limit a search to one field (only owners, only plan names...) or one layer, e.g. a small "in: All / Plan names / Owners / Plan numbers" choice in the search box.
+- [ ] **Linked matches**: a search that finds plans also marks the walls (and later parcels) whose plan numbers point to those plans.
+- [ ] **More layers**: boundary markers (ID, towns, notes), parcels, trails; each signs up with `registerSearch()` and its fields.
+- [ ] **Zoom to the matches**, and step through them one at a time (next / previous), opening each one's card.
+- [ ] **Search by wall ID** in the editor (numbers only, so "18" doesn't match every ID with an 18 in it).
+- [ ] **Dates and years in a search**, e.g. "Smith 1960-1980".
+
 ## Sharing
 
 - [ ] **Keep the address bar up to date** as the view changes (position, basemaps, LiDAR, panel choices, years, open card), using the same address format as the Share button. Then the address itself is the share link, bookmarks keep a view, and Back/Forward don't jump between views.
