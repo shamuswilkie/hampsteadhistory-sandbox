@@ -983,19 +983,28 @@ function fieldValue(field, el) {
 
 // ---------- Photos (a feature's Photos and Photo fields) ----------
 // The files in the layer's photo folder (assets/images/<photoFolder>/): from the
-// website folder when it's open, or else from the site's photo index
+// website folder when it's open, or else from the site's photo index. Read
+// again whenever you come back to this window (e.g. after adding a photo in
+// Explorer), so new files show in "Add a photo…". "…" opens the usual file
+// picker in that folder (thumbnails etc.); a photo picked elsewhere is copied
+// into the folder.
 
 const photoFiles = {};    // Folder -> file names
 const localPhotos = {};   // "folder/file" -> object URL of the file in the website folder
 
+async function photoDir(folder) {
+    return (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+}
+
 async function loadPhotoFiles() {
+    const before = JSON.stringify(photoFiles);
     for (const key of Object.keys(LAYERS)) {
         const folder = LAYERS[key].photoFolder;
         if (!folder) continue;
         let names = null;
         if (rootDir) {
             try {
-                const dir = await (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+                const dir = await photoDir(folder);
                 names = [];
                 for await (const [name, handle] of dir.entries()) {
                     if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?)$/i.test(name)) names.push(name);
@@ -1010,7 +1019,52 @@ async function loadPhotoFiles() {
         }
         photoFiles[folder] = names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
-    if (selected && LAYERS[selected.key].photoFolder) renderForm();
+    // Redrawn only when the list changed, so a field being typed in keeps its place
+    if (JSON.stringify(photoFiles) !== before && selected && LAYERS[selected.key].photoFolder) renderForm();
+}
+
+window.addEventListener("focus", function () { loadPhotoFiles(); });
+
+// "…": pick photos in the usual file picker, starting in the photo folder
+async function browsePhotos() {
+    const folder = LAYERS[selected.key].photoFolder;
+    let dir;
+    try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't open assets/images/${folder} in your website folder.`, true); return; }
+    let handles;
+    try {
+        handles = await window.showOpenFilePicker({
+            id: "hampsteadHistoryPhotos",
+            startIn: dir,
+            multiple: true,
+            types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
+        });
+    } catch (err) { return; }   // Cancelled
+    const picked = [], copied = [], skipped = [];
+    for (const handle of handles) {
+        const inFolder = await dir.resolve(handle);
+        if (inFolder && inFolder.length === 1) { picked.push(handle.name); continue; }
+        if (inFolder) { skipped.push(handle.name + " (in a folder inside it)"); continue; }
+        // From elsewhere: copied in, unless a different file already has that name
+        let existing = null;
+        try { existing = await dir.getFileHandle(handle.name); } catch (err) { /* Not there */ }
+        if (existing) { skipped.push(handle.name + " (a photo with that name is already in the folder)"); continue; }
+        try {
+            const out = await (await dir.getFileHandle(handle.name, { create: true })).createWritable();
+            await out.write(await handle.getFile());
+            await out.close();
+            copied.push(handle.name);
+            picked.push(handle.name);
+        } catch (err) { skipped.push(handle.name + " (couldn't be copied)"); }
+    }
+    await loadPhotoFiles();
+    const p = data[selected.key].byId.get(selected.id).properties;
+    const have = photosOf(p);
+    const photos = have.concat(picked.filter(f => !have.includes(f)));
+    if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
+    const notes = [];
+    if (copied.length) notes.push(`Copied into assets/images/${folder}: ${copied.join(", ")}.`);
+    if (skipped.length) notes.push(`Not added: ${skipped.join("; ")}.`);
+    if (notes.length) setNote(notes.join(" "), skipped.length > 0);
 }
 
 // A photo not on the site yet: shown from the website folder instead
@@ -1043,10 +1097,13 @@ function photosHtml(p) {
                 <button type="button" class="edit-icon" data-photo="down" data-i="${i}" title="Later in the gallery"${i < photos.length - 1 ? "" : " disabled"}>↓</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
-        <select data-photo="add">
-            <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
-            ${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}
-        </select>
+        <div class="edit-photo-add">
+            <select data-photo="add">
+                <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
+                ${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}
+            </select>
+            ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${rootDir ? `Browse for photos (opens in assets/images/${esc(folder)}; others are copied there)` : "Choose your website folder first"}"${rootDir ? "" : " disabled"}>…</button>` : ""}
+        </div>
     </div>`;
 }
 
@@ -1063,6 +1120,7 @@ function setPhotos(photos, star) {
 form.addEventListener("click", function (e) {
     const btn = e.target.closest("button[data-photo]");
     if (!btn || !selected) return;
+    if (btn.dataset.photo === "browse") { browsePhotos(); return; }
     const p = data[selected.key].byId.get(selected.id).properties;
     const photos = photosOf(p);
     const i = Number(btn.dataset.i);
