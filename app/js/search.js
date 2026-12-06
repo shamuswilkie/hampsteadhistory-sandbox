@@ -266,6 +266,10 @@ function build() {
         if (!query) closeSearch();   // Left empty: back to the button
         else updateFloats();
     });
+    // Leaving the bubble's buttons (after Tab) for elsewhere, with nothing searched: closes
+    root.addEventListener("focusout", function (e) {
+        if (e.target !== input && !root.contains(e.relatedTarget) && !query && !input.value.trim()) closeSearch();
+    });
     list.addEventListener("pointerdown", function (e) {
         const li = e.target.closest("[data-i]");
         if (!li) return;
