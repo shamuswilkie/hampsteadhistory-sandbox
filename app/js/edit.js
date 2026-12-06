@@ -196,6 +196,7 @@ let pickedVertex = null;  // The point clicked (red), for the Delete key
 let dragging = false;     // A point is being dragged
 let dataDir = null;       // The website folder's app/data (File System Access)
 let rootDir = null;       // The folder chosen
+let photosDir = null;     // The website's top folder (holds assets/images), if that's the one chosen
 
 function readLocal(key) {
     try { return JSON.parse(localStorage.getItem(key)); } catch (err) { return null; }
@@ -339,7 +340,7 @@ function refreshPanel() {
     $('[data-act="save"]').disabled = !n;
     $('[data-act="discard"]').disabled = !n;
 
-    $(".edit-folder-name").textContent = dataDir ? `Folder: ${rootDir.name}` : "No folder chosen (saving needs one)";
+    $(".edit-folder-name").textContent = dataDir ? `Folder: ${rootDir.name}${photosDir ? "" : " (choose the top website folder for photos)"}` : "No folder chosen (saving needs one)";
     $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
     $('[data-act="folder"]').hidden = !("showDirectoryPicker" in window);
     if (!("showDirectoryPicker" in window)) $(".edit-folder-name").textContent = "This browser can't save to a folder: Save downloads the files instead (Chrome or Edge can save in place).";
@@ -993,7 +994,7 @@ const photoFiles = {};    // Folder -> file names
 const localPhotos = {};   // "folder/file" -> object URL of the file in the website folder
 
 async function photoDir(folder) {
-    return (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+    return (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
 }
 
 async function loadPhotoFiles() {
@@ -1002,7 +1003,7 @@ async function loadPhotoFiles() {
         const folder = LAYERS[key].photoFolder;
         if (!folder) continue;
         let names = null;
-        if (rootDir) {
+        if (photosDir) {
             try {
                 const dir = await photoDir(folder);
                 names = [];
@@ -1029,7 +1030,7 @@ window.addEventListener("focus", function () { loadPhotoFiles(); });
 async function browsePhotos() {
     const folder = LAYERS[selected.key].photoFolder;
     let dir;
-    try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't open assets/images/${folder} in your website folder.`, true); return; }
+    try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't find the photo folder assets\\images\\${folder} in ${photosDir.name} on your computer.`, true); return; }
     let handles;
     try {
         handles = await window.showOpenFilePicker({
@@ -1070,9 +1071,9 @@ async function browsePhotos() {
 // A photo not on the site yet: shown from the website folder instead
 async function showLocalPhoto(img) {
     const folder = img.dataset.folder, file = img.dataset.file, key = folder + "/" + file;
-    if (!localPhotos[key] && rootDir) {
+    if (!localPhotos[key] && photosDir) {
         try {
-            const dir = await (await (await rootDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+            const dir = await photoDir(folder);
             localPhotos[key] = URL.createObjectURL(await (await dir.getFileHandle(file)).getFile());
         } catch (err) { return; }
     }
@@ -1102,7 +1103,7 @@ function photosHtml(p) {
                 <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
                 ${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}
             </select>
-            ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${rootDir ? `Browse for photos (opens in assets/images/${esc(folder)}; others are copied there)` : "Choose your website folder first"}"${rootDir ? "" : " disabled"}>…</button>` : ""}
+            ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${photosDir ? `Browse for photos (opens in assets\\images\\${esc(folder)} in your website folder; photos from elsewhere are copied there)` : "Choose the website's top folder (e.g. C:\\HampsteadHistoryWebsite) to browse for photos"}"${photosDir ? "" : " disabled"}>…</button>` : ""}
         </div>
     </div>`;
 }
@@ -1552,11 +1553,14 @@ async function useFolder(root) {
     }
     rootDir = root;
     dataDir = dir;
+    photosDir = dir === root ? null : root;   // app/data itself chosen: no way up to assets/images
     savedHandle = root;
     try { await idb("readwrite", store => store.put(root, "folder")); } catch (err) { /* Remembered for this visit only */ }
     await reload();
     loadPhotoFiles();
-    setNote(`Using ${root.name}: the files are read from there and saved back there.`);
+    setNote(photosDir ? `Using ${root.name}: the files are read from there and saved back there.` :
+        `Using the ${root.name} folder: the data files are read and saved there, but photos can't be reached from it. ` +
+        `For photos too, click Change… and choose the website's top folder (C:\\HampsteadHistoryWebsite).`, !photosDir);
     return true;
 }
 
@@ -1653,6 +1657,7 @@ setHint("Loading…");
     if (savedHandle && await savedHandle.queryPermission({ mode: "readwrite" }) === "granted") {
         rootDir = savedHandle;
         dataDir = await findDataDir(savedHandle);
+        photosDir = dataDir && dataDir !== savedHandle ? savedHandle : null;
     }
     let restored = 0;
     for (const key of Object.keys(LAYERS)) {
