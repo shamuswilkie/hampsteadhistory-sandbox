@@ -57,3 +57,6 @@
     .share-box { font-size: 15px; }
     .share-buttons button { font-size: 15px; padding: 8px 14px; }
 }
+
+/* Hidden while the basemap list is open (the list would push it down the screen) */
+body:has(.leaflet-control-layers-expanded) .share-control { visibility: hidden; }
