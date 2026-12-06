@@ -18,6 +18,11 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 - [ ] **Search by wall ID** in the editor (numbers only, so "18" doesn't match every ID with an 18 in it).
 - [ ] **Dates and years in a search**, e.g. "Smith 1960-1980".
 
+## Picking overlapping features
+
+- [ ] **"What's here" list**: a click where several features overlap shows a small list of them (e.g. "D-14308 · C-15367 · Wall 1809") to pick from, instead of (or as well as) clicking again to step through them.
+- [ ] **Click again to step through, in the editor too** (it picks the nearest edge or smallest plan, but can't reach the next one down).
+
 ## Sharing
 
 - [ ] **Keep the address bar up to date** as the view changes (position, basemaps, LiDAR, panel choices, years, open card), using the same address format as the Share button. Then the address itself is the share link, bookmarks keep a view, and Back/Forward don't jump between views.

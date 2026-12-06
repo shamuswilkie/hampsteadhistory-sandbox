@@ -16,6 +16,7 @@
 //   loading.js   "Loading…" notice while tiles load
 //   share.js     Share button: a link to the view on screen
 //   search.js    Search button: find plans (and walls, in the editor) by their details
+//   pick.js      Which plan or marker the mouse or a click means, when they overlap
 //
 // The version number for these files is in app/boot.js.
 
