@@ -26,7 +26,7 @@
 // (Lines: the town line without the markers).
 
 import { map } from "./map.js";
-import { saved, saveSettings } from "./settings.js";
+import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
@@ -426,8 +426,20 @@ map.on("click planchosen", unchoose);   // Empty map, or a plan chosen
 
 let dataReplaced = false;
 fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), function (data) {
-    if (!dataReplaced) draw(data);
+    if (dataReplaced) return;
+    draw(data);
+    // A shared link's marker (settings.js): its card opens, if markers are showing
+    if (sharedPick && sharedPick.kind === "marker" && map.hasLayer(markersLayer)) {
+        markersLayer.eachLayer(function (marker) {
+            if (marker.feature.properties.id === sharedPick.id) choose(marker);
+        });
+    }
 });
+
+// The marker whose card is open, for a shared link (share.js)
+export function chosenMarkerId() {
+    return chosen ? chosen.feature.properties.id : null;
+}
 
 // "ALL" (line and markers), "LINES" (just the line) or "OFF"
 export function setMarkers(val) {

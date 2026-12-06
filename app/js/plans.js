@@ -16,7 +16,7 @@
 
 import { highlight } from "./highlight.js";
 import { map } from "./map.js";
-import { saved, saveSettings } from "./settings.js";
+import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { isMapDark } from "./lidar.js";
 import { preset } from "./presets.js";
@@ -99,6 +99,12 @@ function addPlans(data) {
         }
     });
     applyYears();
+    // A shared link's plan (settings.js): its card opens, if it's showing
+    if (sharedPick && sharedPick.kind === "plan" && !dataReplaced) {
+        plansLayer.eachLayer(function (layer) {
+            if (layer.feature.properties.id === sharedPick.id) pin(layer);
+        });
+    }
 }
 
 let dataReplaced = false;
@@ -359,15 +365,19 @@ document.addEventListener("visibilitychange", endHover);
 function onChoose(e) {
     L.DomEvent.stopPropagation(e);   // Not a click on empty map
     if (chooseOverride) return chooseOverride(e);
+    pin(e.target);
+    followChoice();
+}
+
+function pin(layer) {
     const old = pinned;
-    pinned = e.target;
+    pinned = layer;
     restyle(old);
     restyle(pinned);
     previewCard.classList.remove("visible");
     showDocked();
     dockedCard.scrollTop = 0;
     map.fire("planchosen");   // A marker's card closes (markers.js)
-    followChoice();
 }
 
 // Double click or double tap on a plan: chosen as by a single click (which
@@ -403,6 +413,11 @@ export function planGalleryItems(numbers) {
 
 export function planHasImages(number) {
     return !!imagesFor(number);
+}
+
+// The plan whose card is open, for a shared link (share.js)
+export function chosenPlanId() {
+    return pinned ? pinned.feature.properties.id : null;
 }
 
 // Close this card when a marker's card opens (they share the corner)
