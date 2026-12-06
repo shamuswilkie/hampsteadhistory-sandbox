@@ -338,9 +338,9 @@ function countText() {
             if (def.shown && !def.shown(props)) hidden++; else n++;
         });
         parts.push(`${n} ${n === 1 ? def.one : def.many}`);
-        if (hidden) outside.push(`${hidden} more not showing (years or other settings)`);
+        if (hidden) outside.push(`${hidden} more ${def.many} not showing (year range or other settings)`);
     });
-    return parts.join(", ") + (outside.length ? ". " + outside.join("; ") : "");
+    return parts.join(", ") + (outside.length ? "; " + outside.join("; ") : "");
 }
 
 function updateBox() {
