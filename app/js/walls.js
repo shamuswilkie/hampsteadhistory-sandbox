@@ -85,12 +85,12 @@ function stoneStyle(feature, isOutline) {
     let outlineColor = (isNotThere(feature) && !stonewallUseMono) ? notThereOutlineColor :
                          isBlack ? blackOutlineColor : stoneOutlineColor;
 
-    // Search (search.js, editor only): a match gets a thick green rim when
-    // highlighting; the others turn gray (ghost) or go (hide)
+    // Search (search.js, editor only): a match gets a thick green rim (however
+    // the matches show); the others turn gray (ghost) or go (hide)
     const found = searchState(feature.properties, "walls");
     const how = searchMode();
     let opacity = 1, outlineWeight = d + rim, stoneColor = color;
-    if (found === "match" && how === "highlight") { outlineColor = HIGHLIGHT.match.edge; outlineWeight = d + Math.max(3, d * 0.6); }
+    if (found === "match") { outlineColor = HIGHLIGHT.match.edge; outlineWeight = d + Math.max(3, d * 0.6); }
     if (found === "other" && how === "ghost") { stoneColor = "#BDBDBD"; outlineColor = "#7A7A7A"; opacity = 0.7; }
     if (found === "other" && how === "hide") opacity = 0;
 

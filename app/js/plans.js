@@ -50,7 +50,7 @@ let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST
 const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
 const hoverStyle    = Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false));    // See highlight.js
 const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false));
-// Search (search.js): a match when highlighting (green); the others when ghosting (gray)
+// Search (search.js): a match (green, however the matches show); the others when ghosting (gray)
 const matchStyle    = Object.assign({ weight: 3, opacity: 1 }, highlight("match", false));
 const ghostStyle    = { color: "#A0A0A0", weight: 1.5, opacity: 0.7, fillColor: "#A0A0A0", fillOpacity: 0.2 };
 
@@ -346,7 +346,7 @@ function restyle(layer) {
 function plainStyle(layer) {
     const state = searchState(layer.feature.properties, "plans");
     const m = searchMode();
-    if (state === "match" && m === "highlight") return matchStyle;
+    if (state === "match") return matchStyle;   // Green in every way of showing
     if (state === "other" && m === "ghost") return ghostStyle;
     return planStyle;
 }
