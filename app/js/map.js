@@ -141,37 +141,75 @@ zoomButtons._zoomOut = function (e) {
 zoomButtons.addTo(map);
 
 // ---------- Mouse wheel, trackpad and pinch ----------
-// A wheel notch zooms ZOOM_STEP about the pointer (FINE_STEP with Ctrl, which
-// otherwise would zoom the whole page). Trackpad scrolling zooms in proportion
-// to how far you scroll, and a trackpad pinch (which browsers send as a
-// Ctrl-wheel with small steps) zooms as far as you pinch. Steps that arrive
-// while a zoom is still moving are added up and done when it ends.
-const NOTCH_PX = 100;      // A wheel notch, in the browser's units (lines are about 33)
-const WHEEL_WAIT_MS = 40;  // Steps closer than this are done together
-let wheelPending = 0, wheelPoint = null, wheelTimer = null;
+// Zooming glides smoothly toward a goal: each wheel notch moves the goal
+// ZOOM_STEP (FINE_STEP with Ctrl, which otherwise would zoom the whole page),
+// trackpad scrolling moves it in proportion, and a trackpad pinch (which
+// browsers send as a Ctrl-wheel with small steps) as far as you pinch. The map
+// eases toward the goal frame by frame, keeping the spot under the pointer
+// still, the way a pinch on a phone does: everything moves together, and
+// tiles are only rebuilt once it stops. (Done as Leaflet's own pinch zoom
+// does, with its _moveStart / _move / _moveEnd.)
+const NOTCH_PX = 100;       // A wheel notch, in the browser's units (lines are about 33)
+const EASE = 0.3;           // Share of the way to the goal moved each frame
+const SETTLE_MS = 200;      // Done this long after the last wheel step, once at the goal
+let goal = null, wheelPoint = null, wheelLatLng = null, lastWheel = 0, frame = null, moved = false;
 
 map.getContainer().addEventListener("wheel", function (e) {
     e.preventDefault();   // No page scrolling, and no page zoom with Ctrl
     let dy = e.deltaY || (e.shiftKey ? e.deltaX : 0);
     if (e.deltaMode === 1) dy *= 33;          // Lines
     else if (e.deltaMode === 2) dy *= 300;    // Pages
+    if (!dy) return;
     const notch = e.deltaMode !== 0 || Math.abs(dy) >= NOTCH_PX / 2;
-    let change;
-    if (e.ctrlKey && !notch) change = -dy / 100 / Math.LN2;            // Pinch: as far as pinched
-    else change = -dy / NOTCH_PX * (e.ctrlKey || e.metaKey ? FINE_STEP : ZOOM_STEP);
-    wheelPending += change;
-    wheelPoint = map.mouseEventToContainerPoint(e);
-    if (!wheelTimer) wheelTimer = setTimeout(applyWheel, WHEEL_WAIT_MS);
+    const change = e.ctrlKey && !notch
+        ? -dy / 100 / Math.LN2                                                 // Pinch: as far as pinched
+        : -dy / NOTCH_PX * (e.ctrlKey || e.metaKey ? FINE_STEP : ZOOM_STEP);  // Notches, trackpad scrolling
+
+    const point = map.mouseEventToContainerPoint(e);
+    if (goal === null) {
+        // A new glide: stop any other movement, and remember the spot under the pointer
+        map.stop();
+        goal = map.getZoom();
+        moved = false;
+    }
+    if (!wheelPoint || point.distanceTo(wheelPoint) > 2) {
+        wheelPoint = point;
+        wheelLatLng = map.containerPointToLatLng(point);
+    }
+    goal = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), goal + change));
+    lastWheel = performance.now();
+    if (!frame) frame = requestAnimationFrame(glide);
 }, { passive: false });
 
-function applyWheel() {
-    wheelTimer = null;
-    if (!wheelPending) return;
-    if (map._animatingZoom) { map.once("zoomend", applyWheel); return; }   // After the zoom under way
-    const from = map.getZoom();
-    const to = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), from + wheelPending));
-    wheelPending = 0;
-    if (to === from) return;
-    // Notches glide; the small steady steps of a trackpad follow your fingers
-    map.setZoomAround(wheelPoint, to, { animate: Math.abs(to - from) >= 0.2 });
+function glide() {
+    frame = null;
+    const now = map.getZoom();
+    let zoom = now + (goal - now) * EASE;
+    if (Math.abs(goal - zoom) < 0.002) zoom = goal;
+    if (zoom !== now) {
+        // Keep wheelLatLng under the pointer
+        const offset = wheelPoint.subtract(map.getSize().divideBy(2));
+        const center = map.unproject(map.project(wheelLatLng, zoom).subtract(offset), zoom);
+        if (!moved) { map._moveStart(true, false); moved = true; }
+        // As a pinch: layers only shift and scale what they have, without
+        // starting their tiles over each frame
+        map._move(center, zoom, { pinch: true });
+    }
+    if (zoom !== goal || performance.now() - lastWheel < SETTLE_MS) {
+        frame = requestAnimationFrame(glide);
+        return;
+    }
+    // Arrived, and the wheel has stopped: finish (tiles load, overlays redraw, the view is saved)
+    goal = null;
+    wheelPoint = null;
+    if (moved) map._moveEnd(true);
 }
+
+// Dragging the map takes over from a glide
+map.on("dragstart", function () {
+    if (frame) cancelAnimationFrame(frame);
+    frame = null;
+    if (goal !== null && moved) map._moveEnd(true);
+    goal = null;
+    wheelPoint = null;
+});
