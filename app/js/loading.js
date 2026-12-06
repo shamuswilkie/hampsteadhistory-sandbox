@@ -31,7 +31,9 @@ function update() {
         return;
     }
     const c = tileCounts();
-    text.textContent = c.total ? `Loading… ${c.loaded}/${c.total}` : "Loading…";
+    // The word gives way (CSS) before the count does, on a narrow screen
+    text.innerHTML = c.total ? `<span class="loading-word">Loading</span><span class="loading-count">${c.loaded}/${c.total}</span>` :
+        `<span class="loading-word">Loading…</span>`;
     indicator.hidden = false;
     place();
 }

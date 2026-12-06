@@ -9,9 +9,9 @@
     z-index: 900;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     box-sizing: border-box;
-    padding: 0 12px;
+    padding: 0 10px;
     white-space: nowrap;
     overflow: hidden;
     background: rgba(255, 255, 255, 0.92);
@@ -34,11 +34,13 @@
     display: none;
 }
 
-.loading-text { overflow: hidden; text-overflow: ellipsis; }
+.loading-text { display: flex; gap: 5px; min-width: 0; }
+.loading-word { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.loading-count { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 
 /* Touch screens: the buttons are bigger, so there's room for bigger text */
 @media (hover: none) and (pointer: coarse) {
-    .loading-indicator { font-size: 16px; }
+    .loading-indicator { font-size: 15px; }
     .loading-spinner { width: 16px; height: 16px; }
 }
 
