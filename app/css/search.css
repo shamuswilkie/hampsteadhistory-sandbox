@@ -162,6 +162,14 @@
 .beside-gear .search-toggle svg { width: 26px; height: 26px; }
 .beside-gear .search-tag { height: 44px; border-radius: 22px; max-width: 150px; font-size: 14px; }
 .beside-gear .search-tag-clear { width: 32px; height: 32px; font-size: 22px; }
+/* The box spans the screen under the buttons */
+.beside-gear .search-box {
+    position: fixed;
+    top: 62px;
+    left: 10px;
+    right: calc(10px + var(--gallery-dock, 0px));
+    width: auto;
+}
 /* The open settings panel takes the corner */
 body.settings-open .search-control.beside-gear { display: none; }
 
