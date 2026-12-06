@@ -298,6 +298,7 @@ function setHint(text) { $(".edit-hint").textContent = text; }
 
 function setNote(text, warn) {
     const note = $(".edit-note");
+    note.onclick = null;
     note.textContent = text || "";
     note.classList.toggle("warn", !!warn);
 }
@@ -1537,12 +1538,26 @@ function idb(mode, fn) {
 }
 
 // The folder's app/data (or the folder itself, if that's what was chosen)
+// The website folder's app/data, from the folder chosen: the website's top
+// folder, or (still works for the data) its app or app/data folder
 async function findDataDir(root) {
     try {
         return await (await root.getDirectoryHandle("app")).getDirectoryHandle("data");
     } catch (err) {
-        try { await root.getFileHandle(LAYERS.walls.file); return root; } catch (err2) { return null; }
+        try { await root.getFileHandle(LAYERS.walls.file); return root; } catch (err2) { /* Not app/data */ }
+        try {
+            const data = await root.getDirectoryHandle("data");
+            await data.getFileHandle(LAYERS.walls.file);
+            return data;
+        } catch (err3) { return null; }
     }
+}
+
+// How far below the top website folder the chosen folder is: [] (the top),
+// ["app"] or ["app", "data"]
+function belowTop(root, dir) {
+    if (dir === root) return ["app", "data"];
+    return dir.name === "data" && root.name === "app" ? ["app"] : [];
 }
 
 async function useFolder(root) {
@@ -1553,15 +1568,56 @@ async function useFolder(root) {
     }
     rootDir = root;
     dataDir = dir;
-    photosDir = dir === root ? null : root;   // app/data itself chosen: no way up to assets/images
+    const below = belowTop(root, dir);
+    photosDir = below.length ? null : root;   // A folder inside the website: no way up to assets/images
     savedHandle = root;
     try { await idb("readwrite", store => store.put(root, "folder")); } catch (err) { /* Remembered for this visit only */ }
     await reload();
     loadPhotoFiles();
-    setNote(photosDir ? `Using ${root.name}: the files are read from there and saved back there.` :
-        `Using the ${root.name} folder: the data files are read and saved there, but photos can't be reached from it. ` +
-        `For photos too, click Change… and choose the website's top folder (C:\\HampsteadHistoryWebsite).`, !photosDir);
+    if (photosDir) setNote(`Using ${root.name}: the files are read from there and saved back there.`);
+    else offerTopFolder(root, below);
     return true;
+}
+
+// Chose app or app\data: offer to switch to the top folder. The browser can't
+// step up from a folder by itself, so Yes opens the folder window in the one
+// chosen, to go up from there; the pick is checked to hold that folder.
+function offerTopFolder(root, below) {
+    const note = $(".edit-note");
+    note.classList.remove("warn");
+    note.innerHTML = `You chose the <b>${esc(root.name)}</b> folder inside the website. The data works from there, but photos need the
+        website's top folder (e.g. C:\\HampsteadHistoryWebsite). Use the top folder instead?
+        <div class="edit-note-buttons">
+            <button type="button" data-top="yes">Yes, choose it…</button>
+            <button type="button" data-top="no">No</button>
+        </div>`;
+    note.onclick = async function (e) {
+        const btn = e.target.closest("[data-top]");
+        if (!btn) return;
+        note.onclick = null;
+        if (btn.dataset.top === "no") return noTopFolder(root);
+        const up = below.length === 2 ? "two levels" : "one level";
+        setNote(`In the folder window, go up ${up} (to the folder holding app and assets) and choose it.`);
+        let top;
+        try {
+            top = await window.showDirectoryPicker({ id: "hampsteadHistory", mode: "readwrite", startIn: root });
+        } catch (err) {
+            if (err.name !== "AbortError") setNote("Couldn't use that folder: " + err.message, true);
+            else noTopFolder(root);
+            return;
+        }
+        const path = await top.resolve(root).catch(() => null);
+        if (path && path.join("/") !== below.join("/")) {
+            setNote(`That folder isn't the top of this website folder. Still using ${root.name}.`, true);
+            return;
+        }
+        await useFolder(top);
+    };
+}
+
+function noTopFolder(root) {
+    setNote(`Using the ${root.name} folder: the data files are read and saved there, but photos can't be reached from it. ` +
+        `For photos too, click Change… and choose the website's top folder (C:\\HampsteadHistoryWebsite).`, true);
 }
 
 async function chooseFolder() {
@@ -1657,7 +1713,7 @@ setHint("Loading…");
     if (savedHandle && await savedHandle.queryPermission({ mode: "readwrite" }) === "granted") {
         rootDir = savedHandle;
         dataDir = await findDataDir(savedHandle);
-        photosDir = dataDir && dataDir !== savedHandle ? savedHandle : null;
+        photosDir = dataDir && !belowTop(savedHandle, dataDir).length ? savedHandle : null;
     }
     let restored = 0;
     for (const key of Object.keys(LAYERS)) {

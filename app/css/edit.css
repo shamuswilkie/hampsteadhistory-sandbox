@@ -152,6 +152,8 @@
 .edit-note { font-size: 12px; color: #1b5e20; margin-bottom: 6px; }
 .edit-note:empty { display: none; }
 .edit-note.warn { color: #b00020; }
+.edit-note-buttons { display: flex; gap: 6px; margin-top: 5px; }
+.edit-note-buttons button { font: inherit; padding: 2px 10px; cursor: pointer; }
 
 /* "Check all" list */
 .edit-check summary {
