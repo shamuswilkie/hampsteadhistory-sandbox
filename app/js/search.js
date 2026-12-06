@@ -17,7 +17,8 @@
 //       fields: [{ field: "PlanName", label: "Plan name" }, { field: "PLAN", label: "Plan number", list: true }],
 //       features: () => [...],           // Every feature's properties
 //       shown: props => true,            // Optional: on the map now (e.g. within the year range)
-//       editorOnly: true                 // Optional: searched on the editor page only
+//       editorOnly: true,                // Optional: searched on the editor page only
+//       order: 1                         // Optional: where it's listed among the kinds (default 0)
 //   });
 // The layer listens for "searchchange" on the map and restyles its features
 // with searchState(props, key): null (no search), "match" or "other".
@@ -47,7 +48,7 @@ export function registerSearch(def) {
 }
 
 function activeKinds() {
-    return kinds.filter(k => !k.editorOnly || presetName === "edit");
+    return kinds.filter(k => !k.editorOnly || presetName === "edit").sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
 // ---------- Matching ----------
