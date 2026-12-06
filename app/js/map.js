@@ -1,4 +1,4 @@
-// The Leaflet map: saved view, and the zoom / locate / home buttons.
+// The Leaflet map: saved view, zooming, and the zoom / locate / home buttons.
 //
 // Map layers ("panes") stack in this order, lowest first. Each feature file
 // creates its own pane:
@@ -20,8 +20,19 @@ function showWholeTown() {
 const hasSavedView = Array.isArray(saved.center) && saved.center.length === 2 &&
                      saved.center.every(Number.isFinite) && Number.isFinite(saved.zoom);
 
+// ---------- Zoom steps ----------
+// The map can stop between whole zoom levels (one whole level doubles or
+// halves the scale). A mouse wheel notch, the + / - buttons and the keyboard's
+// + / - move ZOOM_STEP; with Ctrl held, a wheel notch or a button press moves
+// FINE_STEP. Trackpads and pinches zoom smoothly, as far as you move.
+export const ZOOM_STEP = 0.5;
+export const FINE_STEP = 0.1;
+
 export const map = L.map("map", {
     maxZoom: 20,
+    zoomSnap: 0,             // Any zoom, not only whole levels
+    zoomDelta: ZOOM_STEP,    // + / - buttons and keys; also double click
+    scrollWheelZoom: false,  // The wheel is handled below
     zoomControl: false,   // Added below in the bottom-right corner instead
     fadeAnimation: false  // Show tiles as soon as they load (no fade-in), so switching
                           // to a basemap that's already stored in the browser is instant
@@ -86,4 +97,53 @@ export function bottomButtonsRow() {
 // - +, home, then "show me where I am" in the corner.
 new HomeControl().addTo(map);
 L.control.locate({ position: "bottomright" }).addTo(map);
-L.control.zoom({ position: "bottomright" }).addTo(map);
+
+// + / -: ZOOM_STEP a press, FINE_STEP with Ctrl (or ⌘ on a Mac)
+const zoomButtons = L.control.zoom({
+    position: "bottomright",
+    zoomInTitle: "Zoom in (Ctrl: a little)",
+    zoomOutTitle: "Zoom out (Ctrl: a little)"
+});
+zoomButtons._zoomIn = function (e) {
+    if (!this._disabled && this._map._zoom < this._map.getMaxZoom()) this._map.zoomIn(e && (e.ctrlKey || e.metaKey) ? FINE_STEP : ZOOM_STEP);
+};
+zoomButtons._zoomOut = function (e) {
+    if (!this._disabled && this._map._zoom > this._map.getMinZoom()) this._map.zoomOut(e && (e.ctrlKey || e.metaKey) ? FINE_STEP : ZOOM_STEP);
+};
+zoomButtons.addTo(map);
+
+// ---------- Mouse wheel, trackpad and pinch ----------
+// A wheel notch zooms ZOOM_STEP about the pointer (FINE_STEP with Ctrl, which
+// otherwise would zoom the whole page). Trackpad scrolling zooms in proportion
+// to how far you scroll, and a trackpad pinch (which browsers send as a
+// Ctrl-wheel with small steps) zooms as far as you pinch. Steps that arrive
+// while a zoom is still moving are added up and done when it ends.
+const NOTCH_PX = 100;      // A wheel notch, in the browser's units (lines are about 33)
+const WHEEL_WAIT_MS = 40;  // Steps closer than this are done together
+let wheelPending = 0, wheelPoint = null, wheelTimer = null;
+
+map.getContainer().addEventListener("wheel", function (e) {
+    e.preventDefault();   // No page scrolling, and no page zoom with Ctrl
+    let dy = e.deltaY || (e.shiftKey ? e.deltaX : 0);
+    if (e.deltaMode === 1) dy *= 33;          // Lines
+    else if (e.deltaMode === 2) dy *= 300;    // Pages
+    const notch = e.deltaMode !== 0 || Math.abs(dy) >= NOTCH_PX / 2;
+    let change;
+    if (e.ctrlKey && !notch) change = -dy / 100 / Math.LN2;            // Pinch: as far as pinched
+    else change = -dy / NOTCH_PX * (e.ctrlKey || e.metaKey ? FINE_STEP : ZOOM_STEP);
+    wheelPending += change;
+    wheelPoint = map.mouseEventToContainerPoint(e);
+    if (!wheelTimer) wheelTimer = setTimeout(applyWheel, WHEEL_WAIT_MS);
+}, { passive: false });
+
+function applyWheel() {
+    wheelTimer = null;
+    if (!wheelPending) return;
+    if (map._animatingZoom) { map.once("zoomend", applyWheel); return; }   // After the zoom under way
+    const from = map.getZoom();
+    const to = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), from + wheelPending));
+    wheelPending = 0;
+    if (to === from) return;
+    // Notches glide; the small steady steps of a trackpad follow your fingers
+    map.setZoomAround(wheelPoint, to, { animate: Math.abs(to - from) >= 0.2 });
+}
