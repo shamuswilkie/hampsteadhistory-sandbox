@@ -1,13 +1,13 @@
 // Search: finds map features by the text in their details, and shows the
-// matches one of three ways: highlighted, the rest faded ("ghosted"), or the
-// rest hidden. Works together with the other filters (the plans' year slider,
+// matches one of three ways: highlighted (green), the rest grayed ("ghosted"),
+// or the rest hidden. Works together with the other filters (the plans' year slider,
 // "w/PNGs"): those decide what's on the map, search only marks or thins it.
 //
 // The button sits left of the settings panel (left of the gear on phones). It
-// opens a box with a search field that suggests whole values as you type
-// (plan names, owners, plan numbers...), the number of matches, the three ways
-// of showing them, and Clear. While a search is on, the button stays blue and
-// a small tag beside it shows the search, with × to clear it.
+// opens a search bubble that suggests whole values as you type (plan names,
+// owners, plan numbers...), with three buttons beside it for the three ways
+// of showing the matches, and the number of matches floating below it. All of
+// it stays while the search is on; × in the bubble turns it off.
 //
 // Each kind of feature signs up with registerSearch(), naming the fields that
 // are searched, so new layers (parcels, markers, trails...) only need to do
@@ -30,7 +30,7 @@
 import { map } from "./map.js";
 import { presetName } from "./presets.js";
 import { sharedSearch } from "./settings.js";
-import { autoClose } from "./utils.js";
+import { HIGHLIGHT } from "./highlight.js";
 
 export const SEARCH_MODES = ["highlight", "ghost", "hide"];
 const MODE_LABELS = { highlight: "Highlight", ghost: "Ghost others", hide: "Hide others" };
@@ -171,7 +171,12 @@ function suggestionsFor(text) {
     return scored.slice(0, MAX_SUGGESTIONS).map(s => s.v);
 }
 
-// ---------- The button and its box ----------
+// ---------- The button and the search bubble ----------
+// Closed: a search button. Open: a search bubble (field, and × to turn the
+// search off and close it), with three joined buttons on its left for how the
+// matches show. Below it float, as needed: the suggestions (over the map), the
+// number of matches, and a hint while the field is empty. All of it stays
+// until × (or until the field is left empty).
 
 function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -180,9 +185,19 @@ function esc(s) {
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" ' +
     'd="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>';
 
-let root, button, tag, box, input, list, countEl, modeButtons;
+// Pictures for the three ways: a green match over two others, as they are,
+// grayed, or gone
+function modeIcon(m) {
+    const other = m === "highlight" ? 'fill="#F2D21B" stroke="#9C8500"' : 'fill="#C4C4C4" stroke="#7A7A7A"';
+    const others = m === "hide" ? "" :
+        `<rect x="1.5" y="2.5" width="10" height="8" rx="1" ${other}/><rect x="12.5" y="8.5" width="10" height="8" rx="1" ${other}/>`;
+    return `<svg viewBox="0 0 24 19" aria-hidden="true" focusable="false">${others}` +
+        `<rect x="6.5" y="5.5" width="11" height="8.5" rx="1" fill="${HIGHLIGHT.match.edge}" stroke="${HIGHLIGHT.match.dark}" stroke-width="1.4"/></svg>`;
+}
+
+let root, button, bubble, input, clearBtn, list, countEl, hintEl, modeButtons;
 let suggestions = [], picked = -1, typeTimer = null;
-let restartTimer = function () {};
+let open = false;
 
 function whatIsSearched() {
     const names = activeKinds().map(k => k.many);
@@ -190,56 +205,60 @@ function whatIsSearched() {
 }
 
 function build() {
+    const what = esc(whatIsSearched());
     root = document.createElement("div");
     root.className = "search-control";
     root.innerHTML = `
-        <span class="search-tag" hidden>
-            <span class="search-tag-text"></span>
-            <button type="button" class="search-tag-clear" aria-label="Clear the search" title="Clear the search">&times;</button>
-        </span>
-        <button type="button" class="search-toggle" aria-label="Search ${esc(whatIsSearched())}" title="Search ${esc(whatIsSearched())}" aria-expanded="false">${SEARCH_ICON}</button>
-        <div class="search-box" hidden>
-            <div class="search-field">
-                <input type="search" class="search-input" placeholder="Search ${esc(whatIsSearched())}" autocomplete="off" spellcheck="false"
-                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Search ${esc(whatIsSearched())}">
-                <ul class="search-suggestions" role="listbox" hidden></ul>
-            </div>
-            <div class="search-hint">Names, owners and plan numbers (part of one is enough)</div>
-            <div class="search-count" role="status" aria-live="polite"></div>
+        <div class="search-row">
             <div class="search-modes" role="group" aria-label="Show the matches">
-                ${SEARCH_MODES.map(m => `<button type="button" data-mode="${m}">${MODE_LABELS[m]}</button>`).join("")}
+                ${SEARCH_MODES.map(m => `<button type="button" data-mode="${m}" title="${MODE_LABELS[m]}" aria-label="${MODE_LABELS[m]}">${modeIcon(m)}</button>`).join("")}
             </div>
-            <div class="search-actions">
-                <button type="button" class="search-clear">Clear search</button>
-                <button type="button" class="search-done">Done</button>
+            <div class="search-bubble">
+                <input type="search" class="search-input" placeholder="Search ${what}" autocomplete="off" spellcheck="false"
+                    enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Search ${what}">
+                <button type="button" class="search-clear" aria-label="Turn the search off" title="Turn the search off">&times;</button>
             </div>
+            <button type="button" class="search-toggle" aria-label="Search ${what}" title="Search ${what}">${SEARCH_ICON}</button>
+        </div>
+        <div class="search-below">
+            <ul class="search-suggestions" role="listbox" hidden></ul>
+            <div class="search-float search-count" role="status" aria-live="polite" hidden></div>
+            <div class="search-float search-hint" hidden></div>
         </div>`;
     button = root.querySelector(".search-toggle");
-    tag = root.querySelector(".search-tag");
-    box = root.querySelector(".search-box");
+    bubble = root.querySelector(".search-bubble");
     input = root.querySelector(".search-input");
+    clearBtn = root.querySelector(".search-clear");
     list = root.querySelector(".search-suggestions");
     countEl = root.querySelector(".search-count");
+    hintEl = root.querySelector(".search-hint");
     modeButtons = [...root.querySelectorAll("[data-mode]")];
+    hintEl.textContent = presetName === "edit"
+        ? "Plans: names, owners, numbers. Walls: plan numbers, status"
+        : "Plan names, owners or plan numbers (part of one is enough)";
 
-    if (presetName === "edit") root.querySelector(".search-hint").textContent = "Plans: names, owners, numbers. Walls: plan numbers, status";
     L.DomEvent.disableClickPropagation(root);
     L.DomEvent.disableScrollPropagation(root);
 
-    button.addEventListener("click", () => (box.hidden ? openBox() : closeBox()));
-    tag.querySelector(".search-tag-text").addEventListener("click", openBox);
-    tag.querySelector(".search-tag-clear").addEventListener("click", () => { input.value = ""; setSearch("", mode); });
-    root.querySelector(".search-clear").addEventListener("click", () => { input.value = ""; hideSuggestions(); setSearch("", mode); input.focus(); });
-    root.querySelector(".search-done").addEventListener("click", closeBox);
+    button.addEventListener("click", openSearch);
+    clearBtn.addEventListener("click", closeSearch);
     modeButtons.forEach(b => b.addEventListener("click", () => setSearch(input.value, b.dataset.mode)));
 
     input.addEventListener("input", function () {
         showSuggestions();
+        updateFloats();
         clearTimeout(typeTimer);
         typeTimer = setTimeout(() => setSearch(input.value, mode), TYPE_DELAY_MS);
     });
     input.addEventListener("keydown", onKey);
-    input.addEventListener("focus", showSuggestions);
+    input.addEventListener("focus", function () { showSuggestions(); updateFloats(); });
+    input.addEventListener("blur", function () {
+        hideSuggestions();
+        clearTimeout(typeTimer);
+        if (input.value.trim() !== query) setSearch(input.value, mode);
+        if (!query) closeSearch();   // Left empty: back to the button
+        else updateFloats();
+    });
     list.addEventListener("pointerdown", function (e) {
         const li = e.target.closest("[data-i]");
         if (!li) return;
@@ -248,9 +267,7 @@ function build() {
     });
 
     place();
-    restartTimer = autoClose([root], closeBox, () => !box.hidden);
-    updateButton();
-    updateBox();
+    show();
 }
 
 function onKey(e) {
@@ -267,7 +284,9 @@ function onKey(e) {
         if (picked >= 0) pick(picked);
         else { clearTimeout(typeTimer); hideSuggestions(); setSearch(input.value, mode); }
     } else if (e.key === "Escape") {
-        if (!list.hidden) hideSuggestions(); else closeBox();
+        if (!list.hidden) hideSuggestions();
+        else if (!input.value.trim()) closeSearch();
+        else input.blur();
     }
 }
 
@@ -304,29 +323,24 @@ function drawSuggestions() {
 
 function hideSuggestions() {
     suggestions = [];
+    if (!list) return;
     list.hidden = true;
     input.setAttribute("aria-expanded", "false");
 }
 
-function openBox() {
-    box.hidden = false;
-    button.setAttribute("aria-expanded", "true");
-    root.classList.add("open");
-    input.value = query;
-    updateBox();
-    // Not on touch screens until tapped (it'd bring up the keyboard over the map)
-    if (window.matchMedia("(hover: hover)").matches) { input.focus(); input.select(); }
-    restartTimer();
+function openSearch() {
+    open = true;
+    show();
+    input.focus();
 }
 
-function closeBox() {
-    if (!box || box.hidden) return;
+// × (or leaving the field empty): the search goes off and the bubble closes
+function closeSearch() {
     clearTimeout(typeTimer);
-    if (input.value.trim() !== query) setSearch(input.value, mode);
+    open = false;
+    input.value = "";
     hideSuggestions();
-    box.hidden = true;
-    root.classList.remove("open");
-    button.setAttribute("aria-expanded", "false");
+    if (query) setSearch("", mode); else show();
 }
 
 function countText() {
@@ -344,20 +358,31 @@ function countText() {
     return parts.join(", ") + (outside.length ? "; " + outside.join("; ") : "");
 }
 
-function updateBox() {
-    if (!box) return;
-    modeButtons.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-    countEl.textContent = words.length ? "Matches: " + countText() : "";
+// The button, or the bubble with its buttons
+function show() {
+    if (!root) return;
+    const on = open || words.length > 0;
+    root.classList.toggle("open", on);
+    if (on && input.value.trim() !== query && document.activeElement !== input) input.value = query;
+    modeButtons.forEach(function (b) {
+        const active = b.dataset.mode === mode;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+    });
+    updateFloats();
 }
 
-function updateButton() {
-    if (!button) return;
-    const on = words.length > 0;
-    button.classList.toggle("active", on);
-    tag.hidden = !on;
-    tag.querySelector(".search-tag-text").textContent = `“${query}”`;
-    tag.querySelector(".search-tag-text").title = `Searching for “${query}” (${MODE_LABELS[mode].toLowerCase()}): click to change`;
+function updateFloats() {
+    if (!countEl) return;
+    const counting = words.length > 0;
+    countEl.hidden = !counting;
+    countEl.textContent = counting ? "Matches: " + countText() : "";
+    hintEl.hidden = !(root.classList.contains("open") && document.activeElement === input && !input.value.trim());
 }
+
+// The search changed (or the data it looks in): redraw
+function updateButton() { show(); }
+function updateBox() { updateFloats(); }
 
 // Desktop: in the controls row, just left of the panel. Phones and small
 // screens (the gear's test): on its own beside the gear, since the row is
@@ -379,10 +404,10 @@ export function setupSearch() {
     if (!activeKinds().length) return;
     build();
     smallScreen.addEventListener("change", place);
-    map.on("planschange wallschange", function () { if (words.length) updateBox(); });
+    map.on("planschange wallschange", function () { if (words.length) updateFloats(); });
     // A shared link's search (settings.js)
     if (sharedSearch) {
+        input.value = sharedSearch.q;
         setSearch(sharedSearch.q, sharedSearch.mode);
-        input.value = query;
     }
 }

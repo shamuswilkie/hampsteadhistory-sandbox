@@ -1,15 +1,20 @@
-/* Search button, its box and the tag showing the search (see js/search.js).
+/* Search (see js/search.js): a button that opens a search bubble, with the
+   three "show matches" buttons on its left and, floating below it, the
+   suggestions, the number of matches and a hint.
    Desktop: in the controls row, just left of the panel. Phones and small
    screens: beside the gear (.beside-gear). */
 
 .search-control {
     position: relative;
     flex: 0 0 auto;
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
     pointer-events: auto;
     font-family: sans-serif;
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .search-toggle {
@@ -28,86 +33,100 @@
 }
 .search-toggle svg { width: 22px; height: 22px; }
 .search-toggle:hover { background: #f4f4f4; }
-/* A search is on */
-.search-toggle.active { background: #2b579a; color: #fff; }
 
-/* The search, shown while it's on: tap to change it, × to clear it */
-.search-tag {
+/* Closed: just the button. Open: the buttons for how matches show, and the bubble */
+.search-modes, .search-bubble { display: none; }
+.search-control.open .search-toggle { display: none; }
+.search-control.open .search-modes,
+.search-control.open .search-bubble { display: flex; }
+
+/* ---------- Highlight / Ghost others / Hide others: three joined buttons ---------- */
+
+.search-modes {
+    flex: 0 0 auto;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+.search-modes button {
     display: flex;
     align-items: center;
-    max-width: 180px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-left: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+}
+.search-modes button:first-child { border-left: none; }
+.search-modes button:hover { background: #f0f0f0; }
+.search-modes button.active { background: #2b579a; }
+.search-modes svg { width: 24px; height: 19px; }
+
+/* ---------- The bubble: field and × ---------- */
+
+.search-bubble {
+    align-items: center;
+    width: 240px;
     height: 36px;
     box-sizing: border-box;
-    padding: 0 4px 0 10px;
+    padding: 0 4px 0 12px;
     border-radius: 18px;
     background: #fff;
     box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    font-size: 13px;
-    color: #b2102f;
-    font-weight: 600;
 }
-.search-tag[hidden] { display: none; }
-.search-tag-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.search-tag-clear {
+.search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    outline: none;
+}
+.search-input::-webkit-search-cancel-button { display: none; }   /* The × button does this */
+.search-bubble:focus-within { box-shadow: 0 0 0 2px #2b579a, 0 1px 5px rgba(0, 0, 0, 0.4); }
+.search-clear {
     flex: 0 0 auto;
-    width: 26px;
-    height: 26px;
-    margin-left: 2px;
+    width: 28px;
+    height: 28px;
     border: none;
     border-radius: 50%;
     background: transparent;
     color: #555;
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1;
     cursor: pointer;
 }
-.search-tag-clear:hover { background: #eee; }
+.search-clear:hover { background: #eee; }
 
-/* ---------- The box ---------- */
+/* ---------- Below the bubble: suggestions, matches, hint ---------- */
 
-.search-box {
+.search-below {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    width: min(330px, calc(100vw - 20px));
-    box-sizing: border-box;
-    padding: 10px;
-    background: #fff;
-    border-radius: 5px;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    font-size: 13px;
-    color: #333;
-    z-index: 1004;
+    width: 320px;                  /* Under the bubble, reaching a little further left */
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    pointer-events: none;          /* The map stays usable around the floating text */
 }
-.search-box[hidden] { display: none; }
 
-.search-field { position: relative; }
-.search-input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 6px 8px;
-    border: 1px solid #aaa;
-    border-radius: 3px;
-    font-size: 14px;
-}
-.search-input:focus { outline: 2px solid #2b579a; outline-offset: -1px; }
-
-/* Suggestions as you type */
 .search-suggestions {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    margin: 2px 0 0;
+    margin: 0;
     padding: 2px 0;
     list-style: none;
     background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    max-height: 260px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    max-height: 300px;
     overflow-y: auto;
-    z-index: 1;
+    pointer-events: auto;
 }
 .search-suggestions[hidden] { display: none; }
 .search-suggestions li {
@@ -115,7 +134,8 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    padding: 5px 8px;
+    padding: 5px 10px;
+    font-size: 13px;
     cursor: pointer;
 }
 .search-suggestions li:hover,
@@ -124,31 +144,21 @@
 .search-suggestion-text b { color: #2b579a; }
 .search-suggestion-kind { flex: 0 0 auto; font-size: 11px; color: #777; }
 
-.search-hint { margin-top: 5px; font-size: 11px; color: #777; }
-.search-count { margin-top: 8px; font-weight: 600; }
-.search-count:empty { display: none; }
-
-/* Highlight / Ghost others / Hide others (like the panel's buttons) */
-.search-modes {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    margin-top: 8px;
-}
-.search-modes button,
-.search-actions button {
-    padding: 5px 4px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    background: #f6f6f6;
+/* Floating text: matches and hint */
+.search-float {
+    align-self: flex-end;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    font-size: 12px;
     color: #333;
-    font: 12px sans-serif;
-    cursor: pointer;
 }
-.search-modes button.active { background: #2b579a; color: #fff; border-color: #2b579a; font-weight: bold; }
-
-.search-actions { display: flex; justify-content: space-between; margin-top: 10px; }
-.search-actions button { padding: 5px 12px; }
+.search-float[hidden] { display: none; }
+.search-count { font-weight: 600; }
+.search-hint { color: #666; }
 
 /* ---------- Phones and small screens: beside the gear ---------- */
 
@@ -158,24 +168,20 @@
     right: calc(10px + 44px + 8px + var(--gallery-dock, 0px));
     z-index: 1003;
 }
+/* Open: from the share/basemap buttons' edge to the gear */
+.search-control.beside-gear.open { left: 66px; }
+.beside-gear .search-row { justify-content: flex-end; }
 .beside-gear .search-toggle { width: 44px; height: 44px; }
 .beside-gear .search-toggle svg { width: 26px; height: 26px; }
-.beside-gear .search-tag { height: 44px; border-radius: 22px; max-width: 150px; font-size: 14px; }
-.beside-gear .search-tag-clear { width: 32px; height: 32px; font-size: 22px; }
-/* The box spans the screen under the buttons */
-.beside-gear .search-box {
-    position: fixed;
-    top: 62px;
-    left: 10px;
-    right: calc(10px + var(--gallery-dock, 0px));
-    width: auto;
-}
+.beside-gear .search-modes button { width: 34px; height: 44px; }
+.beside-gear .search-bubble { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; border-radius: 22px; }
+.beside-gear .search-clear { width: 34px; height: 34px; font-size: 24px; }
+.beside-gear .search-below { left: 0; right: 0; width: auto; }
 /* The open settings panel takes the corner */
 body.settings-open .search-control.beside-gear { display: none; }
 
 @media (hover: none) and (pointer: coarse) {
     .search-input { font-size: 16px; }   /* 16px keeps phones from zooming in on it */
-    .search-suggestions li { padding: 9px 8px; font-size: 15px; }
-    .search-modes button, .search-actions button { padding: 9px 4px; font-size: 14px; }
-    .search-actions button { padding: 9px 14px; }
+    .search-suggestions li { padding: 9px 10px; font-size: 15px; }
+    .search-float { font-size: 13px; }
 }
