@@ -62,7 +62,7 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
-const GLOW_COLOR = "#FFE600";         // A marker's stretches of the line: the gray band turns yellow
+const GLOW_COLOR = "#FFDD27";         // A marker's stretches of the line: the gray band turns yellow
 const HOME_TOWN = "Hampstead";
 // Under the mouse, and with its card open: the shared highlight (highlight.js)
 // for a solid feature: bright rim, darker solid middle
@@ -432,7 +432,7 @@ function styleStretch(stretch) {
     const green = state === "match";
     stretch.halo.setStyle({
         color: stretch.glow ? GLOW_COLOR : green ? HIGHLIGHT_MATCH.dark : LINE_HALO,
-        weight: 7, opacity: hidden ? 0 : stretch.glow ? 0.55 : gray ? 0.4 : 0.8
+        weight: 7, opacity: hidden ? 0 : stretch.glow ? 0.78 : gray ? 0.4 : 0.8
     });
     stretch.line.setStyle({
         color: green ? HIGHLIGHT_MATCH.edge : gray ? "#A0A0A0" : LINE_COLOR,
@@ -566,11 +566,11 @@ function fullCardHtml(props) {
     `;
 }
 
-// Round arrows, mirror images: clockwise from 4 o'clock the long way round to 1;
-// anticlockwise from 8 o'clock the long way round to 11
+// Round arrows, mirror images: clockwise from 5 o'clock the long way round to 2;
+// anticlockwise from 7 o'clock the long way round to 10
 const ARROW_SVG = '<svg viewBox="-1 -1 26 26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
-const CW_ICON = ARROW_SVG + '<path d="M18.93 16A8 8 0 1 1 16 5.07"/><polyline points="11.22 6.35 16 5.07 14.72 0.29"/></svg>';
-const CCW_ICON = ARROW_SVG + '<path d="M5.07 16A8 8 0 1 0 8 5.07"/><polyline points="12.78 6.35 8 5.07 9.28 0.29"/></svg>';
+const CW_ICON = ARROW_SVG + '<path d="M16 18.93A8 8 0 1 1 18.93 8"/><polyline points="14.15 6.72 18.93 8 20.21 3.22"/></svg>';
+const CCW_ICON = ARROW_SVG + '<path d="M8 18.93A8 8 0 1 0 5.07 8"/><polyline points="9.85 6.72 5.07 8 3.79 3.22"/></svg>';
 
 function choose(marker) {
     if (chosen && chosen !== marker) chosen.setStyle(markerStyle(chosen.feature.properties));
