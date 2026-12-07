@@ -432,7 +432,7 @@ function styleStretch(stretch) {
     const green = state === "match";
     stretch.halo.setStyle({
         color: stretch.glow ? GLOW_COLOR : green ? HIGHLIGHT_MATCH.dark : LINE_HALO,
-        weight: 7, opacity: hidden ? 0 : stretch.glow ? 1 : gray ? 0.4 : 0.8
+        weight: 7, opacity: hidden ? 0 : stretch.glow ? 0.55 : gray ? 0.4 : 0.8
     });
     stretch.line.setStyle({
         color: green ? HIGHLIGHT_MATCH.edge : gray ? "#A0A0A0" : LINE_COLOR,
@@ -566,10 +566,11 @@ function fullCardHtml(props) {
     `;
 }
 
-// Half-circle arrows: clockwise from 6 o'clock up to noon, anticlockwise from noon down to 6
-const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
-const CW_ICON = ARROW_SVG + '<path d="M13 20.5A8.5 8.5 0 0 1 13 3.5"/><polyline points="9.5 0.5 13 3.5 9.5 6.5"/></svg>';
-const CCW_ICON = ARROW_SVG + '<path d="M13 3.5A8.5 8.5 0 0 0 13 20.5"/><polyline points="9.5 17.5 13 20.5 9.5 23.5"/></svg>';
+// Round arrows, mirror images: clockwise from 4 o'clock the long way round to 1;
+// anticlockwise from 8 o'clock the long way round to 11
+const ARROW_SVG = '<svg viewBox="-1 -1 26 26" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+const CW_ICON = ARROW_SVG + '<path d="M18.93 16A8 8 0 1 1 16 5.07"/><polyline points="11.22 6.35 16 5.07 14.72 0.29"/></svg>';
+const CCW_ICON = ARROW_SVG + '<path d="M5.07 16A8 8 0 1 0 8 5.07"/><polyline points="12.78 6.35 8 5.07 9.28 0.29"/></svg>';
 
 function choose(marker) {
     if (chosen && chosen !== marker) chosen.setStyle(markerStyle(chosen.feature.properties));
