@@ -2,7 +2,7 @@
 // places you've already viewed load instantly and work offline.
 //
 // What it keeps:
-//   - Tiles: NH GRANIT aerials and LiDAR, and USGS imagery. Every tile you view
+//   - Tiles: NH GRANIT aerials, LiDAR and old topo maps, and USGS imagery. Every tile you view
 //     is stored and then always served from storage (whatever the server's
 //     caching headers say), up to MAX_TILES; the oldest are removed first.
 //   - The site's own files (page, code, styles, data): always fetched fresh when
@@ -25,7 +25,8 @@ const MAX_TILES = 3000;                 // Roughly 150-400 MB, depending on the 
 
 // Requests for map tiles that may be stored
 function isTile(url) {
-    return (url.hostname === "nhgeodata.unh.edu" && url.pathname.endsWith("/exportImage")) ||
+    return (url.hostname === "nhgeodata.unh.edu" &&
+            (url.pathname.endsWith("/exportImage") || url.pathname.endsWith("/NHHistoricDRGs/MapServer/export"))) ||
            url.hostname === "basemap.nationalmap.gov";
 }
 

@@ -36,6 +36,7 @@ import { map } from "./map.js";
 import { setWallsData, wallsShown } from "./walls.js";
 import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover } from "./plans.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
+import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 
 // ---------- Rules ----------
@@ -861,12 +862,23 @@ function placeHoverCard(latlng) {
 }
 
 function showHover(latlng) {
-    if (drawing || dragging || !data[active] || !isLayerShown(active)) return clearHover();
-    const id = featureAt(active, latlng, { exclude: selected && selected.key === active ? selected.id : null });
+    if (drawing || dragging) return clearHover();
+    const editable = data[active] && isLayerShown(active);
+    let id = editable ? featureAt(active, latlng, { exclude: selected && selected.key === active ? selected.id : null }) : null;
+    // Nothing of ours here: an NH Stone Wall Mapper wall, if they're on (nhwalls.js)
+    const nhWall = id === null ? nhWallAt(latlng) : null;
+    if (nhWall) id = "nh:" + nhWall.feature.properties.OBJECTID;
     if (id === hoverId) { if (id !== null) placeHoverCard(latlng); return; }
     clearHover();
     if (id === null) return;
     hoverId = id;
+    if (nhWall) {
+        hoverCard.innerHTML = nhWallCardHtml(nhWall);
+        hoverCard.classList.add("visible");
+        placeHoverCard(latlng);
+        L.geoJSON(nhWall.feature, { style: HOVER.Line, pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true }).addTo(hoverLayer);
+        return;
+    }
     hoverCard.innerHTML = hoverCardHtml(active, data[active].byId.get(id));
     hoverCard.classList.add("visible");
     placeHoverCard(latlng);

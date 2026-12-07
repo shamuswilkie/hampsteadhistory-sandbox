@@ -437,6 +437,7 @@ function choose(marker) {
     chosen = marker;
     marker.setStyle(markerStyle(marker.feature.properties, "chosen"));
     unpinPlan();
+    map.fire("markerchosen");   // A parcel's card closes (parcels.js)
     fullCard.innerHTML = fullCardHtml(marker.feature.properties);
     fullCard.classList.add("visible");
     fullCard.scrollTop = 0;
@@ -456,7 +457,7 @@ fullCard.addEventListener("click", function (e) {
     showImages(chosen.feature.properties, link.dataset.plan || (link.hasAttribute("data-photos") ? "photos" : null));
 });
 
-map.on("click planchosen", unchoose);   // Empty map, or a plan chosen
+map.on("click planchosen parcelchosen", unchoose);   // Empty map, or a plan or parcel chosen
 
 let dataReplaced = false;
 fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), function (data) {

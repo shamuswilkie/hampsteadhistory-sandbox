@@ -34,6 +34,8 @@ export function shareLink() {
     parts.push("p=" + (s.plans || d.plans || "OFF").toLowerCase());
     const markers = (s.markers || d.markers || "ALL").toUpperCase();
     parts.push("m=" + (markers === "ON" ? "all" : markers.toLowerCase()));
+    const parcels = (s.parcels || d.parcels || "OFF").toLowerCase();
+    if (parcels !== "off") parts.push("t=" + parcels);
     if (Array.isArray(s.planYears) && s.planYears.length === 2) parts.push("y=" + s.planYears.join("-"));
     const plan = chosenPlanId(), marker = chosenMarkerId();
     if (plan !== null) parts.push("s=plan-" + plan);
