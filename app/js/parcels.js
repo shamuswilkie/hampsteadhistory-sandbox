@@ -22,7 +22,8 @@ import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset } from "./presets.js";
 import { registerPick, pickClick, pickingOn } from "./pick.js";
-import { highlight } from "./highlight.js";
+import { highlight, HIGHLIGHT } from "./highlight.js";
+import { registerSearch, searchState, searchMode, searchDataChanged, searchVersion } from "./search.js";
 import { unpinPlan } from "./plans.js";
 import { canvasLayer, worldX, worldY, lngOf, latOf, flatten, unflatten, tracePath } from "./canvaslayer.js";
 
@@ -62,15 +63,23 @@ function addFeatures(features, hampstead) {
         }));
         if (!polys.length) return;
         const p = f.properties || {};
-        parcels.set(f.id, {
+        const entry = {
             id: f.id, hampstead: hampstead, polys: polys, box: box, size: size,
-            props: { displayid: p.displayid, streetaddress: p.streetaddress, town: p.town, area: p.SHAPE__Area }
-        });
+            props: { displayid: p.displayid, streetaddress: p.streetaddress, town: p.town, area: p.SHAPE__Area },
+            // What search looks in, as the cards show it
+            search: { taxid: taxId(p.displayid), address: titleCase(p.streetaddress), town: titleCase(p.town) }
+        };
+        parcels.set(f.id, entry);
+        entryOf.set(entry.search, entry);
         if (!hampstead) othersCount++;
     });
     layer.redraw();
-    map.fire("parcelschange");   // The editor's snap points (edit.js)
+    map.fire("parcelschange");   // The editor's snap points (edit.js), search (search.js)
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(searchDataChanged, 300);   // New parcels to search
 }
+let searchTimer = null;
+const entryOf = new WeakMap();   // entry.search -> entry
 
 function othersVisible() {
     return mode === "ALL" && map.getZoom() >= ALL_MIN_ZOOM;
@@ -88,6 +97,8 @@ outlinePane.style.pointerEvents = "none";
 
 const HAMPSTEAD_LINE = { color: "#B8860B", width: 1.3 };   // Dark gold
 const OTHERS_LINE    = { color: "#F5CF5B", width: 1.2 };   // Light gold
+const MATCH_LINE     = { color: HIGHLIGHT.match.edge, width: 2.5 };   // Search matches: green, as everywhere
+const GHOST_LINE     = { color: "#A0A0A0", width: 1 };     // The rest, grayed
 
 // Above the LiDAR (420), below the plans (430)
 const layer = canvasLayer("parcels", 425, function (ctx, view) {
@@ -95,20 +106,57 @@ const layer = canvasLayer("parcels", 425, function (ctx, view) {
     ctx.lineJoin = "round";
     ctx.globalAlpha = 0.95;
     const others = othersVisible() && !view.zooming;   // Other towns' parcels hide while zooming
-    [[true, HAMPSTEAD_LINE], [false, OTHERS_LINE]].forEach(function ([hampstead, line]) {
-        if (!hampstead && !others) return;
-        ctx.beginPath();
-        parcels.forEach(function (entry) {
-            if (entry.hampstead !== hampstead) return;
-            const b = entry.box;
-            if (b[2] < view.minX || b[0] > view.maxX || b[3] < view.minY || b[1] > view.maxY) return;
-            entry.polys.forEach(rings => rings.forEach(flat => tracePath(ctx, flat, view.scale, view.origin)));
-        });
-        ctx.strokeStyle = line.color;
-        ctx.lineWidth = line.width;
-        ctx.stroke();
+    const how = searchMode();
+    // Sorted into how they're drawn: plain (Hampstead's, other towns'), and
+    // with a search on, its matches (green, on top) and the rest (as they
+    // are, grayed or left out)
+    const groups = { hampstead: [], others: [], ghost: [], match: [] };
+    parcels.forEach(function (entry) {
+        if (!entry.hampstead && !others) return;
+        const b = entry.box;
+        if (b[2] < view.minX || b[0] > view.maxX || b[3] < view.minY || b[1] > view.maxY) return;
+        const state = searchStateOf(entry);
+        if (state === "match") groups.match.push(entry);
+        else if (state === "other" && how === "hide") return;
+        else if (state === "other" && how === "ghost") groups.ghost.push(entry);
+        else groups[entry.hampstead ? "hampstead" : "others"].push(entry);
     });
+    [[groups.others, OTHERS_LINE], [groups.hampstead, HAMPSTEAD_LINE], [groups.ghost, GHOST_LINE], [groups.match, MATCH_LINE]]
+        .forEach(function ([list, line]) {
+            if (!list.length) return;
+            ctx.beginPath();
+            list.forEach(entry => entry.polys.forEach(rings => rings.forEach(flat => tracePath(ctx, flat, view.scale, view.origin))));
+            ctx.strokeStyle = line.color;
+            ctx.lineWidth = line.width;
+            ctx.stroke();
+        });
 });
+
+// Search (search.js): by tax ID, address and town
+registerSearch({
+    key: "parcels", one: "parcel", many: "parcels", order: 2,
+    hint: "Parcels: tax IDs (e.g. 12-19), addresses or towns",
+    fields: [
+        { field: "taxid", label: "Tax ID", exact: true },
+        { field: "address", label: "Address" },
+        { field: "town", label: "Town" }
+    ],
+    features: () => [...parcels.values()].map(e => e.search),
+    on: () => mode !== "OFF",
+    shown: props => { const e = entryOf.get(props); return !!e && isShown(e); }
+});
+
+// Its state for the current search, worked out once per search
+function searchStateOf(entry) {
+    const v = searchVersion();
+    if (entry.searchVersion !== v) {
+        entry.searchVersion = v;
+        entry.searchState = searchState(entry.search, "parcels");
+    }
+    return entry.searchState;
+}
+
+map.on("searchchange", () => layer.redraw());
 
 map.on("zoom", function () {
     if (hovered && !isShown(hovered)) setHovered(null);
@@ -369,6 +417,7 @@ function parcelHits(latlng) {
     const found = [];
     parcels.forEach(function (entry) {
         if (!entry.hampstead && !others) return;
+        if (searchMode() === "hide" && searchStateOf(entry) === "other") return;   // Hidden by the search
         // After every plan and marker (whatever their size), then smallest first
         if (contains(entry, x, y)) found.push({ item: entry, size: 1000 + entry.size });
     });

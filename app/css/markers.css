@@ -42,3 +42,26 @@
    aside while the basemap list is open */
 body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
 .marker-card .marker-tip-photo { max-width: 100%; }
+
+/* The full card's arrow buttons: the next marker round the town line (markers.js) */
+.marker-step {
+    display: flex;
+    gap: 4px;
+    float: right;
+    margin: 0 22px 2px 8px;        /* Clear of the × */
+}
+.marker-step button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    cursor: pointer;
+}
+.marker-step button:hover { background: #f0f0f0; }
+.marker-step svg { width: 17px; height: 17px; }
