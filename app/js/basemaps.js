@@ -173,6 +173,7 @@ const GeoTiffTiles = L.GridLayer.extend({
                     const image = await tiff.getImage(i);
                     ((image.fileDirectory.NewSubfileType || 0) & 4 ? masks : images).push(image);
                 }
+                if (this.options.pins) await loadOldMapPins();
                 return { images, masks, origin: images[0].getOrigin(), size: images[0].getResolution()[0] };
             });
             this._file.catch(() => { this._file = null; });   // Try again next time
@@ -244,11 +245,16 @@ const GeoTiffTiles = L.GridLayer.extend({
     },
 
     // Where a point on the ground (web map metres) is drawn in the file: the
-    // file's own placement, corrected by options.fit (see fitWarp)
+    // file's own placement, bent by this map's pins (see fitWarp), unless the
+    // editor is showing it unfitted
     _source: function (mx, my) {
-        if (!this.options.fit) return [mx, my];
-        if (!this._warp) this._warp = fitWarp(this.options.fit);
-        return this._warp(mx, my);
+        if (!this.options.pins || !oldMapFitted) return [mx, my];
+        if (this._warpPins !== pinsVersion) {
+            const points = pinsOf(this.options.pins);
+            this._warp = points.length ? fitWarp({ points: points, keepRadius: this.options.keepRadius, keepCount: this.options.keepCount }) : null;
+            this._warpPins = pinsVersion;
+        }
+        return this._warp ? this._warp(mx, my) : [mx, my];
     }
 });
 
@@ -339,28 +345,8 @@ function boundsFromMetres(xmin, ymin, xmax, ymax) {
 // southwest part) covers Hampstead. Full detail at zoom 14.
 //
 // Harvard's fit is off by up to about 700 m around Hampstead, and not by the
-// same amount everywhere, so it's bent to fit here: [ground lng, lat, where
-// the Chace map shows it lng, lat]. Ground spots are from our GPS boundary
-// markers and the USGS quads; the Chace spots were picked by eye (good to
-// about 30–50 m). Add or move points to improve it.
-const CHACE_FIT = [
-    // Town corners
-    [-71.21951, 42.91226, -71.21384, 42.91162],   // Derry–Hampstead–Sandown (from the quads)
-    [-71.14643, 42.89780, -71.14639, 42.89658],   // Danville–Hampstead–Sandown (from the quads)
-    [-71.106055, 42.895365, -71.10605, 42.89539], // DaHK
-    [-71.124974, 42.877618, -71.11847, 42.87935], // HKP
-    [-71.1364007, 42.86044183, -71.13588, 42.85501], // AHP
-    // Bends in the Atkinson line
-    [-71.1861359, 42.86030371, -71.18575, 42.86169], // AH11
-    [-71.1809972, 42.85597297, -71.17984, 42.85406], // AH9
-    // Ponds (middles)
-    [-71.17851, 42.88696, -71.17215, 42.88492],   // Wash Pond
-    [-71.15782, 42.90009, -71.15782, 42.89746],   // Angle Pond
-    [-71.17612, 42.90767, -71.17215, 42.90679],   // Showell Pond
-    // Road junctions
-    [-71.18083, 42.87505, -71.17223, 42.87278],   // Village: Main St and Emerson Ave
-    [-71.21677, 42.90388, -71.21179, 42.90207]    // West Hampstead: Depot Rd and Route 121
-];
+// same amount everywhere, so it's bent to fit here by the pins in
+// app/data/OldMapPins.geojson (see "Old maps: pins" below), placed in the editor.
 
 function chace1857() {
     return new GeoTiffTiles("https://hgl.harvard.edu/data/public/G3743_R6_1857_C4_SH3.tif", {
@@ -368,8 +354,105 @@ function chace1857() {
         minNativeZoom: 8,
         maxNativeZoom: 14,
         bounds: boundsFromMetres(-7969018.82, 5261313.53, -7905423.21, 5342031.03),
-        fit: { points: CHACE_FIT, keepRadius: 12000, keepCount: 16 }
+        pins: "Chace 1857",
+        keepRadius: 12000,
+        keepCount: 16
     });
+}
+
+// ---------- Old maps: pins ----------
+// Pins fit an old map to today's ground: each one is a line from a spot on the
+// old map (where its file places it) to the same spot today. They're kept in
+// app/data/OldMapPins.geojson (Map: which old map; Name: what the spot is) and
+// placed in the editor, which hands its unsaved changes here as they happen.
+
+export const OLD_MAPS = ["Chace 1857"];   // The Map values pins can have
+
+let pinFeatures = [];          // The pins' features
+let pinsVersion = 0;           // Goes up when they change (layers then fit again)
+let pinsLoading = null;
+let oldMapFitted = true;       // False: old maps drawn as their files place them
+
+function loadOldMapPins() {
+    if (!pinsLoading) {
+        pinsLoading = fetch(new URL("../data/OldMapPins.geojson", import.meta.url))
+            .then(r => r.json())
+            .then(fc => { if (!pinsVersion) { pinFeatures = fc.features || []; pinsVersion++; } })
+            .catch(err => console.error("Old map pins couldn't be loaded", err));
+    }
+    return pinsLoading;
+}
+
+// [ground lng, lat, old-map lng, lat] for each of a map's pins
+function pinsOf(mapName) {
+    const points = [];
+    pinFeatures.forEach(function (f) {
+        if (f.properties.Map !== mapName || !f.geometry) return;
+        const line = f.geometry.type === "MultiLineString" ? f.geometry.coordinates[0] : f.geometry.coordinates;
+        if (!line || line.length !== 2) return;
+        points.push([line[1][0], line[1][1], line[0][0], line[0][1]]);
+    });
+    return points;
+}
+
+// Draw the old maps that have pins again (once things settle)
+let refitTimer = null;
+function refitOldMaps() {
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(function () {
+        Object.values(basemapLayers).forEach(function (layer) {
+            if (layer.options && layer.options.pins && map.hasLayer(layer)) layer.redraw();
+        });
+    }, 250);
+}
+
+// The pins, drawn in the editor: an orange line from the old-map spot (open
+// circle) to today's spot (dot). Not interactive: the editor finds them itself.
+map.createPane("oldMapPins").style.zIndex = 580;
+map.getPane("oldMapPins").style.pointerEvents = "none";
+const pinsLayer = L.layerGroup();
+let pinsHidden = null;
+
+function drawPins() {
+    pinsLayer.clearLayers();
+    const look = { pane: "oldMapPins", interactive: false, pmIgnore: true, snapIgnore: true };
+    pinFeatures.forEach(function (f) {
+        if (f.properties.id === pinsHidden || !f.geometry) return;
+        const line = f.geometry.type === "MultiLineString" ? f.geometry.coordinates[0] : f.geometry.coordinates;
+        if (!line || !line.length) return;
+        const ll = line.map(c => [c[1], c[0]]);
+        if (!oldMapFitted && ll.length > 1) {
+            L.polyline(ll, Object.assign({ color: "#FF6D00", weight: 2, dashArray: "4,4" }, look)).addTo(pinsLayer);
+            L.circleMarker(ll[0], Object.assign({ radius: 5, color: "#FF6D00", weight: 2, fill: false }, look)).addTo(pinsLayer);
+        }
+        L.circleMarker(ll[ll.length - 1], Object.assign({ radius: 4, color: "#ffffff", weight: 1.5, fillColor: "#FF6D00", fillOpacity: 1 }, look))
+            .bindTooltip(f.properties.Name || "", { direction: "top", offset: [0, -6] })
+            .addTo(pinsLayer);
+    });
+}
+
+// From the editor: the pins as they now are (hide: the one it's drawing itself)
+export function setOldMapPins(fc, hide) {
+    pinFeatures = fc.features || [];
+    pinsHidden = hide == null ? null : hide;
+    pinsVersion++;
+    pinsLoading = Promise.resolve();
+    drawPins();
+    if (oldMapFitted) refitOldMaps();
+}
+
+// From the editor: show the pins (while editing them)
+export function showOldMapPins(visible) {
+    if (visible) pinsLayer.addTo(map); else pinsLayer.remove();
+}
+
+// From the editor: old maps fitted by their pins (true), or as their files
+// place them (false: for placing pins, whose old-map ends are in the file's places)
+export function setOldMapFitted(fitted) {
+    if (oldMapFitted === fitted) return;
+    oldMapFitted = fitted;
+    drawPins();
+    refitOldMaps();
 }
 
 const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap (presets.js)
