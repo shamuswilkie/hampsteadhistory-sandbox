@@ -39,7 +39,7 @@ const NHImageTiles = L.TileLayer.extend({
         const bottomRight = crs.project(se);
         const size = this.getTileSize();
 
-        return this._url + "/exportImage" +
+        return this._url + "/" + this.options.exportPath +
             "?bbox=" + [topLeft.x, bottomRight.y, bottomRight.x, topLeft.y].join(",") +
             "&bboxSR=3857&imageSR=3857" +
             "&size=" + size.x + "," + size.y +
@@ -54,6 +54,7 @@ const NHImageTiles = L.TileLayer.extend({
 export function nhImageLayer(service, attribution, options) {
     return new NHImageTiles(nhBase + "/" + service + "/ImageServer", Object.assign({
         attribution: attribution,
+        exportPath: "exportImage",
         format: "jpgpng",
         bounds: NH_BOUNDS,
         tileSize: 512,     // Larger tiles: about a quarter as many requests as 256px tiles
@@ -65,6 +66,25 @@ export function nhImageLayer(service, attribution, options) {
     }, options));
 }
 
+// Old USGS topographic maps (GRANIT's scanned quads), one year at a time: the
+// "Hampstead-Haverhill" 15-minute quad, which covers the whole town. Drawn by
+// the server like the aerials, from its map service (one sublayer per year).
+const QUAD_57_BOUNDS = L.latLngBounds([42.73, -71.27], [43.02, -70.98]);
+
+function hampsteadTopo(sublayer) {
+    return new NHImageTiles("https://nhgeodata.unh.edu/nhgeodata/rest/services/EDP/NHHistoricDRGs/MapServer", {
+        attribution: "NH GRANIT / USGS",
+        exportPath: "export",
+        format: "png",
+        extraParams: "&transparent=true&layers=show:" + sublayer,
+        bounds: QUAD_57_BOUNDS,
+        tileSize: 512,
+        maxZoom: 20,
+        updateWhenZooming: false,
+        keepBuffer: 3
+    });
+}
+
 const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap (presets.js)
 
 // These names must match the labels in basemapLayers below exactly.
@@ -74,6 +94,7 @@ const darkBasemaps = new Set([
     "USGS Imagery (2017-2021)",
     "NH Aerial (2021/2022:6in)",
     "NH Aerial (2018:60cm)",
+    "NH Aerial (2015:1ft)",
     "NH Aerial (2012:1m)",
     "NH Aerial (2010–2011:1ft)",
     "NH Aerial (1974)",
@@ -107,6 +128,7 @@ const basemapLayers = {
     ),
     "NH Aerial (2021/2022:6in)": nhImageLayer("NH_2021_2022_6in_RGB", "NH GRANIT / USGS"),
     "NH Aerial (2018:60cm)":     nhImageLayer("NH_NAIP_2018_RGB", "NH GRANIT / USDA"),
+    "NH Aerial (2015:1ft)":      nhImageLayer("NH_2015_1ft_RGB", "NH GRANIT"),
     // This service doesn't mark its "no data" areas, so they'd come back black;
     // treat pixels that are black in every band as "no data" (see-through)
     "NH Aerial (2012:1m)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA",
@@ -121,6 +143,10 @@ const basemapLayers = {
         maxZoom: 18,
         attribution: "Esri, National Geographic, USGS"
     }),
+    "Hampstead Topo (1893)": hampsteadTopo(252),
+    "Hampstead Topo (1935)": hampsteadTopo(251),
+    "Hampstead Topo (1947)": hampsteadTopo(250),
+    "Hampstead Topo (1956)": hampsteadTopo(249),
     "ArcGIS Topo": getV2Basemap("arcgis/topographic"),
     "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
     "ArcGIS Hillshade (light)": getV2Basemap("arcgis/hillshade/light"),
