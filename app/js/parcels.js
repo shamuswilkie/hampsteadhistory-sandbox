@@ -7,11 +7,8 @@
 //                in (hidden while a zoom is under way)
 //   "OFF"
 //
-// There can be tens of thousands of parcels, so they aren't Leaflet shapes
-// (each of those keeps several copies of its points, and all of them are
-// re-projected at every zoom step). Each parcel keeps its outline once, as
-// flat lists of world coordinates, and one canvas draws the ones in view.
-// Other towns' parcels load in blocks ("cells"), several at a time, nearest
+// There can be tens of thousands of parcels, so they're drawn on one canvas
+// from compact outlines (canvaslayer.js). Other towns' parcels load in blocks ("cells"), several at a time, nearest
 // the middle of the screen first.
 //
 // Pointing at a parcel shows a card: its tax ID (map-block-lot, as the town
@@ -27,6 +24,7 @@ import { preset } from "./presets.js";
 import { registerPick, pickClick, pickingOn } from "./pick.js";
 import { highlight } from "./highlight.js";
 import { unpinPlan } from "./plans.js";
+import { canvasLayer, worldX, worldY, lngOf, latOf, flatten, unflatten, tracePath } from "./canvaslayer.js";
 
 const SERVICE = "https://nhgeodata.unh.edu/hosting/rest/services/Hosted/CAD_ParcelMosaic/FeatureServer/1/query";
 const FIELDS = "objectid,displayid,streetaddress,town,SHAPE__Area";
@@ -42,18 +40,6 @@ function choice(val) {
 export const startParcels = choice(saved.parcels) || choice(preset.defaults.parcels) || "OFF";
 let mode = "OFF";
 
-// ---------- World coordinates ----------
-// Web Mercator at zoom 0 (the world is 256 across), as Leaflet's map.project(latlng, 0)
-
-const R = 256 / 360;
-function worldX(lng) { return (lng + 180) * R; }
-function worldY(lat) {
-    const s = Math.sin(lat * Math.PI / 180);
-    return 128 - 128 / Math.PI * 0.5 * Math.log((1 + s) / (1 - s));
-}
-function lngOf(x) { return x / R - 180; }
-function latOf(y) { return (2 * Math.atan(Math.exp((128 - y) / 128 * Math.PI)) - Math.PI / 2) * 180 / Math.PI; }
-
 // ---------- The parcels ----------
 
 // objectid -> { id, props, hampstead, polys: [[Float64Array x,y,x,y...]], box: [minX, minY, maxX, maxY], size }
@@ -68,15 +54,9 @@ function addFeatures(features, hampstead) {
         const box = [Infinity, Infinity, -Infinity, -Infinity];
         let size = 0;
         const polys = polygons.map(p => p.map(function (ring, r) {
-            const flat = new Float64Array(ring.length * 2);
+            const flat = flatten(ring, box);
             let a = 0;
-            ring.forEach(function (c, i) {
-                const x = worldX(c[0]), y = worldY(c[1]);
-                flat[2 * i] = x; flat[2 * i + 1] = y;
-                if (box[0] > x) box[0] = x; if (box[2] < x) box[2] = x;
-                if (box[1] > y) box[1] = y; if (box[3] < y) box[3] = y;
-                if (i) a += flat[2 * i - 2] * y - x * flat[2 * i - 1];
-            });
+            for (let i = 2; i < flat.length; i += 2) a += flat[i - 2] * flat[i + 1] - flat[i] * flat[i - 1];
             size += (r ? -1 : 1) * Math.abs(a) / 2;
             return flat;
         }));
@@ -88,7 +68,7 @@ function addFeatures(features, hampstead) {
         });
         if (!hampstead) othersCount++;
     });
-    scheduleDraw();
+    layer.redraw();
     map.fire("parcelschange");   // The editor's snap points (edit.js)
 }
 
@@ -100,11 +80,8 @@ function isShown(entry) {
     return mode !== "OFF" && (entry.hampstead || othersVisible());
 }
 
-// ---------- Drawing ----------
+// ---------- Drawing (canvaslayer.js) ----------
 
-const pane = map.createPane("parcels");
-pane.style.zIndex = 425;           // Above the LiDAR (420), below the plans (430)
-pane.style.pointerEvents = "none"; // pick.js finds them from the pointer's position
 const outlinePane = map.createPane("parcelOutlines");
 outlinePane.style.zIndex = 426;
 outlinePane.style.pointerEvents = "none";
@@ -112,90 +89,27 @@ outlinePane.style.pointerEvents = "none";
 const HAMPSTEAD_LINE = { color: "#B8860B", width: 1.3 };   // Dark gold
 const OTHERS_LINE    = { color: "#F5CF5B", width: 1.2 };   // Light gold
 
-const canvas = L.DomUtil.create("canvas", "leaflet-zoom-animated parcels-canvas", pane);
-const ctx = canvas.getContext("2d");
-const PAD = 0.25;   // Drawn this far past each side of the screen (a share of its size), like Leaflet's renderers
-let drawnCenter = null, drawnZoom = null;
-let zooming = false;   // Between zoomstart and zoomend: other towns' parcels are hidden meanwhile
-let drawFrame = null;
-
-function scheduleDraw() {
-    if (drawFrame) return;
-    drawFrame = requestAnimationFrame(function () { drawFrame = null; draw(); });
-}
-
-// Draws the parcels for the screen and a margin around it. In between draws,
-// zooming only stretches the last drawing (updateTransform), as Leaflet does
-// with walls and plans, so the parcels keep pace with them.
-function draw() {
-    if (map._animatingZoom) return;   // updateTransform moves the last drawing meanwhile
-    const size = map.getSize();
-    const min = map.containerPointToLayerPoint(size.multiplyBy(-PAD)).round();
-    const full = size.multiplyBy(1 + 2 * PAD).round();
-    const ratio = window.devicePixelRatio || 1;
-    if (canvas.width !== Math.round(full.x * ratio) || canvas.height !== Math.round(full.y * ratio)) {
-        canvas.width = Math.round(full.x * ratio);
-        canvas.height = Math.round(full.y * ratio);
-        canvas.style.width = full.x + "px";
-        canvas.style.height = full.y + "px";
-    }
-    L.DomUtil.setPosition(canvas, min);
-    drawnCenter = map.getCenter();
-    drawnZoom = map.getZoom();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+// Above the LiDAR (420), below the plans (430)
+const layer = canvasLayer("parcels", 425, function (ctx, view) {
     if (mode === "OFF") return;
-
-    // World -> canvas: x * scale - origin
-    const scale = Math.pow(2, drawnZoom);
-    const origin = map.getPixelOrigin().add(min);
-    const minX = origin.x / scale, minY = origin.y / scale;
-    const maxX = (origin.x + full.x) / scale, maxY = (origin.y + full.y) / scale;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineJoin = "round";
     ctx.globalAlpha = 0.95;
-
-    const others = othersVisible() && !zooming;
+    const others = othersVisible() && !view.zooming;   // Other towns' parcels hide while zooming
     [[true, HAMPSTEAD_LINE], [false, OTHERS_LINE]].forEach(function ([hampstead, line]) {
         if (!hampstead && !others) return;
         ctx.beginPath();
         parcels.forEach(function (entry) {
             if (entry.hampstead !== hampstead) return;
             const b = entry.box;
-            if (b[2] < minX || b[0] > maxX || b[3] < minY || b[1] > maxY) return;
-            entry.polys.forEach(function (rings) {
-                rings.forEach(function (flat) {
-                    ctx.moveTo(flat[0] * scale - origin.x, flat[1] * scale - origin.y);
-                    for (let i = 2; i < flat.length; i += 2) ctx.lineTo(flat[i] * scale - origin.x, flat[i + 1] * scale - origin.y);
-                });
-            });
+            if (b[2] < view.minX || b[0] > view.maxX || b[3] < view.minY || b[1] > view.maxY) return;
+            entry.polys.forEach(rings => rings.forEach(flat => tracePath(ctx, flat, view.scale, view.origin)));
         });
         ctx.strokeStyle = line.color;
         ctx.lineWidth = line.width;
         ctx.stroke();
     });
-}
-
-// Stretch and shift the last drawing to the view at (center, zoom), as Leaflet's L.Renderer does
-function updateTransform(center, zoom) {
-    if (drawnZoom === null) return;
-    const scale = map.getZoomScale(zoom, drawnZoom);
-    const viewHalf = map.getSize().multiplyBy(0.5 + PAD);
-    const topLeft = viewHalf.multiplyBy(-scale)
-        .add(map.project(drawnCenter, zoom))
-        .subtract(map._getNewPixelOrigin(center, zoom));
-    L.DomUtil.setTransform(canvas, topLeft, scale);
-}
-
-map.on("zoom", () => updateTransform(map.getCenter(), map.getZoom()));   // Each step of a glide or pinch
-map.on("zoomanim", e => updateTransform(e.center, e.zoom));               // Button and double-click zooms
-map.on("zoomstart", function () {
-    zooming = true;
-    if (othersVisible()) draw();   // Hampstead's only, while zooming
 });
-map.on("zoomend", function () { zooming = false; scheduleDraw(); });
-map.on("moveend viewreset resize", scheduleDraw);
-map.on("overlaysredraw", draw);   // While gliding out, so the edges fill in (map.js)
+
 map.on("zoom", function () {
     if (hovered && !isShown(hovered)) setHovered(null);
 });
@@ -295,7 +209,7 @@ function trimOthers() {
         const [ix, iy] = key.split(",").map(Number);
         if (!keep.intersects([[iy * CELL_LAT, ix * CELL_LNG], [(iy + 1) * CELL_LAT, (ix + 1) * CELL_LNG]])) loadedCells.delete(key);
     });
-    scheduleDraw();
+    layer.redraw();
 }
 
 let moveTimer = null;
@@ -327,11 +241,7 @@ function toGeoJSON(entry) {
         type: "Feature", properties: {},
         geometry: {
             type: "MultiPolygon",
-            coordinates: entry.polys.map(rings => rings.map(function (flat) {
-                const ring = [];
-                for (let i = 0; i < flat.length; i += 2) ring.push([lngOf(flat[i]), latOf(flat[i + 1])]);
-                return ring;
-            }))
+            coordinates: entry.polys.map(rings => rings.map(unflatten))
         }
     };
 }
@@ -537,7 +447,7 @@ export function setParcels(val) {
     loadOthersInView();
     if (chosen) dockedCard.innerHTML = cardHtml(chosen, true);   // Town shown or not
     restyleOutlines();
-    scheduleDraw();
+    layer.redraw();
     map.fire("parcelschange");
     saveSettings({ parcels: mode });
 }

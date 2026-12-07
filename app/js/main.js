@@ -11,6 +11,7 @@
 //   walls.js     stone walls and their legend entries
 //   plans.js     survey plans, their year slider and details card
 //   markers.js   town boundary markers, the town line, their tooltips and photos
+//   canvaslayer.js  many shapes drawn on one canvas (parcels, NH walls)
 //   parcels.js   today's tax parcels (NH Parcel Mosaic), read live
 //   nhwalls.js   NH Stone Wall Mapper walls, read live (editor only)
 //   panel.js     slider, LiDAR/Blend/Walls/Plans buttons, phone gear button
