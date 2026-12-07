@@ -52,7 +52,6 @@ const PHOTO_FOLDER = "TownBoundaryMarkers";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
 
 map.createPane("townline").style.zIndex = 445;   // Above the plans (430), below the walls (450)
-map.createPane("townlineGlow").style.zIndex = 444;   // A marker's stretches, yellow, just under the line
 map.createPane("markers").style.zIndex = 460;    // Above the walls
 
 // ---------- Look ----------
@@ -63,7 +62,7 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
-const GLOW = { color: "#FFE600", weight: 13, opacity: 0.85 };   // A marker's stretches of the line
+const GLOW_COLOR = "#FFE600";         // A marker's stretches of the line: the gray band turns yellow
 const HOME_TOWN = "Hampstead";
 // Under the mouse, and with its card open: the shared highlight (highlight.js)
 // for a solid feature: bright rim, darker solid middle
@@ -431,7 +430,10 @@ function styleStretch(stretch) {
     const hidden = state === "other" && how === "hide";
     const gray = state === "other" && how === "ghost";
     const green = state === "match";
-    stretch.halo.setStyle({ color: green ? HIGHLIGHT_MATCH.dark : LINE_HALO, weight: 7, opacity: hidden ? 0 : gray ? 0.4 : 0.8 });
+    stretch.halo.setStyle({
+        color: stretch.glow ? GLOW_COLOR : green ? HIGHLIGHT_MATCH.dark : LINE_HALO,
+        weight: 7, opacity: hidden ? 0 : stretch.glow ? 1 : gray ? 0.4 : 0.8
+    });
     stretch.line.setStyle({
         color: green ? HIGHLIGHT_MATCH.edge : gray ? "#A0A0A0" : LINE_COLOR,
         weight: 2.5, opacity: hidden ? 0 : 1, dashArray: "14 5 3 5"
@@ -448,15 +450,13 @@ function isClockwise(latlngs) {
     return sum > 0;
 }
 
-// A marker's stretches glow yellow while it's under the mouse or chosen
-const glowLayer = L.layerGroup().addTo(map);
+// A marker's stretches glow yellow (their gray band) while it's under the mouse or chosen
 function updateGlow() {
-    glowLayer.clearLayers();
     const marker = hoveredMarker || chosen;
-    if (!marker || !map.hasLayer(lineLayer)) return;
-    const towns = neighboursOf(marker.feature.properties);
-    stretches.filter(s => towns.includes(s.town) && !hiddenBySearch(s.search)).forEach(function (s) {
-        L.polyline(s.latlngs, Object.assign({ pane: "townlineGlow", interactive: false, snapIgnore: true, pmIgnore: true, lineCap: "round", lineJoin: "round" }, GLOW)).addTo(glowLayer);
+    const towns = marker ? neighboursOf(marker.feature.properties) : [];
+    stretches.forEach(function (s) {
+        const glow = towns.includes(s.town) && !hiddenBySearch(s.search);
+        if (glow !== !!s.glow) { s.glow = glow; styleStretch(s); }
     });
 }
 
@@ -550,10 +550,6 @@ function fullCardHtml(props) {
     const count = galleryFor(props).items.length;
     const onLine = ringOrder.some(f => f.properties.id === props.id);
     return `
-        ${onLine ? `<div class="marker-step" role="group" aria-label="Next marker round the town line">
-            <button type="button" data-step="cw" title="Next marker clockwise" aria-label="Next marker clockwise">${CW_ICON}</button>
-            <button type="button" data-step="ccw" title="Next marker anticlockwise" aria-label="Next marker anticlockwise">${CCW_ICON}</button>
-        </div>` : ""}
         <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
         <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
         ${whereHtml(props)}
@@ -562,14 +558,18 @@ function fullCardHtml(props) {
         ${thumb ? `<a href="#" data-photos title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}"></a>` : ""}
         ${photos.length ? `<a href="#" class="plan-info-view-all" data-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
         ${count > photos.length && count > 1 ? `<a href="#" class="plan-info-view-all" data-view-all>View all ${count} images</a>` : ""}
+        ${onLine ? `<div class="marker-step" role="group" aria-label="Next marker round the town line">
+            <button type="button" data-step="cw" title="Next marker clockwise" aria-label="Next marker clockwise">${CW_ICON}</button>
+            <button type="button" data-step="ccw" title="Next marker anticlockwise" aria-label="Next marker anticlockwise">${CCW_ICON}</button>
+        </div>` : ""}
         <button type="button" class="plan-info-close" aria-label="Close">&times;</button>
     `;
 }
 
-// Round arrows (Feather icons, MIT licence)
+// Half-circle arrows: clockwise from 6 o'clock up to noon, anticlockwise from noon down to 6
 const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
-const CW_ICON = ARROW_SVG + '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
-const CCW_ICON = ARROW_SVG + '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
+const CW_ICON = ARROW_SVG + '<path d="M13 20.5A8.5 8.5 0 0 1 13 3.5"/><polyline points="9.5 0.5 13 3.5 9.5 6.5"/></svg>';
+const CCW_ICON = ARROW_SVG + '<path d="M13 3.5A8.5 8.5 0 0 0 13 20.5"/><polyline points="9.5 17.5 13 20.5 9.5 23.5"/></svg>';
 
 function choose(marker) {
     if (chosen && chosen !== marker) chosen.setStyle(markerStyle(chosen.feature.properties));
