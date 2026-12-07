@@ -1,0 +1,14 @@
+{"type": "FeatureCollection", "name": "OldMapPins", "features": [
+{"type": "Feature", "properties": {"id": 1, "Map": "Chace 1857", "Name": "Derry–Hampstead–Sandown corner"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.21384, 42.91162], [-71.21951, 42.91226]]]}}, 
+{"type": "Feature", "properties": {"id": 2, "Map": "Chace 1857", "Name": "Danville–Hampstead–Sandown corner"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.14639, 42.89658], [-71.14643, 42.8978]]]}}, 
+{"type": "Feature", "properties": {"id": 3, "Map": "Chace 1857", "Name": "DaHK corner"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.10605, 42.89539], [-71.106055, 42.895365]]]}}, 
+{"type": "Feature", "properties": {"id": 4, "Map": "Chace 1857", "Name": "HKP corner"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.11847, 42.87935], [-71.124974, 42.877618]]]}}, 
+{"type": "Feature", "properties": {"id": 5, "Map": "Chace 1857", "Name": "AHP corner"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.13588, 42.85501], [-71.1364007, 42.86044183]]]}}, 
+{"type": "Feature", "properties": {"id": 6, "Map": "Chace 1857", "Name": "AH11 bend"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.18575, 42.86169], [-71.1861359, 42.86030371]]]}}, 
+{"type": "Feature", "properties": {"id": 7, "Map": "Chace 1857", "Name": "AH9 bend"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.17984, 42.85406], [-71.1809972, 42.85597297]]]}}, 
+{"type": "Feature", "properties": {"id": 8, "Map": "Chace 1857", "Name": "Wash Pond (middle)"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.17215, 42.88492], [-71.17851, 42.88696]]]}}, 
+{"type": "Feature", "properties": {"id": 9, "Map": "Chace 1857", "Name": "Angle Pond (middle)"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.15782, 42.89746], [-71.15782, 42.90009]]]}}, 
+{"type": "Feature", "properties": {"id": 10, "Map": "Chace 1857", "Name": "Showell Pond (middle)"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.17215, 42.90679], [-71.17612, 42.90767]]]}}, 
+{"type": "Feature", "properties": {"id": 11, "Map": "Chace 1857", "Name": "Village: Main St and Emerson Ave"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.17223, 42.87278], [-71.18083, 42.87505]]]}}, 
+{"type": "Feature", "properties": {"id": 12, "Map": "Chace 1857", "Name": "West Hampstead: Depot Rd and Route 121"}, "geometry": {"type": "MultiLineString", "coordinates": [[[-71.21179, 42.90207], [-71.21677, 42.90388]]]}}
+]}
