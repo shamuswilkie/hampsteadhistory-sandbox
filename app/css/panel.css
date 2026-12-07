@@ -194,6 +194,7 @@
 
 @media (max-width: 600px) {
     .controls-stack {
+        left: 60px;                /* The open panel may cover the share button: it's a pop-up here */
         bottom: 80px;              /* Just above the row of map buttons and the credits line */
         flex-direction: column;
         align-items: flex-end;
