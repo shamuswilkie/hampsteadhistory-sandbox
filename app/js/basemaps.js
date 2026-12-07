@@ -559,16 +559,8 @@ const basemapLayers = {
     "NH LiDAR Seacoast (2011)": nhImageLayer("Southeast_LiDAR_HS", "NH GRANIT / UNH")
 };
 
-// Basemaps just added, still being tried out: listed in red
-const NEW_BASEMAPS = new Set([
-    "NH 30cm Aerial (2023)", "NH 60cm Aerial (2021)", "NH 60cm Aerial (2016)", "NH 1m Aerial (2014)",
-    "NH 1m Aerial (2011)", "NH 1m Aerial (2009)", "NH 1m Aerial (2008)", "NH 1ft Aerial (2005, leaf off)",
-    "NH 1m Aerial (2003)", "NH 1m Aerial (1992–1998)",
-    "Hampstead Area USGS 7.5′ Topo (1979–1985)",
-    "Chace Rockingham County (1857)",
-    "NH LiDAR Bare Earth Multi (2022)", "NH LiDAR Slope (2020)", "NH LiDAR Surface Multi (2020)",
-    "NH LiDAR Above Ground Multi (2020)", "NH LiDAR Seacoast (2011)"
-]);
+// Basemaps just added, still being tried out: listed in red (none now)
+const NEW_BASEMAPS = new Set([]);
 
 // The clearest for seeing the ground (walls, cellar holes, paths): fine detail,
 // flown in spring before the leaves came out. Starred in the list.
