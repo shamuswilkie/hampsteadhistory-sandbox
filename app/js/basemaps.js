@@ -315,13 +315,14 @@ const basemapLayers = {
         attribution: "Esri, National Geographic, USGS"
     }),
     // 1:24,000 sheets: Sandown and Kingston (1981, the north half of town) and
-    // Salem Depot (1979, the south half)
-    "USGS 24k Topo (1979–1981)": usgsTopo([7027, 6871, 7019], [[42.75, -71.25], [43.0, -71.0]]),
+    // Salem Depot (1979, the south half), with the 1:25,000 Haverhill sheet
+    // (1985) under them for the town's southeast corner
+    "USGS Quads (1979–1985)": usgsTopo([7027, 6871, 7019, 5171], [[42.75, -71.25], [43.0, -71.0]]),
     // Salem Depot only: the south half of town, up to about the village
-    "USGS 24k Topo (1968)": usgsTopo([7020], [[42.75, -71.25], [42.875, -71.125]]),
+    "USGS Quads (1968)": usgsTopo([7020], [[42.75, -71.25], [42.875, -71.125]]),
     "Hampstead Topo (1956)": hampsteadTopo(249),
     // Ayers Village and Haverhill: the south half of town
-    "USGS 24k Topo (1955)": usgsTopo([7022, 4470], [[42.75, -71.25], [42.875, -71.0]]),
+    "USGS Quads (1955)": usgsTopo([7022, 4470], [[42.75, -71.25], [42.875, -71.0]]),
     "Hampstead Topo (1947)": hampsteadTopo(250),
     "Hampstead Topo (1935)": hampsteadTopo(251),
     "Hampstead Topo (1893)": hampsteadTopo(252),
@@ -357,7 +358,7 @@ const NEW_BASEMAPS = new Set([
     "NH Aerial (2023:30cm)", "NH Aerial (2021:60cm)", "NH Aerial (2016:60cm)", "NH Aerial (2014:1m)",
     "NH Aerial (2011:1m)", "NH Aerial (2009:1m)", "NH Aerial (2008:1m)", "NH Aerial (2005:1ft)",
     "NH Aerial (2003:1m)", "NH Aerial (1992–1998:1m)",
-    "USGS 24k Topo (1979–1981)", "USGS 24k Topo (1968)", "USGS 24k Topo (1955)",
+    "USGS Quads (1979–1985)", "USGS Quads (1968)", "USGS Quads (1955)",
     "Chace Rockingham Co. (1857)",
     "NH LiDAR Bare Earth (multi)", "NH LiDAR Slope", "NH LiDAR Surface (multi)",
     "NH LiDAR Above Ground (multi)", "NH LiDAR Seacoast (2011)"
