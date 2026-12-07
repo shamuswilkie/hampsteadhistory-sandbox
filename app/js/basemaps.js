@@ -136,18 +136,19 @@ const basemapLayers = {
     "NH Aerial (2010–2011:1ft)": nhImageLayer("NH_2010_2011_1ft_RGB", "NH GRANIT / UNH"),
     "NH Aerial (1974)":          nhImageLayer("Regional1974Pan", "NH GRANIT / UNH"),
     "NH Aerial (1962)":          nhImageLayer("Regional1962Pan", "NH GRANIT / UNH"),
-    // --- Topo/Terrain ---
+    // --- Topo ---
     "USA Scanned Topo": L.esri.tiledMapLayer({
         url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
         maxNativeZoom: 15,
         maxZoom: 18,
         attribution: "Esri, National Geographic, USGS"
     }),
-    "Hampstead Topo (1893)": hampsteadTopo(252),
-    "Hampstead Topo (1935)": hampsteadTopo(251),
-    "Hampstead Topo (1947)": hampsteadTopo(250),
     "Hampstead Topo (1956)": hampsteadTopo(249),
-    "ArcGIS Topo": getV2Basemap("arcgis/topographic"),
+    "Hampstead Topo (1947)": hampsteadTopo(250),
+    "Hampstead Topo (1935)": hampsteadTopo(251),
+    "Hampstead Topo (1893)": hampsteadTopo(252),
+    // --- Terrain ---
+    "ArcGIS Topographic": getV2Basemap("arcgis/topographic"),
     "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
     "ArcGIS Hillshade (light)": getV2Basemap("arcgis/hillshade/light"),
     "ArcGIS Hillshade (dark)": getV2Basemap("arcgis/hillshade/dark"),
@@ -159,8 +160,13 @@ const basemapLayers = {
 const basemapGroupStarts = {
     "ArcGIS Navigation": "Basic",
     "ArcGIS Imagery (2022-2024)": "Satellite/Aerial",
-    "USA Scanned Topo": "Topo/Terrain"
+    "USA Scanned Topo": "Topo",
+    "ArcGIS Topographic": "Terrain"
 };
+
+// Basemaps that have been renamed: old saved settings and shared links still find them
+const RENAMED = { "ArcGIS Topo": "ArcGIS Topographic" };
+const newName = name => RENAMED[name] || name;
 
 // ---------- Which basemaps show ----------
 // One basemap, or (with Overlay ticked) several stacked: `stack` lists them
@@ -170,16 +176,18 @@ const basemapGroupStarts = {
 const DEFAULT_OVERLAY_OPACITY = 60;
 const known = name => Object.prototype.hasOwnProperty.call(basemapLayers, name);
 
-let currentBasemapName = known(saved.basemap) ? saved.basemap : DEFAULT_BASEMAP;
+let currentBasemapName = known(newName(saved.basemap)) ? newName(saved.basemap) : DEFAULT_BASEMAP;
 let overlay = saved.basemapOverlay === true;
-let stack = (Array.isArray(saved.basemapStack) ? saved.basemapStack : []).filter(known);
+let stack = (Array.isArray(saved.basemapStack) ? saved.basemapStack : []).map(newName).filter(known);
 if (!stack.length) stack = [currentBasemapName];
-let opacity = Object.assign({}, saved.basemapOpacity || {});
+let opacity = {};
+Object.entries(saved.basemapOpacity || {}).forEach(([name, value]) => { opacity[newName(name)] = value; });
 
 // A shared link's basemaps (settings.js): one, or several stacked (Overlay)
 if (saved.sharedBasemaps) {
     const bySlug = {};
     Object.keys(basemapLayers).forEach(name => { bySlug[basemapSlug(name)] = name; });
+    Object.keys(RENAMED).forEach(old => { bySlug[basemapSlug(old)] = RENAMED[old]; });
     const list = saved.sharedBasemaps.filter(b => bySlug[b.slug]);
     if (list.length) {
         stack = list.map(b => bySlug[b.slug]);

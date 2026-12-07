@@ -16,7 +16,7 @@
     position: fixed;
     top: 10px;
     bottom: 10px;                  /* The panel scrolls rather than running off a short screen */
-    left: 60px;                    /* Clear of the basemap button */
+    left: calc(var(--top-left-right, 46px) + 14px);   /* Clear of the basemap and share buttons (share.js) */
     right: calc(10px + var(--gallery-dock, 0px));   /* Clear of a docked image gallery */
     z-index: 900;                  /* Above the map, below Leaflet's controls (1000) so the basemap list opens on top */
     display: flex;
@@ -194,6 +194,7 @@
 
 @media (max-width: 600px) {
     .controls-stack {
+        left: 60px;                /* The open panel may cover the share button: it's a pop-up here */
         bottom: 80px;              /* Just above the row of map buttons and the credits line */
         flex-direction: column;
         align-items: flex-end;
