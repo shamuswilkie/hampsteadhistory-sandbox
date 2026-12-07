@@ -118,6 +118,122 @@ function hampsteadTopo(sublayer) {
     });
 }
 
+// Old USGS 7.5-minute topographic maps from Esri's collection of every scanned
+// USGS topo map, one edition at a time: each layer names the scanned sheets
+// (the service's own ids) that together cover Hampstead, top one first.
+// Esri draws them on request, like the GRANIT ones.
+const ESRI_HISTORIC_TOPO = "https://historical1.arcgis.com/arcgis/rest/services/USA_Historical_Topo_Maps/ImageServer";
+
+function usgsTopo(sheetIds, bounds) {
+    return new NHImageTiles(ESRI_HISTORIC_TOPO, {
+        attribution: "USGS Historical Topographic Map Collection, Esri",
+        exportPath: "exportImage",
+        format: "jpgpng",
+        extraParams: "&mosaicRule=" + encodeURIComponent(JSON.stringify({ mosaicMethod: "esriMosaicLockRaster", lockRasterIds: sheetIds })),
+        bounds: L.latLngBounds(bounds),
+        tileSize: 512,
+        maxZoom: 20,
+        updateWhenZooming: false,
+        keepBuffer: 3
+    });
+}
+
+// ---------- Old maps kept as Cloud-Optimized GeoTIFFs ----------
+// A single big image file on someone else's server, already laid out on the
+// web map's grid (EPSG:3857) at one zoom level with smaller copies for zooming
+// out, each in 256-pixel blocks. Each map tile is read straight out of the file
+// (only the bytes it needs) with the geotiff library, which is loaded the first
+// time one of these is shown. The file's "mask" images say which pixels are map.
+const GEOTIFF_LIBRARY = "https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm";
+let geotiffLibrary = null;
+const WORLD_HALF = 20037508.342789244;   // Half the web map's width, in metres
+
+const GeoTiffTiles = L.GridLayer.extend({
+    options: {
+        tileSize: 256,
+        updateWhenZooming: false,
+        keepBuffer: 3,
+        maxZoom: 22
+    },
+
+    initialize: function (url, options) {
+        this._fileUrl = url;
+        L.setOptions(this, options);
+    },
+
+    // The file's images (largest first) and their masks, opened once
+    _open: function () {
+        if (!this._file) {
+            if (!geotiffLibrary) geotiffLibrary = import(GEOTIFF_LIBRARY);
+            this._file = geotiffLibrary.then(async lib => {
+                const tiff = await lib.fromUrl(this._fileUrl);
+                const count = await tiff.getImageCount();
+                const images = [], masks = [];
+                for (let i = 0; i < count; i++) {
+                    const image = await tiff.getImage(i);
+                    ((image.fileDirectory.NewSubfileType || 0) & 4 ? masks : images).push(image);
+                }
+                return { images, masks, origin: images[0].getOrigin(), size: images[0].getResolution()[0] };
+            });
+            this._file.catch(() => { this._file = null; });   // Try again next time
+        }
+        return this._file;
+    },
+
+    createTile: function (coords, done) {
+        const tile = document.createElement("canvas");
+        tile.width = tile.height = this.getTileSize().x;
+        this._draw(coords, tile).then(() => done(null, tile), err => done(err, tile));
+        return tile;
+    },
+
+    _draw: async function (coords, tile) {
+        const file = await this._open();
+        const level = this.options.maxNativeZoom - coords.z;   // 0: the file's full size
+        const image = file.images[level];
+        if (!image) return;
+        const px = tile.width;
+        const pixel = file.size * Math.pow(2, level);           // Metres per pixel
+        const tileMetres = 2 * WORLD_HALF / Math.pow(2, coords.z);
+        const left = Math.round((-WORLD_HALF + coords.x * tileMetres - file.origin[0]) / pixel);
+        const top = Math.round((file.origin[1] - (WORLD_HALF - coords.y * tileMetres)) / pixel);
+        const win = [Math.max(0, left), Math.max(0, top),
+                     Math.min(image.getWidth(), left + px), Math.min(image.getHeight(), top + px)];
+        const w = win[2] - win[0], h = win[3] - win[1];
+        if (w <= 0 || h <= 0) return;
+        const [rgb, mask] = await Promise.all([
+            image.readRGB({ window: win, interleave: true }),
+            file.masks[level] ? file.masks[level].readRasters({ window: win, interleave: true }) : null
+        ]);
+        const pixels = new ImageData(w, h);
+        for (let i = 0, n = w * h; i < n; i++) {
+            pixels.data[i * 4] = rgb[i * 3];
+            pixels.data[i * 4 + 1] = rgb[i * 3 + 1];
+            pixels.data[i * 4 + 2] = rgb[i * 3 + 2];
+            pixels.data[i * 4 + 3] = mask && !mask[i] ? 0 : 255;
+        }
+        tile.getContext("2d").putImageData(pixels, win[0] - left, win[1] - top);
+    }
+});
+
+// Web map (EPSG:3857) metres to a latitude/longitude box
+function boundsFromMetres(xmin, ymin, xmax, ymax) {
+    const crs = L.CRS.EPSG3857;
+    return L.latLngBounds(crs.unproject(L.point(xmin, ymin)), crs.unproject(L.point(xmax, ymax)));
+}
+
+// J. Chace's 1857 map of Rockingham County (landowners' names), as scanned and
+// fitted to the ground by the Harvard Map Collection; sheet 3 of 4 (the
+// southwest part) covers Hampstead. Full detail at zoom 14.
+function chace1857() {
+    return new GeoTiffTiles("https://hgl.harvard.edu/data/public/G3743_R6_1857_C4_SH3.tif", {
+        attribution: "Harvard Map Collection, Harvard College Library",
+        minNativeZoom: 8,
+        maxNativeZoom: 14,
+        bounds: boundsFromMetres(-7969018.82, 5261313.53, -7905423.21, 5342031.03)
+    });
+}
+
 const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap (presets.js)
 
 // These names must match the labels in basemapLayers below exactly.
@@ -125,11 +241,21 @@ const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap
 const darkBasemaps = new Set([
     "ArcGIS Imagery (2022-2024)",
     "USGS Imagery (2017-2021)",
+    "NH Aerial (2023:30cm)",
     "NH Aerial (2021/2022:6in)",
+    "NH Aerial (2021:60cm)",
     "NH Aerial (2018:60cm)",
+    "NH Aerial (2016:60cm)",
     "NH Aerial (2015:1ft)",
+    "NH Aerial (2014:1m)",
     "NH Aerial (2012:1m)",
+    "NH Aerial (2011:1m)",
     "NH Aerial (2010–2011:1ft)",
+    "NH Aerial (2009:1m)",
+    "NH Aerial (2008:1m)",
+    "NH Aerial (2005:1ft)",
+    "NH Aerial (2003:1m)",
+    "NH Aerial (1992–1998:1m)",
     "NH Aerial (1974)",
     "NH Aerial (1962)",
     "ArcGIS Dark Gray",
@@ -159,14 +285,26 @@ const basemapLayers = {
             attribution: "USGS The National Map"
         }
     ),
+    "NH Aerial (2023:30cm)":     nhImageLayer("NH_NAIP_2023_30cm", "NH GRANIT / USDA"),
     "NH Aerial (2021/2022:6in)": nhImageLayer("NH_2021_2022_6in_RGB", "NH GRANIT / USGS"),
+    // Four-band (with infrared) services: show the first three, red, green and blue
+    "NH Aerial (2021:60cm)":     nhImageLayer("NH_NAIP_2021", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
     "NH Aerial (2018:60cm)":     nhImageLayer("NH_NAIP_2018_RGB", "NH GRANIT / USDA"),
+    "NH Aerial (2016:60cm)":     nhImageLayer("NH_NAIP_2016_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
     "NH Aerial (2015:1ft)":      nhImageLayer("NH_2015_1ft_RGB", "NH GRANIT"),
+    "NH Aerial (2014:1m)":       nhImageLayer("NH_NAIP_2014_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
     // This service doesn't mark its "no data" areas, so they'd come back black;
     // treat pixels that are black in every band as "no data" (see-through)
     "NH Aerial (2012:1m)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA",
                                      { extraParams: "&noData=0&noDataInterpretation=esriNoDataMatchAll" }),
+    "NH Aerial (2011:1m)":       nhImageLayer("NH_NAIP_2011_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
     "NH Aerial (2010–2011:1ft)": nhImageLayer("NH_2010_2011_1ft_RGB", "NH GRANIT / UNH"),
+    "NH Aerial (2009:1m)":       nhImageLayer("NH_NAIP_2009_RGB", "NH GRANIT / USDA"),
+    "NH Aerial (2008:1m)":       nhImageLayer("NH_NAIP_2008_RGB", "NH GRANIT / USDA"),
+    "NH Aerial (2005:1ft)":      nhImageLayer("Regional_2005_1ft_RGB", "NH GRANIT"),
+    "NH Aerial (2003:1m)":       nhImageLayer("NH_NAIP_2003_RGB", "NH GRANIT / USDA"),
+    // Black-and-white: the 1998 photos where there are some, else 1995 or 1992
+    "NH Aerial (1992–1998:1m)":  nhImageLayer("NH_DOQs_92_98", "NH GRANIT / USGS"),
     "NH Aerial (1974)":          nhImageLayer("Regional1974Pan", "NH GRANIT / UNH"),
     "NH Aerial (1962)":          nhImageLayer("Regional1962Pan", "NH GRANIT / UNH"),
     // --- Topo ---
@@ -176,24 +314,61 @@ const basemapLayers = {
         maxZoom: 18,
         attribution: "Esri, National Geographic, USGS"
     }),
+    // 1:24,000 sheets: Sandown and Kingston (1981, the north half of town) and
+    // Salem Depot (1979, the south half)
+    "USGS 24k Topo (1979–1981)": usgsTopo([7027, 6871, 7019], [[42.75, -71.25], [43.0, -71.0]]),
+    // Salem Depot only: the south half of town, up to about the village
+    "USGS 24k Topo (1968)": usgsTopo([7020], [[42.75, -71.25], [42.875, -71.125]]),
     "Hampstead Topo (1956)": hampsteadTopo(249),
+    // Ayers Village and Haverhill: the south half of town
+    "USGS 24k Topo (1955)": usgsTopo([7022, 4470], [[42.75, -71.25], [42.875, -71.0]]),
     "Hampstead Topo (1947)": hampsteadTopo(250),
     "Hampstead Topo (1935)": hampsteadTopo(251),
     "Hampstead Topo (1893)": hampsteadTopo(252),
+    // --- Old Maps ---
+    "Chace Rockingham Co. (1857)": chace1857(),
     // --- Terrain ---
     "ArcGIS Topographic": getV2Basemap("arcgis/topographic"),
     "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
     "ArcGIS Hillshade (light)": getV2Basemap("arcgis/hillshade/light"),
     "ArcGIS Hillshade (dark)": getV2Basemap("arcgis/hillshade/dark"),
     "NH LiDAR Bare Earth (NW)": nhImageLayer("LiDAR_Bare_Earth_NW_HS_NH_2022_img", "NH GRANIT / UNH"),
-    "NH LiDAR Bare Earth (NE)": nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH")
+    "NH LiDAR Bare Earth (NE)": nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH"),
+    // Lit from several directions at once, so no slope direction is hidden in shadow
+    "NH LiDAR Bare Earth (multi)": nhImageLayer("LiDAR_Bare_Earth_multi_HS_NH_2022", "NH GRANIT / UNH"),
+    // Steepness: white is flat, black is 30° or steeper
+    "NH LiDAR Slope": nhImageLayer("LiDAR_Derived_Slope_Degree_NH", "NH GRANIT / UNH", {
+        format: "png",
+        extraParams: "&renderingRule=" + encodeURIComponent(JSON.stringify({
+            rasterFunction: "Stretch",
+            rasterFunctionArguments: { StretchType: 5, Min: 255, Max: 0, Statistics: [[0, 30, 8, 5]], DRA: false }
+        }))
+    }),
+    // First returns: the tops of trees and buildings, not the ground
+    "NH LiDAR Surface (multi)": nhImageLayer("DSM_Multi_HS_NH", "NH GRANIT / UNH"),
+    // Height above the ground (surface minus bare earth): trees and buildings on flat ground
+    "NH LiDAR Above Ground (multi)": nhImageLayer("nDSM_Multi_HS_NH", "NH GRANIT / UNH"),
+    // The older (2011) seacoast LiDAR, coarser
+    "NH LiDAR Seacoast (2011)": nhImageLayer("Southeast_LiDAR_HS", "NH GRANIT / UNH")
 };
+
+// Basemaps just added, still being tried out: listed in red
+const NEW_BASEMAPS = new Set([
+    "NH Aerial (2023:30cm)", "NH Aerial (2021:60cm)", "NH Aerial (2016:60cm)", "NH Aerial (2014:1m)",
+    "NH Aerial (2011:1m)", "NH Aerial (2009:1m)", "NH Aerial (2008:1m)", "NH Aerial (2005:1ft)",
+    "NH Aerial (2003:1m)", "NH Aerial (1992–1998:1m)",
+    "USGS 24k Topo (1979–1981)", "USGS 24k Topo (1968)", "USGS 24k Topo (1955)",
+    "Chace Rockingham Co. (1857)",
+    "NH LiDAR Bare Earth (multi)", "NH LiDAR Slope", "NH LiDAR Surface (multi)",
+    "NH LiDAR Above Ground (multi)", "NH LiDAR Seacoast (2011)"
+]);
 
 // Heading shown in the basemap list just above each named basemap
 const basemapGroupStarts = {
     "ArcGIS Navigation": "Basic",
     "ArcGIS Imagery (2022-2024)": "Satellite/Aerial",
     "USA Scanned Topo": "Topo",
+    "Chace Rockingham Co. (1857)": "Old Maps",
     "ArcGIS Topographic": "Terrain"
 };
 
@@ -364,7 +539,7 @@ const BasemapControl = L.Control.extend({
     },
 
     _row: function (name, type, checked) {
-        return `<label class="basemap-row"><input type="${type}" name="basemap" value="${esc(name)}"${checked ? " checked" : ""}> <span>${esc(name)}</span></label>`;
+        return `<label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="${type}" name="basemap" value="${esc(name)}"${checked ? " checked" : ""}> <span>${esc(name)}</span></label>`;
     },
 
     _render: function () {
@@ -378,7 +553,7 @@ const BasemapControl = L.Control.extend({
                 return `<div class="basemap-stack-row" data-name="${esc(name)}">
                     <div class="basemap-stack-top">
                         <span class="basemap-grip" data-grip title="Drag up or down (higher is drawn on top)" aria-hidden="true">⠿</span>
-                        <label class="basemap-row"><input type="checkbox" name="basemap" value="${esc(name)}" checked${stack.length === 1 ? " disabled" : ""}> <span>${esc(name)}</span></label>
+                        <label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="checkbox" name="basemap" value="${esc(name)}" checked${stack.length === 1 ? " disabled" : ""}> <span>${esc(name)}</span></label>
                     </div>
                     ${bottom ? `<div class="basemap-solid">Bottom: solid</div>` : `
                     <div class="basemap-opacity">
