@@ -227,7 +227,7 @@ let hovered = null, chosen = null;
 function restyleOutlines() {
     outlineLayer.clearLayers();
     [[chosen, chosenStyle], [hovered !== chosen ? hovered : null, hoverStyle]].forEach(function ([entry, style]) {
-        if (!entry || !isShown(entry)) return;
+        if (!entry || (entry !== chosen && !isShown(entry))) return;   // The chosen one stays, zoomed out too
         L.geoJSON(entry.feature, { style: style, pane: "parcelOutlines", interactive: false, pmIgnore: true, snapIgnore: true }).addTo(outlineLayer);
     });
 }
@@ -329,7 +329,6 @@ export function setParcels(val) {
     }
     updateOthersShown();
     loadOthersInView();
-    if (chosen && !isShown(chosen)) unchoose();
     if (chosen) dockedCard.innerHTML = cardHtml(chosen, true);   // Town shown or not
     restyleOutlines();
     saveSettings({ parcels: mode });
