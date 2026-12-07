@@ -106,6 +106,7 @@ let el = null;          // The gallery's root element, made on first use
 let viewer = null;      // The Viewer.js instance for the current set
 let state = null;       // { title, items, index, layout }
 let historyPushed = false;
+let settleTimer = null;
 
 function esc(s) {
     return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -383,6 +384,11 @@ function markRibbon() {
 
 async function renderSingle() {
     const stage = el.querySelector(".gallery-stage");
+    // Hidden until the viewer has sized and centred the image (see "viewed"),
+    // so nothing shows at the top of the stage meanwhile
+    stage.classList.add("gallery-settling");
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => stage.classList.remove("gallery-settling"), 4000);   // In case the image never loads
     if (viewer) { viewer.destroy(); viewer = null; }
     renderRibbon();
     stage.innerHTML = `<ul class="gallery-list">${state.items.map(item =>
@@ -393,6 +399,7 @@ async function renderSingle() {
     try {
         Viewer = await loadViewer();
     } catch (err) {
+        stage.classList.remove("gallery-settling");
         stage.innerHTML = `<p class="gallery-error">The image viewer couldn't load. Check your connection and try again.</p>`;
         return;
     }
@@ -413,6 +420,7 @@ async function renderSingle() {
         rotateOnTouch: false,          // Pinching zooms without turning the image
         zoomRatio: 0.2,
         viewed: function (e) {
+            stage.classList.remove("gallery-settling");
             state.index = e.detail.index;
             showCaption();
             markRibbon();

@@ -433,3 +433,13 @@
         height: 18px;                  /* Easier to grab with a finger */
     }
 }
+
+/* The list of images the viewer reads from never shows itself; and while a
+   new set is settling (gallery.js), the viewer's image stays hidden until
+   it's sized and centred */
+.gallery-list {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+.gallery-stage.gallery-settling .viewer-canvas { visibility: hidden; }
