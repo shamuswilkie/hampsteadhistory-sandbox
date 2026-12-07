@@ -795,6 +795,7 @@ const END_OFFSET = 26;   // Pixels past the end
 
 function drawEndHandles() {
     endHandles.clearLayers();
+    labelPinEnds();
     if (!selected || drawing || LAYERS[selected.key].shape !== "Line" || LAYERS[selected.key].twoPoints) return;
     let parts = selected.layer.getLatLngs();
     if (!Array.isArray(parts[0])) parts = [parts];
@@ -817,6 +818,19 @@ function drawEndHandles() {
                 startExtend(index, atStart, part[end]);
             }).addTo(endHandles);
         });
+    });
+}
+
+// A selected pin's two ends: "Old map" (open circle) and "Today" (dot), on
+// Geoman's handles, so they follow a drag
+function labelPinEnds() {
+    if (!selected || !LAYERS[selected.key].twoPoints || !selected.layer.pm._markers) return;
+    const handles = selected.layer.pm._markers.flat(Infinity).filter(m => m && m.getLatLng);
+    if (handles.length !== 2) return;
+    [["Old map", "pin-end-old"], ["Today", "pin-end-today"]].forEach(function ([text, cls], i) {
+        const m = handles[i];
+        if (m._icon) m._icon.classList.add(cls);
+        if (!m.getTooltip()) m.bindTooltip(text, { permanent: true, direction: i ? "right" : "left", offset: [i ? 10 : -10, 0], className: "pin-end-label" });
     });
 }
 
@@ -1261,6 +1275,8 @@ function isNew(key, id) {
 
 // ---------- New features and parts ----------
 
+let pinTooltips = false;   // Geoman's tooltips are set for drawing a pin
+
 function startDrawing(mode) {
     const cfg = LAYERS[active];
     if (mode === "new") finish();
@@ -1270,6 +1286,13 @@ function startDrawing(mode) {
     clearHover();
     endHandles.clearLayers();
     if (cfg.twoPoints && mode === "new") {
+        // Geoman's tooltips by the pointer, for pins (back to its own in stopDrawing)
+        pinTooltips = true;
+        map.pm.setLang("pins", { tooltips: {
+            firstVertex: "Click the spot on the old map",
+            continueLine: "Now click the same spot on today's map",
+            finishLine: "Now click the same spot on today's map"
+        } }, "en");
         // Done at the second point
         map.once("pm:drawstart", function (e) {
             e.workingLayer.on("pm:vertexadded", function () {
@@ -1303,6 +1326,7 @@ function stopDrawing() {
     if (!drawing) return;
     drawing = null;
     map.pm.disableDraw();
+    if (pinTooltips) { pinTooltips = false; map.pm.setLang("en"); }
     clearGhosts();
     if (selected && !selected.layer.pm.enabled()) {
         selected.layer.pm.enable(editOptions(selected.key));
@@ -1371,7 +1395,7 @@ function revertOne(key, id) {
     const f = layer.byId.get(id);
     const index = layer.features.indexOf(f);
     if (!layer.original.has(id)) {
-        layer.features.splice(index, 1);
+        if (index >= 0) layer.features.splice(index, 1);
         layer.byId.delete(id);
     } else {
         const original = JSON.parse(layer.original.get(id));
@@ -1582,6 +1606,7 @@ async function save() {
         // What's saved is now the starting point
         const layer = data[key];
         layer.features = layer.features.filter(f => !layer.removed.has(f.properties.id));
+        layer.removed.forEach(id => layer.byId.delete(id));   // Else they'd count as unsaved new ones
         layer.removed.clear();
         layer.original.clear();
         layer.features.forEach(f => layer.original.set(f.properties.id, JSON.stringify(f)));
