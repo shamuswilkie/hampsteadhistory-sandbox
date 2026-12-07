@@ -25,7 +25,8 @@
 // gallery is open a single click shows that marker's instead. The full card's
 // arrow buttons step to the next marker round the line, clockwise or
 // anticlockwise. Under the mouse or chosen, a marker's stretches of the town
-// line (the towns it's on, other than Hampstead) glow yellow.
+// line (the towns it's on, other than Hampstead) glow yellow, and so does a
+// stretch with the mouse on it (it isn't clickable), with its town's name.
 //
 // On the map page (not the editor), search (search.js) finds markers and
 // stretches of the line by the neighbouring town's name.
@@ -486,6 +487,8 @@ function glowColours(props) {
 function updateGlow() {
     const marker = hoveredMarker || chosen;
     const colours = marker ? glowColours(marker.feature.properties) : {};
+    // A stretch under the mouse glows too (yellow, unless a marker's already colouring it)
+    if (hoveredStretch && !colours[hoveredStretch.town]) colours[hoveredStretch.town] = GLOW_CW;
     let changed = false;
     stretches.forEach(function (s) {
         const glow = (!hiddenBySearch(s.search) && colours[s.town]) || null;
@@ -493,6 +496,42 @@ function updateGlow() {
     });
     if (changed) updateLabels();
 }
+
+// ---------- A stretch under the mouse ----------
+// Pointing at the town line (with or without the markers) makes that stretch
+// glow and shows its town's name. Only that: the line isn't clickable.
+
+const LINE_HOVER_PX = 6;   // This close to the line counts as on it
+let hoveredStretch = null;
+
+function setHoveredStretch(stretch) {
+    if (stretch === hoveredStretch) return;
+    hoveredStretch = stretch;
+    updateGlow();
+}
+
+function stretchAt(point) {
+    let best = null, bestDistance = LINE_HOVER_PX;
+    stretches.forEach(function (s) {
+        if (!s.town || hiddenBySearch(s.search)) return;
+        let prev = null;
+        s.latlngs.forEach(function (ll) {
+            const p = map.latLngToContainerPoint(ll);
+            if (prev) {
+                const d = L.LineUtil.pointToSegmentDistance(point, prev, p);
+                if (d < bestDistance) { bestDistance = d; best = s; }
+            }
+            prev = p;
+        });
+    });
+    return best;
+}
+
+map.on("mousemove", function (e) {
+    if (!canHover.matches || !tooltipsOn || !map.hasLayer(lineLayer)) return setHoveredStretch(null);
+    setHoveredStretch(stretchAt(e.containerPoint));
+});
+map.getContainer().addEventListener("mouseleave", () => setHoveredStretch(null));
 
 // ---------- Town names on glowing stretches ----------
 // Sized with the map (LABEL_PX at LABEL_ZOOM), on the straight run of the
@@ -774,6 +813,7 @@ export function setMarkers(val) {
     val = markersChoice(val) || "OFF";
     if (val === "OFF") map.removeLayer(lineLayer); else lineLayer.addTo(map);
     if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); unchoose(); }
+    if (val === "OFF") hoveredStretch = null;
     updateGlow();
     updateLabels();
     saveSettings({ markers: val });
