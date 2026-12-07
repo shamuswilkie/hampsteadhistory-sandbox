@@ -10,7 +10,40 @@ import { autoClose } from "./utils.js";
 
 const apiKey = "AAPK2c931d6d2e7446b0b0e94be61e215b65pUaSLONFZnSdiBijCSI6pJck6ve_7CGCdQcO0-tE58DZlFz1tuy5E9bd1ccm0lIB";
 
+// Esri's vector basemaps are drawn with WebGL. A browser can have WebGL
+// switched off (Chrome does that by itself after its graphics crash), so
+// then each one is swapped for Esri's plain image-tile version of the same map.
+const WEBGL = (function () {
+    try {
+        const canvas = document.createElement("canvas");
+        return !!(window.WebGLRenderingContext && (canvas.getContext("webgl2") || canvas.getContext("webgl")));
+    } catch (err) {
+        return false;
+    }
+})();
+
+const ESRI_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const RASTER_STAND_INS = {    // Vector style: [tile service, most detailed zoom]
+    "arcgis/navigation":       ["World_Street_Map", 19],
+    "osm/streets":             [null, 19],   // OpenStreetMap's own tiles
+    "arcgis/light-gray":       ["Canvas/World_Light_Gray_Base", 16],
+    "arcgis/dark-gray":        ["Canvas/World_Dark_Gray_Base", 16],
+    "arcgis/imagery":          ["World_Imagery", 19],
+    "arcgis/topographic":      ["World_Topo_Map", 19],
+    "arcgis/terrain":          ["World_Terrain_Base", 13],
+    "arcgis/hillshade/light":  ["Elevation/World_Hillshade", 16],
+    "arcgis/hillshade/dark":   ["Elevation/World_Hillshade_Dark", 16]
+};
+
 function getV2Basemap(style) {
+    if (!WEBGL) {
+        const [service, nativeZoom] = RASTER_STAND_INS[style] || ["World_Street_Map", 19];
+        const url = service ? ESRI_TILES + service + "/MapServer/tile/{z}/{y}/{x}" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        return L.tileLayer(url, {
+            maxNativeZoom: nativeZoom, maxZoom: 22,
+            attribution: service ? "Esri" : "&copy; OpenStreetMap contributors"
+        });
+    }
     return L.esri.Vector.vectorBasemapLayer(style, {
         apikey: apiKey,
         version: 2
@@ -247,7 +280,14 @@ function apply() {
     });
     list.slice().reverse().forEach(function (name, fromBottom) {
         const layer = basemapLayers[name];
-        if (!map.hasLayer(layer)) layer.addTo(map);
+        if (!map.hasLayer(layer)) {
+            try {
+                layer.addTo(map);
+            } catch (err) {
+                console.error("Basemap " + name + " couldn't be shown", err);
+                return;
+            }
+        }
         const look = () => setLayerLook(layer, opacityOf(name, list.length - 1 - fromBottom, list), fromBottom + 1);
         look();
         setTimeout(look, 0);   // MapLibre's canvas may only be there once it's added
