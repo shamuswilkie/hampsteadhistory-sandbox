@@ -160,7 +160,7 @@ function setupToolsPanel() {
         </div>
         ${nhWallsAvailable ? `<div class="control-row" data-group="nhwalls">
             <span class="control-label">NH Walls:</span>
-            <button type="button" data-val="ON" title="Walls from the NH Stone Wall Mapper (NH GRANIT)">On</button>
+            <button type="button" data-val="ON" title="Walls from the NH Stone Wall Mapper (NH GRANIT), anywhere in the state, once zoomed in">On</button>
             <button type="button" data-val="OFF">Off</button>
         </div>` : ""}
         <div class="control-row" data-group="plans">

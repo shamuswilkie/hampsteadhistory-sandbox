@@ -4,19 +4,28 @@
 // Pointing at one in the editor shows its details (edit.js uses nhWallAt and
 // nhWallCardHtml); all the layer's fields are shown for now.
 // The On/Off buttons are in panel.js.
+//
+// The whole state has about 372,000, so they load by area, in blocks
+// ("cells") around what's on screen, from zoom MIN_ZOOM in; ones far away are
+// let go once there are many. Drawn on one canvas from compact lines
+// (canvaslayer.js), and hidden while a zoom is under way, as the Stone Wall
+// Mapper does.
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { presetName } from "./presets.js";
+import { canvasLayer, worldX, worldY, latOf, flatten, unflatten, tracePath } from "./canvaslayer.js";
 
 const SERVICE = "https://services9.arcgis.com/wnvDDrXX8EouLkZP/arcgis/rest/services/NH_Stone_Wall_Layer_Public_View/FeatureServer/0/query";
-const PAGE = 1000;   // The most the service sends at once
-
-// Hampstead, with a margin into the towns around it
-const AREA = [-71.26, 42.83, -71.10, 42.92];   // West, south, east, north
+const PAGE = 1000;          // The most the service sends at once
+const MIN_ZOOM = 12;        // Shown and loaded from this zoom in
+const CELL = 0.1;           // Blocks they load in, in degrees (about 8-11 km)
+const AT_ONCE = 4;          // Blocks loading at the same time
+const MAX_WALLS = 80000;    // Kept; past this, those far away go
 
 export const nhWallsAvailable = presetName === "edit";
 export const startNhWalls = saved.nhWalls === "ON" ? "ON" : "OFF";
+let on = false;
 
 // Their coded fields, as the layer names them
 const CODES = {
@@ -45,96 +54,157 @@ const ROWS = [
     ["GlobalID", "Global ID"]
 ];
 
-// Above our plans (430) and town line (445), just below our walls (450).
-// Not mouse-sensitive: the editor finds them from the pointer's position.
-const pane = map.createPane("nhWalls");
-pane.style.zIndex = 448;
-pane.style.pointerEvents = "none";
-// Hidden while a zoom is under way, as the Stone Wall Mapper does: thousands
-// of lines needn't be stretched and redrawn at every step
-map.on("zoomstart", () => { pane.style.display = "none"; });
-map.on("zoomend", () => { pane.style.display = ""; });
+// ---------- The walls ----------
 
-const layer = L.geoJSON(null, {
-    style: { color: "#7C4DFF", weight: 2, opacity: 0.95 },
-    renderer: L.canvas({ pane: "nhWalls" }),
-    interactive: false, pmIgnore: true, snapIgnore: true
+// OBJECTID -> { id, props, lines: [Float64Array x,y...], box: [minX, minY, maxX, maxY], length (feet) }
+const walls = new Map();
+const FEET_PER_WORLD_UNIT = 40075016.686 / 256 * 3.28084;   // At the equator; times cos(latitude)
+
+function addFeatures(features) {
+    features.forEach(function (f) {
+        const g = f.geometry, id = f.properties && f.properties.OBJECTID;
+        if (!g || id == null || walls.has(id)) return;
+        const parts = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
+        const box = [Infinity, Infinity, -Infinity, -Infinity];
+        const lines = parts.filter(p => p.length > 1).map(p => flatten(p, box));
+        if (!lines.length) return;
+        const cos = Math.cos(latOf((box[1] + box[3]) / 2) * Math.PI / 180);
+        let length = 0;
+        lines.forEach(function (flat) {
+            for (let i = 2; i < flat.length; i += 2) length += Math.hypot(flat[i] - flat[i - 2], flat[i + 1] - flat[i - 1]);
+        });
+        walls.set(id, { id: id, props: f.properties, lines: lines, box: box, length: length * FEET_PER_WORLD_UNIT * cos });
+    });
+    layer.redraw();
+}
+
+function shownNow() {
+    return on && map.getZoom() >= MIN_ZOOM;
+}
+
+// ---------- Drawing ----------
+
+// Above our plans (430) and town line (445), just below our walls (450)
+const layer = canvasLayer("nhWalls", 448, function (ctx, view) {
+    if (!shownNow() || view.zooming) return;   // Hidden while zooming
+    ctx.beginPath();
+    walls.forEach(function (w) {
+        const b = w.box;
+        if (b[2] < view.minX || b[0] > view.maxX || b[3] < view.minY || b[1] > view.maxY) return;
+        w.lines.forEach(flat => tracePath(ctx, flat, view.scale, view.origin));
+    });
+    ctx.strokeStyle = "#7C4DFF";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.globalAlpha = 0.95;
+    ctx.stroke();
 });
-const walls = [];   // { feature, box, length (feet) }
 
-let loading = null;
+// ---------- Loading ----------
 
-function load() {
-    if (loading) return;
-    loading = (async function () {
+const loadedCells = new Set(), loadingCells = new Set();
+let queue = [];
+
+async function loadCell([ix, iy]) {
+    const key = ix + "," + iy;
+    loadingCells.add(key);
+    try {
         for (let offset = 0; ; offset += PAGE) {
             const params = new URLSearchParams({
                 where: "1=1",
-                geometry: AREA.join(","), geometryType: "esriGeometryEnvelope", inSR: "4326",
+                geometry: [ix * CELL, iy * CELL, (ix + 1) * CELL, (iy + 1) * CELL].join(","),
+                geometryType: "esriGeometryEnvelope", inSR: "4326",
                 spatialRel: "esriSpatialRelIntersects",
-                outFields: "*", outSR: "4326", geometryPrecision: "7",
+                outFields: "*", outSR: "4326", geometryPrecision: "6",
                 orderByFields: "OBJECTID", resultOffset: String(offset), resultRecordCount: String(PAGE),
                 f: "geojson"
             });
             const data = await fetch(SERVICE + "?" + params).then(r => r.json());
             if (data.error) throw new Error("NH Walls: " + (data.error.message || "error"));
-            const features = (data.features || []).filter(f => f.geometry);
-            layer.addData(features);
-            features.forEach(function (f) {
-                const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
-                const box = [Infinity, Infinity, -Infinity, -Infinity];
-                let metres = 0;
-                lines.forEach(function (line) {
-                    line.forEach(function (c, i) {
-                        box[0] = Math.min(box[0], c[0]); box[1] = Math.min(box[1], c[1]);
-                        box[2] = Math.max(box[2], c[0]); box[3] = Math.max(box[3], c[1]);
-                        if (i) metres += map.distance([line[i - 1][1], line[i - 1][0]], [c[1], c[0]]);
-                    });
-                });
-                walls.push({ feature: f, lines: lines, box: box, length: metres * 3.28084 });
-            });
+            const features = data.features || [];
+            addFeatures(features);
             if (features.length < PAGE && !(data.properties && data.properties.exceededTransferLimit)) break;
         }
-    })().catch(function (err) {
-        console.error(err);
-        loading = null;   // Try again next time they're turned on
-    });
+        loadedCells.add(key);
+    } catch (err) {
+        console.error(err);   // Not marked loaded: tried again next time it's in view
+    }
+    loadingCells.delete(key);
+    if (walls.size > MAX_WALLS) trim();
+    while (loadingCells.size < AT_ONCE && queue.length) loadCell(queue.shift());
 }
+
+function loadInView() {
+    if (!shownNow()) { queue = []; return; }
+    const view = map.getBounds().pad(0.25), centre = map.getCenter();
+    const cells = [];
+    for (let iy = Math.floor(view.getSouth() / CELL); iy * CELL < view.getNorth(); iy++) {
+        for (let ix = Math.floor(view.getWest() / CELL); ix * CELL < view.getEast(); ix++) {
+            if (!loadedCells.has(ix + "," + iy) && !loadingCells.has(ix + "," + iy)) cells.push([ix, iy]);
+        }
+    }
+    const away = ([ix, iy]) => Math.hypot((ix + 0.5) * CELL - centre.lng, (iy + 0.5) * CELL - centre.lat);
+    queue = cells.sort((a, b) => away(a) - away(b));
+    while (loadingCells.size < AT_ONCE && queue.length) loadCell(queue.shift());
+}
+
+// Too many: let go of those (and their cells) well away from the view
+function trim() {
+    const keep = map.getBounds().pad(1);
+    const k = [worldX(keep.getWest()), worldY(keep.getNorth()), worldX(keep.getEast()), worldY(keep.getSouth())];
+    walls.forEach(function (w, id) {
+        const b = w.box;
+        if (b[2] < k[0] || b[0] > k[2] || b[3] < k[1] || b[1] > k[3]) walls.delete(id);
+    });
+    loadedCells.forEach(function (key) {
+        const [ix, iy] = key.split(",").map(Number);
+        if (!keep.intersects([[iy * CELL, ix * CELL], [(iy + 1) * CELL, (ix + 1) * CELL]])) loadedCells.delete(key);
+    });
+    layer.redraw();
+}
+
+let moveTimer = null;
+map.on("moveend", function () {
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(loadInView, 200);
+});
+
+// ---------- Pointing at one (edit.js) ----------
 
 export function nhWallsShown() {
-    return map.hasLayer(layer);
+    return shownNow();
 }
 
-function segmentDistance(p, a, b) {
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const t = dx || dy ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))) : 0;
-    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+function segmentDistance(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-// The NH wall nearest the point, within `near` pixels (or null)
+// The NH wall nearest the point, within `near` pixels (or null). It has a
+// GeoJSON `feature` (for its highlight and card).
 export function nhWallAt(latlng, near) {
-    if (!nhWallsShown()) return null;
+    if (!shownNow()) return null;
     near = near || 8;
-    const p = map.latLngToContainerPoint(latlng);
-    const corner = map.containerPointToLatLng(p.add([near, near]));
-    const tolLng = Math.abs(corner.lng - latlng.lng), tolLat = Math.abs(corner.lat - latlng.lat);
-    let best = null, bestDistance = near;
+    const scale = Math.pow(2, map.getZoom());
+    const px = worldX(latlng.lng), py = worldY(latlng.lat), tol = near / scale;
+    let best = null, bestDistance = tol;
     walls.forEach(function (w) {
         const b = w.box;
-        if (latlng.lng < b[0] - tolLng || latlng.lng > b[2] + tolLng || latlng.lat < b[1] - tolLat || latlng.lat > b[3] + tolLat) return;
-        w.lines.forEach(function (line) {
-            let prev = null;
-            line.forEach(function (c) {
-                const pt = map.latLngToContainerPoint([c[1], c[0]]);
-                if (prev) {
-                    const d = segmentDistance(p, prev, pt);
-                    if (d < bestDistance) { bestDistance = d; best = w; }
-                }
-                prev = pt;
-            });
+        if (px < b[0] - tol || px > b[2] + tol || py < b[1] - tol || py > b[3] + tol) return;
+        w.lines.forEach(function (flat) {
+            for (let i = 2; i < flat.length; i += 2) {
+                const d = segmentDistance(px, py, flat[i - 2], flat[i - 1], flat[i], flat[i + 1]);
+                if (d < bestDistance) { bestDistance = d; best = w; }
+            }
         });
     });
-    return best;
+    if (!best) return null;
+    return {
+        feature: { type: "Feature", properties: best.props, geometry: { type: "MultiLineString", coordinates: best.lines.map(unflatten) } },
+        length: best.length
+    };
 }
 
 function esc(s) {
@@ -158,11 +228,8 @@ export function nhWallCardHtml(wall) {
 // "ON" or "OFF"
 export function setNhWalls(val) {
     if (!nhWallsAvailable) return;
-    if (val === "ON") {
-        load();
-        if (!nhWallsShown()) layer.addTo(map);
-    } else if (nhWallsShown()) {
-        map.removeLayer(layer);
-    }
-    saveSettings({ nhWalls: val === "ON" ? "ON" : "OFF" });
+    on = val === "ON";
+    loadInView();
+    layer.redraw();
+    saveSettings({ nhWalls: on ? "ON" : "OFF" });
 }
