@@ -460,29 +460,28 @@ const DEFAULT_BASEMAP = preset.defaults.basemap; // This page's starting basemap
 // These names must match the labels in basemapLayers below exactly.
 // Mono walls draw white on these and black on everything else.
 const darkBasemaps = new Set([
-    "ArcGIS Imagery (2022-2024)",
-    "USGS Imagery (2017-2021)",
-    "NH Aerial (2023:30cm)",
-    "NH Aerial (2021/2022:6in)",
-    "NH Aerial (2021:60cm)",
-    "NH Aerial (2018:60cm)",
-    "NH Aerial (2016:60cm)",
-    "NH Aerial (2015:1ft)",
-    "NH Aerial (2014:1m)",
-    "NH Aerial (2012:1m)",
-    "NH Aerial (2011:1m)",
-    "NH Aerial (2010–2011:1ft)",
-    "NH Aerial (2009:1m)",
-    "NH Aerial (2008:1m)",
-    "NH Aerial (2005:1ft)",
-    "NH Aerial (2003:1m)",
-    "NH Aerial (1992–1998:1m)",
-    "NH Aerial (1974)",
-    "NH Aerial (1962)",
+    "ArcGIS 30cm Satellite (2025)",
+    "NH 30cm Aerial (2023)",
+    "NH 6in Aerial (2021/2022, leaf off)",
+    "NH 60cm Aerial (2021)",
+    "NH 60cm Aerial (2018)",
+    "NH 60cm Aerial (2016)",
+    "NH 1ft Aerial (2015, leaf off)",
+    "NH 1m Aerial (2014)",
+    "NH 1m Aerial (2012)",
+    "NH 1m Aerial (2011)",
+    "NH 1ft Aerial (2010–2011, leaf off)",
+    "NH 1m Aerial (2009)",
+    "NH 1m Aerial (2008)",
+    "NH 1ft Aerial (2005, leaf off)",
+    "NH 1m Aerial (2003)",
+    "NH 1m Aerial (1992–1998)",
+    "NH 3ft Aerial (1974)",
+    "NH 3ft Aerial (1962)",
     "ArcGIS Dark Gray",
-    "ArcGIS Hillshade (dark)",
-    "NH LiDAR Bare Earth (NW)",
-    "NH LiDAR Bare Earth (NE)"
+    "ArcGIS Hillshade (Dark)",
+    "NH LiDAR Bare Earth NW (2022)",
+    "NH LiDAR Bare Earth NE (2022)"
 ]);
 
 // Basemaps, grouped under the headings in basemapGroupStarts below.
@@ -494,42 +493,33 @@ const basemapLayers = {
     "ArcGIS Light Gray": getV2Basemap("arcgis/light-gray"),
     "ArcGIS Dark Gray": getV2Basemap("arcgis/dark-gray"),
     // --- Satellite/Aerial ---
-    "ArcGIS Imagery (2022-2024)": getV2Basemap("arcgis/imagery"),
-    "USGS Imagery (2017-2021)": L.tileLayer.wms(
-        "https://basemap.nationalmap.gov/arcgis/services/USGSImageryOnly/MapServer/WMSServer",
-        {
-            layers: "0",
-            format: "image/png",
-            minZoom: 0,
-            maxZoom: 20,
-            transparent: false,
-            attribution: "USGS The National Map"
-        }
-    ),
-    "NH Aerial (2023:30cm)":     nhImageLayer("NH_NAIP_2023_30cm", "NH GRANIT / USDA"),
-    "NH Aerial (2021/2022:6in)": nhImageLayer("NH_2021_2022_6in_RGB", "NH GRANIT / USGS"),
+    "ArcGIS 30cm Satellite (2025)": getV2Basemap("arcgis/imagery"),
+    "NH 30cm Aerial (2023)":     nhImageLayer("NH_NAIP_2023_30cm", "NH GRANIT / USDA"),
+    "NH 6in Aerial (2021/2022, leaf off)": nhImageLayer("NH_2021_2022_6in_RGB", "NH GRANIT / USGS"),
     // Four-band (with infrared) services: show the first three, red, green and blue
-    "NH Aerial (2021:60cm)":     nhImageLayer("NH_NAIP_2021", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
-    "NH Aerial (2018:60cm)":     nhImageLayer("NH_NAIP_2018_RGB", "NH GRANIT / USDA"),
-    "NH Aerial (2016:60cm)":     nhImageLayer("NH_NAIP_2016_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
-    "NH Aerial (2015:1ft)":      nhImageLayer("NH_2015_1ft_RGB", "NH GRANIT"),
-    "NH Aerial (2014:1m)":       nhImageLayer("NH_NAIP_2014_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
+    "NH 60cm Aerial (2021)":     nhImageLayer("NH_NAIP_2021", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
+    "NH 60cm Aerial (2018)":     nhImageLayer("NH_NAIP_2018_RGB", "NH GRANIT / USDA"),
+    "NH 60cm Aerial (2016)":     nhImageLayer("NH_NAIP_2016_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
+    "NH 1ft Aerial (2015, leaf off)":      nhImageLayer("NH_2015_1ft_RGB", "NH GRANIT"),
+    "NH 1m Aerial (2014)":       nhImageLayer("NH_NAIP_2014_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
     // This service doesn't mark its "no data" areas, so they'd come back black;
     // treat pixels that are black in every band as "no data" (see-through)
-    "NH Aerial (2012:1m)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA",
+    "NH 1m Aerial (2012)":       nhImageLayer("NH_NAIP_2012", "NH GRANIT / USDA",
                                      { extraParams: "&noData=0&noDataInterpretation=esriNoDataMatchAll" }),
-    "NH Aerial (2011:1m)":       nhImageLayer("NH_NAIP_2011_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
-    "NH Aerial (2010–2011:1ft)": nhImageLayer("NH_2010_2011_1ft_RGB", "NH GRANIT / UNH"),
-    "NH Aerial (2009:1m)":       nhImageLayer("NH_NAIP_2009_RGB", "NH GRANIT / USDA"),
-    "NH Aerial (2008:1m)":       nhImageLayer("NH_NAIP_2008_RGB", "NH GRANIT / USDA"),
-    "NH Aerial (2005:1ft)":      nhImageLayer("Regional_2005_1ft_RGB", "NH GRANIT"),
-    "NH Aerial (2003:1m)":       nhImageLayer("NH_NAIP_2003_RGB", "NH GRANIT / USDA"),
+    "NH 1m Aerial (2011)":       nhImageLayer("NH_NAIP_2011_RGB", "NH GRANIT / USDA", { extraParams: "&bandIds=0,1,2" }),
+    "NH 1ft Aerial (2010–2011, leaf off)": nhImageLayer("NH_2010_2011_1ft_RGB", "NH GRANIT / UNH"),
+    "NH 1m Aerial (2009)":       nhImageLayer("NH_NAIP_2009_RGB", "NH GRANIT / USDA"),
+    "NH 1m Aerial (2008)":       nhImageLayer("NH_NAIP_2008_RGB", "NH GRANIT / USDA"),
+    "NH 1ft Aerial (2005, leaf off)":      nhImageLayer("Regional_2005_1ft_RGB", "NH GRANIT"),
+    "NH 1m Aerial (2003)":       nhImageLayer("NH_NAIP_2003_RGB", "NH GRANIT / USDA"),
     // Black-and-white: the 1998 photos where there are some, else 1995 or 1992
-    "NH Aerial (1992–1998:1m)":  nhImageLayer("NH_DOQs_92_98", "NH GRANIT / USGS"),
-    "NH Aerial (1974)":          nhImageLayer("Regional1974Pan", "NH GRANIT / UNH"),
-    "NH Aerial (1962)":          nhImageLayer("Regional1962Pan", "NH GRANIT / UNH"),
-    // --- Topo ---
-    "USA Scanned Topo": L.esri.tiledMapLayer({
+    "NH 1m Aerial (1992–1998)":  nhImageLayer("NH_DOQs_92_98", "NH GRANIT / USGS"),
+    "NH 3ft Aerial (1974)":          nhImageLayer("Regional1974Pan", "NH GRANIT / UNH"),
+    "NH 3ft Aerial (1962)":          nhImageLayer("Regional1962Pan", "NH GRANIT / UNH"),
+    // --- Topographic ---
+    // Esri's seamless USA topo: National Geographic's TOPO! scans of the USGS
+    // 7.5' quads (here the 1979-1988 editions)
+    "USA USGS 7.5′ Topo (1979–1988)": L.esri.tiledMapLayer({
         url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
         maxNativeZoom: 15,
         maxZoom: 18,
@@ -538,28 +528,23 @@ const basemapLayers = {
     // 1:24,000 sheets: Sandown and Kingston (1981, the north half of town) and
     // Salem Depot (1979, the south half), with the 1:25,000 Haverhill sheet
     // (1985) under them for the town's southeast corner
-    "USGS Quads (1979–1985)": usgsTopo([7027, 6871, 7019, 5171], [[42.75, -71.25], [43.0, -71.0]]),
-    // Salem Depot only: the south half of town, up to about the village
-    "USGS Quads (1968)": usgsTopo([7020], [[42.75, -71.25], [42.875, -71.125]]),
-    "Hampstead Topo (1956)": hampsteadTopo(249),
-    // Ayers Village and Haverhill: the south half of town
-    "USGS Quads (1955)": usgsTopo([7022, 4470], [[42.75, -71.25], [42.875, -71.0]]),
-    "Hampstead Topo (1947)": hampsteadTopo(250),
-    "Hampstead Topo (1935)": hampsteadTopo(251),
-    "Hampstead Topo (1893)": hampsteadTopo(252),
+    "Hampstead Area USGS 7.5′ Topo (1979–1985)": usgsTopo([7027, 6871, 7019, 5171], [[42.75, -71.25], [43.0, -71.0]]),
+    "Hampstead Area USGS 15′ Topo (1956)": hampsteadTopo(249),
+    "Hampstead Area USGS 15′ Topo (1947)": hampsteadTopo(250),
+    "Hampstead Area USGS 15′ Topo (1935)": hampsteadTopo(251),
+    "Hampstead Area USGS 15′ Topo (1893)": hampsteadTopo(252),
     // --- Old Maps ---
-    "Chace Rockingham Co. (1857)": chace1857(),
+    "Chace Rockingham County (1857)": chace1857(),
     // --- Terrain ---
-    "ArcGIS Topographic": getV2Basemap("arcgis/topographic"),
     "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
-    "ArcGIS Hillshade (light)": getV2Basemap("arcgis/hillshade/light"),
-    "ArcGIS Hillshade (dark)": getV2Basemap("arcgis/hillshade/dark"),
-    "NH LiDAR Bare Earth (NW)": nhImageLayer("LiDAR_Bare_Earth_NW_HS_NH_2022_img", "NH GRANIT / UNH"),
-    "NH LiDAR Bare Earth (NE)": nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH"),
+    "ArcGIS Hillshade (Light)": getV2Basemap("arcgis/hillshade/light"),
+    "ArcGIS Hillshade (Dark)": getV2Basemap("arcgis/hillshade/dark"),
+    "NH LiDAR Bare Earth NW (2022)": nhImageLayer("LiDAR_Bare_Earth_NW_HS_NH_2022_img", "NH GRANIT / UNH"),
+    "NH LiDAR Bare Earth NE (2022)": nhImageLayer("LiDAR_Bare_Earth_NE_HS_NH_2022_img", "NH GRANIT / UNH"),
     // Lit from several directions at once, so no slope direction is hidden in shadow
-    "NH LiDAR Bare Earth (multi)": nhImageLayer("LiDAR_Bare_Earth_multi_HS_NH_2022", "NH GRANIT / UNH"),
+    "NH LiDAR Bare Earth Multi (2022)": nhImageLayer("LiDAR_Bare_Earth_multi_HS_NH_2022", "NH GRANIT / UNH"),
     // Steepness: white is flat, black is 30° or steeper
-    "NH LiDAR Slope": nhImageLayer("LiDAR_Derived_Slope_Degree_NH", "NH GRANIT / UNH", {
+    "NH LiDAR Slope (2020)": nhImageLayer("LiDAR_Derived_Slope_Degree_NH", "NH GRANIT / UNH", {
         format: "png",
         extraParams: "&renderingRule=" + encodeURIComponent(JSON.stringify({
             rasterFunction: "Stretch",
@@ -567,35 +552,82 @@ const basemapLayers = {
         }))
     }),
     // First returns: the tops of trees and buildings, not the ground
-    "NH LiDAR Surface (multi)": nhImageLayer("DSM_Multi_HS_NH", "NH GRANIT / UNH"),
+    "NH LiDAR Surface Multi (2020)": nhImageLayer("DSM_Multi_HS_NH", "NH GRANIT / UNH"),
     // Height above the ground (surface minus bare earth): trees and buildings on flat ground
-    "NH LiDAR Above Ground (multi)": nhImageLayer("nDSM_Multi_HS_NH", "NH GRANIT / UNH"),
+    "NH LiDAR Above Ground Multi (2020)": nhImageLayer("nDSM_Multi_HS_NH", "NH GRANIT / UNH"),
     // The older (2011) seacoast LiDAR, coarser
     "NH LiDAR Seacoast (2011)": nhImageLayer("Southeast_LiDAR_HS", "NH GRANIT / UNH")
 };
 
 // Basemaps just added, still being tried out: listed in red
 const NEW_BASEMAPS = new Set([
-    "NH Aerial (2023:30cm)", "NH Aerial (2021:60cm)", "NH Aerial (2016:60cm)", "NH Aerial (2014:1m)",
-    "NH Aerial (2011:1m)", "NH Aerial (2009:1m)", "NH Aerial (2008:1m)", "NH Aerial (2005:1ft)",
-    "NH Aerial (2003:1m)", "NH Aerial (1992–1998:1m)",
-    "USGS Quads (1979–1985)", "USGS Quads (1968)", "USGS Quads (1955)",
-    "Chace Rockingham Co. (1857)",
-    "NH LiDAR Bare Earth (multi)", "NH LiDAR Slope", "NH LiDAR Surface (multi)",
-    "NH LiDAR Above Ground (multi)", "NH LiDAR Seacoast (2011)"
+    "NH 30cm Aerial (2023)", "NH 60cm Aerial (2021)", "NH 60cm Aerial (2016)", "NH 1m Aerial (2014)",
+    "NH 1m Aerial (2011)", "NH 1m Aerial (2009)", "NH 1m Aerial (2008)", "NH 1ft Aerial (2005, leaf off)",
+    "NH 1m Aerial (2003)", "NH 1m Aerial (1992–1998)",
+    "Hampstead Area USGS 7.5′ Topo (1979–1985)",
+    "Chace Rockingham County (1857)",
+    "NH LiDAR Bare Earth Multi (2022)", "NH LiDAR Slope (2020)", "NH LiDAR Surface Multi (2020)",
+    "NH LiDAR Above Ground Multi (2020)", "NH LiDAR Seacoast (2011)"
+]);
+
+// The clearest for seeing the ground (walls, cellar holes, paths): fine detail,
+// flown in spring before the leaves came out. Starred in the list.
+const BEST_BASEMAPS = new Set([
+    "NH 6in Aerial (2021/2022, leaf off)", "NH 1ft Aerial (2015, leaf off)",
+    "NH 1ft Aerial (2010–2011, leaf off)", "NH 1ft Aerial (2005, leaf off)"
 ]);
 
 // Heading shown in the basemap list just above each named basemap
 const basemapGroupStarts = {
     "ArcGIS Navigation": "Basic",
-    "ArcGIS Imagery (2022-2024)": "Satellite/Aerial",
-    "USA Scanned Topo": "Topo",
-    "Chace Rockingham Co. (1857)": "Old Maps",
-    "ArcGIS Topographic": "Terrain"
+    "ArcGIS 30cm Satellite (2025)": "Satellite/Aerial",
+    "USA USGS 7.5′ Topo (1979–1988)": "Topographic",
+    "Chace Rockingham County (1857)": "Old Maps",
+    "ArcGIS Terrain": "Terrain"
 };
 
 // Basemaps that have been renamed: old saved settings and shared links still find them
-const RENAMED = { "ArcGIS Topo": "ArcGIS Topographic" };
+const RENAMED = {
+    "ArcGIS Topo": "ArcGIS Terrain",
+    "ArcGIS Topographic": "ArcGIS Terrain",
+    "USGS Imagery (2017-2021)": "NH 60cm Aerial (2021)",
+    "USGS Quads (1968)": "Hampstead Area USGS 7.5′ Topo (1979–1985)",
+    "USGS Quads (1955)": "Hampstead Area USGS 7.5′ Topo (1979–1985)",
+    "ArcGIS Imagery (2022-2024)": "ArcGIS 30cm Satellite (2025)",
+    "NH Aerial (2023:30cm)": "NH 30cm Aerial (2023)",
+    "NH Aerial (2021/2022:6in)": "NH 6in Aerial (2021/2022, leaf off)",
+    "NH Aerial (2021:60cm)": "NH 60cm Aerial (2021)",
+    "NH Aerial (2018:60cm)": "NH 60cm Aerial (2018)",
+    "NH Aerial (2016:60cm)": "NH 60cm Aerial (2016)",
+    "NH Aerial (2015:1ft)": "NH 1ft Aerial (2015, leaf off)",
+    "NH Aerial (2014:1m)": "NH 1m Aerial (2014)",
+    "NH Aerial (2012:1m)": "NH 1m Aerial (2012)",
+    "NH Aerial (2011:1m)": "NH 1m Aerial (2011)",
+    "NH Aerial (2010–2011:1ft)": "NH 1ft Aerial (2010–2011, leaf off)",
+    "NH Aerial (2009:1m)": "NH 1m Aerial (2009)",
+    "NH Aerial (2008:1m)": "NH 1m Aerial (2008)",
+    "NH Aerial (2005:1ft)": "NH 1ft Aerial (2005, leaf off)",
+    "NH Aerial (2003:1m)": "NH 1m Aerial (2003)",
+    "NH Aerial (1992–1998:1m)": "NH 1m Aerial (1992–1998)",
+    "NH Aerial (1974)": "NH 3ft Aerial (1974)",
+    "NH Aerial (1962)": "NH 3ft Aerial (1962)",
+    "USA Scanned Topo": "USA USGS 7.5′ Topo (1979–1988)",
+    "USGS Quads (1979–1985)": "Hampstead Area USGS 7.5′ Topo (1979–1985)",
+    "Hampstead Topo (1956)": "Hampstead Area USGS 15′ Topo (1956)",
+    "Hampstead Topo (1947)": "Hampstead Area USGS 15′ Topo (1947)",
+    "Hampstead Topo (1935)": "Hampstead Area USGS 15′ Topo (1935)",
+    "Hampstead Topo (1893)": "Hampstead Area USGS 15′ Topo (1893)",
+    "Chace Rockingham Co. (1857)": "Chace Rockingham County (1857)",
+    "ArcGIS Hillshade (light)": "ArcGIS Hillshade (Light)",
+    "ArcGIS Hillshade (dark)": "ArcGIS Hillshade (Dark)",
+    "NH LiDAR Bare Earth (NW)": "NH LiDAR Bare Earth NW (2022)",
+    "NH LiDAR Bare Earth (NE)": "NH LiDAR Bare Earth NE (2022)",
+    "NH LiDAR Bare Earth (multi)": "NH LiDAR Bare Earth Multi (2022)",
+    "NH LiDAR Slope": "NH LiDAR Slope (2020)",
+    "NH LiDAR Surface (multi)": "NH LiDAR Surface Multi (2020)",
+    "NH LiDAR Above Ground (multi)": "NH LiDAR Above Ground Multi (2020)",
+    "NH Aerial (2010-2011:1ft)": "NH 1ft Aerial (2010–2011, leaf off)"
+};
 const newName = name => RENAMED[name] || name;
 
 // ---------- Which basemaps show ----------
@@ -714,6 +746,11 @@ function esc(text) {
     return String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// A basemap's name in the list, with a star for the clearest
+function nameHtml(name) {
+    return esc(name) + (BEST_BASEMAPS.has(name) ? ' <span class="basemap-star" title="Among the clearest: fine detail, flown with the leaves off">★</span>' : "");
+}
+
 const BasemapControl = L.Control.extend({
     options: { position: "topleft" },
 
@@ -761,7 +798,7 @@ const BasemapControl = L.Control.extend({
     },
 
     _row: function (name, type, checked) {
-        return `<label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="${type}" name="basemap" value="${esc(name)}"${checked ? " checked" : ""}> <span>${esc(name)}</span></label>`;
+        return `<label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="${type}" name="basemap" value="${esc(name)}"${checked ? " checked" : ""}> <span>${nameHtml(name)}</span></label>`;
     },
 
     _render: function () {
@@ -775,7 +812,7 @@ const BasemapControl = L.Control.extend({
                 return `<div class="basemap-stack-row" data-name="${esc(name)}">
                     <div class="basemap-stack-top">
                         <span class="basemap-grip" data-grip title="Drag up or down (higher is drawn on top)" aria-hidden="true">⠿</span>
-                        <label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="checkbox" name="basemap" value="${esc(name)}" checked${stack.length === 1 ? " disabled" : ""}> <span>${esc(name)}</span></label>
+                        <label class="basemap-row${NEW_BASEMAPS.has(name) ? " basemap-new" : ""}"><input type="checkbox" name="basemap" value="${esc(name)}" checked${stack.length === 1 ? " disabled" : ""}> <span>${nameHtml(name)}</span></label>
                     </div>
                     ${bottom ? `<div class="basemap-solid">Bottom: solid</div>` : `
                     <div class="basemap-opacity">
@@ -787,10 +824,15 @@ const BasemapControl = L.Control.extend({
         }
 
         html += `<div class="leaflet-control-layers-base">`;
+        let group = "";
         Object.keys(basemapLayers).forEach(function (name) {
-            if (basemapGroupStarts[name]) html += `<div class="basemap-group-header">${esc(basemapGroupStarts[name])}</div>`;
+            if (basemapGroupStarts[name]) {
+                // A heading, unless all of its basemaps are up in the stack
+                group = `<div class="basemap-group-header">${esc(basemapGroupStarts[name])}</div>`;
+            }
             if (overlay && stack.includes(name)) return;   // Shown at the top instead
-            html += this._row(name, type, !overlay && name === currentBasemapName);
+            html += group + this._row(name, type, !overlay && name === currentBasemapName);
+            group = "";
         }, this);
         html += `</div>`;
         this._section.innerHTML = html;
