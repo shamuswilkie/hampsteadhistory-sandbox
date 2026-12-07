@@ -296,23 +296,31 @@
     right: 8px;
 }
 
-/* Open the original: the top-right corner of the image's window (single view only) */
-.gallery-original {
+/* Open the original: over a picture's top-right corner while the pointer is
+   on the picture (single view: placed by gallery.js; tiles: on hover). On
+   touch screens, always showing */
+.gallery-original-link {
     position: absolute;
-    top: 8px;
-    right: 8px;
     z-index: 10;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.6);
     color: #fff;
 }
-.gallery-original:hover { background: rgba(0, 0, 0, 0.8); }
-.gallery-original svg { width: 24px; height: 24px; }
+.gallery-original-link:hover { background: rgba(0, 0, 0, 0.85); }
+.gallery-original-link svg { width: 22px; height: 22px; }
+.gallery-original.visible { display: flex; }
+
+.gallery-tile-wrap { position: relative; }
+.gallery-tile-original { top: 14px; right: 14px; }   /* Inside the tile's padding and border */
+.gallery-tile-wrap:hover .gallery-tile-original { display: flex; }
+@media (hover: none) {
+    .gallery-tile-original { display: flex; }
+}
 
 /* Zoom, fit, actual size and rotate buttons, over the bottom of the image */
 .gallery-tools {

@@ -150,7 +150,7 @@ function build() {
                     <div class="gallery-stage"></div>
                     <button type="button" class="gallery-arrow gallery-prev" data-act="prev" title="Previous (←)" aria-label="Previous">${icon("prev")}</button>
                     <button type="button" class="gallery-arrow gallery-next" data-act="next" title="Next (→)" aria-label="Next">${icon("next")}</button>
-                    <a class="gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
+                    <a class="gallery-original-link gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
                        aria-label="Open the original in a new tab">${icon("original")}</a>
                     <div class="gallery-tools">
                         ${iconButton("zoomOut", "zoomOut", "Zoom out")}
@@ -201,18 +201,23 @@ function build() {
         savePrefs({ tileSize: Number(tileSize.value) });
     });
 
-    // The mouse wheel over the tiles makes them bigger or smaller (as it zooms a
-    // single image), keeping the tile under the pointer where it is; with Shift
-    // held, it scrolls them instead
+    // The single view's "open the original" link: shown with the pointer on the image
+    const area = el.querySelector(".gallery-stage-area");
+    area.addEventListener("mousemove", function (e) {
+        const img = el.querySelector(".gallery-stage .viewer-canvas img");
+        const r = img && img.getBoundingClientRect();
+        const on = Boolean(r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) ||
+            Boolean(e.target.closest(".gallery-original"));
+        if (on !== pointerOnImage || on) { pointerOnImage = on; placeOriginal(); }
+    });
+    area.addEventListener("mouseleave", function () { pointerOnImage = false; placeOriginal(); });
+
+    // Ctrl + mouse wheel over the tiles makes them bigger or smaller, keeping
+    // the tile under the pointer where it is (the plain wheel scrolls them)
     const tiles = el.querySelector(".gallery-tiles");
     let saveTimer = null;
     tiles.addEventListener("wheel", function (e) {
-        if (e.shiftKey) {
-            e.preventDefault();
-            tiles.scrollTop += e.deltaY || e.deltaX;
-            return;
-        }
-        if (!e.deltaY) return;
+        if (!(e.ctrlKey || e.metaKey) || !e.deltaY) return;
         e.preventDefault();
         const now = Number(tileSize.value);
         const next = Math.max(TILE_SIZES.min, Math.min(TILE_SIZES.max, now + (e.deltaY < 0 ? TILE_SIZES.step : -TILE_SIZES.step)));
@@ -380,12 +385,41 @@ function showCaption() {
     el.querySelector(".gallery-next").hidden = state.items.length < 2;
 }
 
+// "Open the original" over a picture's top-right corner, shown when the pointer is on it
+function originalLink(item, className) {
+    return `<a class="gallery-original-link ${className}" href="${esc(item.original || item.src)}" target="_blank" rel="noopener" ` +
+        `title="Open the original in a new tab" aria-label="Open the original in a new tab">${icon("original")}</a>`;
+}
+
+// Single view: the link sits at the big image's top-right corner (kept inside
+// the window), shown while the pointer is over the image or the link
+let pointerOnImage = false;
+function placeOriginal() {
+    const link = el.querySelector(".gallery-original");
+    const img = el.querySelector(".gallery-stage .viewer-canvas img");
+    const area = el.querySelector(".gallery-stage-area");
+    const touch = !window.matchMedia("(hover: hover)").matches;
+    const show = state && state.layout === "single" && img && !el.querySelector(".gallery-stage").classList.contains("gallery-settling") &&
+        (pointerOnImage || touch);
+    link.classList.toggle("visible", Boolean(show));
+    if (!show) return;
+    const r = img.getBoundingClientRect(), a = area.getBoundingClientRect();
+    const size = link.offsetWidth || 40, GAP = 6;
+    const left = Math.max(GAP, Math.min(r.right, a.right) - a.left - size - GAP);
+    const top = Math.min(a.height - size - GAP, Math.max(r.top, a.top) - a.top + GAP);
+    link.style.left = left + "px";
+    link.style.top = top + "px";
+}
+
 function renderTiles() {
     el.querySelector(".gallery-tiles").innerHTML = state.items.map((item, i) => `
-        <button type="button" class="gallery-tile${i === state.index ? " current" : ""}" data-index="${i}">
-            ${thumbHtml(item)}
-            <span>${esc(item.caption || "")}</span>
-        </button>`).join("");
+        <div class="gallery-tile-wrap">
+            <button type="button" class="gallery-tile${i === state.index ? " current" : ""}" data-index="${i}">
+                ${thumbHtml(item)}
+                <span>${esc(item.caption || "")}</span>
+            </button>
+            ${originalLink(item, "gallery-tile-original")}
+        </div>`).join("");
     const current = el.querySelector(".gallery-tile.current");
     if (current) current.scrollIntoView({ block: "nearest" });
 }
@@ -444,8 +478,12 @@ async function renderSingle() {
         loop: true,
         rotateOnTouch: false,          // Pinching zooms without turning the image
         zoomRatio: 0.2,
+        moved: () => placeOriginal(),
+        zoomed: () => placeOriginal(),
+        rotated: () => placeOriginal(),
         viewed: function (e) {
             stage.classList.remove("gallery-settling");
+            requestAnimationFrame(placeOriginal);
             state.index = e.detail.index;
             showCaption();
             markRibbon();
