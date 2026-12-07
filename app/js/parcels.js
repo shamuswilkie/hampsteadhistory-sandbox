@@ -4,7 +4,7 @@
 //
 //   "HAMPSTEAD": Hampstead's parcels (about 3,500), loaded once
 //   "ALL":       those, plus every other town's parcels in view, from zoom 14
-//                in (they're hidden again as soon as you zoom out past that)
+//                in (hidden while a zoom is under way)
 //   "OFF"
 //
 // There can be tens of thousands of parcels, so they aren't Leaflet shapes
@@ -114,7 +114,9 @@ const OTHERS_LINE    = { color: "#F5CF5B", width: 1.2 };   // Light gold
 
 const canvas = L.DomUtil.create("canvas", "leaflet-zoom-animated parcels-canvas", pane);
 const ctx = canvas.getContext("2d");
-let drawnZoom = null, drawnTopLeft = null;   // For zoom animations
+const PAD = 0.25;   // Drawn this far past each side of the screen (a share of its size), like Leaflet's renderers
+let drawnCenter = null, drawnZoom = null;
+let zooming = false;   // Between zoomstart and zoomend: other towns' parcels are hidden meanwhile
 let drawFrame = null;
 
 function scheduleDraw() {
@@ -122,33 +124,38 @@ function scheduleDraw() {
     drawFrame = requestAnimationFrame(function () { drawFrame = null; draw(); });
 }
 
+// Draws the parcels for the screen and a margin around it. In between draws,
+// zooming only stretches the last drawing (updateTransform), as Leaflet does
+// with walls and plans, so the parcels keep pace with them.
 function draw() {
-    if (map._animatingZoom) return;   // The zoomanim handler moves the last drawing meanwhile
+    if (map._animatingZoom) return;   // updateTransform moves the last drawing meanwhile
     const size = map.getSize();
+    const min = map.containerPointToLayerPoint(size.multiplyBy(-PAD)).round();
+    const full = size.multiplyBy(1 + 2 * PAD).round();
     const ratio = window.devicePixelRatio || 1;
-    if (canvas.width !== Math.round(size.x * ratio) || canvas.height !== Math.round(size.y * ratio)) {
-        canvas.width = Math.round(size.x * ratio);
-        canvas.height = Math.round(size.y * ratio);
-        canvas.style.width = size.x + "px";
-        canvas.style.height = size.y + "px";
+    if (canvas.width !== Math.round(full.x * ratio) || canvas.height !== Math.round(full.y * ratio)) {
+        canvas.width = Math.round(full.x * ratio);
+        canvas.height = Math.round(full.y * ratio);
+        canvas.style.width = full.x + "px";
+        canvas.style.height = full.y + "px";
     }
-    L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]));
+    L.DomUtil.setPosition(canvas, min);
+    drawnCenter = map.getCenter();
     drawnZoom = map.getZoom();
-    drawnTopLeft = map.containerPointToLatLng([0, 0]);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (mode === "OFF") return;
 
-    // World -> screen: x * scale - origin
+    // World -> canvas: x * scale - origin
     const scale = Math.pow(2, drawnZoom);
-    const origin = map.getPixelBounds().min;
+    const origin = map.getPixelOrigin().add(min);
     const minX = origin.x / scale, minY = origin.y / scale;
-    const maxX = (origin.x + size.x) / scale, maxY = (origin.y + size.y) / scale;
+    const maxX = (origin.x + full.x) / scale, maxY = (origin.y + full.y) / scale;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineJoin = "round";
     ctx.globalAlpha = 0.95;
 
-    const others = othersVisible();
+    const others = othersVisible() && !zooming;
     [[true, HAMPSTEAD_LINE], [false, OTHERS_LINE]].forEach(function ([hampstead, line]) {
         if (!hampstead && !others) return;
         ctx.beginPath();
@@ -169,17 +176,26 @@ function draw() {
     });
 }
 
-// Zoom animations (buttons, double-click): scale the last drawing along, then redraw
-map.on("zoomanim", function (e) {
+// Stretch and shift the last drawing to the view at (center, zoom), as Leaflet's L.Renderer does
+function updateTransform(center, zoom) {
     if (drawnZoom === null) return;
-    const scale = map.getZoomScale(e.zoom, drawnZoom);
-    const offset = map._latLngToNewLayerPoint(drawnTopLeft, e.zoom, e.center);
-    L.DomUtil.setTransform(canvas, offset, scale);
-});
+    const scale = map.getZoomScale(zoom, drawnZoom);
+    const viewHalf = map.getSize().multiplyBy(0.5 + PAD);
+    const topLeft = viewHalf.multiplyBy(-scale)
+        .add(map.project(drawnCenter, zoom))
+        .subtract(map._getNewPixelOrigin(center, zoom));
+    L.DomUtil.setTransform(canvas, topLeft, scale);
+}
 
-// Every step of a zoom or pan (including the smooth wheel zoom) redraws, so
-// other towns' parcels go the moment you zoom out past ALL_MIN_ZOOM
-map.on("move zoom viewreset resize zoomend moveend", scheduleDraw);
+map.on("zoom", () => updateTransform(map.getCenter(), map.getZoom()));   // Each step of a glide or pinch
+map.on("zoomanim", e => updateTransform(e.center, e.zoom));               // Button and double-click zooms
+map.on("zoomstart", function () {
+    zooming = true;
+    if (othersVisible()) draw();   // Hampstead's only, while zooming
+});
+map.on("zoomend", function () { zooming = false; scheduleDraw(); });
+map.on("moveend viewreset resize", scheduleDraw);
+map.on("overlaysredraw", draw);   // While gliding out, so the edges fill in (map.js)
 map.on("zoom", function () {
     if (hovered && !isShown(hovered)) setHovered(null);
 });
