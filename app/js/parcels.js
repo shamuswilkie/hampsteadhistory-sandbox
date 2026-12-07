@@ -137,7 +137,7 @@ registerSearch({
     key: "parcels", one: "parcel", many: "parcels", order: 2,
     hint: "Parcels: tax IDs (e.g. 12-19), addresses or towns",
     fields: [
-        { field: "taxid", label: "Tax ID" },
+        { field: "taxid", label: "Tax ID", exact: true },
         { field: "address", label: "Address" },
         { field: "town", label: "Town" }
     ],

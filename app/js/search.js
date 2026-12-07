@@ -29,7 +29,8 @@
 //
 // Searching a word matches it anywhere in any of the fields; several words
 // must all match (in any of the fields). Dashes, spaces and brackets don't
-// count when comparing, so D14309 finds D-14309.
+// count when comparing, so D14309 finds D-14309, except in fields marked
+// exact: true (a parcel's tax ID 12-19 shouldn't find 1-219).
 
 import { map } from "./map.js";
 import { presetName } from "./presets.js";
@@ -81,7 +82,9 @@ function searchText(props, def) {
     let t = textCache.get(props);
     if (!t || t.version !== dataVersion) {
         const values = def.fields.flatMap(f => fieldValues(props, f));
-        t = { plain: values.join(" | ").toLowerCase(), tight: compact(values.join("|")), version: dataVersion };
+        // Dashes and spaces ignored only in fields that aren't `exact` (tax IDs: 12-19 isn't 1-219)
+        const loose = def.fields.filter(f => !f.exact).flatMap(f => fieldValues(props, f));
+        t = { plain: values.join(" | ").toLowerCase(), tight: compact(loose.join("|")), version: dataVersion };
         textCache.set(props, t);
     }
     return t;
@@ -155,7 +158,7 @@ function buildIndex() {
                     const k = f.label + "|" + value.toLowerCase();
                     const entry = byKey.get(k);
                     if (entry) entry.count++;
-                    else byKey.set(k, { value: value, lower: value.toLowerCase(), tight: compact(value), label: f.label, count: 1 });
+                    else byKey.set(k, { value: value, lower: value.toLowerCase(), tight: f.exact ? "" : compact(value), label: f.label, count: 1 });
                 });
             });
         });
