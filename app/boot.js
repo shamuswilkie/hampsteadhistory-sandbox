@@ -20,7 +20,7 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "68";
+    const VERSION = "69";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
@@ -155,6 +155,14 @@
                     .then(function () { location.reload(); });
                 return;
             }
-            if (text) text.textContent = "The map couldn't load. Check your connection and reload the page.";
+            if (text) {
+                text.textContent = "The map couldn't load. Check your connection and reload the page.";
+                // The reason, small, for reporting the problem
+                const detail = document.createElement("div");
+                detail.className = "loading-error-detail";
+                detail.style.cssText = "font-size:11px;color:#666;margin-top:4px;max-width:70vw;white-space:normal;user-select:text;";
+                detail.textContent = String(err && (err.stack || err.message) || err).split("\n").slice(0, 3).join(" | ");
+                text.appendChild(detail);
+            }
         });
 })();
