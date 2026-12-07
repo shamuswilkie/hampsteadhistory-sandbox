@@ -11,7 +11,8 @@
 // writes it), street address (and town, with All on) and area in acres. A
 // click or tap keeps the card docked. Parcels come last when picking (pick.js):
 // a plan or marker in the same place wins, and clicking again reaches the parcel.
-// The Parcels buttons are in panel.js.
+// In the editor, points being drawn or dragged snap to parcel corners
+// (parcelCornersIn). The Parcels buttons are in panel.js.
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
@@ -45,15 +46,17 @@ outlinePane.style.zIndex = 426;
 outlinePane.style.pointerEvents = "none";
 
 const renderer = L.canvas({ pane: "parcels" });
-const plainStyle  = { color: "#FF3B8D", weight: 1.2, opacity: 0.9, fill: false, interactive: false };
+// Dark gold for Hampstead's, lighter gold for other towns'
+const hampsteadStyle = { color: "#B8860B", weight: 1.3, opacity: 0.95, fill: false, interactive: false };
+const othersStyle    = { color: "#F5CF5B", weight: 1.2, opacity: 0.95, fill: false, interactive: false };
 const hoverStyle  = Object.assign({ weight: 3, opacity: 1, interactive: false }, highlight("hover", false));
 const chosenStyle = Object.assign({ weight: 3, opacity: 1, interactive: false }, highlight("chosen", false));
 
-function makeLayer() {
-    return L.geoJSON(null, { style: plainStyle, renderer: renderer, interactive: false, pmIgnore: true, snapIgnore: true });
+function makeLayer(style) {
+    return L.geoJSON(null, { style: style, renderer: renderer, interactive: false, pmIgnore: true, snapIgnore: true });
 }
-const hampsteadLayer = makeLayer();
-const othersLayer = makeLayer();
+const hampsteadLayer = makeLayer(hampsteadStyle);
+const othersLayer = makeLayer(othersStyle);
 const outlineLayer = L.layerGroup().addTo(map);   // The one under the mouse, and the chosen one
 
 // Every parcel drawn: { feature, layer, box, area, hampstead }
@@ -68,6 +71,7 @@ function addFeatures(features, hampstead) {
         const entry = Object.assign({ feature: f, layer: layers[layers.length - 1], hampstead: hampstead }, measureGeometry(f.geometry));
         parcels.set(f.id, entry);
     });
+    map.fire("parcelschange");   // The editor's snap points (edit.js)
 }
 
 // ---------- Loading ----------
@@ -160,8 +164,10 @@ map.on("moveend", function () {
 // Other towns' parcels show only when zoomed in
 function updateOthersShown() {
     const show = mode === "ALL" && map.getZoom() >= ALL_MIN_ZOOM;
-    if (show && !map.hasLayer(othersLayer)) othersLayer.addTo(map);
-    if (!show && map.hasLayer(othersLayer)) map.removeLayer(othersLayer);
+    if (show !== map.hasLayer(othersLayer)) {
+        if (show) othersLayer.addTo(map); else map.removeLayer(othersLayer);
+        map.fire("parcelschange");
+    }
     if (hovered && !isShown(hovered)) setHovered(null);
 }
 
@@ -315,6 +321,39 @@ map.on("click", function (e) {
 
 map.getContainer().addEventListener("mouseleave", () => setHovered(null));
 
+// ---------- Corners, for snapping in the editor (edit.js) ----------
+
+// Each corner of the parcels on show within the bounds, once (neighbours share
+// corners): [lat, lng]. At most `limit`.
+export function parcelCornersIn(bounds, limit) {
+    const w = bounds.getWest(), s = bounds.getSouth(), e = bounds.getEast(), n = bounds.getNorth();
+    const seen = new Set(), out = [];
+    for (const entry of parcels.values()) {
+        const b = entry.box;
+        if (b[2] < w || b[0] > e || b[3] < s || b[1] > n || !isShown(entry)) continue;
+        if (eachCorner(entry.feature.geometry, function (c) {
+            if (c[0] < w || c[0] > e || c[1] < s || c[1] > n) return false;
+            const key = c[0].toFixed(7) + "," + c[1].toFixed(7);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            out.push([c[1], c[0]]);
+            return out.length >= limit;
+        })) break;
+    }
+    return out;
+}
+
+// Calls fn for each corner; stops (and returns true) when fn returns true
+function eachCorner(geometry, fn) {
+    const polygons = geometry.type === "MultiPolygon" ? geometry.coordinates : [geometry.coordinates];
+    for (const polygon of polygons) {
+        for (const ring of polygon) {
+            for (let i = 0; i < ring.length - 1; i++) if (fn(ring[i])) return true;   // The last repeats the first
+        }
+    }
+    return false;
+}
+
 // ---------- The buttons (panel.js) ----------
 
 export function setParcels(val) {
@@ -331,5 +370,6 @@ export function setParcels(val) {
     loadOthersInView();
     if (chosen) dockedCard.innerHTML = cardHtml(chosen, true);   // Town shown or not
     restyleOutlines();
+    map.fire("parcelschange");
     saveSettings({ parcels: mode });
 }

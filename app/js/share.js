@@ -132,4 +132,21 @@ if (presetName !== "edit") {
     restartTimer = autoClose([bar], () => control.close(), () => !control._box.hidden);
     // The view changed: the box's link is out of date, so it closes
     map.on("movestart baselayerchange", () => { if (!control._box.hidden) control.close(); });
+
+    // The button sits to the right of the basemap button (share.css), not under
+    // it, where it was easy to hit by mistake. The LiDAR slider beside the
+    // panel starts after it (panel.css uses --top-left-right).
+    const placeBeside = function () {
+        const toggle = document.querySelector(".basemap-control .leaflet-control-layers-toggle");
+        const corner = bar.parentElement.getBoundingClientRect();
+        const t = toggle && toggle.getBoundingClientRect();
+        if (!t || !t.width) return;   // The basemap list is open: measure later
+        bar.style.left = Math.round(t.right - corner.left + 10) + "px";
+        bar.style.top = Math.round(t.top - corner.top) + "px";
+        document.documentElement.style.setProperty("--top-left-right", Math.round(bar.getBoundingClientRect().right) + "px");
+    };
+    placeBeside();
+    window.addEventListener("resize", placeBeside);
+    document.querySelector(".basemap-control").addEventListener("mouseleave", () => requestAnimationFrame(placeBeside));
+    new ResizeObserver(() => requestAnimationFrame(placeBeside)).observe(document.querySelector(".basemap-control"));
 }
