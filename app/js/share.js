@@ -88,6 +88,10 @@ const ShareControl = L.Control.extend({
     },
 
     open: function () {
+        // Over the button, as wide as fits on the screen; above the phone gear too
+        const left = this.getContainer().getBoundingClientRect().left;
+        this._box.style.width = Math.max(200, Math.min(340, innerWidth - left - 10)) + "px";
+        document.body.classList.add("share-open");
         const input = this._box.querySelector(".share-url");
         input.value = shareLink();
         this._box.querySelector(".share-note").textContent = "";
@@ -99,6 +103,7 @@ const ShareControl = L.Control.extend({
 
     close: function () {
         this._box.hidden = true;
+        document.body.classList.remove("share-open");
     },
 
     copy: async function () {
@@ -136,14 +141,18 @@ if (presetName !== "edit") {
     // The button sits to the right of the basemap button (share.css), not under
     // it, where it was easy to hit by mistake. The LiDAR slider beside the
     // panel starts after it (panel.css uses --top-left-right).
+    // Same size as the basemap button, and level with it.
     const placeBeside = function () {
-        const toggle = document.querySelector(".basemap-control .leaflet-control-layers-toggle");
+        const basemaps = document.querySelector(".basemap-control");
+        if (!basemaps || basemaps.classList.contains("leaflet-control-layers-expanded")) return;   // Measured closed
         const corner = bar.parentElement.getBoundingClientRect();
-        const t = toggle && toggle.getBoundingClientRect();
-        if (!t || !t.width) return;   // The basemap list is open: measure later
+        const t = basemaps.getBoundingClientRect();
+        if (!t.width) return;
         bar.style.left = Math.round(t.right - corner.left + 10) + "px";
         bar.style.top = Math.round(t.top - corner.top) + "px";
-        document.documentElement.style.setProperty("--top-left-right", Math.round(bar.getBoundingClientRect().right) + "px");
+        bar.style.width = Math.round(t.width) + "px";
+        bar.style.height = Math.round(t.height) + "px";
+        document.documentElement.style.setProperty("--top-left-right", Math.round(t.right + 10 + t.width) + "px");
     };
     placeBeside();
     window.addEventListener("resize", placeBeside);

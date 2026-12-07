@@ -462,6 +462,22 @@ const restartLayersTimer = autoClose(
 );
 new MutationObserver(restartLayersTimer).observe(layersBox, { attributes: true, attributeFilter: ["class"] });
 
+// The other buttons along the top (share, search, the phone gear) match the
+// basemap button's size and line up with it: its size, top and right edge go
+// in --top-button-size, --top-button-top and --basemap-right
+function measureBasemapButton() {
+    if (layersBox.classList.contains("leaflet-control-layers-expanded")) return;   // Measured closed
+    const r = layersBox.getBoundingClientRect();
+    if (!r.width) return;
+    const root = document.documentElement.style;
+    root.setProperty("--top-button-size", Math.round(r.height) + "px");
+    root.setProperty("--top-button-top", Math.round(r.top) + "px");
+    root.setProperty("--basemap-right", Math.round(r.right) + "px");
+}
+measureBasemapButton();
+window.addEventListener("resize", measureBasemapButton);
+new ResizeObserver(() => requestAnimationFrame(measureBasemapButton)).observe(layersBox);
+
 // The open list is sized to fit the screen, so size it again when the screen
 // changes (e.g. the phone is turned) while it's open
 map.on("resize", function () {

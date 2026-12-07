@@ -20,7 +20,7 @@
 (function () {
 
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies
-    const VERSION = "67";
+    const VERSION = "68";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
@@ -142,6 +142,19 @@
         .catch(function (err) {
             console.error(err);
             const text = document.querySelector("#loading-indicator .loading-text");
+            // The offline helper (sw.js) may be what's stopping it: once per visit,
+            // switch it off and try again without it (it starts again afterwards)
+            const TRIED = "hampsteadHistory.retriedWithoutHelper";
+            let tried = false;
+            try { tried = sessionStorage.getItem(TRIED) === "1"; sessionStorage.setItem(TRIED, "1"); } catch (e) { tried = true; }
+            if (!tried && navigator.serviceWorker && navigator.serviceWorker.controller) {
+                if (text) text.textContent = "Trying again…";
+                navigator.serviceWorker.getRegistrations()
+                    .then(function (regs) { return Promise.all(regs.map(function (r) { return r.unregister(); })); })
+                    .catch(function () {})
+                    .then(function () { location.reload(); });
+                return;
+            }
             if (text) text.textContent = "The map couldn't load. Check your connection and reload the page.";
         });
 })();
