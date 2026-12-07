@@ -517,18 +517,22 @@ function sizeLabels() {
 map.on("zoom zoomend viewreset", sizeLabels);
 sizeLabels();
 
+const LABEL_GAP = 3;          // Clear space between the line's band and the name, in pixels at LABEL_ZOOM
+const HALF_BOX = 0.58;       // Half the name's box height, as a share of its size (normal line height)
+
 function updateLabels() {
     labelLayer.clearLayers();
     if (!map.hasLayer(lineLayer)) return;
     stretches.filter(s => s.glow && s.town).forEach(function (s) {
-        const place = labelPlace(s.latlngs, measure.measureText(s.town).width);
-        if (!place) return;
         // The town's side: outside Hampstead, on the left of the way round if
-        // that's clockwise, else on the right (+ below is the text's right)
-        let angle = place.angle, side = ringClockwise ? -1 : 1;
-        if (angle > 90 || angle < -90) { angle += angle > 0 ? -180 : 180; side = -side; }   // Kept upright
-        const html = `<span class="town-label" style="color:${s.glow};transform:rotate(${angle.toFixed(1)}deg) ` +
-            `translate(-50%, calc(-50% + ${side} * (5px + 0.6 * var(--town-label))))">${esc(s.town)}</span>`;
+        // that's clockwise, else on the right (+1: below the name's baseline direction)
+        const place = labelPlace(s.latlngs, measure.measureText(s.town).width, ringClockwise ? -1 : 1);
+        if (!place) return;
+        // From the line's middle: half its band (on screen), then the gap, how far the
+        // line strays toward the name under it, and half the name's height (with the map)
+        const k = ((LABEL_GAP + place.stray) / LABEL_PX + HALF_BOX).toFixed(3);
+        const html = `<span class="town-label" style="color:${s.glow};transform:rotate(${place.angle.toFixed(1)}deg) ` +
+            `translate(-50%, calc(-50% + ${place.side} * (3.5px + ${k} * var(--town-label))))">${esc(s.town)}</span>`;
         L.marker(place.latlng, {
             pane: "townlineLabels", interactive: false, keyboard: false,
             icon: L.divIcon({ className: "town-label-anchor", html: html, iconSize: [0, 0] })
@@ -536,34 +540,58 @@ function updateLabels() {
     });
 }
 
-// Where a name `width` pixels long (at LABEL_ZOOM) goes on a line: the middle
-// of the straight run nearest the line's middle that's long enough, or of the
-// longest run; and the run's direction (degrees, on screen)
-function labelPlace(latlngs, width) {
+// Where a name `width` pixels long (at LABEL_ZOOM) goes on a line, on the
+// given side of it (+1 right of the way the line runs, -1 left):
+//   - centred on the straight run nearest the line's middle that has room for it
+//     (else the longest run), at a point on the line itself;
+//   - turned to the line's direction over the length the name covers, kept upright;
+//   - stray: how far (pixels at LABEL_ZOOM) the line bulges toward the name under it.
+function labelPlace(latlngs, width, side) {
     const pts = latlngs.map(ll => map.project(ll, LABEL_ZOOM));
     if (pts.length < 2) return null;
-    // Distance along the line to each point
     const along = [0];
     for (let i = 1; i < pts.length; i++) along.push(along[i - 1] + pts[i].distanceTo(pts[i - 1]));
     const total = along[along.length - 1];
     if (!total) return null;
     const heading = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
     const turn = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-    // Straight runs: from point i to point j, turning less than STRAIGHT_DEG from the run's first segment
+
+    // The point on the line at a distance along it
+    function pointAt(d) {
+        d = Math.max(0, Math.min(total, d));
+        let i = 1;
+        while (i < pts.length - 1 && along[i] < d) i++;
+        const a = pts[i - 1], b = pts[i], seg = along[i] - along[i - 1];
+        const t = seg ? (d - along[i - 1]) / seg : 0;
+        return L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+    }
+
+    // Straight runs: from point i to point j, straying less than STRAIGHT_DEG from the run's first segment
     const runs = [];
     for (let i = 0; i < pts.length - 1;) {
         const first = heading(pts[i], pts[i + 1]);
         let j = i + 1;
         while (j < pts.length - 1 && turn(heading(pts[j], pts[j + 1]), first) < STRAIGHT_DEG) j++;
-        runs.push({ i: i, j: j, length: pts[j].distanceTo(pts[i]), middle: (along[i] + along[j]) / 2 });
+        runs.push({ i: i, j: j, length: along[j] - along[i], middle: (along[i] + along[j]) / 2 });
         i = j;
     }
     const fits = runs.filter(r => r.length >= width * 1.4);   // With room to spare
     const run = fits.length
         ? fits.reduce((a, b) => Math.abs(b.middle - total / 2) < Math.abs(a.middle - total / 2) ? b : a)
         : runs.reduce((a, b) => b.length > a.length ? b : a);
-    const a = pts[run.i], b = pts[run.j];
-    return { latlng: map.unproject(a.add(b).divideBy(2), LABEL_ZOOM), angle: heading(a, b) };
+
+    // The stretch of line under the name, its direction, and the name's middle on the line
+    const from = run.middle - width / 2, to = run.middle + width / 2;
+    const start = pointAt(from), end = pointAt(to), centre = pointAt(run.middle);
+    let angle = heading(start, end);
+    if (angle > 90 || angle < -90) { angle += angle > 0 ? -180 : 180; side = -side; }   // Kept upright
+    // How far the line comes toward the name's side of that direction, under the name
+    const r = angle * Math.PI / 180, nx = -Math.sin(r), ny = Math.cos(r);   // The name's "below"
+    const under = [start, end];
+    for (let i = 0; i < pts.length; i++) if (along[i] > from && along[i] < to) under.push(pts[i]);
+    let stray = 0;
+    under.forEach(p => { stray = Math.max(stray, side * ((p.x - centre.x) * nx + (p.y - centre.y) * ny)); });
+    return { latlng: map.unproject(centre, LABEL_ZOOM), angle: angle, side: side, stray: stray };
 }
 
 // A colour, see-through like the glow, as a background
