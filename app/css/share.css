@@ -61,3 +61,8 @@
 
 /* Hidden while the basemap list is open (the list covers it) */
 body:has(.leaflet-control-layers-expanded) .share-control { visibility: hidden; }
+
+/* Phones: hidden while the settings panel is open (the panel covers its place) */
+@media (max-width: 600px) {
+    body.settings-open .share-control { visibility: hidden; }
+}
