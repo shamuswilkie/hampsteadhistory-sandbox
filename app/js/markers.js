@@ -495,21 +495,40 @@ function updateGlow() {
 }
 
 // ---------- Town names on glowing stretches ----------
+// Sized with the map (LABEL_PX at LABEL_ZOOM), on the straight run of the
+// stretch nearest its middle that fits the whole name, turned to follow it,
+// on that town's side of the line.
 
 const labelLayer = L.layerGroup().addTo(map);
-const LABEL_GAP_PX = 14;   // From the line's middle to the name's middle
+const LABEL_ZOOM = 12.92;    // At this zoom the names are LABEL_PX tall...
+const LABEL_PX = 16;
+const LABEL_MIN_PX = 7;      // ...and hidden when they'd be smaller than this
+const STRAIGHT_DEG = 12;     // A run of the line counts as straight while it turns less than this
+
+const measure = document.createElement("canvas").getContext("2d");
+measure.font = `bold ${LABEL_PX}px sans-serif`;
+
+// The names' size for the current zoom, in --town-label (town-label in markers.css)
+function sizeLabels() {
+    const px = LABEL_PX * Math.pow(2, map.getZoom() - LABEL_ZOOM);
+    labelPane.style.setProperty("--town-label", px.toFixed(2) + "px");
+    labelPane.style.display = px < LABEL_MIN_PX ? "none" : "";
+}
+map.on("zoom zoomend viewreset", sizeLabels);
+sizeLabels();
 
 function updateLabels() {
     labelLayer.clearLayers();
     if (!map.hasLayer(lineLayer)) return;
     stretches.filter(s => s.glow && s.town).forEach(function (s) {
-        const place = labelPlace(s.latlngs);
+        const place = labelPlace(s.latlngs, measure.measureText(s.town).width);
         if (!place) return;
         // The town's side: outside Hampstead, on the left of the way round if
         // that's clockwise, else on the right (+ below is the text's right)
         let angle = place.angle, side = ringClockwise ? -1 : 1;
         if (angle > 90 || angle < -90) { angle += angle > 0 ? -180 : 180; side = -side; }   // Kept upright
-        const html = `<span class="town-label" style="color:${s.glow};transform:rotate(${angle.toFixed(1)}deg) translate(-50%, calc(-50% + ${side * LABEL_GAP_PX}px))">${esc(s.town)}</span>`;
+        const html = `<span class="town-label" style="color:${s.glow};transform:rotate(${angle.toFixed(1)}deg) ` +
+            `translate(-50%, calc(-50% + ${side} * (5px + 0.6 * var(--town-label))))">${esc(s.town)}</span>`;
         L.marker(place.latlng, {
             pane: "townlineLabels", interactive: false, keyboard: false,
             icon: L.divIcon({ className: "town-label-anchor", html: html, iconSize: [0, 0] })
@@ -517,24 +536,34 @@ function updateLabels() {
     });
 }
 
-// Halfway along a line (by length on the screen), and the line's direction there (degrees, screen)
-function labelPlace(latlngs) {
-    const zoom = map.getZoom();
-    const pts = latlngs.map(ll => map.project(ll, zoom));
-    let total = 0;
-    for (let i = 1; i < pts.length; i++) total += pts[i].distanceTo(pts[i - 1]);
+// Where a name `width` pixels long (at LABEL_ZOOM) goes on a line: the middle
+// of the straight run nearest the line's middle that's long enough, or of the
+// longest run; and the run's direction (degrees, on screen)
+function labelPlace(latlngs, width) {
+    const pts = latlngs.map(ll => map.project(ll, LABEL_ZOOM));
+    if (pts.length < 2) return null;
+    // Distance along the line to each point
+    const along = [0];
+    for (let i = 1; i < pts.length; i++) along.push(along[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const total = along[along.length - 1];
     if (!total) return null;
-    let left = total / 2;
-    for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1], b = pts[i], d = b.distanceTo(a);
-        if (left <= d || i === pts.length - 1) {
-            const t = d ? Math.min(1, left / d) : 0;
-            const p = L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-            return { latlng: map.unproject(p, zoom), angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI };
-        }
-        left -= d;
+    const heading = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    const turn = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+    // Straight runs: from point i to point j, turning less than STRAIGHT_DEG from the run's first segment
+    const runs = [];
+    for (let i = 0; i < pts.length - 1;) {
+        const first = heading(pts[i], pts[i + 1]);
+        let j = i + 1;
+        while (j < pts.length - 1 && turn(heading(pts[j], pts[j + 1]), first) < STRAIGHT_DEG) j++;
+        runs.push({ i: i, j: j, length: pts[j].distanceTo(pts[i]), middle: (along[i] + along[j]) / 2 });
+        i = j;
     }
-    return null;
+    const fits = runs.filter(r => r.length >= width * 1.1);
+    const run = fits.length
+        ? fits.reduce((a, b) => Math.abs(b.middle - total / 2) < Math.abs(a.middle - total / 2) ? b : a)
+        : runs.reduce((a, b) => b.length > a.length ? b : a);
+    const a = pts[run.i], b = pts[run.j];
+    return { latlng: map.unproject(a.add(b).divideBy(2), LABEL_ZOOM), angle: heading(a, b) };
 }
 
 // A colour, see-through like the glow, as a background

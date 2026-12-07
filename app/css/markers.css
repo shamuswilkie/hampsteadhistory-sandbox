@@ -85,7 +85,7 @@ body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
     top: 0;
     transform-origin: 0 0;
     white-space: nowrap;
-    font: bold 16px sans-serif;
+    font: bold var(--town-label, 16px) sans-serif;   /* Sized with the map (markers.js) */
     text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 5px #000;
 }
 .marker-step button[style]:hover { filter: brightness(0.93); }
