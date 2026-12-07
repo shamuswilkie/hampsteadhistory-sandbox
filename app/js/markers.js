@@ -503,7 +503,7 @@ const labelLayer = L.layerGroup().addTo(map);
 const LABEL_ZOOM = 12.92;    // At this zoom the names are LABEL_PX tall...
 const LABEL_PX = 16;
 const LABEL_MIN_PX = 7;      // ...and hidden when they'd be smaller than this
-const STRAIGHT_DEG = 12;     // A run of the line counts as straight while it turns less than this
+const STRAIGHT_DEG = 20;     // A run of the line counts as straight while it strays less than this
 
 const measure = document.createElement("canvas").getContext("2d");
 measure.font = `bold ${LABEL_PX}px sans-serif`;
@@ -558,7 +558,7 @@ function labelPlace(latlngs, width) {
         runs.push({ i: i, j: j, length: pts[j].distanceTo(pts[i]), middle: (along[i] + along[j]) / 2 });
         i = j;
     }
-    const fits = runs.filter(r => r.length >= width * 1.1);
+    const fits = runs.filter(r => r.length >= width * 1.4);   // With room to spare
     const run = fits.length
         ? fits.reduce((a, b) => Math.abs(b.middle - total / 2) < Math.abs(a.middle - total / 2) ? b : a)
         : runs.reduce((a, b) => b.length > a.length ? b : a);
