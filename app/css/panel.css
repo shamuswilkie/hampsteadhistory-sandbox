@@ -73,6 +73,10 @@
 
 /* Rows are spaced like the buttons within them, except that Blend sits
    right under LiDAR, since the two work together */
+/* A row with two buttons (On / Off): the first spans the first two columns,
+   so Off lines up under the other rows' Off */
+.lidar-toggle .control-row > button:first-of-type:nth-last-of-type(2) { grid-column: span 2; }
+
 /* The editor's "NH Walls:" row needs a wider label column */
 .lidar-toggle:has([data-group="nhwalls"]) .control-row {
     grid-template-columns: 60px repeat(3, 1fr);

@@ -22,8 +22,14 @@
 // Clicking (or tapping) it shows its full card in the bottom-left corner, like
 // the plans', with links to its photos and its plans' images; double-clicking
 // opens them all in the gallery (photos first, then the plans), and while the
-// gallery is open a single click shows that marker's instead. The All / Lines / Off buttons are in panel.js
-// (Lines: the town line without the markers).
+// gallery is open a single click shows that marker's instead. The full card's
+// arrow buttons step to the next marker round the line, clockwise or
+// anticlockwise. Under the mouse or chosen, a marker's stretches of the town
+// line (the towns it's on, other than Hampstead) glow yellow.
+//
+// On the map page (not the editor), search (search.js) finds markers and
+// stretches of the line by the neighbouring town's name.
+// The All / Lines / Off buttons are in panel.js (Lines: the town line without the markers).
 
 import { map } from "./map.js";
 import { saved, saveSettings, sharedPick } from "./settings.js";
@@ -31,8 +37,9 @@ import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, closeGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
-import { highlight } from "./highlight.js";
+import { highlight, HIGHLIGHT } from "./highlight.js";
 import { registerPick, pickClick, pickDouble, pickingOn } from "./pick.js";
+import { registerSearch, searchState, searchMode } from "./search.js";
 
 // "ALL", "LINES" or "OFF" ("ON" is the old name for "ALL")
 function markersChoice(val) {
@@ -45,6 +52,7 @@ const PHOTO_FOLDER = "TownBoundaryMarkers";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
 
 map.createPane("townline").style.zIndex = 445;   // Above the plans (430), below the walls (450)
+map.createPane("townlineGlow").style.zIndex = 444;   // A marker's stretches, yellow, just under the line
 map.createPane("markers").style.zIndex = 460;    // Above the walls
 
 // ---------- Look ----------
@@ -55,14 +63,18 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
+const GLOW = { color: "#FFE600", weight: 13, opacity: 0.85 };   // A marker's stretches of the line
+const HOME_TOWN = "Hampstead";
 // Under the mouse, and with its card open: the shared highlight (highlight.js)
 // for a solid feature: bright rim, darker solid middle
 const HOVER = highlight("hover", true);
+const HIGHLIGHT_MATCH = HIGHLIGHT.match;
 const CHOSEN = highlight("chosen", true);
 
 function markerStyle(props, state) {
     const triple = townsOf(props).length > 2;
     const offLine = isExtra(props);
+    const found = state ? null : searchLook(markerSearch.get(props));
     return Object.assign({
         pane: "markers",
         radius: triple ? 8 : 6,
@@ -73,8 +85,52 @@ function markerStyle(props, state) {
         fillOpacity: 1,
         snapIgnore: true,   // The editor (edit.js) has its own layer to snap to
         pmIgnore: true
-    }, state === "chosen" ? CHOSEN : state === "hover" ? HOVER : {}, state ? { weight: 3 } : {});
+    }, state === "chosen" ? CHOSEN : state === "hover" ? HOVER : {}, state ? { weight: 3 } : {}, found || {});
 }
+
+// ---------- Search (search.js) ----------
+// By the neighbouring towns (not Hampstead: every marker is on its line)
+
+const markerSearch = new WeakMap();   // A marker's properties -> what search looks in
+
+export function neighboursOf(props) {
+    return townsOf(props).filter(t => t.toLowerCase() !== HOME_TOWN.toLowerCase());
+}
+
+// Extra style for a marker or stretch from the search: green if it matches;
+// grayed or hidden otherwise, as chosen
+const GHOSTED = { color: "#A0A0A0", fillColor: "#C4C4C4" };
+const HIDDEN = { opacity: 0, fillOpacity: 0 };
+function searchState_(searchProps) {
+    return searchProps ? searchState(searchProps, "bounds") : null;
+}
+function searchLook(searchProps) {
+    const state = searchState_(searchProps);
+    if (state === "match") return highlight("match", true);
+    if (state === "other") return searchMode() === "hide" ? HIDDEN : searchMode() === "ghost" ? GHOSTED : null;
+    return null;
+}
+function hiddenBySearch(searchProps) {
+    return searchMode() === "hide" && searchState_(searchProps) === "other";
+}
+
+registerSearch({
+    key: "bounds", one: "boundary marker", many: "boundary markers", mapOnly: true, order: 1,
+    hint: "Boundary markers: neighbouring towns",
+    fields: [{ field: "towns", label: "Neighbouring town", list: true }],
+    features: function () {
+        const out = [];
+        markersLayer.eachLayer(m => { const sp = markerSearch.get(m.feature.properties); if (sp) out.push(sp); });
+        return out;
+    },
+    on: () => map.hasLayer(lineLayer),
+    shown: () => map.hasLayer(markersLayer)
+});
+
+map.on("searchchange", function () {
+    markersLayer.eachLayer(m => m.setStyle(markerStyle(m.feature.properties, m === chosen ? "chosen" : m === hoveredMarker ? "hover" : null)));
+    stretches.forEach(styleStretch);
+});
 
 // ---------- Reading the data ----------
 
@@ -323,14 +379,17 @@ function draw(data) {
     lineLayer.clearLayers();
     const features = (data.features || []).filter(f => f.geometry && f.geometry.coordinates && f.geometry.coordinates.length);
     const { ring } = townLine(features);
-    if (ring.length > 1) {
-        const latlngs = ring.map(latlngOf);
-        latlngs.push(latlngs[0]);   // All the way round
+    ringOrder = ring;
+    ringClockwise = isClockwise(ring.map(latlngOf));
+    stretches = stretchesOf(ring);
+    stretches.forEach(function (stretch) {
         const options = { pane: "townline", interactive: false, snapIgnore: true, pmIgnore: true };
-        L.polyline(latlngs, Object.assign({ color: LINE_HALO, weight: 7, opacity: 0.8 }, options)).addTo(lineLayer);
-        L.polyline(latlngs, Object.assign({ color: LINE_COLOR, weight: 2.5, opacity: 1, dashArray: "14 5 3 5" }, options)).addTo(lineLayer);
-    }
+        stretch.halo = L.polyline(stretch.latlngs, options).addTo(lineLayer);
+        stretch.line = L.polyline(stretch.latlngs, options).addTo(lineLayer);
+        styleStretch(stretch);
+    });
     features.forEach(function (f) {
+        markerSearch.set(f.properties, { towns: neighboursOf(f.properties).join(", ") });
         if (hiddenId !== null && f.properties.id === hiddenId) return;
         const marker = L.circleMarker(latlngOf(f), markerStyle(f.properties));
         marker.feature = f;
@@ -342,6 +401,74 @@ function draw(data) {
         marker.on("dblclick", onDoubleClick);
         marker.addTo(markersLayer);
     });
+}
+
+// ---------- The town line, by stretch ----------
+// Each stretch runs between Hampstead and one neighbouring town, from
+// marker to marker round the line.
+
+let ringOrder = [];          // The markers on the line, in order round it (features)
+let ringClockwise = true;    // Which way round that order goes
+let stretches = [];          // { town, latlngs, halo, line, search }
+
+function stretchesOf(ring) {
+    const out = [];
+    if (ring.length < 3) return out;
+    for (let i = 0; i < ring.length; i++) {   // The last runs back to the first: all the way round
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        const shared = neighboursOf(a.properties).filter(t => neighboursOf(b.properties).includes(t));
+        const town = shared[0] || "";
+        const last = out[out.length - 1];
+        if (last && last.town === town) last.latlngs.push(latlngOf(b));
+        else out.push({ town: town, latlngs: [latlngOf(a), latlngOf(b)], search: { towns: town } });
+    }
+    return out;
+}
+
+function styleStretch(stretch) {
+    const state = searchState_(stretch.search);
+    const how = searchMode();
+    const hidden = state === "other" && how === "hide";
+    const gray = state === "other" && how === "ghost";
+    const green = state === "match";
+    stretch.halo.setStyle({ color: green ? HIGHLIGHT_MATCH.dark : LINE_HALO, weight: 7, opacity: hidden ? 0 : gray ? 0.4 : 0.8 });
+    stretch.line.setStyle({
+        color: green ? HIGHLIGHT_MATCH.edge : gray ? "#A0A0A0" : LINE_COLOR,
+        weight: 2.5, opacity: hidden ? 0 : 1, dashArray: "14 5 3 5"
+    });
+}
+
+// Shoelace sum over the screen-like coordinates (x east, y south): positive when clockwise
+function isClockwise(latlngs) {
+    let sum = 0;
+    for (let i = 0; i < latlngs.length; i++) {
+        const a = latlngs[i], b = latlngs[(i + 1) % latlngs.length];
+        sum += (b.lng - a.lng) * (b.lat + a.lat);
+    }
+    return sum > 0;
+}
+
+// A marker's stretches glow yellow while it's under the mouse or chosen
+const glowLayer = L.layerGroup().addTo(map);
+function updateGlow() {
+    glowLayer.clearLayers();
+    const marker = hoveredMarker || chosen;
+    if (!marker || !map.hasLayer(lineLayer)) return;
+    const towns = neighboursOf(marker.feature.properties);
+    stretches.filter(s => towns.includes(s.town) && !hiddenBySearch(s.search)).forEach(function (s) {
+        L.polyline(s.latlngs, Object.assign({ pane: "townlineGlow", interactive: false, snapIgnore: true, pmIgnore: true, lineCap: "round", lineJoin: "round" }, GLOW)).addTo(glowLayer);
+    });
+}
+
+// The next marker round the line from this one: "cw" or "ccw" (null if it's not on the line)
+function stepFrom(marker, way) {
+    const i = ringOrder.findIndex(f => f.properties.id === marker.feature.properties.id);
+    if (i < 0 || ringOrder.length < 2) return null;
+    const forward = (way === "cw") === ringClockwise;
+    const next = ringOrder[(i + (forward ? 1 : ringOrder.length - 1)) % ringOrder.length];
+    let found = null;
+    markersLayer.eachLayer(m => { if (m.feature.properties.id === next.properties.id) found = m; });
+    return found;
 }
 
 // A click or double click on a marker: pick.js chooses among everything
@@ -377,6 +504,7 @@ function hoverMarker(marker) {
     if (hoveredMarker === marker) return;
     if (hoveredMarker && hoveredMarker !== chosen) hoveredMarker.setStyle(markerStyle(hoveredMarker.feature.properties));
     hoveredMarker = marker;
+    updateGlow();
     if (!marker) return hideCard();
     if (marker !== chosen) marker.setStyle(markerStyle(marker.feature.properties, "hover"));
     showCard(marker);
@@ -393,6 +521,7 @@ registerPick({
         const found = [];
         markersLayer.eachLayer(function (marker) {
             const d = map.latLngToContainerPoint(marker.getLatLng()).distanceTo(point);
+            if (hiddenBySearch(markerSearch.get(marker.feature.properties))) return;   // Hidden by the search
             if (d <= marker.getRadius() + PICK_SLACK_PX) found.push({ item: marker, size: d / 1e9 });   // Points before shapes; nearest first
         });
         return found;
@@ -419,7 +548,12 @@ function fullCardHtml(props) {
         ? `<a href="#" class="plan-info-link" data-plan="${esc(n)}" title="View this plan">${esc(n)}</a>`
         : esc(n)).join(", ");
     const count = galleryFor(props).items.length;
+    const onLine = ringOrder.some(f => f.properties.id === props.id);
     return `
+        ${onLine ? `<div class="marker-step" role="group" aria-label="Next marker round the town line">
+            <button type="button" data-step="cw" title="Next marker clockwise" aria-label="Next marker clockwise">${CW_ICON}</button>
+            <button type="button" data-step="ccw" title="Next marker anticlockwise" aria-label="Next marker anticlockwise">${CCW_ICON}</button>
+        </div>` : ""}
         <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
         <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
         ${whereHtml(props)}
@@ -432,6 +566,11 @@ function fullCardHtml(props) {
     `;
 }
 
+// Round arrows (Feather icons, MIT licence)
+const ARROW_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
+const CW_ICON = ARROW_SVG + '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+const CCW_ICON = ARROW_SVG + '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
+
 function choose(marker) {
     if (chosen && chosen !== marker) chosen.setStyle(markerStyle(chosen.feature.properties));
     chosen = marker;
@@ -441,16 +580,28 @@ function choose(marker) {
     fullCard.innerHTML = fullCardHtml(marker.feature.properties);
     fullCard.classList.add("visible");
     fullCard.scrollTop = 0;
+    updateGlow();
 }
 
 function unchoose() {
     if (chosen) chosen.setStyle(markerStyle(chosen.feature.properties));
     chosen = null;
     fullCard.classList.remove("visible");
+    updateGlow();
 }
 
 fullCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) return unchoose();
+    const step = e.target.closest("[data-step]");
+    if (step && chosen) {
+        const next = stepFrom(chosen, step.dataset.step);
+        if (next) {
+            choose(next);
+            if (!map.getBounds().pad(-0.1).contains(next.getLatLng())) map.panTo(next.getLatLng());
+            if (isGalleryOpen() && !showImages(next.feature.properties, null, "same")) closeGallery();
+        }
+        return;
+    }
     const link = e.target.closest("[data-plan], [data-photos], [data-view-all]");
     if (!link || !chosen) return;
     e.preventDefault();
@@ -481,6 +632,7 @@ export function setMarkers(val) {
     val = markersChoice(val) || "OFF";
     if (val === "OFF") map.removeLayer(lineLayer); else lineLayer.addTo(map);
     if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); unchoose(); }
+    updateGlow();
     saveSettings({ markers: val });
     map.fire("markerschange");   // For the editor (edit.js)
 }
