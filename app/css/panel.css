@@ -82,10 +82,10 @@
 .lidar-toggle .lidar-directions {
     grid-column: span 2;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr 1fr 1.35fr;   /* "Multi" is the longest */
     gap: 4px;
 }
-.lidar-toggle .lidar-directions button { padding-left: 0; padding-right: 0; }
+.lidar-toggle .lidar-directions button { padding-left: 0; padding-right: 0; min-width: 0; }
 
 /* The editor's "NH Walls:" row needs a wider label column */
 .lidar-toggle:has([data-group="nhwalls"]) .control-row {
