@@ -192,29 +192,141 @@ const GeoTiffTiles = L.GridLayer.extend({
         const level = this.options.maxNativeZoom - coords.z;   // 0: the file's full size
         const image = file.images[level];
         if (!image) return;
-        const px = tile.width;
-        const pixel = file.size * Math.pow(2, level);           // Metres per pixel
+        const size = tile.width;
+        const pixel = file.size * Math.pow(2, level);           // The file's metres per pixel
         const tileMetres = 2 * WORLD_HALF / Math.pow(2, coords.z);
-        const left = Math.round((-WORLD_HALF + coords.x * tileMetres - file.origin[0]) / pixel);
-        const top = Math.round((file.origin[1] - (WORLD_HALF - coords.y * tileMetres)) / pixel);
-        const win = [Math.max(0, left), Math.max(0, top),
-                     Math.min(image.getWidth(), left + px), Math.min(image.getHeight(), top + px)];
+        const tileLeft = -WORLD_HALF + coords.x * tileMetres, tileTop = WORLD_HALF - coords.y * tileMetres;
+
+        // Where in the file each point of the tile comes from (file pixels), on
+        // a grid every STEP pixels; the points between are interpolated
+        const STEP = 32, n = size / STEP + 1;
+        const from = new Float64Array(n * n * 2);
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let j = 0; j < n; j++) {
+            for (let i = 0; i < n; i++) {
+                const [mx, my] = this._source(tileLeft + i * STEP * tileMetres / size, tileTop - j * STEP * tileMetres / size);
+                const fx = (mx - file.origin[0]) / pixel, fy = (file.origin[1] - my) / pixel;
+                from[(j * n + i) * 2] = fx;
+                from[(j * n + i) * 2 + 1] = fy;
+                minX = Math.min(minX, fx); maxX = Math.max(maxX, fx);
+                minY = Math.min(minY, fy); maxY = Math.max(maxY, fy);
+            }
+        }
+        const win = [Math.max(0, Math.floor(minX) - 1), Math.max(0, Math.floor(minY) - 1),
+                     Math.min(image.getWidth(), Math.ceil(maxX) + 1), Math.min(image.getHeight(), Math.ceil(maxY) + 1)];
         const w = win[2] - win[0], h = win[3] - win[1];
         if (w <= 0 || h <= 0) return;
         const [rgb, mask] = await Promise.all([
             image.readRGB({ window: win, interleave: true }),
             file.masks[level] ? file.masks[level].readRasters({ window: win, interleave: true }) : null
         ]);
-        const pixels = new ImageData(w, h);
-        for (let i = 0, n = w * h; i < n; i++) {
-            pixels.data[i * 4] = rgb[i * 3];
-            pixels.data[i * 4 + 1] = rgb[i * 3 + 1];
-            pixels.data[i * 4 + 2] = rgb[i * 3 + 2];
-            pixels.data[i * 4 + 3] = mask && !mask[i] ? 0 : 255;
+        const pixels = new ImageData(size, size);
+        const out = pixels.data;
+        for (let y = 0; y < size; y++) {
+            const gj = Math.min(n - 2, Math.floor(y / STEP)), ty = (y - gj * STEP) / STEP;
+            for (let x = 0; x < size; x++) {
+                const gi = Math.min(n - 2, Math.floor(x / STEP)), tx = (x - gi * STEP) / STEP;
+                const a = (gj * n + gi) * 2, b = a + 2, c = a + n * 2, d = c + 2;
+                const fx = (from[a] * (1 - tx) + from[b] * tx) * (1 - ty) + (from[c] * (1 - tx) + from[d] * tx) * ty;
+                const fy = (from[a + 1] * (1 - tx) + from[b + 1] * tx) * (1 - ty) + (from[c + 1] * (1 - tx) + from[d + 1] * tx) * ty;
+                const sx = Math.floor(fx) - win[0], sy = Math.floor(fy) - win[1];
+                if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+                const k = sy * w + sx;
+                if (mask && !mask[k]) continue;
+                const o = (y * size + x) * 4;
+                out[o] = rgb[k * 3];
+                out[o + 1] = rgb[k * 3 + 1];
+                out[o + 2] = rgb[k * 3 + 2];
+                out[o + 3] = 255;
+            }
         }
-        tile.getContext("2d").putImageData(pixels, win[0] - left, win[1] - top);
+        tile.getContext("2d").putImageData(pixels, 0, 0);
+    },
+
+    // Where a point on the ground (web map metres) is drawn in the file: the
+    // file's own placement, corrected by options.fit (see fitWarp)
+    _source: function (mx, my) {
+        if (!this.options.fit) return [mx, my];
+        if (!this._warp) this._warp = fitWarp(this.options.fit);
+        return this._warp(mx, my);
     }
 });
+
+// Rubber-sheeting an old map onto the ground. `points` are matching spots:
+// [lng, lat on the ground today, lng, lat where the old map (as placed by its
+// file) shows it]. Returns a function from ground metres to old-map metres that
+// lands every point exactly on its match and bends smoothly in between (a thin-
+// plate spline). A ring of points keepRadius (web map metres) out stays put,
+// and past it the bending fades away over another half keepRadius, leaving the
+// rest of the map where its file puts it.
+function fitWarp({ points, keepRadius, keepCount }) {
+    const crs = L.CRS.EPSG3857;
+    const m = (lng, lat) => crs.project(L.latLng(lat, lng));
+    const ground = [], shift = [];
+    points.forEach(([lng, lat, oldLng, oldLat]) => {
+        const g = m(lng, lat), o = m(oldLng, oldLat);
+        ground.push([g.x, g.y]);
+        shift.push([o.x - g.x, o.y - g.y]);
+    });
+    const cx = ground.reduce((s, p) => s + p[0], 0) / ground.length;
+    const cy = ground.reduce((s, p) => s + p[1], 0) / ground.length;
+    for (let i = 0; i < keepCount; i++) {
+        const a = 2 * Math.PI * i / keepCount;
+        ground.push([cx + keepRadius * Math.cos(a), cy + keepRadius * Math.sin(a)]);
+        shift.push([0, 0]);
+    }
+    // Spline: shift(p) = a0 + a1·x + a2·y + Σ wᵢ·U(|p − pᵢ|), U(r) = r² log r,
+    // in kilometres from the middle so the numbers stay small
+    const P = ground.map(([x, y]) => [(x - cx) / 1000, (y - cy) / 1000]);
+    const N = P.length, U = r => r > 0 ? r * r * Math.log(r) : 0;
+    const A = [];
+    for (let i = 0; i < N + 3; i++) A.push(new Float64Array(N + 3));
+    for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) A[i][j] = U(Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]));
+        A[i][N] = A[N][i] = 1;
+        A[i][N + 1] = A[N + 1][i] = P[i][0];
+        A[i][N + 2] = A[N + 2][i] = P[i][1];
+    }
+    const solve = values => {   // Gaussian elimination with partial pivoting
+        const M = A.map((row, i) => { const r = Array.from(row); r.push(i < N ? values[i] : 0); return r; });
+        const size = N + 3;
+        for (let c = 0; c < size; c++) {
+            let best = c;
+            for (let r = c + 1; r < size; r++) if (Math.abs(M[r][c]) > Math.abs(M[best][c])) best = r;
+            [M[c], M[best]] = [M[best], M[c]];
+            for (let r = c + 1; r < size; r++) {
+                const f = M[r][c] / M[c][c];
+                for (let k = c; k <= size; k++) M[r][k] -= f * M[c][k];
+            }
+        }
+        const x = new Float64Array(size);
+        for (let r = size - 1; r >= 0; r--) {
+            let v = M[r][size];
+            for (let k = r + 1; k < size; k++) v -= M[r][k] * x[k];
+            x[r] = v / M[r][r];
+        }
+        return x;
+    };
+    const wx = solve(shift.map(s => s[0])), wy = solve(shift.map(s => s[1]));
+    const fadeFrom = keepRadius / 1000, fadeTo = 1.5 * keepRadius / 1000;
+    return function (mx, my) {
+        const x = (mx - cx) / 1000, y = (my - cy) / 1000;
+        const r = Math.hypot(x, y);
+        if (r >= fadeTo) return [mx, my];
+        let dx = wx[N] + wx[N + 1] * x + wx[N + 2] * y, dy = wy[N] + wy[N + 1] * x + wy[N + 2] * y;
+        for (let i = 0; i < N; i++) {
+            const u = U(Math.hypot(x - P[i][0], y - P[i][1]));
+            dx += wx[i] * u;
+            dy += wy[i] * u;
+        }
+        if (r > fadeFrom) {
+            const t = (r - fadeFrom) / (fadeTo - fadeFrom), keep = 1 - t * t * (3 - 2 * t);
+            dx *= keep;
+            dy *= keep;
+        }
+        return [mx + dx, my + dy];
+    };
+}
 
 // Web map (EPSG:3857) metres to a latitude/longitude box
 function boundsFromMetres(xmin, ymin, xmax, ymax) {
@@ -225,12 +337,38 @@ function boundsFromMetres(xmin, ymin, xmax, ymax) {
 // J. Chace's 1857 map of Rockingham County (landowners' names), as scanned and
 // fitted to the ground by the Harvard Map Collection; sheet 3 of 4 (the
 // southwest part) covers Hampstead. Full detail at zoom 14.
+//
+// Harvard's fit is off by up to about 700 m around Hampstead, and not by the
+// same amount everywhere, so it's bent to fit here: [ground lng, lat, where
+// the Chace map shows it lng, lat]. Ground spots are from our GPS boundary
+// markers and the USGS quads; the Chace spots were picked by eye (good to
+// about 30–50 m). Add or move points to improve it.
+const CHACE_FIT = [
+    // Town corners
+    [-71.21951, 42.91226, -71.21384, 42.91162],   // Derry–Hampstead–Sandown (from the quads)
+    [-71.14643, 42.89780, -71.14639, 42.89658],   // Danville–Hampstead–Sandown (from the quads)
+    [-71.106055, 42.895365, -71.10605, 42.89539], // DaHK
+    [-71.124974, 42.877618, -71.11847, 42.87935], // HKP
+    [-71.1364007, 42.86044183, -71.13588, 42.85501], // AHP
+    // Bends in the Atkinson line
+    [-71.1861359, 42.86030371, -71.18575, 42.86169], // AH11
+    [-71.1809972, 42.85597297, -71.17984, 42.85406], // AH9
+    // Ponds (middles)
+    [-71.17851, 42.88696, -71.17215, 42.88492],   // Wash Pond
+    [-71.15782, 42.90009, -71.15782, 42.89746],   // Angle Pond
+    [-71.17612, 42.90767, -71.17215, 42.90679],   // Showell Pond
+    // Road junctions
+    [-71.18083, 42.87505, -71.17223, 42.87278],   // Village: Main St and Emerson Ave
+    [-71.21677, 42.90388, -71.21179, 42.90207]    // West Hampstead: Depot Rd and Route 121
+];
+
 function chace1857() {
     return new GeoTiffTiles("https://hgl.harvard.edu/data/public/G3743_R6_1857_C4_SH3.tif", {
         attribution: "Harvard Map Collection, Harvard College Library",
         minNativeZoom: 8,
         maxNativeZoom: 14,
-        bounds: boundsFromMetres(-7969018.82, 5261313.53, -7905423.21, 5342031.03)
+        bounds: boundsFromMetres(-7969018.82, 5261313.53, -7905423.21, 5342031.03),
+        fit: { points: CHACE_FIT, keepRadius: 12000, keepCount: 16 }
     });
 }
 
