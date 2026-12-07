@@ -52,6 +52,9 @@ const PHOTO_FOLDER = "TownBoundaryMarkers";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
 
 map.createPane("townline").style.zIndex = 445;   // Above the plans (430), below the walls (450)
+const labelPane = map.createPane("townlineLabels");   // Glowing stretches' town names: above the walls, below the markers
+labelPane.style.zIndex = 455;
+labelPane.style.pointerEvents = "none";
 map.createPane("markers").style.zIndex = 460;    // Above the walls
 
 // ---------- Look ----------
@@ -64,7 +67,9 @@ const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
 // A marker's stretches of the line: the gray band turns yellow; at a corner
 // marker (three towns), the stretch the clockwise arrow leads into is yellow
-// and the anticlockwise one green (the card's arrows and towns match)
+// and the anticlockwise one green (the card's arrows match). Each glowing
+// stretch is labelled with its town's name, in its colour, beside the line
+// on that town's side.
 const GLOW_CW = "#FFDD27";
 const GLOW_CCW = "#4FA83A";
 const GLOW_OPACITY = 0.78;
@@ -481,10 +486,55 @@ function glowColours(props) {
 function updateGlow() {
     const marker = hoveredMarker || chosen;
     const colours = marker ? glowColours(marker.feature.properties) : {};
+    let changed = false;
     stretches.forEach(function (s) {
         const glow = (!hiddenBySearch(s.search) && colours[s.town]) || null;
-        if (glow !== (s.glow || null)) { s.glow = glow; styleStretch(s); }
+        if (glow !== (s.glow || null)) { s.glow = glow; styleStretch(s); changed = true; }
     });
+    if (changed) updateLabels();
+}
+
+// ---------- Town names on glowing stretches ----------
+
+const labelLayer = L.layerGroup().addTo(map);
+const LABEL_GAP_PX = 14;   // From the line's middle to the name's middle
+
+function updateLabels() {
+    labelLayer.clearLayers();
+    if (!map.hasLayer(lineLayer)) return;
+    stretches.filter(s => s.glow && s.town).forEach(function (s) {
+        const place = labelPlace(s.latlngs);
+        if (!place) return;
+        // The town's side: outside Hampstead, on the left of the way round if
+        // that's clockwise, else on the right (+ below is the text's right)
+        let angle = place.angle, side = ringClockwise ? -1 : 1;
+        if (angle > 90 || angle < -90) { angle += angle > 0 ? -180 : 180; side = -side; }   // Kept upright
+        const html = `<span class="town-label" style="color:${s.glow};transform:rotate(${angle.toFixed(1)}deg) translate(-50%, calc(-50% + ${side * LABEL_GAP_PX}px))">${esc(s.town)}</span>`;
+        L.marker(place.latlng, {
+            pane: "townlineLabels", interactive: false, keyboard: false,
+            icon: L.divIcon({ className: "town-label-anchor", html: html, iconSize: [0, 0] })
+        }).addTo(labelLayer);
+    });
+}
+
+// Halfway along a line (by length on the screen), and the line's direction there (degrees, screen)
+function labelPlace(latlngs) {
+    const zoom = map.getZoom();
+    const pts = latlngs.map(ll => map.project(ll, zoom));
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += pts[i].distanceTo(pts[i - 1]);
+    if (!total) return null;
+    let left = total / 2;
+    for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], d = b.distanceTo(a);
+        if (left <= d || i === pts.length - 1) {
+            const t = d ? Math.min(1, left / d) : 0;
+            const p = L.point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+            return { latlng: map.unproject(p, zoom), angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI };
+        }
+        left -= d;
+    }
+    return null;
 }
 
 // A colour, see-through like the glow, as a background
@@ -573,15 +623,6 @@ fullCard.setAttribute("role", "status");
 document.body.appendChild(fullCard);
 let chosen = null;   // The marker whose card is open
 
-// The marker's towns; at a corner marker, each neighbouring town tinted like its stretch
-function townsHtml(props) {
-    const sides = sidesOf(props);
-    return townsOf(props).map(function (t) {
-        const colour = sides && (t === sides.cw ? GLOW_CW : t === sides.ccw ? GLOW_CCW : null);
-        return colour ? `<span class="marker-town-tint" style="background:${tint(colour)}">${esc(t)}</span>` : esc(t);
-    }).join(" · ");
-}
-
 function fullCardHtml(props) {
     const photos = photosOf(props);
     const thumb = thumbnailOf(props);
@@ -594,7 +635,7 @@ function fullCardHtml(props) {
     const sides = onLine ? sidesOf(props) : null;   // A corner marker: arrows tinted like its stretches
     return `
         <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
-        <div class="plan-info-owner">${townsHtml(props)}${isExtra(props) ? " (not on the town line)" : ""}</div>
+        <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
         ${whereHtml(props)}
         ${props.Notes ? `<div class="marker-tip-notes">${esc(props.Notes)}</div>` : ""}
         ${plans.length ? `<table class="plan-info-plans"><tr><th>${plans.length > 1 ? "Plans" : "Plan"}</th><td>${plansHtml}</td></tr></table>` : ""}
@@ -677,6 +718,7 @@ export function setMarkers(val) {
     if (val === "OFF") map.removeLayer(lineLayer); else lineLayer.addTo(map);
     if (val === "ALL") markersLayer.addTo(map); else { map.removeLayer(markersLayer); hideCard(); unchoose(); }
     updateGlow();
+    updateLabels();
     saveSettings({ markers: val });
     map.fire("markerschange");   // For the editor (edit.js)
 }
