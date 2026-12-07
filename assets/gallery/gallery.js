@@ -45,7 +45,7 @@ const RIBBON_SIZES = { min: 60, initialWide: 130, initialSmall: 96 }; // Ribbon 
 
 const ICONS = {
     tiles: "M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z",
-    single: "M3 5h18v14H3zm2 2v10h14V7z",
+    single: "M3 3h18v12H3zm2 2v8h14V5zM3 17h5v4H3zm6.5 0h5v4h-5zm6.5 0h5v4h-5z",   // One image over a strip of thumbnails
     dock: "M3 4h18v16H3zm2 2v12h8V6zm10 0v12h4V6z",
     float: "M19 7h-8v6h8zm2-4H3a2 2 0 0 0-2 2v14c0 1.1.9 1.98 2 1.98h18c1.1 0 2-.88 2-1.98V5a2 2 0 0 0-2-2zm0 16.01H3V4.98h18z",
     fullscreen: "M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z",
@@ -139,8 +139,6 @@ function build() {
                 <button type="button" data-act="layout"></button>
                 <button type="button" data-act="dock" class="gallery-dock-button"></button>
                 <button type="button" data-act="fullscreen"></button>
-                <a data-act="original" target="_blank" rel="noopener" title="Open the original scan in a new tab"
-                   aria-label="Open the original scan in a new tab">${icon("original")}</a>
                 ${iconButton("close", "close", "Close (Esc)")}
             </div>
         </header>
@@ -152,6 +150,8 @@ function build() {
                     <div class="gallery-stage"></div>
                     <button type="button" class="gallery-arrow gallery-prev" data-act="prev" title="Previous (←)" aria-label="Previous">${icon("prev")}</button>
                     <button type="button" class="gallery-arrow gallery-next" data-act="next" title="Next (→)" aria-label="Next">${icon("next")}</button>
+                    <a class="gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
+                       aria-label="Open the original in a new tab">${icon("original")}</a>
                     <div class="gallery-tools">
                         ${iconButton("zoomOut", "zoomOut", "Zoom out")}
                         ${iconButton("zoomIn", "zoomIn", "Zoom in")}
@@ -200,6 +200,31 @@ function build() {
     tileSize.addEventListener("change", function () {
         savePrefs({ tileSize: Number(tileSize.value) });
     });
+
+    // The mouse wheel over the tiles makes them bigger or smaller (as it zooms a
+    // single image), keeping the tile under the pointer where it is; with Shift
+    // held, it scrolls them instead
+    const tiles = el.querySelector(".gallery-tiles");
+    let saveTimer = null;
+    tiles.addEventListener("wheel", function (e) {
+        if (e.shiftKey) {
+            e.preventDefault();
+            tiles.scrollTop += e.deltaY || e.deltaX;
+            return;
+        }
+        if (!e.deltaY) return;
+        e.preventDefault();
+        const now = Number(tileSize.value);
+        const next = Math.max(TILE_SIZES.min, Math.min(TILE_SIZES.max, now + (e.deltaY < 0 ? TILE_SIZES.step : -TILE_SIZES.step)));
+        if (next === now) return;
+        const anchor = e.target.closest(".gallery-tile");
+        const before = anchor && anchor.getBoundingClientRect().top;
+        tileSize.value = next;
+        setTileSize(next);
+        if (anchor) tiles.scrollTop += anchor.getBoundingClientRect().top - before;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => savePrefs({ tileSize: next }), 400);
+    }, { passive: false });
 
     document.addEventListener("keydown", function (e) {
         if (!isOpen() || e.target.closest("input, textarea, select")) return;
@@ -322,6 +347,7 @@ function updateButtons() {
     el.querySelector(".gallery-tile-size").hidden = !tiles;
 
     const dockBtn = el.querySelector('[data-act="dock"]');
+    dockBtn.hidden = Boolean(document.fullscreenElement);   // Does nothing in full screen
     dockBtn.innerHTML = icon(isDocked() ? "float" : "dock");
     dockBtn.title = isDocked() ? "Float over the page" : "Dock beside the page";
     dockBtn.setAttribute("aria-label", dockBtn.title);
@@ -350,7 +376,6 @@ function showCaption() {
         : (item.caption || "") + count;
     const original = el.querySelector('[data-act="original"]');
     original.href = item.original || item.src;
-    original.classList.toggle("unavailable", state.layout === "tiles");   // Kept in place so the buttons don't move
     el.querySelector(".gallery-prev").hidden = state.items.length < 2;
     el.querySelector(".gallery-next").hidden = state.items.length < 2;
 }
@@ -493,7 +518,6 @@ export function showGalleryMessage(title, message) {
     el.dataset.layout = "empty";
     updateButtons();
     el.querySelector(".gallery-tile-size").hidden = true;
-    el.querySelector('[data-act="original"]').classList.add("unavailable");
 }
 
 export function closeGallery() {
