@@ -13,6 +13,11 @@
 // width and height (any unit, only their ratio counts) let thumbnails take
 // their true shape before they load; they're optional.
 //
+//   showGalleryMessage("Boundary marker AH7", "No photos ...");
+// keeps an open gallery open with just a title and a message (something
+// chosen that has no images), so it doesn't close and reopen while stepping
+// through things; the next openGallery with layout "same" picks up where it was.
+//
 // How it shows:
 //   - Wide screens: docked as a panel down the right-hand side of the page (drag
 //     its left edge to resize), or floating over the whole page; the button in
@@ -139,6 +144,7 @@ function build() {
             </div>
         </header>
         <div class="gallery-body">
+            <p class="gallery-empty"></p>
             <div class="gallery-tiles"></div>
             <div class="gallery-single">
                 <div class="gallery-stage-area">
@@ -463,6 +469,23 @@ export function openGallery(options) {
         }
     }
     setLayout(state.layout);
+}
+
+// An open gallery shows a title and a message instead of images (see the top)
+export function showGalleryMessage(title, message) {
+    if (!isOpen()) return;
+    if (viewer) { viewer.destroy(); viewer = null; }
+    state = { title: title || "", items: [], index: 0, layout: state ? state.layout : "single", empty: true };
+    el.querySelector(".gallery-title").textContent = state.title;
+    el.querySelector(".gallery-caption").textContent = "";
+    el.querySelector(".gallery-empty").textContent = message || "No images";
+    el.querySelector(".gallery-tiles").innerHTML = "";
+    el.querySelector(".gallery-stage").innerHTML = "";
+    el.querySelector(".gallery-ribbon-strip").innerHTML = "";
+    el.dataset.layout = "empty";
+    updateButtons();
+    el.querySelector(".gallery-tile-size").hidden = true;
+    el.querySelector('[data-act="original"]').classList.add("unavailable");
 }
 
 export function closeGallery() {
