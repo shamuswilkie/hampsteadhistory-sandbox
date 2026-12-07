@@ -296,6 +296,24 @@
     right: 8px;
 }
 
+/* Open the original: the top-right corner of the image's window (single view only) */
+.gallery-original {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+}
+.gallery-original:hover { background: rgba(0, 0, 0, 0.8); }
+.gallery-original svg { width: 24px; height: 24px; }
+
 /* Zoom, fit, actual size and rotate buttons, over the bottom of the image */
 .gallery-tools {
     position: absolute;
