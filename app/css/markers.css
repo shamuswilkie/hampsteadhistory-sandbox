@@ -74,3 +74,7 @@ body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
 }
 .marker-step button:hover { background: #f0f0f0; }
 .marker-step svg { width: 18px; height: 18px; }
+
+/* A corner marker's neighbouring towns, tinted like their stretches of the line */
+.marker-town-tint { padding: 0 3px; border-radius: 3px; color: #222; }
+.marker-step button[style]:hover { filter: brightness(0.93); }
