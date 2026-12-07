@@ -50,6 +50,10 @@ const ROWS = [
 const pane = map.createPane("nhWalls");
 pane.style.zIndex = 448;
 pane.style.pointerEvents = "none";
+// Hidden while a zoom is under way, as the Stone Wall Mapper does: thousands
+// of lines needn't be stretched and redrawn at every step
+map.on("zoomstart", () => { pane.style.display = "none"; });
+map.on("zoomend", () => { pane.style.display = ""; });
 
 const layer = L.geoJSON(null, {
     style: { color: "#7C4DFF", weight: 2, opacity: 0.95 },
