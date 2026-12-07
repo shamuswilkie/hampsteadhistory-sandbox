@@ -62,7 +62,12 @@ const MARKER_FILL = "#8a8a8a";
 const MEASURED_RIM = "#ffffff";       // Located with GPS
 const UNMEASURED_RIM = "#ffd54f";     // Still to be measured
 const OFF_LINE_RIM = "#d32f2f";       // Not on the town line
-const GLOW_COLOR = "#FFDD27";         // A marker's stretches of the line: the gray band turns yellow
+// A marker's stretches of the line: the gray band turns yellow; at a corner
+// marker (three towns), the stretch the clockwise arrow leads into is yellow
+// and the anticlockwise one green (the card's arrows and towns match)
+const GLOW_CW = "#FFDD27";
+const GLOW_CCW = "#4FA83A";
+const GLOW_OPACITY = 0.78;
 const HOME_TOWN = "Hampstead";
 // Under the mouse, and with its card open: the shared highlight (highlight.js)
 // for a solid feature: bright rim, darker solid middle
@@ -431,8 +436,8 @@ function styleStretch(stretch) {
     const gray = state === "other" && how === "ghost";
     const green = state === "match";
     stretch.halo.setStyle({
-        color: stretch.glow ? GLOW_COLOR : green ? HIGHLIGHT_MATCH.dark : LINE_HALO,
-        weight: 7, opacity: hidden ? 0 : stretch.glow ? 0.78 : gray ? 0.4 : 0.8
+        color: stretch.glow || (green ? HIGHLIGHT_MATCH.dark : LINE_HALO),
+        weight: 7, opacity: hidden ? 0 : stretch.glow ? GLOW_OPACITY : gray ? 0.4 : 0.8
     });
     stretch.line.setStyle({
         color: green ? HIGHLIGHT_MATCH.edge : gray ? "#A0A0A0" : LINE_COLOR,
@@ -450,14 +455,42 @@ function isClockwise(latlngs) {
     return sum > 0;
 }
 
-// A marker's stretches glow yellow (their gray band) while it's under the mouse or chosen
+// A corner marker's two towns: which stretch the clockwise arrow leads into,
+// and which the anticlockwise ({ cw, ccw }), or null for other markers
+function sidesOf(props) {
+    const towns = neighboursOf(props);
+    if (towns.length !== 2) return null;
+    const i = ringOrder.findIndex(f => f.properties.id === props.id);
+    if (i < 0 || ringOrder.length < 2) return { cw: towns[0], ccw: towns[1] };   // Not on the line: either way
+    const step = ringClockwise ? 1 : ringOrder.length - 1;
+    const next = ringOrder[(i + step) % ringOrder.length];
+    const cw = towns.find(t => neighboursOf(next.properties).includes(t)) || towns[0];
+    return { cw: cw, ccw: towns.find(t => t !== cw) };
+}
+
+// The colour each of a marker's towns glows in
+function glowColours(props) {
+    const sides = sidesOf(props);
+    const out = {};
+    if (sides) { out[sides.cw] = GLOW_CW; out[sides.ccw] = GLOW_CCW; }
+    else neighboursOf(props).forEach(t => { out[t] = GLOW_CW; });
+    return out;
+}
+
+// A marker's stretches glow (their gray band) while it's under the mouse or chosen
 function updateGlow() {
     const marker = hoveredMarker || chosen;
-    const towns = marker ? neighboursOf(marker.feature.properties) : [];
+    const colours = marker ? glowColours(marker.feature.properties) : {};
     stretches.forEach(function (s) {
-        const glow = towns.includes(s.town) && !hiddenBySearch(s.search);
-        if (glow !== !!s.glow) { s.glow = glow; styleStretch(s); }
+        const glow = (!hiddenBySearch(s.search) && colours[s.town]) || null;
+        if (glow !== (s.glow || null)) { s.glow = glow; styleStretch(s); }
     });
+}
+
+// A colour, see-through like the glow, as a background
+function tint(colour) {
+    const n = parseInt(colour.slice(1), 16);
+    return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${GLOW_OPACITY})`;
 }
 
 // The next marker round the line from this one: "cw" or "ccw" (null if it's not on the line)
@@ -540,6 +573,15 @@ fullCard.setAttribute("role", "status");
 document.body.appendChild(fullCard);
 let chosen = null;   // The marker whose card is open
 
+// The marker's towns; at a corner marker, each neighbouring town tinted like its stretch
+function townsHtml(props) {
+    const sides = sidesOf(props);
+    return townsOf(props).map(function (t) {
+        const colour = sides && (t === sides.cw ? GLOW_CW : t === sides.ccw ? GLOW_CCW : null);
+        return colour ? `<span class="marker-town-tint" style="background:${tint(colour)}">${esc(t)}</span>` : esc(t);
+    }).join(" · ");
+}
+
 function fullCardHtml(props) {
     const photos = photosOf(props);
     const thumb = thumbnailOf(props);
@@ -549,9 +591,10 @@ function fullCardHtml(props) {
         : esc(n)).join(", ");
     const count = galleryFor(props).items.length;
     const onLine = ringOrder.some(f => f.properties.id === props.id);
+    const sides = onLine ? sidesOf(props) : null;   // A corner marker: arrows tinted like its stretches
     return `
         <div class="plan-info-title">Boundary marker ${esc(props.ID)}</div>
-        <div class="plan-info-owner">${esc(townsOf(props).join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
+        <div class="plan-info-owner">${townsHtml(props)}${isExtra(props) ? " (not on the town line)" : ""}</div>
         ${whereHtml(props)}
         ${props.Notes ? `<div class="marker-tip-notes">${esc(props.Notes)}</div>` : ""}
         ${plans.length ? `<table class="plan-info-plans"><tr><th>${plans.length > 1 ? "Plans" : "Plan"}</th><td>${plansHtml}</td></tr></table>` : ""}
@@ -559,8 +602,8 @@ function fullCardHtml(props) {
         ${photos.length ? `<a href="#" class="plan-info-view-all" data-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
         ${count > photos.length && count > 1 ? `<a href="#" class="plan-info-view-all" data-view-all>View all ${count} images</a>` : ""}
         ${onLine ? `<div class="marker-step" role="group" aria-label="Next marker round the town line">
-            <button type="button" data-step="cw" title="Next marker clockwise" aria-label="Next marker clockwise">${CW_ICON}</button>
-            <button type="button" data-step="ccw" title="Next marker anticlockwise" aria-label="Next marker anticlockwise">${CCW_ICON}</button>
+            <button type="button" data-step="cw" title="Next marker clockwise" aria-label="Next marker clockwise"${sides ? ` style="background:${tint(GLOW_CW)}"` : ""}>${CW_ICON}</button>
+            <button type="button" data-step="ccw" title="Next marker anticlockwise" aria-label="Next marker anticlockwise"${sides ? ` style="background:${tint(GLOW_CCW)}"` : ""}>${CCW_ICON}</button>
         </div>` : ""}
         <button type="button" class="plan-info-close" aria-label="Close">&times;</button>
     `;
