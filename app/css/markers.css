@@ -43,19 +43,28 @@
 body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
 .marker-card .marker-tip-photo { max-width: 100%; }
 
-/* The full card's arrow buttons: the next marker round the town line (markers.js) */
+/* The marker card keeps one width, so its arrow buttons (bottom right) stay
+   in the same place from marker to marker: the mouse can stay on one */
+.plan-info.marker-card { width: min(300px, calc(100vw - var(--gallery-dock, 0px) - 110px)); }
+
+/* The full card's arrow buttons: the next marker round the town line (markers.js).
+   In the bottom-right corner, even when the card scrolls */
 .marker-step {
+    position: sticky;
+    bottom: -8px;                  /* The card's bottom padding */
     display: flex;
+    justify-content: flex-end;
     gap: 4px;
-    float: right;
-    margin: 0 22px 2px 8px;        /* Clear of the × */
+    margin: 6px -26px -8px 0;      /* Out to the card's right and bottom edges */
+    padding: 0 0 8px;
+    background: #fff;
 }
 .marker-step button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 26px;
+    width: 32px;
+    height: 28px;
     padding: 0;
     border: 1px solid #bbb;
     border-radius: 4px;
@@ -64,4 +73,4 @@ body:has(.leaflet-control-layers-expanded) .marker-card { visibility: hidden; }
     cursor: pointer;
 }
 .marker-step button:hover { background: #f0f0f0; }
-.marker-step svg { width: 17px; height: 17px; }
+.marker-step svg { width: 18px; height: 18px; }
