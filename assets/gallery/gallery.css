@@ -176,6 +176,19 @@
     display: none;
 }
 
+/* Nothing to show for what's chosen (showGalleryMessage): just a message */
+.gallery-empty {
+    display: none;
+    margin: 0;
+    padding: 24px 16px;
+    text-align: center;
+    color: #bbb;
+    font: 15px/1.4 sans-serif;
+}
+.gallery[data-layout="empty"] .gallery-empty { display: block; }
+.gallery[data-layout="empty"] .gallery-single,
+.gallery[data-layout="empty"] .gallery-tiles { display: none; }
+
 .gallery-tile {
     display: flex;
     flex-direction: column;
