@@ -12,6 +12,7 @@ import { map, bottomButtonsRow } from "./map.js";
 const indicator = document.getElementById("loading-indicator");
 const text = indicator.querySelector(".loading-text");
 const loadingLayers = new Set(); // Tile layers that are currently loading
+let dataLoads = 0;               // Data requests in progress (parcels, NH walls: fetchWithin)
 
 // Tiles loaded so far, out of all tiles requested, across the loading layers
 function tileCounts() {
@@ -26,7 +27,7 @@ function tileCounts() {
 }
 
 function update() {
-    if (loadingLayers.size === 0) {
+    if (loadingLayers.size === 0 && dataLoads === 0) {
         indicator.hidden = true;
         return;
     }
@@ -62,11 +63,19 @@ document.body.appendChild(notice);
 let noticeTimer = null;
 const lastSaid = {};
 
-// fetch() that gives up after `seconds` (a down server may never answer at all)
+// fetch() for map data: shows "Loading…" while it waits (only noticed if it's
+// slow: the notice fades in after 0.3 s), and gives up after `seconds` (a
+// down server may never answer at all)
 export function fetchWithin(url, seconds) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), seconds * 1000);
-    return fetch(url, { signal: stop.signal }).finally(() => clearTimeout(timer));
+    dataLoads++;
+    update();
+    return fetch(url, { signal: stop.signal }).finally(function () {
+        clearTimeout(timer);
+        dataLoads--;
+        update();
+    });
 }
 
 export function serviceProblem(server) {
