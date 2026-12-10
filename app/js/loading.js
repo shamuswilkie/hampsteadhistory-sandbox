@@ -62,6 +62,13 @@ document.body.appendChild(notice);
 let noticeTimer = null;
 const lastSaid = {};
 
+// fetch() that gives up after `seconds` (a down server may never answer at all)
+export function fetchWithin(url, seconds) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), seconds * 1000);
+    return fetch(url, { signal: stop.signal }).finally(() => clearTimeout(timer));
+}
+
 export function serviceProblem(server) {
     const now = Date.now();
     if (lastSaid[server] && now - lastSaid[server] < 60000) return;
@@ -87,8 +94,21 @@ function watch(layer) {
     layer._loadingWatched = true;
 
     // Most of a load's tiles failing: the server's likely down
-    let failed = 0, done = 0;
-    layer.on("loading", function () { failed = done = 0; loadingLayers.add(layer); update(); });
+    // A down server may not answer at all: still mostly waiting after 20 s
+    // counts as down too
+    let failed = 0, done = 0, waitTimer = null;
+    layer.on("loading", function () {
+        failed = done = 0;
+        loadingLayers.add(layer);
+        update();
+        clearTimeout(waitTimer);
+        waitTimer = setTimeout(function () {
+            const tiles = Object.values(layer._tiles || {});
+            const loaded = tiles.filter(t => t.loaded).length;
+            if (layer._map && layer.isLoading() && loaded < tiles.length / 2) serviceProblem(serverOf(layer));
+        }, 20000);
+    });
+    layer.on("load remove", function () { clearTimeout(waitTimer); });
     layer.on("tileload", function () { done++; update(); });
     layer.on("tileerror", function () { failed++; done++; update(); });
     layer.on("load", function () {

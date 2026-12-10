@@ -19,7 +19,7 @@
 // (parcelCornersIn). The Parcels buttons are in panel.js.
 
 import { map } from "./map.js";
-import { serviceProblem } from "./loading.js";
+import { serviceProblem, fetchWithin } from "./loading.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset } from "./presets.js";
 import { registerPick, pickClick, pickingOn } from "./pick.js";
@@ -184,7 +184,7 @@ function queryUrl(params) {
 // Every page of a query, as each one arrives
 async function fetchPages(params, onPage) {
     for (let offset = 0; ; offset += PAGE) {
-        const response = await fetch(queryUrl(Object.assign({ resultOffset: String(offset) }, params)));
+        const response = await fetchWithin(queryUrl(Object.assign({ resultOffset: String(offset) }, params)), 30);
         if (!response.ok) throw new Error("Parcels: " + response.status);
         const data = await response.json();
         if (data.error) throw new Error("Parcels: " + (data.error.message || "error"));
