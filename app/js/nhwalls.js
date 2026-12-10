@@ -130,7 +130,7 @@ async function loadCell([ix, iy]) {
         loadedCells.add(key);
     } catch (err) {
         console.error(err);   // Not marked loaded: tried again next time it's in view
-        serviceProblem("NH GRANIT");
+        serviceProblem("NH GRANIT", "nhwalls");
     }
     loadingCells.delete(key);
     if (walls.size > MAX_WALLS) trim();

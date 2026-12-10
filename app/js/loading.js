@@ -78,11 +78,17 @@ export function fetchWithin(url, seconds) {
     });
 }
 
-export function serviceProblem(server) {
+// turnedOff: the panel row ("lidar", "parcels", "nhwalls") to switch off,
+// since it can't be shown; panel.js does it on the map's "featureoff" event
+const ROW_NAMES = { lidar: "the LiDAR overlay", parcels: "Parcels", nhwalls: "NH Walls" };
+export function serviceProblem(server, turnedOff) {
+    if (turnedOff) map.fire("featureoff", { group: turnedOff });
     const now = Date.now();
-    if (lastSaid[server] && now - lastSaid[server] < 60000) return;
+    if (lastSaid[server] && now - lastSaid[server] < 60000 && !turnedOff) return;
     lastSaid[server] = now;
-    notice.textContent = `${server} isn't responding right now, so some of its map layers can't be shown. Please try again later.`;
+    notice.textContent = `${server} isn't responding right now, so ` + (turnedOff
+        ? `${ROW_NAMES[turnedOff]} can't be shown and ${turnedOff === "parcels" ? "were" : "was"} turned off. Try turning it on again later.`
+        : "some of its map layers can't be shown. Please try again later.");
     notice.hidden = false;
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(function () { notice.hidden = true; }, 12000);
@@ -96,6 +102,11 @@ function serverOf(layer) {
     if (/hgl\.harvard\.edu/.test(url)) return "Harvard's map library";
     if (/arcgis/.test(url)) return "Esri";
     return "A map server";
+}
+
+// A layer that couldn't load: the LiDAR overlay is turned off; a basemap stays
+function failedLoad(layer) {
+    serviceProblem(serverOf(layer), layer.options && layer.options.pane === "lidar" ? "lidar" : null);
 }
 
 function watch(layer) {
@@ -114,14 +125,14 @@ function watch(layer) {
         waitTimer = setTimeout(function () {
             const tiles = Object.values(layer._tiles || {});
             const loaded = tiles.filter(t => t.loaded).length;
-            if (layer._map && layer.isLoading() && loaded < tiles.length / 2) serviceProblem(serverOf(layer));
+            if (layer._map && layer.isLoading() && loaded < tiles.length / 2) failedLoad(layer);
         }, 20000);
     });
     layer.on("load remove", function () { clearTimeout(waitTimer); });
     layer.on("tileload", function () { done++; update(); });
     layer.on("tileerror", function () { failed++; done++; update(); });
     layer.on("load", function () {
-        if (failed && failed >= done / 2) serviceProblem(serverOf(layer));
+        if (failed && failed >= done / 2) failedLoad(layer);
     });
     layer.on("load remove", function () { loadingLayers.delete(layer); update(); });
 
