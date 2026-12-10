@@ -12,6 +12,7 @@
 // Mapper does.
 
 import { map } from "./map.js";
+import { serviceProblem } from "./loading.js";
 import { saved, saveSettings } from "./settings.js";
 import { presetName } from "./presets.js";
 import { canvasLayer, worldX, worldY, latOf, flatten, unflatten, tracePath } from "./canvaslayer.js";
@@ -129,6 +130,7 @@ async function loadCell([ix, iy]) {
         loadedCells.add(key);
     } catch (err) {
         console.error(err);   // Not marked loaded: tried again next time it's in view
+        serviceProblem("NH GRANIT");
     }
     loadingCells.delete(key);
     if (walls.size > MAX_WALLS) trim();

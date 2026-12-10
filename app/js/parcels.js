@@ -19,6 +19,7 @@
 // (parcelCornersIn). The Parcels buttons are in panel.js.
 
 import { map } from "./map.js";
+import { serviceProblem } from "./loading.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset } from "./presets.js";
 import { registerPick, pickClick, pickingOn } from "./pick.js";
@@ -200,6 +201,7 @@ function loadHampstead() {
     hampsteadLoad = fetchPages({ where: "town='HAMPSTEAD'" }, f => addFeatures(f, true))
         .catch(function (err) {
             console.error(err);
+            serviceProblem("NH GRANIT");
             hampsteadLoad = null;   // Try again next time they're turned on
         });
 }
@@ -241,7 +243,7 @@ function loadCell([ix, iy]) {
         spatialRel: "esriSpatialRelIntersects"
     }, f => addFeatures(f, false))
         .then(() => loadedCells.add(key))
-        .catch(err => console.error(err))   // Not marked loaded: tried again next time it's in view
+        .catch(err => { console.error(err); serviceProblem("NH GRANIT"); })   // Not marked loaded: tried again next time it's in view
         .finally(function () {
             loadingCells.delete(key);
             if (othersCount > MAX_OTHERS) trimOthers();

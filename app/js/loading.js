@@ -50,12 +50,50 @@ function place() {
 
 window.addEventListener("resize", function () { if (!indicator.hidden) place(); });
 
+// ---------- A data server not answering ----------
+// A note above the loading notice for a few seconds, naming the server, so a
+// blank layer isn't a mystery (e.g. NH GRANIT down: its aerials, LiDAR, topos,
+// parcels and NH walls can't be shown). Said at most once a minute per server.
+const notice = document.createElement("div");
+notice.className = "service-notice";
+notice.hidden = true;
+notice.setAttribute("role", "status");
+document.body.appendChild(notice);
+let noticeTimer = null;
+const lastSaid = {};
+
+export function serviceProblem(server) {
+    const now = Date.now();
+    if (lastSaid[server] && now - lastSaid[server] < 60000) return;
+    lastSaid[server] = now;
+    notice.textContent = `${server} isn't responding right now, so some of its map layers can't be shown. Please try again later.`;
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { notice.hidden = true; }, 12000);
+}
+notice.addEventListener("click", function () { notice.hidden = true; });
+
+// Whose server a tile layer's tiles come from
+function serverOf(layer) {
+    const url = layer._url || layer._fileUrl || (layer.options && layer.options.url) || "";
+    if (/nhgeodata\.unh\.edu/.test(url)) return "NH GRANIT";
+    if (/hgl\.harvard\.edu/.test(url)) return "Harvard's map library";
+    if (/arcgis/.test(url)) return "Esri";
+    return "A map server";
+}
+
 function watch(layer) {
     if (!(layer instanceof L.GridLayer) || layer._loadingWatched) return;
     layer._loadingWatched = true;
 
-    layer.on("loading", function () { loadingLayers.add(layer); update(); });
-    layer.on("tileload tileerror", update);
+    // Most of a load's tiles failing: the server's likely down
+    let failed = 0, done = 0;
+    layer.on("loading", function () { failed = done = 0; loadingLayers.add(layer); update(); });
+    layer.on("tileload", function () { done++; update(); });
+    layer.on("tileerror", function () { failed++; done++; update(); });
+    layer.on("load", function () {
+        if (failed && failed >= done / 2) serviceProblem(serverOf(layer));
+    });
     layer.on("load remove", function () { loadingLayers.delete(layer); update(); });
 
     // Already loading (e.g. the basemap, added before this file ran)
