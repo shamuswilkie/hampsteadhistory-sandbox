@@ -182,9 +182,23 @@ function queryUrl(params) {
 }
 
 // Every page of a query, as each one arrives
+// Stops the loads in progress when parcels are turned off (setParcels)
+let stopLoads = new AbortController();
+
 async function fetchPages(params, onPage) {
+    const cancel = stopLoads.signal;
+    try {
+        await fetchAllPages(params, onPage, cancel);
+    } catch (err) {
+        if (cancel.aborted) err.stopped = true;   // Turned off: not a server problem
+        throw err;
+    }
+}
+
+async function fetchAllPages(params, onPage, cancel) {
     for (let offset = 0; ; offset += PAGE) {
-        const response = await fetchWithin(queryUrl(Object.assign({ resultOffset: String(offset) }, params)), 30);
+        if (cancel.aborted) throw new DOMException("Stopped", "AbortError");
+        const response = await fetchWithin(queryUrl(Object.assign({ resultOffset: String(offset) }, params)), 30, cancel);
         if (!response.ok) throw new Error("Parcels: " + response.status);
         const data = await response.json();
         if (data.error) throw new Error("Parcels: " + (data.error.message || "error"));
@@ -194,15 +208,18 @@ async function fetchPages(params, onPage) {
     }
 }
 
-let hampsteadLoad = null;   // Started once
+let hampsteadLoad = null;   // Started once (again if stopped or failed)
+let hampsteadDone = false;  // All of Hampstead's parcels are in
 
 function loadHampstead() {
     if (hampsteadLoad) return;
-    hampsteadLoad = fetchPages({ where: "town='HAMPSTEAD'" }, f => addFeatures(f, true))
+    const load = hampsteadLoad = fetchPages({ where: "town='HAMPSTEAD'" }, f => addFeatures(f, true))
+        .then(function () { hampsteadDone = true; })
         .catch(function (err) {
+            if (hampsteadLoad === load) hampsteadLoad = null;
+            if (err.stopped) return;
             console.error(err);
-            serviceProblem("NH GRANIT", "parcels");
-            hampsteadLoad = null;   // Try again next time they're turned on
+            serviceProblem("NH GRANIT", "parcels");   // Try again next time they're turned on
         });
 }
 
@@ -243,7 +260,7 @@ function loadCell([ix, iy]) {
         spatialRel: "esriSpatialRelIntersects"
     }, f => addFeatures(f, false))
         .then(() => loadedCells.add(key))
-        .catch(err => { console.error(err); serviceProblem("NH GRANIT", "parcels"); })   // Not marked loaded: tried again next time it's in view
+        .catch(err => { if (!err.stopped) { console.error(err); serviceProblem("NH GRANIT", "parcels"); } })   // Not marked loaded: tried again next time it's in view
         .finally(function () {
             loadingCells.delete(key);
             if (othersCount > MAX_OTHERS) trimOthers();
@@ -502,6 +519,10 @@ map.on("zoomend", function () {
 export function setParcels(val) {
     mode = choice(val) || "OFF";
     if (mode === "OFF") {
+        stopLoads.abort();                  // Loads in progress stop (and their "Loading…")
+        stopLoads = new AbortController();
+        queue.length = 0;
+        if (!hampsteadDone) hampsteadLoad = null;   // Load them again next time
         setHovered(null);
         unchoose();
     } else {

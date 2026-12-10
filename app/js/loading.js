@@ -66,9 +66,14 @@ const lastSaid = {};
 // fetch() for map data: shows "Loading…" while it waits (only noticed if it's
 // slow: the notice fades in after 0.3 s), and gives up after `seconds` (a
 // down server may never answer at all)
-export function fetchWithin(url, seconds) {
+// `cancel`: an AbortSignal for stopping it early (e.g. the layer turned off)
+export function fetchWithin(url, seconds, cancel) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), seconds * 1000);
+    if (cancel) {
+        if (cancel.aborted) stop.abort();
+        else cancel.addEventListener("abort", () => stop.abort());
+    }
     dataLoads++;
     update();
     return fetch(url, { signal: stop.signal }).finally(function () {
