@@ -327,6 +327,25 @@ function placeBubble(el) {
     bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 }
 
+function onButton(e) {
+    const button = e.target.closest("[data-tour]");
+    if (!button || !running) return;
+    const what = button.dataset.tour;
+    if (what === "pause") {
+        running.paused = !running.paused;
+        button.textContent = running.paused ? "Play" : "Pause";
+    } else if (what === "next") {
+        running.skip = true;
+        running.paused = false;
+        const pause = running.ui.querySelector("[data-tour=pause]");
+        if (pause) pause.textContent = "Pause";
+    } else if (what === "stop" || what === "back") {
+        endTour(false);
+    } else if (what === "keep") {
+        endTour(true);
+    }
+}
+
 // ---------- The ? button and the link ----------
 
 const TourControl = L.Control.extend({
