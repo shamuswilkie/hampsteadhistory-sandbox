@@ -766,7 +766,9 @@ const BasemapControl = L.Control.extend({
         // Like Leaflet's: opens on hover (mouse) or a tap/click on the button
         const canHover = window.matchMedia("(hover: hover)");
         box.addEventListener("mouseenter", () => { if (canHover.matches) this.expand(); });
-        box.addEventListener("mouseleave", () => { if (canHover.matches) this.collapse(); });
+        // Not when the mouse leaves the window (e.g. off the left edge); the
+        // margin around the open list counts as the list too (basemaps.css)
+        box.addEventListener("mouseleave", e => { if (canHover.matches && e.relatedTarget) this.collapse(); });
         toggle.addEventListener("click", e => { e.preventDefault(); this.expand(); });
         toggle.addEventListener("focus", () => this.expand());
         return box;
