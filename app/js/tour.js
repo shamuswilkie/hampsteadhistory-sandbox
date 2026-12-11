@@ -147,7 +147,13 @@ async function untick(name) {
 async function scrollListTo(el) {
     const list = el.closest(".leaflet-control-layers-list");
     if (!list) return;
-    const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    let lr = list.getBoundingClientRect();
+    if (smallScreen.matches && running) {
+        // On a phone the bubble and bar cover the bottom of the list
+        const cover = running.ui.querySelector(".tour-bubble").getBoundingClientRect().top - 8;
+        if (cover < lr.bottom) lr = { left: lr.left, width: lr.width, top: lr.top, bottom: cover, height: cover - lr.top };
+    }
     const margin = 24;
     let goal = list.scrollTop;
     if (r.top < lr.top + margin) goal += r.top - lr.top - margin;
