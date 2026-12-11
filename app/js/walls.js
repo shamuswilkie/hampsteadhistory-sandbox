@@ -32,7 +32,8 @@ const notThereOutlineColor     = "#333333"; // Change to any hex color (e.g., "#
 const notThereOpacity          = 0.45;      // Used in Color mode
 const notThereMonoWhiteOpacity = 0.25;      // Used in Mono mode when walls are white
 const notThereMonoBlackOpacity = 0.35;      // Used in Mono mode when walls are black
-const blackOutlineColor        = "#555555"; // Outline for black stones
+const walkedColor              = "#6E6E6E"; // Walked stones: gray with a black edge
+const blackOutlineColor        = "#555555"; // Outline for black (Mono) stones
 const stoneOutlineColor        = "#111111"; // Outline for all other stones
 
 function StonewallColor(s) {
@@ -40,7 +41,7 @@ function StonewallColor(s) {
 
     // "Deed" and "Not There Assumed" are being cleaned up; until then they're
     // drawn like Plan and Not There
-    return s === "Walked"            ? "black" :
+    return s === "Walked"            ? walkedColor :
            s === "Visual"            ? "yellow" :
            s === "Plan"              ? "white" :
            s === "Lidar"             ? "white" :
@@ -52,7 +53,7 @@ function StonewallColor(s) {
 
 // Legend rows for Color mode (drawn by panel.js); keep in step with StonewallColor
 export const legendEntries = [
-    { label: "Walked",       color: "black" },
+    { label: "Walked",       color: walkedColor, outline: "#000000" },
     { label: "Visual",       color: "yellow" },
     { label: "Plan / LiDAR", color: "white" },
     { label: "Not There",    color: notThereFillColor, outline: notThereOutlineColor, opacity: notThereOpacity },

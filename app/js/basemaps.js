@@ -181,6 +181,16 @@ const GeoTiffTiles = L.GridLayer.extend({
         return this._file;
     },
 
+    // Waiting on the server (vs. working out the drawing): loading.js tells
+    // a slow server from a slow fit by this
+    _fetchWait: function (promise) {
+        this._fetching = (this._fetching || 0) + 1;
+        return promise.finally(() => { this._fetching--; });
+    },
+    isFetching: function () {
+        return (this._fetching || 0) > 0;
+    },
+
     createTile: function (coords, done) {
         const tile = document.createElement("canvas");
         tile.width = tile.height = this.getTileSize().x;
@@ -189,7 +199,7 @@ const GeoTiffTiles = L.GridLayer.extend({
     },
 
     _draw: async function (coords, tile) {
-        const file = await this._open();
+        const file = await this._fetchWait(this._open());
         const level = this.options.maxNativeZoom - coords.z;   // 0: the file's full size
         const image = file.images[level];
         if (!image) return;
@@ -217,10 +227,10 @@ const GeoTiffTiles = L.GridLayer.extend({
                      Math.min(image.getWidth(), Math.ceil(maxX) + 1), Math.min(image.getHeight(), Math.ceil(maxY) + 1)];
         const w = win[2] - win[0], h = win[3] - win[1];
         if (w <= 0 || h <= 0) return;
-        const [rgb, mask] = await Promise.all([
+        const [rgb, mask] = await this._fetchWait(Promise.all([
             image.readRGB({ window: win, interleave: true }),
             file.masks[level] ? file.masks[level].readRasters({ window: win, interleave: true }) : null
-        ]);
+        ]));
         const pixels = new ImageData(size, size);
         const out = pixels.data;
         for (let y = 0; y < size; y++) {
@@ -409,7 +419,7 @@ const PhotoTiles = GeoTiffTiles.extend({
     },
 
     _draw: async function (coords, tile) {
-        const file = await this._open();
+        const file = await this._fetchWait(this._open());
         const o = this.options.photo;
         const toPixel = (mx, my) => {
             const x = (mx - o.centre[0]) / 1000, y = (my - o.centre[1]) / 1000;
@@ -444,10 +454,23 @@ const WarpedTiles = GeoTiffTiles.extend({
         this._cache = this._cache || new Map();
         const key = z + "/" + x + "/" + y;
         if (!this._cache.has(key)) {
-            const img = new Image();
-            img.crossOrigin = "anonymous";
-            img.src = this._fileUrl.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-            const loaded = img.decode().then(() => img, () => null);
+            const url = this._fileUrl.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+            // null: the server has no tile there (past the map's edge). A
+            // failed request is tried once more, then counts as an error
+            const get = async tries => {
+                try {
+                    const r = await fetch(url);
+                    if (r.status === 400 || r.status === 404 || r.status === 204) return null;
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    return await createImageBitmap(await r.blob());
+                } catch (err) {
+                    if (!tries) throw err;
+                    await new Promise(wake => setTimeout(wake, 1500));
+                    return get(tries - 1);
+                }
+            };
+            const loaded = this._fetchWait(get(1));
+            loaded.catch(() => { if (this._cache.get(key) === loaded) this._cache.delete(key); });   // Ask again next time
             this._cache.set(key, loaded);
             if (this._cache.size > 120) this._cache.delete(this._cache.keys().next().value);   // Oldest out
         }
@@ -482,12 +505,16 @@ const WarpedTiles = GeoTiffTiles.extend({
         scratch.width = (x1 - x0 + 1) * ts;
         scratch.height = (y1 - y0 + 1) * ts;
         const sctx = scratch.getContext("2d", { willReadFrequently: true });
-        let any = false;
-        for (const [tx, ty, loading] of wanted) {
-            const img = await loading;
-            if (img) { sctx.drawImage(img, (tx - x0) * ts, (ty - y0) * ts); any = true; }
-        }
-        if (!any) throw new Error("No tiles");
+        // Tiles the server has no copy of are left blank; only tiles it
+        // couldn't send make this tile fail (and then only if none came)
+        let any = false, problem = null;
+        const results = await Promise.allSettled(wanted.map(w => w[2]));
+        results.forEach(function (res, i) {
+            if (res.status === "rejected") { problem = res.reason; return; }
+            if (res.value) { sctx.drawImage(res.value, (wanted[i][0] - x0) * ts, (wanted[i][1] - y0) * ts); any = true; }
+        });
+        if (!any && problem) throw problem;
+        if (!any) return;
         const sw = scratch.width, sh = scratch.height;
         const data = sctx.getImageData(0, 0, sw, sh).data;
         const ox = x0 * ts, oy = y0 * ts;
@@ -516,7 +543,7 @@ function boundsFromMetres(xmin, ymin, xmax, ymax) {
 
 // Hampstead from a photo of the Chace map at the Hampstead Historical Society
 // (sharper than Harvard's scan), the other towns faded out beyond about
-// 700-1300 m from the town line. Matched to Harvard's scan (333 points,
+// 1050-1950 m from the town line. Matched to Harvard's scan (333 points,
 // about 12 m apart on average), so the Chace pins bend it the same way.
 function chaceHampstead1857() {
     return new PhotoTiles(new URL("../../assets/oldmaps/chace-hampstead-1857.webp", import.meta.url).href, {
@@ -531,7 +558,7 @@ function chaceHampstead1857() {
             cu: [1150.6211, 107.38067, 16.847573, -0.028772156, 0.67171516, 0.063139557, 0.014385129, -0.012293779, 0.0086050053, -0.0047437032],
             cv: [716.09239, 15.09097, -103.60847, 0.0064728229, 0.08002407, -0.73579314, 0.0017931007, -0.033478781, 0.018597707, -0.042876367],
             pixelScale: 2,       // Fitted on the photo at half size
-            crop: [964, 0]       // Where the saved image starts in the photo
+            crop: [827, 0]       // Where the saved image starts in the photo
         }
     });
 }
@@ -1080,12 +1107,16 @@ const BasemapControl = L.Control.extend({
         if (grip && stack.length > 1) this._startDrag(grip.closest("[data-name]"), e);
     },
 
-    // While a see-through slider is held, hide the list below the line
+    // While a see-through slider is held, hide the list below the line. The
+    // width is held as it was, so the slider doesn't stretch or shrink under
+    // the mouse when the hidden list was what set the width
     _startAdjusting: function () {
         const box = this._container;
+        box.style.width = getComputedStyle(box).width;
         box.classList.add("basemap-adjusting");
         const done = () => {
             box.classList.remove("basemap-adjusting");
+            box.style.width = "";
             window.removeEventListener("pointerup", done);
             window.removeEventListener("pointercancel", done);
         };
