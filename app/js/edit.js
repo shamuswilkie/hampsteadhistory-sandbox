@@ -635,8 +635,15 @@ function featureAt(key, latlng, options) {
 
 let lastDrag = 0;   // When a point was last dragged: the click that ends a drag isn't a pick
 
+// Where the mouse button went down: a drag that starts in the panel (e.g.
+// selecting text in a field) and lets go over the map isn't a click on the map
+let downInPanel = false;
+document.addEventListener("pointerdown", function (e) {
+    downInPanel = !!(e.target.closest && e.target.closest(".edit-panel, .leaflet-control, .edit-menu"));
+}, true);
+
 function onPick(latlng, target) {
-    if (drawing || Date.now() - lastDrag < 400) return;
+    if (drawing || downInPanel || Date.now() - lastDrag < 400) return;
     // Clicks on the points of the one being edited are Geoman's
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
@@ -1494,7 +1501,7 @@ $(".edit-check ol").addEventListener("click", function (e) {
 // Everything on show that fails its checks gets a red outline, so it's easy to
 // find (the one being edited shows its problems in the form instead)
 
-map.createPane("problems").style.zIndex = 587;   // Above walls and plans, below the hover (585 is under; fine)
+map.createPane("problems").style.zIndex = 460;   // Moved just above the layer being edited (drawProblems)
 map.getPane("problems").style.pointerEvents = "none";
 const problemsLayer = L.layerGroup().addTo(map);
 const problemsRenderer = L.canvas({ pane: "problems", padding: 0.3 });
@@ -1508,7 +1515,9 @@ function scheduleProblems() {
 function drawProblems() {
     problemsLayer.clearLayers();
     const look = { renderer: problemsRenderer, pane: "problems", interactive: false, pmIgnore: true, snapIgnore: true, color: "#E53935" };
-    Object.keys(LAYERS).forEach(function (key) {
+    // Just above the layer being edited, so other layers stay on top
+    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581 }[active] || 460;
+    [active].forEach(function (key) {   // Just the layer being edited
         const layer = data[key];
         if (!layer || !isLayerShown(key)) return;
         const shown = shownIds(key);
@@ -1518,11 +1527,18 @@ function drawProblems() {
             if (!problemsOf(key, f).length) return;
             const shape = LAYERS[key].shape;
             if (shape === "Point") {
-                eachPoint(f.geometry, c => L.circleMarker([c[1], c[0]], Object.assign({ radius: 10, weight: 3, fill: false }, look)).addTo(problemsLayer));
+                eachPoint(f.geometry, c => L.circleMarker([c[1], c[0]], Object.assign({ radius: 9, weight: 2.5, fill: true, fillColor: "#FF8A80", fillOpacity: 0.85 }, look)).addTo(problemsLayer));
             } else if (shape === "Polygon") {
-                rings(f.geometry).forEach(r => L.polyline(r.map(c => [c[1], c[0]]), Object.assign({ weight: 3, opacity: 0.95 }, look)).addTo(problemsLayer));
+                // Shaded see-through red inside, red edge
+                const polys = f.geometry.coordinates.map(poly => poly.map(r => r.map(c => [c[1], c[0]])));
+                L.polygon(polys, Object.assign({ weight: 2.5, opacity: 1, fill: true, fillColor: "#E53935", fillOpacity: 0.3 }, look)).addTo(problemsLayer);
             } else {
-                rings(f.geometry).forEach(r => L.polyline(r.map(c => [c[1], c[0]]), Object.assign({ weight: 4, opacity: 0.95 }, look)).addTo(problemsLayer));
+                // Red edges with lighter red down the middle
+                rings(f.geometry).forEach(function (r) {
+                    const ll = r.map(c => [c[1], c[0]]);
+                    L.polyline(ll, Object.assign({ weight: 9, opacity: 1, lineCap: "round", lineJoin: "round" }, look)).addTo(problemsLayer);
+                    L.polyline(ll, Object.assign({ weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }, look, { color: "#FF9E99" })).addTo(problemsLayer);
+                });
             }
         });
     });
@@ -1987,6 +2003,7 @@ function setActive(key) {
     document.body.classList.toggle("editing-walls", key === "walls");
     showPins(key === "pins");
     writeLocal(LAYER_KEY, key);
+    scheduleProblems();
     refreshPanel();
 }
 

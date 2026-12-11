@@ -127,13 +127,15 @@ const layer = canvasLayer("parcels", 425, function (ctx, view) {
         else if (state === "other" && how === "ghost") groups.ghost.push(entry);
         else groups[entry.hampstead ? "hampstead" : "others"].push(entry);
     });
+    // Full width zoomed in (17 and up), half (as before) at 13 and out, in between between
+    const thick = 0.5 + 0.5 * Math.max(0, Math.min(1, (map.getZoom() - 13) / 4));
     [[groups.others, OTHERS_LINE], [groups.hampstead, HAMPSTEAD_LINE], [groups.ghost, GHOST_LINE], [groups.match, MATCH_LINE]]
         .forEach(function ([list, line]) {
             if (!list.length) return;
             ctx.beginPath();
             list.forEach(entry => entry.polys.forEach(rings => rings.forEach(flat => tracePath(ctx, flat, view.scale, view.origin))));
             ctx.strokeStyle = line.color;
-            ctx.lineWidth = line.width;
+            ctx.lineWidth = line.width * thick;
             ctx.stroke();
         });
 });
