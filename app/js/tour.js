@@ -103,8 +103,8 @@ async function chooseBasemap(name) {
     if (stacking) {
         // Ticked: it moves up into the stack at the top of the list; show it there
         const list = basemapControlElement().querySelector(".leaflet-control-layers-list");
-        list.scrollTo({ top: 0, behavior: "smooth" });
-        await wait(350);
+        list.scrollTop = 0;
+        await wait(250);
         await pointAt(stackRow(name, ".basemap-row"));
     }
 }
