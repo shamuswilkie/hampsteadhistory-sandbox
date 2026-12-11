@@ -23,7 +23,7 @@ let stonewallUseMono = false;
 
 // Mono walls are white over dark basemaps or a strong LiDAR overlay, otherwise black
 function getMonoWallColor() {
-    return isMapDark() ? "#FFFFFF" : "#000000";
+    return isMapDark() ? "#FFFFFF" : walkedColor;   // Black walls: gray with a black edge
 }
 
 // Customize "Not There" fill color, outline color, and overall transparency
@@ -92,9 +92,10 @@ function stoneStyle(feature, isOutline) {
     const rimOpacity = small ? 0.5 : 1;
     const color = StonewallColor(feature.properties.STATUS);
     const isBlack = (color === "black" || color === "#000000");
+    const isGray = color === walkedColor;   // Walked, or Mono on a light map
 
     let outlineColor = (isNotThere(feature) && !stonewallUseMono) ? notThereOutlineColor :
-                         isBlack ? blackOutlineColor : stoneOutlineColor;
+                         isGray ? "#000000" : isBlack ? blackOutlineColor : stoneOutlineColor;
 
     // Search (search.js, editor only): a match gets a thick green rim (however
     // the matches show); the others turn gray (ghost) or go (hide)
@@ -198,7 +199,7 @@ function restyleWalls() {
     // Fade the "Not There" layer as a whole, so each stone keeps its outline
     map.getPane("wallsNotThere").style.opacity =
         !stonewallUseMono ? notThereOpacity :
-        drawnMonoColor === "#000000" ? notThereMonoBlackOpacity : notThereMonoWhiteOpacity;
+        drawnMonoColor !== "#FFFFFF" ? notThereMonoBlackOpacity : notThereMonoWhiteOpacity;
 }
 
 // Re-apply Mono color whenever the basemap, LiDAR, or its opacity changes

@@ -359,6 +359,7 @@ function setNote(text, warn) {
 
 function defaultHint() {
     const cfg = LAYERS[active];
+    if (pinsLocked()) return "Show fitted is on: the pins can only be looked at. Untick it to add, change or delete pins.";
     if (active === "pins") {
         return selected
             ? "Drag either end to move it: the first end is the spot on the old map, the second the same spot today. Tick \"Show fitted\" to see the old map bent to fit."
@@ -380,7 +381,8 @@ function refreshPanel() {
     const newBtn = $('[data-act="new"]');
     newBtn.innerHTML = drawing === "new" ? ICONS.cancel : ICONS.plus;
     newBtn.title = drawing === "new" ? "Cancel the new " + cfg.one + " (Esc)" : "New " + cfg.one;
-    newBtn.disabled = !data[active] || (!!drawing && drawing !== "new");
+    newBtn.disabled = !data[active] || (!!drawing && drawing !== "new") || pinsLocked();
+    if (pinsLocked()) newBtn.title = "Untick Show fitted to add pins";
 
     // The one being edited: its name, buttons and form
     $(".edit-selected").hidden = !selected;
@@ -666,6 +668,7 @@ function onPick(latlng, target) {
     // Clicks on the points of the one being edited are Geoman's
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
+    if (pinsLocked()) return;
     if (!isLayerShown(active) && !selected) return;
     const id = featureAt(active, latlng);
     if (id === null) finish();
@@ -690,6 +693,7 @@ const editOptions = key => LAYERS[key].twoPoints ? Object.assign({ hideMiddleMar
 
 // keepHistory: the same one again (after Undo, or adding points), keeping its Undo steps
 function select(key, id, zoom, keepHistory) {
+    if (key === "pins" && pinsLocked()) return;
     const history = keepHistory && selected && selected.key === key && selected.id === id ? selected.history : null;
     finish();
     const cfg = LAYERS[key];
@@ -1056,7 +1060,7 @@ map.on("mousemove", function (e) {
     moveFrame = requestAnimationFrame(function () {
         moveFrame = null;
         if (drawing) showGhosts(moveLatLng);
-        else showHover(moveLatLng);
+        else if (!pinsLocked()) showHover(moveLatLng);
     });
 });
 map.on("mouseout", function () { clearHover(); if (!drawing) clearGhosts(); });
@@ -1326,6 +1330,7 @@ function isNew(key, id) {
 let pinTooltips = false;   // Geoman's tooltips are set for drawing a pin
 
 function startDrawing(mode) {
+    if (pinsLocked()) return;
     const cfg = LAYERS[active];
     if (mode === "new") pendingNew = {};
     if (mode === "new") finish();
@@ -2037,7 +2042,21 @@ function showPins(on) {
     setOldMapFitted(!on || $(".edit-fitted-box").checked);
     if (data.pins) redraw("pins");
 }
-$(".edit-fitted-box").addEventListener("change", function () { showPins(active === "pins"); });
+// Show fitted: the pins are only for looking at (their old-map ends are drawn
+// where the unfitted map puts them, so edits would go to the wrong spots)
+function pinsLocked() {
+    return active === "pins" && $(".edit-fitted-box").checked;
+}
+$(".edit-fitted-box").addEventListener("change", function () {
+    if (pinsLocked()) {
+        if (drawing) stopDrawing();
+        if (selected && selected.key === "pins") finish();
+        clearHover();
+    }
+    showPins(active === "pins");
+    if (!drawing) setHint(defaultHint());
+    refreshPanel();
+});
 
 // The old map whose pins are shown and edited (pins of the others stay put)
 let pinMap = readLocal(PIN_MAP_KEY) || OLD_MAPS[0];
