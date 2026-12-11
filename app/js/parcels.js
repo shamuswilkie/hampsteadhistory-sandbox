@@ -101,10 +101,10 @@ const outlinePane = map.createPane("parcelOutlines");
 outlinePane.style.zIndex = 426;
 outlinePane.style.pointerEvents = "none";
 
-const HAMPSTEAD_LINE = { color: "#B8860B", width: 1.3 };   // Dark gold
-const OTHERS_LINE    = { color: "#F5CF5B", width: 1.2 };   // Light gold
-const MATCH_LINE     = { color: HIGHLIGHT.match.edge, width: 2.5 };   // Search matches: green, as everywhere
-const GHOST_LINE     = { color: "#A0A0A0", width: 1 };     // The rest, grayed
+const HAMPSTEAD_LINE = { color: "#B8860B", width: 2.6 };   // Dark gold
+const OTHERS_LINE    = { color: "#F5CF5B", width: 2.4 };   // Light gold
+const MATCH_LINE     = { color: HIGHLIGHT.match.edge, width: 4 };   // Search matches: green, as everywhere
+const GHOST_LINE     = { color: "#A0A0A0", width: 2 };     // The rest, grayed
 
 // Above the LiDAR (420), below the plans (430)
 const layer = canvasLayer("parcels", 425, function (ctx, view) {
@@ -379,8 +379,8 @@ const previewCard = makeCard("preview");
 const dockedCard = makeCard("pinned");
 dockedCard.setAttribute("role", "status");
 
-const hoverStyle  = Object.assign({ weight: 3, opacity: 1, interactive: false }, highlight("hover", false));
-const chosenStyle = Object.assign({ weight: 3, opacity: 1, interactive: false }, highlight("chosen", false));
+const hoverStyle  = Object.assign({ weight: 4.5, opacity: 1, interactive: false }, highlight("hover", false));
+const chosenStyle = Object.assign({ weight: 4.5, opacity: 1, interactive: false }, highlight("chosen", false));
 const outlineLayer = L.layerGroup().addTo(map);   // The one under the mouse, and the chosen one
 
 let hovered = null, chosen = null;

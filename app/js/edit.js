@@ -10,9 +10,12 @@
 //     goes from a spot on the old map to the same spot today; see basemaps.js).
 //     The settings panel still controls which layers show.
 //   - Walls or plans under the mouse light up orange; click one to edit it.
-//     Drag its points to move them; drag a + between two points to add one;
-//     click a point (it turns red) and press Delete, or right-click it, to
-//     delete it. The + just past each end of a wall adds points to that end.
+//     Drag its points to move them; drag or click a dot between two points to
+//     add one; click a point (it turns red) and press Delete to delete it
+//     (or right-click it: walls get a menu with Delete point and Split, and
+//     right-clicking any wall sets its Status and Sparse). The + just past
+//     each end of a wall adds points to that end. Anything failing its checks
+//     is outlined in red.
 //     Points snap to points and edges of the walls and plans on show, and to
 //     the corners of today's tax parcels (parcels.js) when they're on; while
 //     dragging or drawing, the points of the wall or plan nearby show faintly.
@@ -64,6 +67,13 @@ function planNumberProblem(value, optional, also) {
     if (!items.length) return optional ? "" : "Enter at least one plan number";
     const bad = items.filter(n => !PLAN_NUMBER.test(n) && !OTHER_PLAN.test(n) && !(also || []).includes(n));
     if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017, NH:S-3187; separate with commas)`;
+    const seen = new Set(), twice = [];
+    items.forEach(function (n) {
+        const k = n.toUpperCase();
+        if (seen.has(k) && !twice.includes(n)) twice.push(n);
+        seen.add(k);
+    });
+    if (twice.length) return `Listed more than once: ${twice.join(", ")} (each plan number once)`;
     return "";
 }
 
@@ -225,6 +235,7 @@ let drawing = null;       // "new" or "extend" while drawing
 let extendTarget = null;  // { part, atStart } while adding points to an end of a wall
 let pickedVertex = null;  // The point clicked (red), for the Delete key
 let dragging = false;     // A point is being dragged
+let pendingNew = {};      // Details chosen (right-click menu) for the wall being drawn
 let dataDir = null;       // The website folder's app/data (File System Access)
 let rootDir = null;       // The folder chosen
 let photosDir = null;     // The website's top folder (holds assets/images), if that's the one chosen
@@ -345,7 +356,9 @@ function defaultHint() {
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
     return selected
-        ? "Drag a point to move it; drag a + to add one; click a point and press Delete (or right-click it) to delete it." +
+        ? (selected.key === "walls"
+            ? "Drag a point to move it; drag or click a dot between points to add one; click a point and press Delete to delete it. Right-click a point for Delete point or Split; right-click any wall for its Status and Sparse."
+            : "Drag a point to move it; drag or click a dot between points to add one; click a point and press Delete (or right-click it) to delete it.") +
           (LAYERS[selected.key].shape === "Line" ? " The + past each end adds points to that end." : "") + " Points snap to nearby walls and plans (and parcel corners, with Parcels on)."
         : `Click a ${cfg.one} to edit it, or + (beside ${cfg.label}) to draw a new one.`;
 }
@@ -481,6 +494,7 @@ function changed(key) {
     storeEdits(key);
     bboxCache.delete(key);
     refreshPanel();
+    scheduleProblems();
 }
 
 // ---------- Drawing the layers ----------
@@ -495,6 +509,7 @@ function redraw(key) {
         : f => !layer.removed.has(f.properties.id) && f.properties.id !== hide;
     LAYERS[key].show(Object.assign({}, layer.fc, { features: layer.features.filter(keep) }), hide);
     scheduleSnapTargets();
+    scheduleProblems();
 }
 
 function isLayerShown(key) {
@@ -641,7 +656,11 @@ setPlanHover(false);   // The editor does its own highlighting
 
 const EDIT_OPTIONS = { snappable: true, snapDistance: 15, allowSelfIntersection: true, removeVertexOn: "contextmenu" };
 // Pins keep their two points: no + between them for adding more
-const editOptions = key => LAYERS[key].twoPoints ? Object.assign({ hideMiddleMarkers: true }, EDIT_OPTIONS) : EDIT_OPTIONS;
+// Walls: right-click opens the editor's menu (Delete point, Split, Status…), so
+// Geoman's own right-click removal is moved to an event that never happens
+const editOptions = key => LAYERS[key].twoPoints ? Object.assign({ hideMiddleMarkers: true }, EDIT_OPTIONS)
+    : key === "walls" ? Object.assign({}, EDIT_OPTIONS, { removeVertexOn: "editNeverRemove" })
+    : EDIT_OPTIONS;
 
 // keepHistory: the same one again (after Undo, or adding points), keeping its Undo steps
 function select(key, id, zoom, keepHistory) {
@@ -776,15 +795,12 @@ function deletePickedVertex() {
     selected.layer.pm._removeMarker({ target: marker });   // As right-click does
 }
 
-// Geoman's in-between points become a + lined up with their side
+// Geoman's in-between points: small dots (edit.css), with what they do
 function decorateMiddles() {
     if (!selected || !selected.layer.pm._markerGroup) return;
     selected.layer.pm._markerGroup.eachLayer(function (m) {
         if (!m.leftM || !m.rightM || !m._icon || !m._icon.classList.contains("marker-icon-middle")) return;
-        const a = map.latLngToLayerPoint(m.leftM.getLatLng()), b = map.latLngToLayerPoint(m.rightM.getLatLng());
-        const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-        m._icon.innerHTML = `<span class="edit-plus" style="transform: rotate(${angle.toFixed(1)}deg)"></span>`;
-        m._icon.title = "Drag to add a point";
+        m._icon.title = "Drag to add point. Click to add point here.";
     });
 }
 
@@ -1285,6 +1301,7 @@ let pinTooltips = false;   // Geoman's tooltips are set for drawing a pin
 
 function startDrawing(mode) {
     const cfg = LAYERS[active];
+    if (mode === "new") pendingNew = {};
     if (mode === "new") finish();
     // Its points would catch the clicks meant for the new line; it can still be snapped to
     if (mode !== "new" && selected) { pickVertex(null); selected.layer.pm.disable(); }
@@ -1351,9 +1368,10 @@ map.on("pm:create", function (e) {
         const id = nextId(active);
         const f = {
             type: "Feature",
-            properties: Object.assign({ id: id }, LAYERS[active].blank),
+            properties: Object.assign({ id: id }, LAYERS[active].blank, pendingNew),
             geometry: toMulti(geometry)
         };
+        pendingNew = {};
         data[active].features.push(f);
         data[active].byId.set(id, f);
         changed(active);
@@ -1471,6 +1489,192 @@ $(".edit-check ol").addEventListener("click", function (e) {
     e.preventDefault();
     select(active, Number(link.dataset.id), true);
 });
+
+// ---------- Problems in red ----------
+// Everything on show that fails its checks gets a red outline, so it's easy to
+// find (the one being edited shows its problems in the form instead)
+
+map.createPane("problems").style.zIndex = 587;   // Above walls and plans, below the hover (585 is under; fine)
+map.getPane("problems").style.pointerEvents = "none";
+const problemsLayer = L.layerGroup().addTo(map);
+const problemsRenderer = L.canvas({ pane: "problems", padding: 0.3 });
+let problemsFrame = null;
+
+function scheduleProblems() {
+    if (problemsFrame) return;
+    problemsFrame = requestAnimationFrame(function () { problemsFrame = null; drawProblems(); });
+}
+
+function drawProblems() {
+    problemsLayer.clearLayers();
+    const look = { renderer: problemsRenderer, pane: "problems", interactive: false, pmIgnore: true, snapIgnore: true, color: "#E53935" };
+    Object.keys(LAYERS).forEach(function (key) {
+        const layer = data[key];
+        if (!layer || !isLayerShown(key)) return;
+        const shown = shownIds(key);
+        layer.features.forEach(function (f) {
+            const id = f.properties.id;
+            if (layer.removed.has(id) || (shown && !shown.has(id)) || (selected && selected.key === key && selected.id === id)) return;
+            if (!problemsOf(key, f).length) return;
+            const shape = LAYERS[key].shape;
+            if (shape === "Point") {
+                eachPoint(f.geometry, c => L.circleMarker([c[1], c[0]], Object.assign({ radius: 10, weight: 3, fill: false }, look)).addTo(problemsLayer));
+            } else if (shape === "Polygon") {
+                rings(f.geometry).forEach(r => L.polyline(r.map(c => [c[1], c[0]]), Object.assign({ weight: 3, opacity: 0.95 }, look)).addTo(problemsLayer));
+            } else {
+                rings(f.geometry).forEach(r => L.polyline(r.map(c => [c[1], c[0]]), Object.assign({ weight: 4, opacity: 0.95 }, look)).addTo(problemsLayer));
+            }
+        });
+    });
+}
+map.on("wallschange planschange markerschange", scheduleProblems);
+
+// ---------- Right-click menu (walls) ----------
+// On the wall being edited: Delete point (on a point), Split here. On any wall,
+// or anywhere for the wall being edited or drawn: its Status and Sparse.
+
+const menu = document.createElement("div");
+menu.className = "edit-menu";
+menu.hidden = true;
+menu.setAttribute("role", "menu");
+document.body.appendChild(menu);
+let menuActions = [];
+
+function closeMenu() { menu.hidden = true; menuActions = []; }
+
+function openMenu(x, y, items) {
+    menuActions = [];
+    menu.innerHTML = items.map(function (item) {
+        if (item === "-") return `<div class="edit-menu-line"></div>`;
+        if (item.heading) return `<div class="edit-menu-heading">${esc(item.heading)}</div>`;
+        menuActions.push(item.run);
+        return `<button type="button" role="menuitem" data-i="${menuActions.length - 1}"${item.disabled ? " disabled" : ""}>` +
+            `<span class="edit-menu-check">${item.checked ? "✓" : ""}</span>${esc(item.label)}</button>`;
+    }).join("");
+    menu.hidden = false;
+    // On the screen, next to the mouse
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.min(x, window.innerWidth - w - 4) + "px";
+    menu.style.top = Math.min(y, window.innerHeight - h - 4) + "px";
+}
+
+menu.addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-i]");
+    if (!btn) return;
+    const run = menuActions[Number(btn.dataset.i)];
+    closeMenu();
+    if (run) run();
+});
+document.addEventListener("pointerdown", function (e) { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); }, true);
+map.on("movestart zoomstart", closeMenu);
+
+// The point of the wall being edited that was right-clicked, if any
+function vertexAt(target) {
+    const icon = target && target.closest && target.closest(".marker-icon:not(.marker-icon-middle)");
+    if (!icon || !selected || !selected.layer.pm._markers) return null;
+    return selected.layer.pm._markers.flat(Infinity).find(m => m && m._icon === icon) || null;
+}
+
+// Set a wall's Status or Sparse (the one being edited, another, or the one being drawn)
+function setWallDetail(id, field, value) {
+    if (id === "new") { pendingNew[field] = value; setNote(`The new wall will be ${field === "Sparse" ? (value ? "sparse" : "not sparse") : value}.`); return; }
+    const f = data.walls.byId.get(id);
+    if (!f) return;
+    f.properties[field] = value;
+    changed("walls");
+    if (selected && selected.key === "walls" && selected.id === id) renderForm();
+    else redraw("walls");
+    setNote(`Wall ${id}: ${field === "Sparse" ? (value ? "sparse" : "not sparse") : value}.`);
+}
+
+// Split the wall being edited at a point: two walls with the same details
+function splitWall(latlng, atVertex) {
+    if (!selected || selected.key !== "walls") return;
+    const key = "walls", id = selected.id;
+    const f = data[key].byId.get(id);
+    const parts = f.geometry.coordinates;
+    const p = map.latLngToContainerPoint(latlng);
+    // The nearest point (atVertex) or side, over all parts
+    let best = null;
+    parts.forEach(function (line, pi) {
+        const pts = line.map(c => map.latLngToContainerPoint([c[1], c[0]]));
+        if (atVertex) {
+            pts.forEach(function (q, vi) {
+                const d = q.distanceTo(p);
+                if (!best || d < best.d) best = { d: d, part: pi, at: vi };
+            });
+        } else {
+            for (let i = 0; i < pts.length - 1; i++) {
+                const d = segmentDistance(p, pts[i], pts[i + 1]);
+                if (!best || d < best.d) best = { d: d, part: pi, seg: i };
+            }
+        }
+    });
+    if (!best) return;
+    const line = parts[best.part];
+    let first, second;
+    if (atVertex) {
+        if (best.at === 0 || best.at === line.length - 1) { setNote("That's an end: split at a point between the ends."); return; }
+        first = line.slice(0, best.at + 1);
+        second = line.slice(best.at);
+    } else {
+        // The spot on the side nearest the click
+        const a = line[best.seg], b = line[best.seg + 1];
+        const pa = map.latLngToContainerPoint([a[1], a[0]]), pb = map.latLngToContainerPoint([b[1], b[0]]);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y, len2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((p.x - pa.x) * dx + (p.y - pa.y) * dy) / len2));
+        const c = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        first = line.slice(0, best.seg + 1).concat([c]);
+        second = [c].concat(line.slice(best.seg + 1));
+    }
+    finish();
+    f.geometry = { type: "MultiLineString", coordinates: parts.slice(0, best.part).concat([first]) };
+    const newId = nextId(key);
+    const g = {
+        type: "Feature",
+        properties: Object.assign(JSON.parse(JSON.stringify(f.properties)), { id: newId }),
+        geometry: { type: "MultiLineString", coordinates: [second].concat(parts.slice(best.part + 1)) }
+    };
+    data[key].features.push(g);
+    data[key].byId.set(newId, g);
+    changed(key);
+    select(key, id);
+    setNote(`Split wall ${id}: the other part is wall ${newId}, with the same details.`);
+}
+
+map.getContainer().addEventListener("contextmenu", function (e) {
+    if (active !== "walls" || !data.walls) return;
+    e.preventDefault();
+    e.stopPropagation();   // Not Geoman's (or the map's) own right-click
+    const latlng = map.mouseEventToLatLng(e);
+    const items = [];
+    const editingWall = selected && selected.key === "walls" && !drawing;
+    const vertex = editingWall ? vertexAt(e.target) : null;
+    const under = isLayerShown("walls") || editingWall ? featureAt("walls", latlng) : null;
+    if (vertex) {
+        items.push({ label: "Delete point", run: function () { selected.layer.pm._removeMarker({ target: vertex }); } });
+        items.push({ label: "Split", run: function () { splitWall(vertex.getLatLng(), true); } });
+    } else if (editingWall && under === selected.id) {
+        items.push({ label: "Delete point", disabled: true });
+        items.push({ label: "Split", run: function () { splitWall(latlng, false); } });
+    }
+    // Whose Status and Sparse: the wall under the mouse, else the one being edited or drawn
+    let id = under;
+    if (id === null && selected && selected.key === "walls") id = selected.id;
+    if (id === null && drawing === "new") id = "new";
+    if (id !== null) {
+        const p = id === "new" ? Object.assign({}, LAYERS.walls.blank, pendingNew) : data.walls.byId.get(id).properties;
+        if (items.length) items.push("-");
+        items.push({ heading: id === "new" ? "New wall" : `Wall ${id}` + (selected && selected.key === "walls" && selected.id === id ? " (editing)" : "") });
+        WALL_STATUSES.forEach(function (status) {
+            items.push({ label: status, checked: p.STATUS === status, run: function () { setWallDetail(id, "STATUS", status); } });
+        });
+        items.push("-");
+        items.push({ label: "Sparse", checked: p.Sparse === true, run: function () { setWallDetail(id, "Sparse", !(p.Sparse === true)); } });
+    }
+    if (items.length) openMenu(e.clientX, e.clientY, items);
+    else closeMenu();
+}, true);
 
 // ---------- Snapping ----------
 // Geoman snaps to every layer on the map unless told not to, which is slow
@@ -1813,6 +2017,7 @@ panel.addEventListener("click", function (e) {
 });
 
 document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !menu.hidden) { closeMenu(); return; }
     if (e.target.closest("input, select, textarea")) return;
     if (e.key === "Escape") {
         if (drawing) stopDrawing();
