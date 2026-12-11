@@ -1501,7 +1501,7 @@ $(".edit-check ol").addEventListener("click", function (e) {
 // Everything on show that fails its checks gets a red outline, so it's easy to
 // find (the one being edited shows its problems in the form instead)
 
-map.createPane("problems").style.zIndex = 460;   // Above walls (450) and plans, below the orange hover (585)
+map.createPane("problems").style.zIndex = 460;   // Moved just above the layer being edited (drawProblems)
 map.getPane("problems").style.pointerEvents = "none";
 const problemsLayer = L.layerGroup().addTo(map);
 const problemsRenderer = L.canvas({ pane: "problems", padding: 0.3 });
@@ -1515,6 +1515,8 @@ function scheduleProblems() {
 function drawProblems() {
     problemsLayer.clearLayers();
     const look = { renderer: problemsRenderer, pane: "problems", interactive: false, pmIgnore: true, snapIgnore: true, color: "#E53935" };
+    // Just above the layer being edited, so other layers stay on top
+    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581 }[active] || 460;
     [active].forEach(function (key) {   // Just the layer being edited
         const layer = data[key];
         if (!layer || !isLayerShown(key)) return;
