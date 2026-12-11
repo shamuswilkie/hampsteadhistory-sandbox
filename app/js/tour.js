@@ -1,6 +1,7 @@
 // Tours: short walk-throughs that play on the real map. A pointer moves to
-// each button or choice and "clicks" it, while a caption card explains what
-// is happening. The card has Pause, Next (skip the wait) and Stop; Esc stops.
+// each button or choice and "clicks" it, while a see-through bubble beside it
+// explains what is happening. A bar at the bottom has Pause, Next (skip the
+// wait) and Stop; Esc stops.
 // When a tour stops, the basemaps and the view go back to how they were, unless
 // at the end you choose to keep them.
 //
@@ -26,43 +27,47 @@ const HSS = "HSS Pin Map (18??)";
 const TOURS = {
     oldmaps: {
         title: "Old maps",
+        // Starts from the Navigation map alone (no Overlay)
+        start: { overlay: false, stack: [NAVIGATION], current: NAVIGATION, opacity: {} },
         steps: [
-            { text: "This tour shows Hampstead's old maps, and how to lay them over today's map. It plays by itself: use Pause or Stop at any time.",
+            { text: "This tour shows how to change the map underneath everything (the basemap), and how to lay Hampstead's old maps over today's map.",
               run: async () => { showWholeTown(); await wait(1200); } },
-            { text: "The basemap button, at the top left, chooses the map underneath everything else.",
-              run: async () => { await pointAt(basemapButton()); await tap(); holdBasemapList(true); } },
-            { text: "ArcGIS Navigation shows today's roads and place names.",
-              run: () => chooseBasemap(NAVIGATION) },
+            { text: "The basemap button, at the top left, opens the list of basemaps.",
+              run: async () => { await pointAt(basemapButton()); await tap(); holdBasemapList(true); await wait(300); await pointAt(basemapInput(NAVIGATION)); } },
+            { text: "You're on ArcGIS Navigation: today's roads and place names. Pick another map to change to it.",
+              run: () => pointAt(basemapInput(NAVIGATION).closest("label")) },
             { text: "ArcGIS 30cm Satellite (2025) is the clearest recent aerial photo.",
               run: () => chooseBasemap(SATELLITE) },
-            { text: "Now the old maps. Hurd Hampstead (1892) is Hampstead from Hurd's 1892 atlas of New Hampshire. Each old map is bent slightly so its roads line up with today's.",
+            { text: "Hurd Hampstead (1892): Hampstead from Hurd's 1892 atlas of New Hampshire. Old maps are bent slightly so their roads line up with today's.",
               run: () => chooseBasemap(HURD) },
-            { text: "Chace Hampstead (1857) is Hampstead from Chace's 1857 map of Rockingham County, from the Historical Society's copy.",
+            { text: "Chace Hampstead (1857): Hampstead from Chace's 1857 map of Rockingham County, from the Historical Society's copy.",
               run: () => chooseBasemap(CHACE) },
-            { text: "HSS Pin Map is an old road survey map kept at the Historical Society.",
-              run: () => chooseBasemap(HSS) },
             { text: "Back to the Navigation map.",
               run: () => chooseBasemap(NAVIGATION) },
-            { text: "Tick Overlay basemaps to show several maps at once, stacked on top of each other.",
+            { text: "Tick Overlay basemaps to show more than one map at once, stacked on top of each other.",
               run: () => clickInput(listInput("[data-overlay]")) },
-            { text: "Ticking a map puts it on top of the stack. First the HSS Pin Map…",
-              run: () => chooseBasemap(HSS) },
-            { text: "…then Chace Hampstead (1857)…",
-              run: () => chooseBasemap(CHACE) },
-            { text: "…then Hurd Hampstead (1892). The map at the top of the list is drawn on top of the others.",
+            { text: "Tick an old map to lay it over the map that's showing. Here, Hurd Hampstead (1892).",
               run: () => chooseBasemap(HURD) },
-            { text: "Each map's slider sets how solid it is. Slide it left to see through it to the maps underneath.",
+            { text: "Its slider sets how solid it is. Slide left to see through it to the map underneath, right to make it solid.",
               run: async () => {
                   await slide(HURD, 15);
                   await wait(1500);
-                  await slide(HURD, 85);
-                  await wait(800);
+                  await slide(HURD, 90);
+                  await wait(900);
                   await slide(HURD, 55);
               } },
-            { text: "Drag a map's ⠿ handle up or down to change the order. Untick a map to take it out of the stack.",
-              run: async () => { await pointAt(stackRow(HURD, "[data-grip]")); await wait(600); await pointAt(stackRow(HURD, "input[name=basemap]")); } },
-            { text: "That's the tour. Keep these maps, or put your own back?", last: true,
-              run: async () => { await pointAway(); } }
+            { text: "Untick it to take it off again.",
+              run: () => clickInput(stackRow(HURD, "input[name=basemap]")) },
+            { text: "Tick the next old map, Chace Hampstead (1857), to lay it over instead…",
+              run: () => chooseBasemap(CHACE) },
+            { text: "…and untick it to take it off.",
+              run: () => clickInput(stackRow(CHACE, "input[name=basemap]")) },
+            { text: "The same for the HSS Pin Map, an old road survey map kept at the Historical Society…",
+              run: () => chooseBasemap(HSS) },
+            { text: "…and off again. Tick several at once to stack them: the highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
+              run: () => clickInput(stackRow(HSS, "input[name=basemap]")) },
+            { text: "That's the tour. Keep the maps as they are now, or put yours back?", last: true,
+              run: async () => { holdBasemapList(false); await pointAway(); } }
         ]
     }
 };
@@ -114,6 +119,7 @@ async function slide(name, pct) {
         return { x: r.left + 8 + (r.width - 16) * value / 100, y: r.top + r.height / 2 };
     };
     const from = Number(input.value);
+    placeBubble(input.closest(".basemap-stack-row") || input);
     await moveTo(at(from));
     input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));   // The list hides below the slider while it's held
     pointer.classList.add("tour-pressed");
@@ -151,12 +157,15 @@ async function moveTo(p) {
 // Point at an element (its middle; a checkbox or radio: the box itself)
 async function pointAt(el, box) {
     if (!el) return;
+    if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    placeBubble(el);
     const r = (box || el).getBoundingClientRect();
     const x = box ? r.left + r.width / 2 : r.left + Math.min(r.width / 2, 40);
     await moveTo({ x: x, y: r.top + r.height / 2 });
 }
 
 async function pointAway() {
+    placeBubble(null);
     await moveTo({ x: window.innerWidth / 2, y: window.innerHeight / 2 - 40 });
 }
 
@@ -173,7 +182,7 @@ async function tap() {
 
 // ---------- Running a tour ----------
 
-let running = null;   // { tour, step, paused, stopped, skip, before, view, ui }
+let running = null;   // { tour, step, paused, stopped, skip, before, view, ui, target }
 
 class Stopped extends Error {}
 
@@ -205,6 +214,7 @@ export function startTour(id) {
         before: basemapState(),
         view: { center: map.getCenter(), zoom: map.getZoom() }
     };
+    if (tour.start) setBasemapState(tour.start);
     buildUI();
     play(running);
 }
@@ -216,7 +226,7 @@ async function play(run) {
             run.skip = false;
             showCaption(step);
             await step.run();
-            if (step.last) return;   // The end card waits for a choice
+            if (step.last) return;   // The last step waits for a choice
             await wait(readingTime(step.text));
         }
     } catch (err) {
@@ -244,17 +254,19 @@ function onKey(e) {
     if (e.key === "Escape") { e.preventDefault(); endTour(false); }
 }
 
-// ---------- The caption card ----------
+// ---------- The bar and the guidance bubble ----------
+// The bar (bottom middle) has the tour's name, the step and the buttons; the
+// step's words show in a see-through bubble beside what's being pointed at
 
 function buildUI() {
     const ui = document.createElement("div");
     ui.className = "tour";
     ui.innerHTML = `
         <div class="tour-shield"></div>
-        <div class="tour-card" role="dialog" aria-live="polite" aria-label="Tour">
-            <div class="tour-head"><span class="tour-title"></span><span class="tour-count"></span></div>
-            <div class="tour-text"></div>
-            <div class="tour-buttons"></div>
+        <div class="tour-bubble" aria-live="polite"><div class="tour-text"></div></div>
+        <div class="tour-bar" role="dialog" aria-label="Tour">
+            <span class="tour-title"></span><span class="tour-count"></span>
+            <span class="tour-buttons"></span>
         </div>`;
     document.body.appendChild(ui);
     running.ui = ui;
@@ -270,29 +282,49 @@ function buildUI() {
 
 function showCaption(step) {
     const ui = running.ui;
-    ui.querySelector(".tour-count").textContent = (running.step + 1) + " of " + running.tour.steps.length;
+    ui.querySelector(".tour-count").textContent = (running.step + 1) + " / " + running.tour.steps.length;
     ui.querySelector(".tour-text").textContent = step.text;
+    placeBubble(running.target === undefined ? null : running.target);
     ui.querySelector(".tour-buttons").innerHTML = step.last
         ? `<button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="back" class="tour-main">Put my maps back</button>`
-        : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="next">Next</button><button type="button" data-tour="stop">Stop</button>`;
+        : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
 }
 
-function onButton(e) {
-    const what = e.target.closest("[data-tour]") && e.target.closest("[data-tour]").dataset.tour;
-    if (!what || !running) return;
-    if (what === "pause") {
-        running.paused = !running.paused;
-        e.target.textContent = running.paused ? "Play" : "Pause";
-    } else if (what === "next") {
-        running.skip = true;
-        running.paused = false;
-        const pause = running.ui.querySelector("[data-tour=pause]");
-        if (pause) pause.textContent = "Pause";
-    } else if (what === "stop" || what === "back") {
-        endTour(false);
-    } else if (what === "keep") {
-        endTour(true);
+// Beside el: to its right (past the basemap list, when it's in the list), or
+// under it when there's no room; with no el, in the middle above the bar
+function placeBubble(el) {
+    if (!running) return;
+    running.target = el;
+    const bubble = running.ui.querySelector(".tour-bubble");
+    const vw = window.innerWidth, vh = window.innerHeight, gap = 16;
+    bubble.classList.remove("tour-bubble-left", "tour-bubble-up", "tour-bubble-none");
+    bubble.style.maxWidth = Math.min(340, vw - 24) + "px";
+    const b = bubble.getBoundingClientRect();
+    let x, y, arrowAt = null;
+    if (!el || !el.isConnected) {
+        bubble.classList.add("tour-bubble-none");
+        x = (vw - b.width) / 2;
+        y = vh * 0.42 - b.height / 2;
+    } else {
+        const r = el.getBoundingClientRect();
+        const list = el.closest(".basemap-control");
+        const right = list ? list.getBoundingClientRect().right : r.right;
+        if (right + gap + b.width <= vw - 8) {
+            x = right + gap;
+            y = r.top + r.height / 2 - b.height / 2;
+            arrowAt = r.top + r.height / 2;
+        } else {
+            bubble.classList.add("tour-bubble-up");
+            x = r.left + r.width / 2 - b.width / 2;
+            y = r.bottom + gap;
+            if (y + b.height > vh - 70) { y = r.top - gap - b.height; }
+        }
     }
+    x = Math.max(8, Math.min(vw - b.width - 8, x));
+    y = Math.max(8, Math.min(vh - b.height - 70, y));
+    if (arrowAt !== null) bubble.style.setProperty("--arrow-y", Math.round(Math.max(12, Math.min(b.height - 12, arrowAt - y))) + "px");
+    else bubble.classList.add("tour-bubble-left");   // No side arrow
+    bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 }
 
 // ---------- The ? button and the link ----------
