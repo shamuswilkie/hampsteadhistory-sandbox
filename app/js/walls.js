@@ -149,6 +149,8 @@ fetchJSON(new URL("../data/StoneWalls.geojson", import.meta.url), function (data
 });
 
 // For the editor (edit.js): draw these walls instead of the ones loaded from the site
+export { getStoneDiameter };
+
 export function setWallsData(data) {
     dataReplaced = true;
     wallLayers.forEach(function (layer) {
