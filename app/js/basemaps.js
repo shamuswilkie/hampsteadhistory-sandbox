@@ -432,7 +432,8 @@ const PhotoTiles = GeoTiffTiles.extend({
 // An old map served as web map tiles (e.g. Old Maps Online), bent by its pins:
 // each tile is drawn from the source tiles it needs, at the matching detail.
 // options.sourceTileSize: the source's tile pixels (512: each covers what a
-// 256 tile one zoom level up would); options.sourceMaxZoom: its finest level.
+// 256 tile one zoom level up would); options.sourceMinZoom / sourceMaxZoom:
+// the levels it serves.
 const WarpedTiles = GeoTiffTiles.extend({
     _open: function () {
         if (!this._file) this._file = this.options.pins ? loadOldMapPins().then(() => ({})) : Promise.resolve({});
@@ -457,7 +458,7 @@ const WarpedTiles = GeoTiffTiles.extend({
         await this._open();
         const ts = this.options.sourceTileSize || 256;
         // The source level whose detail matches this tile's
-        const z = Math.max(0, Math.min(this.options.sourceMaxZoom, coords.z - Math.log2(ts / 256)));
+        const z = Math.max(this.options.sourceMinZoom || 0, Math.min(this.options.sourceMaxZoom, coords.z - Math.log2(ts / 256)));
         const world = ts * Math.pow(2, z);   // Source pixels across the world
         const toPixel = (mx, my) => [(mx + WORLD_HALF) / (2 * WORLD_HALF) * world, (WORLD_HALF - my) / (2 * WORLD_HALF) * world];
         const grid = sourceGrid(this, coords, tile.width, toPixel);
@@ -732,7 +733,9 @@ const basemapLayers = {
         "https://wmts.oldmapsonline.org/maps/c033cfc2-70d7-51be-82bc-0170f4262132/2017-09-13T11:02:41.490467Z/{z}/{x}/{y}.png?key=WEF0ayWZCTB92s6m7mpU", {
             attribution: "David Rumsey Map Collection; Old Maps Online",
             sourceTileSize: 512,   // Each 512-pixel tile covers a 256 tile's area
-            sourceMaxZoom: 15,
+            sourceMinZoom: 13,     // It serves 13 to 16
+            sourceMaxZoom: 16,
+            minZoom: 11,
             maxNativeZoom: 18,
             sourceBounds: L.latLngBounds([42.8511, -71.2388], [42.9200, -71.1026]),
             bounds: L.latLngBounds([42.835, -71.26], [42.935, -71.08]),
