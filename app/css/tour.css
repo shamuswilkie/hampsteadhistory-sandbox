@@ -39,36 +39,71 @@
 /* While a tour plays: clicks on the page are caught, so only the card works */
 .tour-shield { position: fixed; inset: 0; z-index: 3000; }
 
-.tour-card {
+/* The bar: bottom middle, the tour's name, step and buttons */
+.tour-bar {
     position: fixed;
     z-index: 3002;
     left: 50%;
-    bottom: 64px;
+    bottom: 14px;
     transform: translateX(-50%);
-    width: min(440px, calc(100vw - 24px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 24px);
     box-sizing: border-box;
-    padding: 12px 14px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-    font: 15px/1.4 system-ui, sans-serif;
-    color: #222;
+    padding: 6px 8px 6px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    font: 13px system-ui, sans-serif;
+    color: #333;
+    white-space: nowrap;
 }
-.tour-head { display: flex; justify-content: space-between; font-size: 12px; color: #666; margin-bottom: 4px; }
 .tour-title { font-weight: 600; color: #2b579a; }
-.tour-text { min-height: 42px; }
-.tour-buttons { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+.tour-count { color: #666; }
+.tour-buttons { display: flex; gap: 6px; }
 .tour-buttons button {
-    font: 14px system-ui, sans-serif;
-    padding: 6px 14px;
+    font: 13px system-ui, sans-serif;
+    padding: 5px 12px;
     border: 1px solid #2b579a;
-    border-radius: 4px;
+    border-radius: 16px;
     background: #fff;
     color: #2b579a;
     cursor: pointer;
 }
-.tour-buttons button.tour-main,
-.tour-buttons button[data-tour=next] { background: #2b579a; color: #fff; }
+.tour-buttons button.tour-main { background: #2b579a; color: #fff; }
+
+/* The guidance: a see-through bubble beside what's being pointed at, with an
+   arrow on its left at --arrow-y (js/tour.js places it) */
+.tour-bubble {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 3001;
+    width: max-content;
+    max-width: 340px;
+    box-sizing: border-box;
+    padding: 10px 13px;
+    background: rgba(18, 32, 58, 0.82);
+    color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
+    font: 15px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+    transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(2px);
+}
+.tour-bubble::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: calc(var(--arrow-y, 20px) - 8px);
+    border: 8px solid transparent;
+    border-left: 0;
+    border-right-color: rgba(18, 32, 58, 0.82);
+}
+.tour-bubble.tour-bubble-left::before,
+.tour-bubble.tour-bubble-none::before { display: none; }
 
 /* The pointer: its tip is at the point it shows */
 .tour-pointer {
@@ -116,6 +151,7 @@
    and the card stays clear of that row */
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
     .leaflet-bottom.leaflet-right .tour-control { order: 0; }
-    .tour-card { bottom: 96px; }
+    .tour-bar { bottom: 100px; }
+    .tour-bubble { font-size: 14px; }
     .tour-menu { bottom: calc(100% + 8px); right: 0; }
 }
