@@ -100,12 +100,21 @@ export function serviceProblem(server, turnedOff) {
 }
 notice.addEventListener("click", function () { notice.hidden = true; });
 
+// An old map taking long to bend to its pins (not a server problem)
+function slowFit() {
+    notice.textContent = "Still fitting the old map to its pins. It will appear when that's done.";
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { notice.hidden = true; }, 8000);
+}
+
 // Whose server a tile layer's tiles come from
 function serverOf(layer) {
     const url = layer._url || layer._fileUrl || (layer.options && layer.options.url) || "";
     if (/nhgeodata\.unh\.edu/.test(url)) return "NH GRANIT";
     if (/hgl\.harvard\.edu/.test(url)) return "Harvard's map library";
     if (/arcgis/.test(url)) return "Esri";
+    if (/oldmapsonline\.org/.test(url)) return "Old Maps Online";
     return "A map server";
 }
 
@@ -130,7 +139,11 @@ function watch(layer) {
         waitTimer = setTimeout(function () {
             const tiles = Object.values(layer._tiles || {});
             const loaded = tiles.filter(t => t.loaded).length;
-            if (layer._map && layer.isLoading() && loaded < tiles.length / 2) failedLoad(layer);
+            if (!(layer._map && layer.isLoading() && loaded < tiles.length / 2)) return;
+            // An old map bent by its pins: if it's not waiting on its server,
+            // it's still working out the bending, which is no server problem
+            if (layer.isFetching && !layer.isFetching()) slowFit();
+            else failedLoad(layer);
         }, 20000);
     });
     layer.on("load remove", function () { clearTimeout(waitTimer); });

@@ -308,7 +308,7 @@ panel.innerHTML = `
     </div>
     <div class="edit-hint"></div>
     <div class="edit-row edit-fitted" hidden>
-        <label>Old map <select class="edit-pin-map">${OLD_MAPS.map(m => `<option>${esc(m)}</option>`).join("")}</select></label>
+        <label class="edit-pin-map-label">Old map: <select class="edit-pin-map">${OLD_MAPS.map(m => `<option>${esc(m)}</option>`).join("")}</select></label>
         <label><input type="checkbox" class="edit-fitted-box"> Show fitted (bent to fit the pins)</label>
     </div>
     <div class="edit-selected" hidden>
@@ -402,7 +402,7 @@ function refreshPanel() {
     $('[data-act="save"]').disabled = !n;
     $('[data-act="discard"]').disabled = !n;
 
-    $(".edit-folder-name").textContent = dataDir ? `Folder: ${rootDir.name}${photosDir ? "" : " (choose the top website folder for photos)"}` : "No folder chosen (saving needs one)";
+    $(".edit-folder-name").innerHTML = dataDir ? `<b>Folder:</b> ${esc(rootDir.name)}${photosDir ? "" : " (choose the top website folder for photos)"}` : "No folder chosen (saving needs one)";
     $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
     $('[data-act="folder"]').hidden = !("showDirectoryPicker" in window);
     if (!("showDirectoryPicker" in window)) $(".edit-folder-name").textContent = "This browser can't save to a folder: Save downloads the files instead (Chrome or Edge can save in place).";
