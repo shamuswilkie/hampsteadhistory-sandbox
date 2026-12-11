@@ -39,7 +39,7 @@
 // on top.
 
 import { map } from "./map.js";
-import { setWallsData, wallsShown } from "./walls.js";
+import { setWallsData, wallsShown, getStoneDiameter } from "./walls.js";
 import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover } from "./plans.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
@@ -641,6 +641,11 @@ let lastDrag = 0;   // When a point was last dragged: the click that ends a drag
 let downInPanel = false;
 document.addEventListener("pointerdown", function (e) {
     downInPanel = !!(e.target.closest && e.target.closest(".edit-panel, .leaflet-control, .edit-menu"));
+    // Selecting text in a field: the field keeps the mouse until it's let go,
+    // wherever it goes (off either side of the panel), so nothing else reacts
+    if (e.button === 0 && e.target.matches && e.target.matches(".edit-panel input[type=text], .edit-panel textarea")) {
+        try { e.target.setPointerCapture(e.pointerId); } catch (err) { /* Not supported: fine */ }
+    }
 }, true);
 
 function onPick(latlng, target) {
@@ -1534,17 +1539,19 @@ function drawProblems() {
                 const polys = f.geometry.coordinates.map(poly => poly.map(r => r.map(c => [c[1], c[0]])));
                 L.polygon(polys, Object.assign({ weight: 2.5, opacity: 1, fill: true, fillColor: "#E53935", fillOpacity: 0.3 }, look)).addTo(problemsLayer);
             } else {
-                // Red edges with lighter red down the middle
+                // Its stones (as walls.js draws them) in light red with red edges
+                const d = getStoneDiameter();
+                const dots = { dashArray: `0, ${f.properties.Sparse === true ? d * 1.5 : d}`, lineCap: "round", opacity: 1 };
                 rings(f.geometry).forEach(function (r) {
                     const ll = r.map(c => [c[1], c[0]]);
-                    L.polyline(ll, Object.assign({ weight: 9, opacity: 1, lineCap: "round", lineJoin: "round" }, look)).addTo(problemsLayer);
-                    L.polyline(ll, Object.assign({ weight: 5, opacity: 1, lineCap: "round", lineJoin: "round" }, look, { color: "#FF9E99" })).addTo(problemsLayer);
+                    L.polyline(ll, Object.assign({ weight: d + Math.max(2, d * 0.35) }, look, dots)).addTo(problemsLayer);
+                    L.polyline(ll, Object.assign({ weight: Math.max(1, d - Math.max(1, d * 0.2)) }, look, dots, { color: "#FF9E99" })).addTo(problemsLayer);
                 });
             }
         });
     });
 }
-map.on("wallschange planschange markerschange", scheduleProblems);
+map.on("wallschange planschange markerschange zoomend", scheduleProblems);   // Stones change size with the zoom
 
 // ---------- Right-click menu (walls) ----------
 // On the wall being edited: Delete point (on a point), Split here. On any wall,

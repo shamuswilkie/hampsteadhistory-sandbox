@@ -219,12 +219,12 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 /* Geoman's in-between points: small dots (drag or click one to add a point) */
 .editing .marker-icon.marker-icon-middle {
     background: #fff !important;
-    border: 3px solid #00B7FF !important;
+    border: 2.5px solid #00B7FF !important;
     border-radius: 50%;
     box-sizing: border-box;
-    width: 16px !important;
-    height: 16px !important;
-    margin: -8px 0 0 -8px !important;
+    width: 12px !important;
+    height: 12px !important;
+    margin: -6px 0 0 -6px !important;
     opacity: 1 !important;
     cursor: pointer;
 }

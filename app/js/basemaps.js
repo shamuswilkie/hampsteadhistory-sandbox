@@ -534,6 +534,16 @@ const basemapLayers = {
     "Hampstead Area USGS 15′ Topo (1935)": hampsteadTopo(251),
     "Hampstead Area USGS 15′ Topo (1893)": hampsteadTopo(252),
     // --- Old Maps ---
+    // D. H. Hurd's 1892 Town and City Atlas of New Hampshire: the "E. Kingston,
+    // Danville, Hampstead" page (David Rumsey collection), fitted on Old Maps
+    // Online / Georeferencer; tiles from Shamus's own account (its key)
+    "Hurd Hampstead–Danville–E. Kingston (1892)": L.tileLayer(
+        "https://wmts.oldmapsonline.org/maps/c033cfc2-70d7-51be-82bc-0170f4262132/2017-09-13T11:02:41.490467Z/{z}/{x}/{y}.png?key=WEF0ayWZCTB92s6m7mpU", {
+            attribution: "David Rumsey Map Collection; Old Maps Online",
+            tileSize: 512, zoomOffset: -1,   // 512-pixel tiles
+            maxNativeZoom: 16, maxZoom: 22,
+            bounds: L.latLngBounds([42.8511, -71.2388], [42.9200, -71.1026])
+        }),
     "Chace Rockingham County (1857)": chace1857(),
     // --- Terrain ---
     "ArcGIS Terrain": getV2Basemap("arcgis/terrain"),
@@ -574,7 +584,7 @@ const basemapGroupStarts = {
     "ArcGIS Navigation": "Basic",
     "ArcGIS 30cm Satellite (2025)": "Satellite/Aerial",
     "USA USGS 7.5′ Topo (1979–1988)": "Topographic",
-    "Chace Rockingham County (1857)": "Old Maps",
+    "Hurd Hampstead–Danville–E. Kingston (1892)": "Old Maps",
     "ArcGIS Terrain": "Terrain"
 };
 
