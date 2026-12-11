@@ -831,7 +831,7 @@ const basemapLayers = {
     // known) do the rest
     "HSS Pin Map (18??)": new ImageTiles(new URL("../../assets/oldmaps/hss-pin-map/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "Hampstead Historical Society",
-        place: { a: [2.2770484121554113, 2.6774334684153764], b: [-7937282.859265464, 5298230.476896968] },
+        place: { a: [2.2288008688813186, 2.6571231451392263], b: [-7938396.999291516, 5297987.313387968] },
         size: [5580, 12984],
         levels: 7,
         minZoom: 10,
