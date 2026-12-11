@@ -134,17 +134,18 @@ async function slide(name, pct) {
 let pointer = null;
 let pointerAt = null;
 
-function place(p, animate) {
+function place(p, animate, ms) {
     pointer.style.transition = animate ? "" : "none";
+    if (ms) pointer.style.transitionDuration = ms + "ms";
     pointer.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
     pointerAt = p;
 }
 
 async function moveTo(p) {
     const d = pointerAt ? Math.hypot(p.x - pointerAt.x, p.y - pointerAt.y) : 0;
-    place(p, true);
-    pointer.style.transitionDuration = Math.round(Math.min(900, 250 + d)) + "ms";
-    await wait(Math.min(900, 250 + d) + 80);
+    const ms = Math.round(Math.min(900, 250 + d));
+    place(p, true, ms);
+    await wait(ms + 80);
 }
 
 // Point at an element (its middle; a checkbox or radio: the box itself)
@@ -335,6 +336,12 @@ if (presetName !== "edit") {
     let asked = null;
     try { asked = new URLSearchParams(location.search).get("tour"); } catch (err) { /* No tour */ }
     if (asked && TOURS[asked]) {
+        // Out of the address, so reloading the page doesn't play it again
+        try {
+            const url = new URL(location.href);
+            url.searchParams.delete("tour");
+            history.replaceState(history.state, "", url.href);
+        } catch (err) { /* Left as it is */ }
         // Once the map has drawn its first view
         const go = () => setTimeout(() => startTour(asked), 800);
         if (document.readyState === "complete") go(); else window.addEventListener("load", go);
