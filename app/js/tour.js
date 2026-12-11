@@ -98,7 +98,15 @@ async function chooseBasemap(name) {
     const input = basemapInput(name);
     if (!input) return;
     if (input.checked && input.type === "radio") { await pointAt(input.closest("label") || input); return; }
+    const stacking = input.type === "checkbox";
     await clickInput(input);
+    if (stacking) {
+        // Ticked: it moves up into the stack at the top of the list; show it there
+        const list = basemapControlElement().querySelector(".leaflet-control-layers-list");
+        list.scrollTo({ top: 0, behavior: "smooth" });
+        await wait(350);
+        await pointAt(stackRow(name, ".basemap-row"));
+    }
 }
 
 async function clickInput(input) {
@@ -166,7 +174,7 @@ async function pointAt(el, box) {
 
 async function pointAway() {
     placeBubble(null);
-    await moveTo({ x: window.innerWidth / 2, y: window.innerHeight / 2 - 40 });
+    await moveTo({ x: window.innerWidth / 2, y: window.innerHeight * 0.62 });
 }
 
 async function tap() {
@@ -274,7 +282,7 @@ function buildUI() {
     pointer.className = "tour-pointer";
     pointer.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 11-7 1.3 4 7.2-2.8 1.5-4-7.3L5 20z"/></svg>';
     document.body.appendChild(pointer);
-    place({ x: window.innerWidth / 2, y: window.innerHeight / 2 - 40 }, false);
+    place({ x: window.innerWidth / 2, y: window.innerHeight * 0.62 }, false);
     ui.querySelector(".tour-title").textContent = running.tour.title + " tour";
     ui.querySelector(".tour-buttons").addEventListener("click", onButton);
     document.addEventListener("keydown", onKey, true);
