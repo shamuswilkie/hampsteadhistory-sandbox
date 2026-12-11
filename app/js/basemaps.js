@@ -829,7 +829,7 @@ const basemapLayers = {
     // a scan. Placed at first by Phillips Pond and Angle Pond only: its pins
     // ("HSS Pin Map", without the year, so the pins stay its when the year is
     // known) do the rest
-    "HSS Pin Map (18??)": new ImageTiles(new URL("../../assets/oldmaps/hss-pin-map/{z}/{x}_{y}.webp", import.meta.url).href, {
+    "HSS Pin Map (18??)": new ImageTiles(new URL("../../assets/oldmaps/hss-pin-map/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "Hampstead Historical Society",
         place: { a: [2.2770484121554113, 2.6774334684153764], b: [-7937282.859265464, 5298230.476896968] },
         size: [5580, 12984],
