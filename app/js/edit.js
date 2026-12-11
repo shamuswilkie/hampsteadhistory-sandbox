@@ -327,6 +327,7 @@ panel.innerHTML = `
         <summary></summary>
         <ol></ol>
     </details>
+    <div class="edit-version">Version ${new URL(import.meta.url).searchParams.get("v") || "?"}</div>
 `;
 document.body.appendChild(panel);
 L.DomEvent.disableClickPropagation(panel);
