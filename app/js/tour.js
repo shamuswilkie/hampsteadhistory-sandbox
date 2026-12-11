@@ -15,6 +15,7 @@
 import { map, showWholeTown } from "./map.js";
 import { basemapState, setBasemapState, holdBasemapList, basemapControlElement } from "./basemaps.js";
 import { presetName } from "./presets.js";
+import { smallScreen } from "./utils.js";
 
 // ---------- The tours ----------
 
@@ -33,9 +34,9 @@ const TOURS = {
             { text: "This tour shows how to change the map underneath everything (the basemap), and how to lay Hampstead's old maps over today's map.",
               run: async () => { showWholeTown(); await wait(1200); } },
             { text: "The basemap button, at the top left, opens the list of basemaps.",
-              run: async () => { await pointAt(basemapButton()); await tap(); holdBasemapList(true); await wait(300); await pointAt(basemapInput(NAVIGATION)); } },
+              run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION)); } },
             { text: "You're on ArcGIS Navigation: today's roads and place names. Pick another map to change to it.",
-              run: () => pointAt(basemapInput(NAVIGATION).closest("label")) },
+              run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION).closest("label")); } },
             { text: "ArcGIS 30cm Satellite (2025) is the clearest recent aerial photo.",
               run: () => chooseBasemap(SATELLITE) },
             { text: "Hurd Hampstead (1892): Hampstead from Hurd's 1892 atlas of New Hampshire. Old maps are bent slightly so their roads line up with today's.",
@@ -57,17 +58,22 @@ const TOURS = {
                   await slide(HURD, 55);
               } },
             { text: "Untick it to take it off again.",
-              run: () => clickInput(stackRow(HURD, "input[name=basemap]")) },
+              run: () => untick(HURD) },
             { text: "Tick the next old map, Chace Hampstead (1857), to lay it over instead…",
               run: () => chooseBasemap(CHACE) },
             { text: "…and untick it to take it off.",
-              run: () => clickInput(stackRow(CHACE, "input[name=basemap]")) },
+              run: () => untick(CHACE) },
             { text: "The same for the HSS Pin Map, an old road survey map kept at the Historical Society…",
               run: () => chooseBasemap(HSS) },
             { text: "…and off again. Tick several at once to stack them: the highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
-              run: () => clickInput(stackRow(HSS, "input[name=basemap]")) },
-            { text: "That's the tour. Keep the maps as they are now, or put yours back?", last: true,
-              run: async () => { holdBasemapList(false); await pointAway(); } }
+              run: () => untick(HSS) },
+            { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or to put yours back.", last: true,
+              run: async () => {
+                  holdBasemapList(false);
+                  const buttons = running.ui.querySelector(".tour-buttons");
+                  buttons.classList.add("tour-attention");
+                  await pointAt(buttons);
+              } }
         ]
     }
 };
@@ -93,8 +99,30 @@ function stackRow(name, selector) {
 
 // ---------- Acting on the page ----------
 
-async function chooseBasemap(name) {
+function listOpen() {
+    return basemapControlElement().classList.contains("leaflet-control-layers-expanded");
+}
+
+// Open the basemap list with its button (if it isn't open) and keep it open
+async function openList() {
+    if (listOpen()) { holdBasemapList(true); return; }
+    await pointAt(basemapButton());
+    await tap();
     holdBasemapList(true);
+    await wait(350);
+}
+
+// On a phone the open list covers the map: close it for a moment after a
+// change, so the map underneath shows (the next step opens it again)
+async function showMap() {
+    if (!smallScreen.matches) return;
+    await wait(700);
+    holdBasemapList(false);
+    await pointAway();
+}
+
+async function chooseBasemap(name) {
+    await openList();
     const input = basemapInput(name);
     if (!input) return;
     if (input.checked && input.type === "radio") { await pointAt(input.closest("label") || input); return; }
@@ -102,16 +130,53 @@ async function chooseBasemap(name) {
     await clickInput(input);
     if (stacking) {
         // Ticked: it moves up into the stack at the top of the list; show it there
-        const list = basemapControlElement().querySelector(".leaflet-control-layers-list");
-        list.scrollTop = 0;
         await wait(250);
         await pointAt(stackRow(name, ".basemap-row"));
     }
+    await showMap();
+}
+
+async function untick(name) {
+    await openList();
+    await clickInput(stackRow(name, "input[name=basemap]"));
+    await showMap();
+}
+
+// The list scrolls, so it shows el: slowly enough to see, with the pointer
+// on the list showing it's being scrolled (on a phone, dragged like a finger)
+async function scrollListTo(el) {
+    const list = el.closest(".leaflet-control-layers-list");
+    if (!list) return;
+    const lr = list.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const margin = 24;
+    let goal = list.scrollTop;
+    if (r.top < lr.top + margin) goal += r.top - lr.top - margin;
+    else if (r.bottom > lr.bottom - margin) goal += r.bottom - lr.bottom + Math.min(margin + 40, lr.height / 3);
+    goal = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, goal));
+    const from = list.scrollTop, d = goal - from;
+    if (Math.abs(d) < 4) return;
+    const touch = smallScreen.matches;
+    const x = lr.left + lr.width * 0.6;
+    const y0 = touch ? lr.top + lr.height / 2 + Math.sign(d) * Math.min(90, lr.height / 4) : lr.top + lr.height / 2;
+    await moveTo({ x: x, y: y0 });
+    pointer.classList.add(touch ? "tour-dragging" : "tour-scrolling", d > 0 ? "tour-down" : "tour-up");
+    const ms = Math.max(500, Math.min(1400, Math.abs(d) * 1.4));
+    const t0 = performance.now();
+    for (;;) {
+        const t = Math.min(1, (performance.now() - t0) / ms);
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        list.scrollTop = from + d * e;
+        // A finger drags the list the other way to how it moves
+        if (touch) place({ x: x, y: y0 - Math.sign(d) * Math.min(180, lr.height / 2) * e }, false);
+        if (t >= 1) break;
+        await wait(16);
+    }
+    pointer.classList.remove("tour-dragging", "tour-scrolling", "tour-down", "tour-up");
+    await wait(200);
 }
 
 async function clickInput(input) {
     if (!input) return;
-    input.scrollIntoView({ block: "nearest" });
     await pointAt(input.closest("label") || input, input);
     await tap();
     input.click();   // The list's own change handler does the rest
@@ -120,6 +185,7 @@ async function clickInput(input) {
 
 // Move a basemap's see-through slider to pct, as if dragged
 async function slide(name, pct) {
+    await openList();
     const input = stackRow(name, "input[data-opacity]");
     if (!input) return;
     const at = value => {
@@ -165,7 +231,7 @@ async function moveTo(p) {
 // Point at an element (its middle; a checkbox or radio: the box itself)
 async function pointAt(el, box) {
     if (!el) return;
-    if (el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    await scrollListTo(el);
     placeBubble(el);
     const r = (box || el).getBoundingClientRect();
     const x = box ? r.left + r.width / 2 : r.left + Math.min(r.width / 2, 40);
@@ -305,10 +371,29 @@ function placeBubble(el) {
     running.target = el;
     const bubble = running.ui.querySelector(".tour-bubble");
     const vw = window.innerWidth, vh = window.innerHeight, gap = 16;
-    bubble.classList.remove("tour-bubble-left", "tour-bubble-up", "tour-bubble-none");
-    bubble.style.maxWidth = Math.min(340, vw - 24) + "px";
+    bubble.classList.remove("tour-bubble-left", "tour-bubble-up", "tour-bubble-none", "tour-bubble-down");
+    bubble.style.maxWidth = (smallScreen.matches ? vw - 16 : Math.min(340, vw - 24)) + "px";
     const b = bubble.getBoundingClientRect();
     let x, y, arrowAt = null;
+    const bar = running.ui.querySelector(".tour-bar").getBoundingClientRect();
+    if (el && el.isConnected && el.closest(".tour-bar")) {
+        // The bar's own buttons: just above them, pointing down
+        const r = el.getBoundingClientRect();
+        bubble.classList.add("tour-bubble-down");
+        x = r.left + r.width / 2 - b.width / 2;
+        y = bar.top - 14 - b.height;
+        bubble.style.left = "0";
+        bubble.style.transform = `translate(${Math.round(Math.max(8, Math.min(vw - b.width - 8, x)))}px, ${Math.round(y)}px)`;
+        bubble.style.setProperty("--arrow-x", Math.round(r.left + r.width / 2 - Math.max(8, Math.min(vw - b.width - 8, x))) + "px");
+        return;
+    }
+    if (smallScreen.matches) {
+        // A phone: always just above the bar, the whole width (the list
+        // fills the side of the screen, so there's no room beside it)
+        bubble.classList.add("tour-bubble-none");
+        bubble.style.transform = `translate(${Math.round((vw - b.width) / 2)}px, ${Math.round(bar.top - 10 - b.height)}px)`;
+        return;
+    }
     if (!el || !el.isConnected) {
         bubble.classList.add("tour-bubble-none");
         x = (vw - b.width) / 2;
