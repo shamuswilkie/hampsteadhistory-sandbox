@@ -355,3 +355,5 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 
 /* Which version of the site this is (to check a reload got the latest) */
 .edit-version { margin-top: 6px; font-size: 11px; color: #999; text-align: right; }
+.edit-fitted { display: flex; flex-direction: column; gap: 4px; }
+.edit-fitted select { margin-left: 6px; }
