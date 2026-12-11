@@ -19,6 +19,7 @@
 // (parcelCornersIn). The Parcels buttons are in panel.js.
 
 import { map } from "./map.js";
+import { isDarkBasemap } from "./basemaps.js";
 import { serviceProblem, fetchWithin } from "./loading.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset } from "./presets.js";
@@ -129,7 +130,11 @@ const layer = canvasLayer("parcels", 425, function (ctx, view) {
     });
     // Full width zoomed in (17 and up), halving with each zoom level out, down to 40%
     const thick = Math.max(0.4, Math.min(1, Math.pow(2, map.getZoom() - 17)));
-    [[groups.others, OTHERS_LINE], [groups.hampstead, HAMPSTEAD_LINE], [groups.ghost, GHOST_LINE], [groups.match, MATCH_LINE]]
+    // On a dark basemap the golds swap: Hampstead light, the other towns dark
+    const dark = isDarkBasemap();
+    const hampsteadLine = dark ? { color: OTHERS_LINE.color, width: HAMPSTEAD_LINE.width } : HAMPSTEAD_LINE;
+    const othersLine = dark ? { color: HAMPSTEAD_LINE.color, width: OTHERS_LINE.width } : OTHERS_LINE;
+    [[groups.others, othersLine], [groups.hampstead, hampsteadLine], [groups.ghost, GHOST_LINE], [groups.match, MATCH_LINE]]
         .forEach(function ([list, line]) {
             if (!list.length) return;
             ctx.beginPath();
@@ -538,3 +543,6 @@ export function setParcels(val) {
     map.fire("parcelschange");
     saveSettings({ parcels: mode });
 }
+
+// Basemap turned dark or light: the golds swap
+map.on("baselayerchange", function () { if (mode !== "OFF") map.fire("overlaysredraw"); });

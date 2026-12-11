@@ -53,9 +53,10 @@ function splitList(value) {
     return String(value == null ? "" : value).split(",").map(s => s.trim()).filter(Boolean);
 }
 
-// Plan numbers: D-123, C-123, B-123, 123, (D-)123 (newer plans: D- shown on
-// the plan but not used in the Registry of Deeds search), D-123/4, 123B...
-const PLAN_NUMBER = /^(?:\(D-\)|[A-Z]-)?\d+(?:[A-Z]|[/-]\d+)?$/;
+// Plan numbers: D-123, C-123, B-123, 123, (D-)123, (C-)123, (B-)123 (the
+// letter shown on the plan but not used in the Registry of Deeds search),
+// D-123/4, 123B...
+const PLAN_NUMBER = /^(?:\([BCD]-\)|[A-Z]-)?\d+(?:[A-Z]|[/-]\d+)?$/;
 // Plans that aren't in the Registry of Deeds, such as NH DOT plans: NH:S-3187
 const OTHER_PLAN = /^NH:[A-Z0-9][A-Z0-9()/-]*$/;
 // Dates: M/YYYY, M/D/YYYY, or YYYY for old plans known only by year
@@ -66,7 +67,7 @@ function planNumberProblem(value, optional, also) {
     const items = splitList(value);
     if (!items.length) return optional ? "" : "Enter at least one plan number";
     const bad = items.filter(n => !PLAN_NUMBER.test(n) && !OTHER_PLAN.test(n) && !(also || []).includes(n));
-    if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017, NH:S-3187; separate with commas)`;
+    if (bad.length) return `Not a plan number: ${bad.join(", ")} (e.g. D-12345, C-123, 1038, (D-)41017, (B-)43772, NH:S-3187; separate with commas)`;
     const seen = new Set(), twice = [];
     items.forEach(function (n) {
         const k = n.toUpperCase();
@@ -201,12 +202,11 @@ const LAYERS = {
         label: "Old map pins", one: "pin", file: "OldMapPins.geojson", shape: "Line",
         twoPoints: true,      // Drawing stops at the second point; no + at the ends
         keepEdited: true,     // The map gets the one being edited too (the old map refits as it moves)
-        fields: [
-            { key: "Map", label: "Old map", type: "select", options: OLD_MAPS },
+        fields: [   // Map: the old map chosen at the top of the panel
             { key: "Name", label: "What the spot is", type: "text", hint: "e.g. Wash Pond outlet, Main St and Emerson Ave, AHP corner" }
         ],
         order: ["id", "Map", "Name"],
-        blank: { Map: OLD_MAPS[0], Name: "" },
+        blank: { Map: OLD_MAPS[0], Name: "" },   // Map set to the one chosen (newBlank)
         check: function (p, f) {
             const problems = {};
             if (!OLD_MAPS.includes(p.Map)) problems.Map = "Choose the old map";
@@ -216,12 +216,19 @@ const LAYERS = {
             return problems;
         },
         name: function (p) { return `Pin ${p.id}` + (p.Name ? ` · ${p.Name}` : ""); },
-        show: setOldMapPins,
+        // The map gets all of them (each old map is bent by its own); only the
+        // chosen map's are drawn and editable
+        show: function (fc, hide) {
+            const layer = data.pins;
+            const all = layer ? layer.features.filter(f => !layer.removed.has(f.properties.id)) : fc.features;
+            setOldMapPins(Object.assign({}, fc, { features: all }), hide, pinMap);
+        },
         style: { color: "#FF6D00", weight: 3, opacity: 1 }
     }
 };
 
 const LAYER_KEY = "hampsteadHistory.edit.layer";
+const PIN_MAP_KEY = "hampsteadHistory.edit.pinMap";   // The old map whose pins are being edited
 const EDITS_KEY = "hampsteadHistory.edits.";   // + layer: unsaved changes
 
 // ---------- State ----------
@@ -300,7 +307,10 @@ panel.innerHTML = `
         <button type="button" class="edit-icon" data-act="new"></button>
     </div>
     <div class="edit-hint"></div>
-    <label class="edit-row edit-fitted" hidden><input type="checkbox" class="edit-fitted-box"> Show fitted (the old map bent to fit the pins)</label>
+    <div class="edit-row edit-fitted" hidden>
+        <label>Old map <select class="edit-pin-map">${OLD_MAPS.map(m => `<option>${esc(m)}</option>`).join("")}</select></label>
+        <label><input type="checkbox" class="edit-fitted-box"> Show fitted (bent to fit the pins)</label>
+    </div>
     <div class="edit-selected" hidden>
         <div class="edit-selected-head">
             <span class="edit-title"></span>
@@ -352,7 +362,7 @@ function defaultHint() {
     if (active === "pins") {
         return selected
             ? "Drag either end to move it: the first end is the spot on the old map, the second the same spot today. Tick \"Show fitted\" to see the old map bent to fit."
-            : "Pins bend an old map to fit today's: each goes from a spot on the old map to the same spot today. With \"Show fitted\" off, the old map shows where its file puts it: overlay it (basemap list, Overlay) on an aerial or topo, then + and click the spot on the old map, then the same spot today. Click a pin to change it.";
+            : "Pins bend an old map to fit today's: each goes from a spot on the old map to the same spot today. Choose the old map below (and show it from the basemap list, overlaid on an aerial or topo). With \"Show fitted\" off, it shows where its source puts it: + then click the spot on the old map, then the same spot today. Click a pin to change it.";
     }
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
@@ -524,7 +534,10 @@ function isLayerShown(key) {
 function shownIds(key) {
     if (key === "walls") return wallsShown() ? null : new Set();
     if (key === "markers") return markersShown() ? null : new Set();
-    if (key === "pins") return active === "pins" ? null : new Set();
+    if (key === "pins") {
+        if (active !== "pins" || !data.pins) return new Set();
+        return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
+    }
     return shownPlanIds();
 }
 
@@ -1381,7 +1394,7 @@ map.on("pm:create", function (e) {
         const id = nextId(active);
         const f = {
             type: "Feature",
-            properties: Object.assign({ id: id }, LAYERS[active].blank, pendingNew),
+            properties: Object.assign({ id: id }, LAYERS[active].blank, active === "pins" ? { Map: pinMap } : null, pendingNew),
             geometry: toMulti(geometry)
         };
         pendingNew = {};
@@ -2025,6 +2038,18 @@ function showPins(on) {
     if (data.pins) redraw("pins");
 }
 $(".edit-fitted-box").addEventListener("change", function () { showPins(active === "pins"); });
+
+// The old map whose pins are shown and edited (pins of the others stay put)
+let pinMap = readLocal(PIN_MAP_KEY) || OLD_MAPS[0];
+if (!OLD_MAPS.includes(pinMap)) pinMap = OLD_MAPS[0];
+$(".edit-pin-map").value = pinMap;
+$(".edit-pin-map").addEventListener("change", function () {
+    finish();
+    pinMap = this.value;
+    writeLocal(PIN_MAP_KEY, pinMap);
+    if (data.pins) redraw("pins");
+    refreshPanel();
+});
 
 panel.addEventListener("click", function (e) {
     const btn = e.target.closest("button[data-act]");
