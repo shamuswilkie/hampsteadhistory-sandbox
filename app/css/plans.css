@@ -221,6 +221,8 @@ body.plans-on .plan-years {
     vertical-align: 1px;
 }
 .plan-info-onmap svg { width: 13px; height: 13px; }
+.plan-info-buttons { display: inline-flex; gap: 4px; white-space: nowrap; }
+.plan-info-buttons .plan-info-onmap { margin-left: 0; }
 .plan-info-onmap:hover { background: #eef3fb; }
 .plan-info-onmap.on { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
 

@@ -298,30 +298,46 @@ function galleryItems(numbers, geometry) {
     return { items: items, starts: starts };
 }
 
-// A plan number, as a link to its images when it has any (full card only),
-// with "On map" for its first page
+// A plan number, with how many pages it has (full card)
 function numberHtml(number, full) {
     const entry = imagesFor(number);
-    if (!entry || !full) return esc(number);
-    const pages = entry.pages.length > 1 ? ` <span class="plan-info-pages">${entry.pages.length} pages</span>` : "";
-    const onMap = pinned && planOnMapKey() === entry.pages[0].name;
-    return `<a href="#" class="plan-info-link" data-plan="${esc(number)}" title="View this plan">${esc(number)}</a>${pages}` +
-        ` <a href="#" class="plan-info-onmap${onMap ? " on" : ""}" data-onmap="${esc(number)}" title="${onMap ? "Take it off the map" : "Show it on the map, lined up with the outline"}">${MAP_ICON}On map</a>`;
+    if (!entry || !full || entry.pages.length < 2) return esc(number);
+    return `${esc(number)} <span class="plan-info-pages">${entry.pages.length} pages</span>`;
 }
+
+// A plan number's buttons, when it has images (full card only): open it in
+// the gallery, or on the map
+function buttonsHtml(number, full) {
+    const entry = imagesFor(number);
+    if (!entry || !full) return "";
+    const onMap = !!pinned && entry.pages.some(p => p.name === planOnMapKey());
+    return `<span class="plan-info-buttons">` +
+        `<a href="#" class="plan-info-onmap" data-plan="${esc(number)}" title="Open it in the gallery">${GALLERY_ICON}Gallery</a>` +
+        `<a href="#" class="plan-info-onmap${onMap ? " on" : ""}" data-onmap="${esc(number)}" title="${onMap ? "Take it off the map" : "Show it on the map, lined up with the outline"}">${MAP_ICON}On map</a>` +
+        `</span>`;
+}
+
+const GALLERY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
 
 const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11z"/></svg>';
 
 // ---------- On the map (planoverlay.js) ----------
 
+// A plan page for the map; with several pages, each knows the others
+// (pages, pageIndex: the box's arrows step through them)
 function deedPageOnMap(number, p, geometry) {
-    const name = p.name;
-    return {
-        key: name,
-        src: imageUrl("screen/", name + ".webp"),
-        width: p.width, height: p.height,
-        title: p.of > 1 ? `${number}, page ${p.page} of ${p.of}` : number,
-        geometry: geometry
-    };
+    const entry = imagesFor(number);
+    const pages = (entry ? entry.pages : [p]).map(function (pg) {
+        return {
+            key: pg.name,
+            src: imageUrl("screen/", pg.name + ".webp"),
+            width: pg.width, height: pg.height,
+            title: entry && entry.pages.length > 1 ? `${number}, page ${pg.page} of ${pg.of}` : number,
+            geometry: geometry
+        };
+    });
+    pages.forEach((item, i) => { item.pages = pages; item.pageIndex = i; });
+    return pages.find(item => item.key === p.name) || pages[0];
 }
 
 // Show it, or take it off if it's the one showing (unless keep)
@@ -518,10 +534,10 @@ function cardHtml(props, full) {
 
     let rows;
     if (numbers.length && numbers.length === dates.length) {
-        rows = numbers.map((n, i) => `<tr><td>${numberHtml(n, full)}</td><td>${esc(dates[i])}</td></tr>`);
+        rows = numbers.map((n, i) => `<tr><td>${numberHtml(n, full)}</td><td>${esc(dates[i])}</td><td>${buttonsHtml(n, full)}</td></tr>`);
     } else {
         rows = [];
-        if (numbers.length) rows.push(`<tr><th>${numbers.length > 1 ? "Plans" : "Plan"}</th><td>${numbers.map(n => numberHtml(n, full)).join(", ")}</td></tr>`);
+        if (numbers.length) rows.push(`<tr><th>${numbers.length > 1 ? "Plans" : "Plan"}</th><td>${numbers.map(n => numberHtml(n, full) + " " + buttonsHtml(n, full)).join("<br>")}</td></tr>`);
         if (dates.length) rows.push(`<tr><th>${dates.length > 1 ? "Dates" : "Date"}</th><td>${esc(dates.join(", "))}</td></tr>`);
     }
 
@@ -533,7 +549,7 @@ function cardHtml(props, full) {
 
     const imageCount = galleryItems(numbers).items.length;
     if (imageCount > 1 && full) {
-        html += `<a href="#" class="plan-info-view-all" data-view-all>View all ${imageCount} image${imageCount > 1 ? "s" : ""}</a>`;
+        html += `<a href="#" class="plan-info-view-all" data-view-all>View all ${imageCount} image${imageCount > 1 ? "s" : ""} in gallery</a>`;
     } else if (imageCount && !full) {
         html += `<div class="plan-info-images">${imageCount} image${imageCount > 1 ? "s" : ""}: click the plan to view</div>`;
     }

@@ -126,7 +126,9 @@ box.className = "plan-onmap";
 box.hidden = true;
 box.innerHTML = `
     <div class="plan-onmap-row">
+        <button type="button" class="plan-onmap-page" data-act="page-prev" title="Previous page" aria-label="Previous page">&#9664;</button>
         <span class="plan-onmap-title"></span>
+        <button type="button" class="plan-onmap-page" data-act="page-next" title="Next page" aria-label="Next page">&#9654;</button>
         <button type="button" class="plan-onmap-close" data-act="close" title="Take it off the map" aria-label="Take it off the map">&times;</button>
     </div>
     <div class="plan-onmap-row">
@@ -153,6 +155,10 @@ opacityInput.addEventListener("input", function () {
 box.addEventListener("click", function (e) {
     const act = e.target.closest("[data-act]") && e.target.closest("[data-act]").dataset.act;
     if (act === "close") hidePlanOnMap();
+    if ((act === "page-prev" || act === "page-next") && shown && shown.pages) {
+        const n = shown.pages.length;
+        showPlanOnMap(shown.pages[(shown.pageIndex + (act === "page-next" ? 1 : -1) + n) % n]);
+    }
     if (act === "adjust") setAdjusting(!adjusting);
     if (act === "rough" && shown) {
         delete localFits[shown.key];
@@ -165,7 +171,9 @@ box.addEventListener("click", function (e) {
 });
 
 // Show an image on the map: { key, src, width, height, title, geometry }
-// (width and height: the image's size as its fit counts pixels)
+// (width and height: the image's size as its fit counts pixels). With
+// pages (the plan's other pages, as the same kind of item) and pageIndex,
+// arrows beside the title step through them.
 export function showPlanOnMap(item) {
     hidePlanOnMap();
     const img = document.createElement("img");
@@ -180,6 +188,7 @@ export function showPlanOnMap(item) {
     dragOn(img, "move");   // While adjusting (otherwise clicks pass through it: planoverlay.css)
     shown = Object.assign({}, item, { img: img });
     box.querySelector(".plan-onmap-title").textContent = item.title || "Plan";
+    box.querySelectorAll(".plan-onmap-page").forEach(b => { b.hidden = !(item.pages && item.pages.length > 1); });
     box.hidden = false;
     box.querySelector(".plan-onmap-edit").hidden = !editing;
     document.body.classList.add("plan-on-map");
