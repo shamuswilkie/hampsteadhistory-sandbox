@@ -387,3 +387,4 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-sheets-options { margin-top: 4px; color: #555; }
 .edit-sheets-step { font-size: 12.5px; line-height: 1.35; margin-bottom: 6px; color: #333; }
 .edit-sheets-choose[hidden], .edit-sheets-placing[hidden] { display: none; }
+.edit-sheets-count { text-align: center; font-size: 11.5px; color: #666; margin-top: 2px; }

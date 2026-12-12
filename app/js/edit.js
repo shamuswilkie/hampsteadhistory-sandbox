@@ -289,6 +289,7 @@ let extendTarget = null;  // { part, atStart } while adding points to an end of 
 let pickedVertex = null;  // The point clicked (red), for the Delete key
 let dragging = false;     // A point is being dragged
 let pendingNew = {};      // Details chosen (right-click menu) for the wall being drawn
+let saving = false;       // A Save is under way
 let dataDir = null;       // The website folder's app/data (File System Access)
 let rootDir = null;       // The folder chosen
 let photosDir = null;     // The website's top folder (holds assets/images), if that's the one chosen
@@ -363,6 +364,7 @@ panel.innerHTML = `
             <span class="edit-sheets-label"></span>
             <button type="button" class="edit-icon" data-act="sheet-next" title="Next sheet">&#9654;</button>
         </div>
+        <div class="edit-sheets-count"></div>
         <img class="edit-sheets-thumb" alt="" title="Click to see it bigger">
         <div class="edit-sheets-choose">
             <div class="edit-sheets-row">
@@ -520,6 +522,12 @@ function refreshSheets() {
     const s = placing || list[currentSheetIndex(list)];
     const state = sheetState(s);
     label.textContent = sheetLabel(s) + (state ? ` (${state})` : "");
+    // Where it is in the list: removed sheets don't count unless they're shown
+    const counted = list.filter(x => !savedRemoved(x) || sheetName(x) in sheetRemovals || $(".edit-sheets-showremoved").checked);
+    const at = counted.findIndex(x => x.file === s.file && x.page === s.page);
+    const placedCount = counted.filter(sheetPlaced).length;
+    $(".edit-sheets-count").textContent = (at >= 0 ? `Sheet ${at + 1} of ${counted.length}` : `${counted.length} sheets`) +
+        ` · ${placedCount} placed`;
     img.hidden = false;
     img.classList.toggle("removed", sheetRemoved(s));
     const src = nhdotSheetImage(s.file, s.page, true);
@@ -693,8 +701,8 @@ function refreshPanel() {
 
     const n = Object.keys(LAYERS).reduce((sum, k) => sum + changedIds(k).length, 0) + unsavedExtras();
     $(".edit-count").textContent = n ? `${n} unsaved change${n > 1 ? "s" : ""}` : "No unsaved changes";
-    $('[data-act="save"]').disabled = !n;
-    $('[data-act="discard"]').disabled = !n;
+    $('[data-act="save"]').disabled = !n || saving;
+    $('[data-act="discard"]').disabled = !n || saving;
 
     $(".edit-folder-name").innerHTML = dataDir ? `<b>Folder:</b> ${esc(rootDir.name)}${photosDir ? "" : " (choose the top website folder for photos)"}` : "No folder chosen (saving needs one)";
     $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
@@ -2210,9 +2218,27 @@ function stamp() {
     return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}`;
 }
 
+// While saving, Save and Discard all are off (a second Save would trip over
+// the first's files): see saving, at the top
 async function save() {
+    if (saving) return;
+    saving = true;
+    const btn = $('[data-act="save"]');
+    btn.textContent = "Saving…";
+    refreshPanel();
+    try {
+        await saveAll();
+    } finally {
+        saving = false;
+        btn.textContent = "Save";
+        refreshPanel();
+    }
+}
+
+async function saveAll() {
     const keys = Object.keys(LAYERS).filter(k => changedIds(k).length);
     if (!keys.length && !unsavedExtras()) return;
+    setNote("Saving…");
 
     // Changed ones must pass their rules
     for (const key of keys) {
