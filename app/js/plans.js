@@ -488,7 +488,9 @@ function sheetOnMap(file, page, layer) {
 function sheetGallery(props) {
     const sheet = sheetOf(props);
     if (!sheet || !sheet.page) return null;
-    const pages = (sheet.set.pages || []).filter(pg => pg === sheet.page || !removedSheets.has(nhdotSheetName(props.File, pg.page)));
+    // Only the pages that are placed (have a plan): the live site has only
+    // their pictures; the PDF link opens the whole set
+    const pages = (sheet.set.pages || []).filter(pg => pg === sheet.page || planForSheet(props.File, pg.page));
     return {
         title: clean(props.PlanName) || `${sheet.project.name}, ${sheet.project.route} (${sheet.project.year})`,
         items: pages.map(function (pg) {
