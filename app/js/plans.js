@@ -50,19 +50,25 @@ function isYearRange(y) {
 }
 
 // Saved choices, or this page's defaults (presets.js)
-// Plans: "ALL", "IMAGES" (only plans with images) or "OFF". "ON" is the old name for "ALL".
+// Plans: "ALL", "DEEDS", "NHDOT" (one set only) or "OFF". "ON" and "IMAGES" (the
+// old "w/PNGs") count as "ALL".
 function planChoice(val) {
-    if (val === "ON") return "ALL";
-    return ["ALL", "IMAGES", "OFF"].includes(val) ? val : null;
+    if (val === "ON" || val === "IMAGES") return "ALL";
+    return ["ALL", "DEEDS", "NHDOT", "OFF"].includes(val) ? val : null;
 }
 export const startPlans = planChoice(saved.plans) || planChoice(preset.defaults.plans) || "OFF";
-let onlyWithImages = (startPlans === "IMAGES");
+let onlySet = setOf(startPlans);   // "deeds" or "nhdot" when only one set shows
+
+function setOf(val) {
+    return val === "DEEDS" ? "deeds" : val === "NHDOT" ? "nhdot" : null;
+}
 let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST_YEAR, LAST_YEAR];
 
 // ---------- Plan outlines ----------
 
 // Plain, under the mouse, and chosen (clicked or tapped; its card is docked)
 const planStyle     = { color: "yellow",  weight: 2, opacity: 0.7, fillColor: "yellow",  fillOpacity: 0.3 };
+const nhdotStyle    = { color: "#a64dff", weight: 2, opacity: 0.8, fillColor: "#a64dff", fillOpacity: 0.3 };   // NHDOT's road plans: purple
 const hoverStyle    = Object.assign({ weight: 4, opacity: 1 }, highlight("hover", false));    // See highlight.js
 const selectedStyle = Object.assign({ weight: 4, opacity: 1 }, highlight("chosen", false));
 // Search (search.js): a match (green, however the matches show); the others when ghosting (gray)
@@ -101,14 +107,14 @@ function planYears(props) {
 }
 
 // A plan shows when any of its years is within the range (and, with
-// "w/PNGs", when at least one of its plan numbers has images, and with a
-// search set to "Hide others", when it matches)
+// Deeds or NHDOT, when it's in that set, and with a search set to "Hide
+// others", when it matches)
 function applyYears() {
     const hideOthers = searchMode() === "hide";
     allPlans.forEach(function (plan) {
         const props = plan.layer.feature.properties;
         plan.inFilters = plan.years.some(y => y >= yearFrom && y <= yearTo) &&
-                         (!onlyWithImages || hasImages(props));
+                         (!onlySet || plan.set === onlySet);
         const show = plan.inFilters && !(hideOthers && searchState(props, "plans") === "other");
         if (show && !plansLayer.hasLayer(plan.layer)) { plansLayer.addLayer(plan.layer); restyle(plan.layer); }
         if (!show && plansLayer.hasLayer(plan.layer)) plansLayer.removeLayer(plan.layer);
@@ -253,7 +259,6 @@ let planImages = {};   // Match key -> { label, pages: [{ name, file, page, of }
 
 fetchJSON(new URL("../data/PlanImages.json", import.meta.url), function (data) {
     planImages = data.images || {};
-    if (onlyWithImages) applyYears();
     if (pinned) showDocked();   // Its plan numbers can become links now
 });
 
@@ -265,11 +270,6 @@ function matchKey(text) {
 
 function imagesFor(number) {
     return planImages[matchKey(number)] || null;
-}
-
-function hasImages(props) {
-    if (props.File) { const sheet = sheetOf(props); return !!(sheet && sheet.page); }
-    return splitList(props.PLAN).some(imagesFor);
 }
 
 function imageUrl(folder, name) {
@@ -381,7 +381,6 @@ fetchJSON(new URL("../data/NHDOTSheets.json", import.meta.url), function (data) 
     (data.projects || []).forEach(function (project) {
         (project.sets || []).forEach(set => nhdotFiles.set(set.file, { project: project, set: set }));
     });
-    if (onlyWithImages) applyYears();
     if (pinned) showDocked();
     map.fire("nhdotsheets");   // For the editor
 });
@@ -628,7 +627,7 @@ function plainStyle(layer) {
     const m = searchMode();
     if (state === "match") return matchStyle;   // Green in every way of showing
     if (state === "other" && m === "ghost") return ghostStyle;
-    return planStyle;
+    return layer.plan && layer.plan.set === "nhdot" ? nhdotStyle : planStyle;
 }
 
 function placePreview(e) {
@@ -919,11 +918,11 @@ updateContrast();
 
 // ---------- On / off ----------
 
-// Plans: "ALL", "IMAGES" or "OFF"
+// Plans: "ALL", "DEEDS", "NHDOT" or "OFF"
 export function setPlans(val) {
     val = planChoice(val) || "OFF";
     const on = (val !== "OFF");
-    onlyWithImages = (val === "IMAGES");
+    onlySet = setOf(val);
     applyYears();
     if (on && !map.hasLayer(plansLayer)) plansLayer.addTo(map);
     if (!on && map.hasLayer(plansLayer)) {
