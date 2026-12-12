@@ -22,7 +22,10 @@
 // (NHDOTPlans.geojson): one plan per sheet, with File (the PDF, e.g.
 // S3187.POP) and Page; its images and PDF link come from NHDOTSheets.json
 // (tools/build_nhdot_sheets.py). NHDOT plans' ids start at 100001, so they
-// never clash with the deeds' (shared links name a plan by its id).
+// never clash with the deeds' (shared links name a plan by its id). Pages
+// that aren't wanted (title sheets, notes...) are listed in NHDOTRemoved.json
+// by the editor, which moves their images into NHDOT/removed/; they're left
+// out of the gallery.
 
 import { highlight } from "./highlight.js";
 import { map } from "./map.js";
@@ -383,6 +386,27 @@ fetchJSON(new URL("../data/NHDOTSheets.json", import.meta.url), function (data) 
     map.fire("nhdotsheets");   // For the editor
 });
 
+// Removed pages, by image name (e.g. "2323.POP-p001")
+let removedSheets = new Set();
+fetchJSON(new URL("../data/NHDOTRemoved.json", import.meta.url), function (data) {
+    removedSheets = new Set(data.removed || []);
+    if (pinned) showDocked();
+    map.fire("nhdotsheets");
+});
+
+export function nhdotSheetName(file, page) {
+    return `${file}-p${String(page).padStart(3, "0")}`;
+}
+
+// The removed pages (for the editor), and the list after it saves
+export function nhdotRemovedSheets() {
+    return removedSheets;
+}
+
+export function setNhdotRemovedSheets(names) {
+    removedSheets = new Set(names);
+}
+
 // The images of a plan that can go on the map (for the editor): the first
 // page of each plan number with images, or the NHDOT sheet
 export function planImagesForMap(props, geometry) {
@@ -417,7 +441,8 @@ function sheetOf(props) {
 }
 
 function sheetImage(file, page, folder) {
-    return new URL(folder + encodeURIComponent(`${file}-p${String(page).padStart(3, "0")}.webp`), NHDOT_DIR).href;
+    const name = nhdotSheetName(file, page);
+    return new URL((removedSheets.has(name) ? "removed/" : "") + folder + encodeURIComponent(name + ".webp"), NHDOT_DIR).href;
 }
 
 export function nhdotSheetImage(file, page, thumb) {
@@ -453,7 +478,7 @@ function sheetOnMap(file, page, layer) {
 function sheetGallery(props) {
     const sheet = sheetOf(props);
     if (!sheet || !sheet.page) return null;
-    const pages = sheet.set.pages || [];
+    const pages = (sheet.set.pages || []).filter(pg => pg === sheet.page || !removedSheets.has(nhdotSheetName(props.File, pg.page)));
     return {
         title: clean(props.PlanName) || `${sheet.project.name}, ${sheet.project.route} (${sheet.project.year})`,
         items: pages.map(function (pg) {
