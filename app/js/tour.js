@@ -31,23 +31,23 @@ const TOURS = {
         // Starts from the Navigation map alone (no Overlay)
         start: { overlay: false, stack: [NAVIGATION], current: NAVIGATION, opacity: {} },
         steps: [
-            { text: "This tour shows how to change the map underneath everything (the basemap), and how to lay Hampstead's old maps over today's map.",
+            { text: "This tour shows how to change the main map (the basemap) and how to overlap maps over one another.",
               run: async () => { showWholeTown(); await wait(1200); } },
             { text: "The basemap button, at the top left, opens the list of basemaps.",
               run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION)); } },
-            { text: "You're on ArcGIS Navigation: today's roads and place names. Pick another map to change to it.",
+            { text: "You're on ArcGIS Navigation, which shows today's roads and place names.",
               run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION).closest("label")); } },
-            { text: "ArcGIS 30cm Satellite (2025) is the clearest recent aerial photo.",
+            { text: "You can pick any map from the list to show as the basemap. For instance, ArcGIS 30cm Satellite (2025) is the clearest recent aerial map.",
               run: () => chooseBasemap(SATELLITE) },
-            { text: "Hurd Hampstead (1892): Hampstead from Hurd's 1892 atlas of New Hampshire. Old maps are bent slightly so their roads line up with today's.",
+            { text: "Hurd Hampstead is an atlas image from 1892. Old map images are bent slightly to line up with today's roads.",
               run: () => chooseBasemap(HURD) },
-            { text: "Chace Hampstead (1857): Hampstead from Chace's 1857 map of Rockingham County, from the Historical Society's copy.",
+            { text: "Chace Hampstead is taken from an 1857 map of Rockingham County that is hanging on the wall at the Hampstead Historical Society Museum.",
               run: () => chooseBasemap(CHACE) },
-            { text: "Back to the Navigation map.",
+            { text: "I'll switch back to the Navigation map to demonstrate overlay maps.",
               run: () => chooseBasemap(NAVIGATION) },
             { text: "Tick Overlay basemaps to show more than one map at once, stacked on top of each other.",
               run: () => clickInput(listInput("[data-overlay]")) },
-            { text: "Tick an old map to lay it over the map that's showing. Here, Hurd Hampstead (1892).",
+            { text: "I'll choose to overlay Hurd Hampstead (1892) on top of the current Navigation map.",
               run: () => chooseBasemap(HURD) },
             { text: "Its slider sets how solid it is. Slide left to see through it to the map underneath, right to make it solid.",
               run: async () => {
@@ -59,17 +59,17 @@ const TOURS = {
                   await wait(900);
                   await slide(HURD, 55);
               } },
-            { text: "Untick it to take it off again.",
+            { text: "Untick to turn a map off again.",
               run: () => untick(HURD) },
-            { text: "Tick the next old map, Chace Hampstead (1857), to lay it over instead…",
+            { text: "Next I'll choose to overlay Chace Hampstead (1857).",
               run: () => chooseBasemap(CHACE) },
             { text: "…and untick it to take it off.",
               run: () => untick(CHACE) },
-            { text: "The same for the HSS Pin Map, an old road survey map kept at the Historical Society…",
+            { text: "The same for the HSS Pin Map, an old hand-drawn map on display at the Hampstead Historical Society Museum.",
               run: () => chooseBasemap(HSS) },
-            { text: "…and off again. Tick several at once to stack them: the highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
+            { text: "…and off again. You can tick several at once to stack them and adjust their transparency. The highest in the list is drawn on top, and its handle drags it up or down.",
               run: () => untick(HSS) },
-            { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or to put yours back.", last: true,
+            { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or put your maps back to how they were before the tour started.", last: true,
               run: async () => {
                   holdBasemapList(false);
                   const buttons = running.ui.querySelector(".tour-buttons");
