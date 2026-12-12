@@ -41,15 +41,15 @@ const TOURS = {
               run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION).closest("label")); } },
             { text: "You can pick any map from the list to show as the basemap. For instance, ArcGIS 30cm Satellite (2025) is the clearest recent aerial map.",
               run: () => chooseBasemap(SATELLITE) },
-            { text: "The aerial maps with the yellow star are high resolution and taken in spring or fall without leaves, so more of the ground shows.",
+            { text: "The aerial maps with the yellow stars are high resolution and taken in spring or fall without leaves, so more of the ground features are visible.",
               run: () => chooseBasemap(LEAF_OFF) },
             { text: "Hurd Hampstead is an atlas image from 1892. Old map images are bent slightly to line up with today's roads.",
               run: () => chooseBasemap(HURD) },
-            { text: "Chace Hampstead is taken from an 1857 map of Rockingham County that is hanging on the wall at the Hampstead Historical Society Museum.",
+            { text: "Chace Hampstead is taken from a restored 1857 map of Rockingham County that is hanging on the wall at the Hampstead Historical Society Museum.",
               run: () => chooseBasemap(CHACE) },
             { text: "I'll switch back to the Navigation map to demonstrate overlay maps.",
               run: () => chooseBasemap(NAVIGATION) },
-            { text: "Tick Overlay basemaps to show more than one map at once, stacked on top of each other.",
+            { text: "Tick Overlay basemaps at the top of the panel to show more than one map at once, stacked on top of each other.",
               run: () => clickInput(listInput("[data-overlay]")) },
             { text: "I'll choose to overlay Hurd Hampstead (1892) on top of the current Navigation map.",
               run: () => chooseBasemap(HURD) },
@@ -84,8 +84,9 @@ const TOURS = {
                   await chooseBasemap(HSS);
                   await wait(900);
                   await dragRow(NAVIGATION, SATELLITE);
+                  await moveOffPanel();
               } },
-            { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or put your maps back to how they were before the tour started.", last: true,
+            { text: "That's the tour. Use the buttons down here to start over or exit and keep the maps as they are now, or exit and put your maps back to how they were before the tour started.", last: true,
               run: async () => {
                   holdBasemapList(false);
                   const buttons = running.ui.querySelector(".tour-buttons");
@@ -149,9 +150,17 @@ async function chooseBasemap(name) {
     const stacking = input.type === "checkbox";
     await clickInput(input);
     if (stacking) {
-        // Ticked: it moves up into the stack at the top of the list; show it there
+        // Ticked: it moves up into the stack at the top of the list. Show the
+        // stack from the middle of the line under it (so it doesn't look like
+        // a click on one of its rows is coming)
         await wait(250);
-        await pointAt(stackRow(name, ".basemap-row"));
+        const stackEl = basemapControlElement().querySelector(".basemap-stack");
+        if (stackEl) {
+            await scrollListTo(listInput("[data-overlay]") || stackEl);   // Right to the top
+            placeBubble(stackEl);
+            const r = stackEl.getBoundingClientRect();
+            await moveTo({ x: r.left + r.width / 2, y: r.bottom - 1 });
+        }
     }
     await showMap();
 }
@@ -275,6 +284,13 @@ async function dragRow(name, aboveName) {
         window.dispatchEvent(new PointerEvent("pointerup", { pointerId: id }));
         pointer.classList.remove("tour-pressed");
     }
+}
+
+// Off the basemap list onto the map, so the map can be seen
+async function moveOffPanel() {
+    if (smallScreen.matches) return pointAway();
+    const r = basemapControlElement().getBoundingClientRect();
+    await moveTo({ x: Math.min(window.innerWidth - 60, r.right + 160), y: pointerAt ? pointerAt.y : r.top + 120 });
 }
 
 // ---------- The pointer ----------

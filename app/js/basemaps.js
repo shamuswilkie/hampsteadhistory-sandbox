@@ -1197,9 +1197,11 @@ const BasemapControl = L.Control.extend({
     },
 
     // Drag a basemap up or down the stack by its grip; the map follows as it
-    // passes the others
+    // passes the others. The list below the stack hides meanwhile, as for the
+    // sliders, so more of the map shows
     _startDrag: function (row, e) {
         e.preventDefault();
+        this._startAdjusting();
         const list = row.parentNode;
         const grabOffset = e.clientY - row.getBoundingClientRect().top;
         const order = () => [...list.children].map(r => r.dataset.name);

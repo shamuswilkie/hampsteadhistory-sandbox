@@ -14,6 +14,7 @@
     right: calc(100% + 8px);
     bottom: 0;
     min-width: 150px;
+    width: max-content;
     padding: 8px;
     background: #fff;
     border-radius: 6px;
@@ -25,6 +26,7 @@
 .tour-menu[hidden] { display: none; }
 .tour-menu-title { font: 600 12px system-ui, sans-serif; color: #555; margin: 0 2px 2px; }
 .tour-menu button {
+    white-space: nowrap;
     font: 14px system-ui, sans-serif;
     text-align: left;
     padding: 7px 10px;

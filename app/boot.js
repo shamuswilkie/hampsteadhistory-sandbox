@@ -7,7 +7,7 @@
 //         <meta charset="utf-8">
 //         <meta name="viewport" content="width=device-width, initial-scale=1">
 //         <title>Hampstead History – LiDAR</title>
-//         <script src="../app/boot.js?v=117"></script>
+//         <script src="../app/boot.js?v=118"></script>
 //     </head>
 //     <body></body>
 //     </html>
@@ -22,7 +22,7 @@
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies.
     // Bump it in the pages' <script src="…/app/boot.js?v=…"> too (map/, lidar/,
     // plans/, edit/): browsers can keep an unversioned boot.js for hours
-    const VERSION = "117";
+    const VERSION = "118";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
