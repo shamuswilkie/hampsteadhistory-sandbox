@@ -94,6 +94,11 @@
     grid-template-columns: 60px repeat(3, 1fr);
 }
 
+/* The main map's "Landmarks:" row needs a wider one still */
+.lidar-toggle:has([data-group="landmarks"]) .control-row {
+    grid-template-columns: 70px repeat(3, 1fr);
+}
+
 .lidar-toggle .control-row + .control-row {
     margin-top: 5px;
 }
@@ -186,6 +191,10 @@
 
     .lidar-toggle:has([data-group="nhwalls"]) .control-row {
         grid-template-columns: 68px repeat(3, minmax(60px, 1fr));
+    }
+
+    .lidar-toggle:has([data-group="landmarks"]) .control-row {
+        grid-template-columns: 78px repeat(3, minmax(60px, 1fr));
     }
 
     .lidar-toggle button {

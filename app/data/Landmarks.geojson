@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "Landmarks",
+"crs": {"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},
+"features": [
+{"type":"Feature","properties":{"id":1,"Name":"Hampstead Meetinghouse","Type":"Church","Built":"c. 1745","Gone":null,"GoneHow":null,"LaterUse":"Also the town hall; services ended in 1837. Now a community meeting hall.","Address":"20 Emerson Avenue","Summary":"Begun about 1745 and finished in 1768. The bell tower was added in 1793, and the bell, cast in 1809 by Paul Revere Jr. and George Holbrook, still hangs in it. Listed on the National Register of Historic Places in 1980.","Sources":"NRHP nomination (1980); Wikipedia, Hampstead Meetinghouse; Hampstead Historical Society","Photos":null,"Photo":null,"Seed":true},"geometry":{"type":"Point","coordinates":[-71.17952,42.87525]}},
+{"type":"Feature","properties":{"id":2,"Name":"Hampstead Center Cemetery","Type":"Cemetery","Built":null,"Gone":null,"GoneHow":null,"LaterUse":null,"Address":"Main Street (Route 121)","Summary":"The village burying ground, also called the Old Cemetery or Village Cemetery, across Main Street from the Town Hall.","Sources":"Find a Grave; NH Old Graveyard Association code H03-007","Photos":null,"Photo":null,"Seed":true},"geometry":{"type":"Point","coordinates":[-71.183,42.87533]}},
+{"type":"Feature","properties":{"id":3,"Name":"West Hampstead Cemetery","Type":"Cemetery","Built":null,"Gone":null,"GoneHow":null,"LaterUse":null,"Address":null,"Summary":"Burying ground in West Hampstead.","Sources":"Sons of the American Revolution cemetery register (C-0063829)","Photos":null,"Photo":null,"Seed":true},"geometry":{"type":"Point","coordinates":[-71.2114,42.9117]}},
+{"type":"Feature","properties":{"id":4,"Name":"TEST: a school that's gone","Type":"School","Built":"1850","Gone":"1930","GoneHow":"razed","LaterUse":null,"Address":null,"Summary":"Made-up test landmark for trying the year slider: built 1850, gone 1930. Delete before going live.","Sources":null,"Photos":null,"Photo":null,"Seed":true,"Test":true},"geometry":{"type":"Point","coordinates":[-71.1905,42.8790]}}
+]
+}

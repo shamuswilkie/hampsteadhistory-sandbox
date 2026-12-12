@@ -14,6 +14,7 @@ import { preset, presetName } from "./presets.js";
 import { basemapsForLink } from "./basemaps.js";
 import { chosenPlanId } from "./plans.js";
 import { chosenMarkerId } from "./markers.js";
+import { chosenLandmarkId, landmarksAvailable } from "./landmarks.js";
 import { autoClose } from "./utils.js";
 import { searchForLink } from "./search.js";
 
@@ -36,10 +37,12 @@ export function shareLink() {
     parts.push("m=" + (markers === "ON" ? "all" : markers.toLowerCase()));
     const parcels = (s.parcels || d.parcels || "OFF").toLowerCase();
     if (parcels !== "off") parts.push("t=" + parcels);
+    if (landmarksAvailable) parts.push("k=" + (s.landmarks || d.landmarks || "ALL").toLowerCase());
     if (Array.isArray(s.planYears) && s.planYears.length === 2) parts.push("y=" + s.planYears.join("-"));
-    const plan = chosenPlanId(), marker = chosenMarkerId();
+    const plan = chosenPlanId(), marker = chosenMarkerId(), landmark = chosenLandmarkId();
     if (plan !== null) parts.push("s=plan-" + plan);
     else if (marker !== null) parts.push("s=marker-" + marker);
+    else if (landmark !== null && landmark !== undefined) parts.push("s=landmark-" + landmark);
     const search = searchForLink();
     if (search) parts.push("q=" + encodeURIComponent(search.q) + "&qm=" + search.mode);
     return location.origin + location.pathname + "?" + parts.join("&");

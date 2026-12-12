@@ -40,13 +40,16 @@ import { showPlanOnMap, hidePlanOnMap, planOnMapKey } from "./planoverlay.js";
 
 // ---------- Settings ----------
 
-// Year range on the slider. The plans run from 1911 to 2023.
+// Year range on the slider. The plans run from 1911 to 2023; with Landmarks
+// on (landmarks.js), the slider reaches back to the town's settlement.
 const FIRST_YEAR = 1910;
+const EARLIEST_YEAR = 1720;
 const LAST_YEAR = 2030;
+let firstYear = FIRST_YEAR;   // The slider's top: FIRST_YEAR, or EARLIEST_YEAR with Landmarks on
 
 function isYearRange(y) {
     return Array.isArray(y) && y.length === 2 &&
-           y.every(n => Number.isInteger(n) && n >= FIRST_YEAR && n <= LAST_YEAR) && y[0] <= y[1];
+           y.every(n => Number.isInteger(n) && n >= EARLIEST_YEAR && n <= LAST_YEAR) && y[0] <= y[1];
 }
 
 // Saved choices, or this page's defaults (presets.js)
@@ -63,6 +66,9 @@ function setOf(val) {
     return val === "DEEDS" ? "deeds" : val === "NHDOT" ? "nhdot" : null;
 }
 let [yearFrom, yearTo] = isYearRange(saved.planYears) ? saved.planYears : [FIRST_YEAR, LAST_YEAR];
+const savedFrom = yearFrom;   // Kept for when Landmarks reach back (setYearFloor)
+if (yearFrom < FIRST_YEAR) yearFrom = FIRST_YEAR;   // Until then
+if (yearTo < FIRST_YEAR) yearTo = FIRST_YEAR;
 
 // ---------- Plan outlines ----------
 
@@ -860,9 +866,11 @@ document.body.appendChild(yearSlider);
 
 let builtLabelStep = 0;   // Years between labelled marks on the slider as built
 
-// Label every decade when there's room, otherwise every 20 years
+// Label every decade when there's room, otherwise every 20 years (every 50
+// or 100 over the longer range)
 function labelStep() {
-    return yearSlider.clientHeight >= 300 ? 10 : 20;
+    const tall = yearSlider.clientHeight >= 300;
+    return LAST_YEAR - firstYear > 150 ? (tall ? 50 : 100) : (tall ? 10 : 20);
 }
 
 function buildYearSlider() {
@@ -871,10 +879,10 @@ function buildYearSlider() {
     builtLabelStep = step;
 
     const decades = [];
-    for (let y = FIRST_YEAR; y <= LAST_YEAR; y += 10) decades.push(y);
+    for (let y = firstYear; y <= LAST_YEAR; y += 10) decades.push(y);
 
     noUiSlider.create(yearSlider, {
-        range: { min: FIRST_YEAR, max: LAST_YEAR },
+        range: { min: firstYear, max: LAST_YEAR },
         orientation: "vertical",          // Oldest at the top
         start: [yearFrom, yearTo],
         step: 1,
@@ -894,6 +902,7 @@ function buildYearSlider() {
         yearTo = Number(values[1]);
         applyYears();
         hideLabelsNearHandles();
+        map.fire("yearschange");   // Landmarks (landmarks.js)
     });
 
     // Remember the range once the user lets go
@@ -906,7 +915,7 @@ function buildYearSlider() {
 // labels they'd overlap
 function hideLabelsNearHandles() {
     const CLEARANCE = 20;   // Pixels between a handle's label and a decade label
-    const yearsNear = CLEARANCE * (LAST_YEAR - FIRST_YEAR) / Math.max(1, yearSlider.clientHeight);
+    const yearsNear = CLEARANCE * (LAST_YEAR - firstYear) / Math.max(1, yearSlider.clientHeight);
     yearSlider.querySelectorAll(".noUi-value").forEach(function (el) {
         const v = Number(el.textContent);
         el.classList.toggle("near-handle", Math.abs(v - yearFrom) < yearsNear || Math.abs(v - yearTo) < yearsNear);
@@ -930,6 +939,25 @@ function updateContrast() {
 map.on("baselayerchange", updateContrast);
 map.on("lidarchange", updateContrast);
 updateContrast();
+
+// The years on the slider now
+export function yearRange() {
+    return [yearFrom, yearTo];
+}
+
+// Reach back to EARLIEST_YEAR (Landmarks on) or not. A handle at the old top
+// moves to the new one; handles above the new top come down to it.
+export function setYearFloor(early) {
+    const floor = early ? EARLIEST_YEAR : FIRST_YEAR;
+    if (floor === firstYear) return;
+    if (yearFrom === firstYear) yearFrom = early && savedFrom < FIRST_YEAR ? savedFrom : floor;
+    if (yearFrom < floor) yearFrom = floor;
+    if (yearTo < floor) yearTo = floor;
+    firstYear = floor;
+    if (yearSlider.noUiSlider) buildYearSlider();
+    applyYears();
+    map.fire("yearschange");
+}
 
 // ---------- On / off ----------
 

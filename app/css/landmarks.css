@@ -1,0 +1,142 @@
+/* Landmarks (app/js/landmarks.js): round pins with a symbol for each type,
+   their names when zoomed in, the numbered circles they gather into when
+   zoomed out, and their card. */
+
+.leaflet-marker-icon.lm-icon {
+    background: none;
+    border: none;
+}
+
+.lm-pin {
+    width: 26px;
+    height: 26px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--lm-color);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform .12s ease;
+}
+
+.lm-pin svg {
+    width: 15px;
+    height: 15px;
+}
+
+.lm-icon:hover .lm-pin,
+.lm-chosen .lm-pin {
+    transform: scale(1.18);
+}
+
+.lm-chosen .lm-pin {
+    border-color: #ffeb3b;
+    box-shadow: 0 0 0 3px rgba(255, 235, 59, .55), 0 1px 4px rgba(0, 0, 0, .45);
+}
+
+/* Gone by the slider's later year */
+.lm-gone .lm-pin {
+    border-color: #e0e0e0;
+}
+
+/* Search (search.js) */
+.lm-match .lm-pin {
+    box-shadow: 0 0 0 4px rgba(255, 214, 0, .8), 0 1px 4px rgba(0, 0, 0, .45);
+}
+
+.lm-ghost {
+    opacity: .3;
+}
+
+/* Names beside the icons, zoomed in (the map gets lm-labels) */
+.lm-label {
+    display: none;
+    position: absolute;
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font: 600 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
+    pointer-events: none;
+}
+
+.lm-labels .lm-label {
+    display: block;
+}
+
+/* Numbered circles, zoomed out (Leaflet.markercluster) */
+.leaflet-marker-icon.lm-cluster {
+    background: none;
+    border: none;
+}
+
+.lm-cluster div {
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: rgba(40, 40, 48, .85);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .5);
+    color: #fff;
+    font: 700 13px/30px system-ui, -apple-system, "Segoe UI", sans-serif;
+    text-align: center;
+}
+
+/* Hover */
+.lm-tip {
+    font-size: 12.5px;
+}
+
+/* The card (shares the plans' card look, plans.css) */
+.landmark-card .lm-card-head {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.lm-card-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--lm-color);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.lm-card-address,
+.lm-card-later,
+.lm-card-summary,
+.lm-card-sources {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.lm-card-address {
+    color: #555;
+}
+
+.lm-card-sources {
+    color: #666;
+    font-size: 11.5px;
+}
+
+.lm-card-seed {
+    margin-top: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: #fff8e1;
+    color: #7a5a00;
+    font-size: 11.5px;
+}

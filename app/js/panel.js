@@ -1,5 +1,5 @@
 // The map's control panel: LiDAR opacity slider, LiDAR / Blend / Bounds / Walls /
-// NH Walls (editor) / Plans / Parcels buttons,
+// NH Walls (editor) / Plans / Parcels / Landmarks (main map) buttons,
 // the walls legend, the gear button that shows them on phones, and moving the
 // map buttons out of the panel's way.
 // The panel lives in index.html (#controls-stack), outside the map, so it's set
@@ -12,6 +12,7 @@ import { startWalls, setWalls, legendEntries } from "./walls.js";
 import { startPlans, setPlans } from "./plans.js";
 import { startMarkers, setMarkers } from "./markers.js";
 import { startParcels, setParcels } from "./parcels.js";
+import { startLandmarks, setLandmarks, landmarksAvailable } from "./landmarks.js";
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
 
@@ -126,6 +127,11 @@ function chooseNhWalls(val) {
     markActive("nhwalls", val);
 }
 
+function chooseLandmarks(val) {
+    setLandmarks(val);
+    markActive("landmarks", val);
+}
+
 function chooseMarkers(val) {
     setMarkers(val);
     markActive("markers", val === "ON" ? "ALL" : val);
@@ -149,6 +155,12 @@ function setupToolsPanel() {
             <button type="button" data-val="multiply" title="Darkens the basemap where the hillshade is dark">Multiply</button>
             <button type="button" data-val="soft-light" title="Adds relief while keeping the basemap's colors">Soft</button>
         </div>
+        ${landmarksAvailable ? `<div class="control-row" data-group="landmarks">
+            <span class="control-label">Landmarks:</span>
+            <button type="button" data-val="ALL" title="Houses, schools, churches, mills, cemeteries, monuments... (gray once gone, by the year slider)">All</button>
+            <button type="button" data-val="STANDING" title="Only those still standing in the slider's later year">Standing</button>
+            <button type="button" data-val="OFF">Off</button>
+        </div>` : ""}
         <div class="control-row" data-group="markers">
             <span class="control-label">Bounds:</span>
             <button type="button" data-val="ALL" title="Town line and boundary markers">Markers</button>
@@ -210,6 +222,7 @@ function setupToolsPanel() {
         if (group === "walls") chooseWalls(val);
         if (group === "plans") choosePlans(val);
         if (group === "markers") chooseMarkers(val);
+        if (group === "landmarks") chooseLandmarks(val);
         if (group === "parcels") chooseParcels(val);
         if (group === "nhwalls") chooseNhWalls(val);
     });
@@ -286,5 +299,6 @@ export function setupPanel() {
     choosePlans(startPlans);
     chooseMarkers(startMarkers);
     chooseParcels(startParcels);
+    if (landmarksAvailable) chooseLandmarks(startLandmarks);
     if (nhWallsAvailable) chooseNhWalls(startNhWalls);
 }
