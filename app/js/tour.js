@@ -22,6 +22,7 @@ import { smallScreen } from "./utils.js";
 
 const NAVIGATION = "ArcGIS Navigation";
 const SATELLITE = "ArcGIS 30cm Satellite (2025)";
+const LEAF_OFF = "NH 6in Aerial (2021/2022, leaf off)";
 const HURD = "Hurd Hampstead (1892)";
 const CHACE = "Chace Hampstead (1857)";
 const HSS = "HSS Pin Map (18??)";
@@ -40,6 +41,8 @@ const TOURS = {
               run: async () => { await openList(); await pointAt(basemapInput(NAVIGATION).closest("label")); } },
             { text: "You can pick any map from the list to show as the basemap. For instance, ArcGIS 30cm Satellite (2025) is the clearest recent aerial map.",
               run: () => chooseBasemap(SATELLITE) },
+            { text: "The aerial maps with the yellow star are high resolution and taken in spring or fall without leaves, so more of the ground shows.",
+              run: () => chooseBasemap(LEAF_OFF) },
             { text: "Hurd Hampstead is an atlas image from 1892. Old map images are bent slightly to line up with today's roads.",
               run: () => chooseBasemap(HURD) },
             { text: "Chace Hampstead is taken from an 1857 map of Rockingham County that is hanging on the wall at the Hampstead Historical Society Museum.",
@@ -424,11 +427,32 @@ function showCaption(step) {
     ui.querySelector(".tour-text").textContent = step.text;
     ui.querySelector(".tour-buttons").classList.remove("tour-attention");   // Only the last step's pulse
     ui.querySelector(".tour-bar").classList.toggle("tour-last", !!step.last);
-    const previous = `<button type="button" data-tour="previous" title="Go back a step"${running.step ? "" : " disabled"}>◀<span class="tour-word"> Previous</span></button>`;
+    const previous = iconButton("previous", "Previous step", running.step ? "" : " disabled");
     ui.querySelector(".tour-buttons").innerHTML = step.last
-        ? `${previous}<button type="button" data-tour="replay" title="Play the tour again from the start">↺<span class="tour-word"> Replay</span></button><button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="putback" class="tour-main">Put my maps back</button>`
-        : `${previous}<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
+        ? previous + iconButton("replay", "Start over") +
+          `<button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="putback" class="tour-main">Put my maps back</button>`
+        : previous + pauseButton() + iconButton("next", "Next step", "", "tour-main") + iconButton("stop", "Stop the tour");
     placeBubble(running.target === undefined ? null : running.target);   // After the buttons: the bar's size can change
+}
+
+// The bar's buttons are icons (their names show on hover, and to screen readers)
+const ICONS = {
+    previous: '<path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/>',
+    next: '<path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/>',
+    pause: '<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>',
+    play: '<path d="M7 4.5v15L19.5 12z"/>',
+    stop: '<path d="M6 6h12v12H6z"/>',
+    replay: '<path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1l2.3.8A5.1 5.1 0 1 0 12 6.9V10L7 5.7 12 1.5z"/>'
+};
+
+function iconButton(what, label, extra, cls) {
+    return `<button type="button" class="tour-icon ${cls || ""}" data-tour="${what}" title="${label}" aria-label="${label}"${extra || ""}>` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[what]}</svg></button>`;
+}
+
+function pauseButton() {
+    const paused = running && running.paused;
+    return iconButton("pause", paused ? "Play" : "Pause").replace(ICONS.pause, paused ? ICONS.play : ICONS.pause);
 }
 
 // Beside el: to its right (past the basemap list, when it's in the list), or
@@ -497,12 +521,12 @@ function onButton(e) {
         running.again = true;
     } else if (what === "pause") {
         running.paused = !running.paused;
-        button.textContent = running.paused ? "Play" : "Pause";
+        button.outerHTML = pauseButton();
     } else if (what === "next") {
         running.skip = true;
         running.paused = false;
         const pause = running.ui.querySelector("[data-tour=pause]");
-        if (pause) pause.textContent = "Pause";
+        if (pause) pause.outerHTML = pauseButton();
     } else if (what === "stop" || what === "putback") {
         endTour(false);
     } else if (what === "keep") {
