@@ -15,7 +15,7 @@
 // until saved (the editor saves PlanImageFits.json into the website folder).
 //
 // The image is pixel-exact: one CSS transform from its pixels to the map's,
-// redone when the map zooms (and animated with the zoom).
+// redone when the map zooms (hidden while it zooms).
 
 import { map } from "./map.js";
 import { fetchJSON } from "./utils.js";
@@ -177,7 +177,7 @@ box.addEventListener("click", function (e) {
 export function showPlanOnMap(item) {
     hidePlanOnMap();
     const img = document.createElement("img");
-    img.className = "plan-onmap-image leaflet-zoom-animated";
+    img.className = "plan-onmap-image";
     img.alt = "";
     img.draggable = false;
     img.src = item.src;
@@ -263,10 +263,15 @@ function place() {
     if (adjusting) placeHandles();
 }
 
-map.on("zoomanim", function (e) {
-    if (shown) shown.img.style.transform = transformFor(e.zoom, e.center);
+// The image hides while the map zooms (any way: buttons, wheel, pinch) and
+// comes back in its new place when the zoom ends
+map.on("zoomstart", function () {
+    document.body.classList.add("plan-zooming");
 });
-map.on("zoomend viewreset", place);
+map.on("zoomend viewreset", function () {
+    place();
+    document.body.classList.remove("plan-zooming");
+});
 
 // ---------- Adjusting (editor) ----------
 

@@ -21,6 +21,10 @@
 body.plan-on-map .leaflet-plans-pane path,
 body.plan-on-map .leaflet-editing-pane path { fill-opacity: 0.04 !important; }   /* (the editor's chosen outline too) */
 
+/* Hidden while the map zooms (planoverlay.js) */
+body.plan-zooming .plan-onmap-image,
+body.plan-zooming .plan-onmap-handle { visibility: hidden; }
+
 /* Corner handles (turn and scale) while adjusting */
 .plan-onmap-handle {
     position: absolute;
