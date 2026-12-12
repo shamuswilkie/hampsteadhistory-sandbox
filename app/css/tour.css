@@ -207,7 +207,9 @@
    and the card stays clear of that row */
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
     .leaflet-bottom.leaflet-right .tour-control { order: 0; }
-    .tour-bar { bottom: 100px; }
+    .tour-bar { bottom: 100px; flex-wrap: wrap; justify-content: center; row-gap: 4px; white-space: normal; padding: 6px 8px; border-radius: 14px; }
+    .tour-title { display: none; }   /* No room: the count and buttons only */
+    .tour-buttons button { padding: 5px 9px; }
     .tour-bubble { font-size: 14px; }
     .tour-menu { bottom: calc(100% + 8px); right: 0; }
 }
