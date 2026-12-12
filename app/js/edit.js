@@ -1014,7 +1014,12 @@ document.addEventListener("pointerdown", function (e) {
 }, true);
 
 function onPick(latlng, target) {
-    if (drawing || downInPanel || Date.now() - lastDrag < 400) return;
+    // While a drag is still finishing: letting go of a dragged marker or
+    // landmark clicks the map before Geoman reports the drop (it waits 10 ms),
+    // and that click mustn't deselect it (it would go back where it was)
+    if (drawing || dragging || downInPanel || Date.now() - lastDrag < 400) return;
+    if (target && selected && selected.layer.getElement && selected.layer.getElement() &&
+        selected.layer.getElement().contains(target)) return;   // On the one being edited
     // Clicks on the points of the one being edited are Geoman's
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
