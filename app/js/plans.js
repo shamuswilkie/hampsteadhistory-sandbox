@@ -387,7 +387,9 @@ fetchJSON(new URL("../data/NHDOTSheets.json", import.meta.url), function (data) 
 
 // Removed pages, by image name (e.g. "2323.POP-p001")
 let removedSheets = new Set();
+let removedFromFolder = false;   // The editor read the list from the website folder
 fetchJSON(new URL("../data/NHDOTRemoved.json", import.meta.url), function (data) {
+    if (removedFromFolder) return;
     removedSheets = new Set(data.removed || []);
     if (pinned) showDocked();
     map.fire("nhdotsheets");
@@ -403,7 +405,15 @@ export function nhdotRemovedSheets() {
 }
 
 export function setNhdotRemovedSheets(names) {
+    removedFromFolder = true;
     removedSheets = new Set(names);
+}
+
+// Pictures in the website folder that the site doesn't have yet (the editor:
+// removed pages, moved there but not published): "removed/screen/<name>.webp" -> URL
+let localSheetImages = new Map();
+export function setNhdotLocalImages(urls) {
+    localSheetImages = urls;
 }
 
 // The images of a plan that can go on the map (for the editor): the first
@@ -441,7 +451,8 @@ function sheetOf(props) {
 
 function sheetImage(file, page, folder) {
     const name = nhdotSheetName(file, page);
-    return new URL((removedSheets.has(name) ? "removed/" : "") + folder + encodeURIComponent(name + ".webp"), NHDOT_DIR).href;
+    const rel = (removedSheets.has(name) ? "removed/" : "") + folder + name + ".webp";
+    return localSheetImages.get(rel) || new URL(rel.replace(name + ".webp", encodeURIComponent(name + ".webp")), NHDOT_DIR).href;
 }
 
 export function nhdotSheetImage(file, page, thumb) {
