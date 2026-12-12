@@ -1,7 +1,8 @@
 // Share button (top left, under the basemap button): makes a link to the view
 // on screen, to send to someone. Opening the link shows them the same map:
 // position and zoom, basemaps (with Overlay, their order and how solid each
-// is), LiDAR, walls, plans, bounds, plan years, the open plan or marker card
+// is), LiDAR, walls, plans, bounds, plan years, the open plan, marker or
+// landmark card (and a landmark's history, if it's open)
 // and the search. settings.js reads the links; its notes list what's in them.
 //
 // The button opens a small box with the link, a Copy button, and on phones
@@ -15,6 +16,7 @@ import { basemapsForLink } from "./basemaps.js";
 import { chosenPlanId } from "./plans.js";
 import { chosenMarkerId } from "./markers.js";
 import { chosenLandmarkId, landmarksAvailable } from "./landmarks.js";
+import { historyOpenId } from "./history.js";
 import { autoClose } from "./utils.js";
 import { searchForLink } from "./search.js";
 
@@ -24,7 +26,7 @@ export function shareLink() {
     const d = preset.defaults;
     const c = map.getCenter();
     const z = Math.round(map.getZoom() * 100) / 100;
-    const parts = [
+    let parts = [
         "v=" + c.lat.toFixed(5) + "," + c.lng.toFixed(5) + "," + z,
         "b=" + basemapsForLink()
     ];
@@ -43,6 +45,14 @@ export function shareLink() {
     if (plan !== null) parts.push("s=plan-" + plan);
     else if (marker !== null) parts.push("s=marker-" + marker);
     else if (landmark !== null && landmark !== undefined) parts.push("s=landmark-" + landmark);
+    const history = historyOpenId();
+    if (history !== null) {
+        if (landmark === null || landmark === undefined || landmark !== history || plan !== null || marker !== null) {
+            parts = parts.filter(part => !/^s=/.test(part));
+            parts.push("s=landmark-" + history);
+        }
+        parts.push("h=1");   // Its history open too
+    }
     const search = searchForLink();
     if (search) parts.push("q=" + encodeURIComponent(search.q) + "&qm=" + search.mode);
     return location.origin + location.pathname + "?" + parts.join("&");
@@ -132,9 +142,16 @@ const ShareControl = L.Control.extend({
 });
 
 let restartTimer = function () {};
+let shareControl = null;
+
+// Open the share box (a landmark's history has its own Share button: history.js)
+export function openShare() {
+    if (shareControl) shareControl.open();
+}
 
 if (presetName !== "edit") {
     const control = new ShareControl().addTo(map);
+    shareControl = control;
     const bar = control.getContainer();
     // Closes like the other panels: a tap elsewhere, or a pause (utils.js)
     restartTimer = autoClose([bar], () => control.close(), () => !control._box.hidden);

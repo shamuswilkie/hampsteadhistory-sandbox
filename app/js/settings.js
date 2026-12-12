@@ -60,7 +60,8 @@ export function saveSettings(changes) {
 //   w  walls, p  plans, m  bounds (markers), t  tax parcels, k  landmarks:
 //      the panel's choices
 //   y  plan years, from-to
-//   s  the plan or marker whose card is open
+//   s  the open card: plan-N, marker-N or landmark-N; h=1 with a landmark
+//      opens its history too (history.js)
 //   q  a search (search.js), and qm how its matches show: highlight, ghost or hide
 // Opening one shows that view and makes it this page's saved settings (as if
 // you'd chosen it), then the address goes back to plain, so a reload doesn't
@@ -74,7 +75,7 @@ function readSharedLink() {
     if (presetName === "edit") return null;
     let q;
     try { q = new URLSearchParams(location.search); } catch (err) { return null; }
-    const keys = ["v", "b", "l", "w", "p", "m", "t", "k", "y", "s", "q"];
+    const keys = ["v", "b", "l", "w", "p", "m", "t", "k", "y", "s", "q", "h"];
     if (!keys.some(k => q.has(k))) return null;
     const out = {};
     const lower = k => (q.get(k) || "").toLowerCase();
@@ -105,7 +106,7 @@ function readSharedLink() {
     const y = (q.get("y") || "").split("-").map(Number);
     if (y.length === 2 && y.every(Number.isInteger) && y[0] <= y[1]) out.planYears = y;
     const s = /^(plan|marker|landmark)-(\d+)$/.exec(lower("s"));
-    out.pick = s ? { kind: s[1], id: Number(s[2]) } : null;
+    out.pick = s ? { kind: s[1], id: Number(s[2]), history: s[1] === "landmark" && q.get("h") === "1" } : null;
     const text = (q.get("q") || "").trim().slice(0, 100);
     out.search = text ? { q: text, mode: lower("qm") || "highlight" } : null;
 

@@ -796,6 +796,29 @@ export function unpinPlan() {
     if (pinned) unpin();
 }
 
+// ---------- For the landmarks' histories (history.js) ----------
+
+// A plan: [words](plan:D-12345). Zooms to it; if it's showing, its card
+// opens; its images open in the gallery. False if no plan has that number.
+export function openPlanByNumber(number) {
+    const key = matchKey(number);
+    const plan = allPlans.find(p => splitList(p.layer.feature.properties.PLAN).some(n => matchKey(n) === key));
+    if (!plan) return false;
+    map.fitBounds(plan.layer.getBounds(), { maxZoom: 18, padding: [60, 60] });
+    if (plansLayer.hasLayer(plan.layer) && map.hasLayer(plansLayer)) {
+        pin(plan.layer);
+        openPlanImages(null, "tiles");
+    } else {
+        // Plans are off (or it's outside the years): its outline shows for a while
+        const outline = L.geoJSON(plan.layer.feature, { style: Object.assign({ weight: 4, opacity: 1, fillOpacity: 0.1 }, highlight("chosen", false)), interactive: false, pmIgnore: true });
+        outline.addTo(map);
+        setTimeout(() => map.removeLayer(outline), 6000);
+        const { items, starts } = galleryItems([number].concat(splitList(plan.layer.feature.properties.PLAN)), plan.layer.feature.geometry);
+        if (items.length) openGallery({ title: clean(plan.layer.feature.properties.PlanName) || "Survey plan " + number, items: items, start: starts[number] || 0, layout: "tiles" });
+    }
+    return true;
+}
+
 const canHover = window.matchMedia("(hover: hover)");
 
 dockedCard.addEventListener("click", function (e) {

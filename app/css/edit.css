@@ -41,7 +41,9 @@
     box-sizing: border-box;
 }
 
-.edit-panel button {
+.edit-panel button,
+.edit-writer button,
+.edit-writer select {
     font: inherit;
     padding: 4px 9px;
     border: 1px solid #999;
@@ -50,16 +52,19 @@
     cursor: pointer;
 }
 
-.edit-panel button:hover:not(:disabled) { background: #e6e6e6; }
+.edit-panel button:hover:not(:disabled),
+.edit-writer button:hover:not(:disabled):not(.on):not(.edit-primary) { background: #e6e6e6; }
 .edit-panel button:disabled { opacity: 0.45; cursor: default; }
 
-.edit-panel .edit-primary {
+.edit-panel .edit-primary,
+.edit-writer .edit-primary {
     background: #2b6cb0;
     border-color: #2b6cb0;
     color: #fff;
     font-weight: 600;
 }
-.edit-panel .edit-primary:hover:not(:disabled) { background: #245a93; }
+.edit-panel .edit-primary:hover:not(:disabled),
+.edit-writer .edit-primary:hover:not(:disabled) { background: #245a93; }
 
 .edit-folder-name {
     flex: 1 1 auto;
@@ -388,3 +393,152 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-sheets-step { font-size: 12.5px; line-height: 1.35; margin-bottom: 6px; color: #333; }
 .edit-sheets-choose[hidden], .edit-sheets-placing[hidden] { display: none; }
 .edit-sheets-count { text-align: center; font-size: 11.5px; color: #666; margin-top: 2px; }
+
+/* ---------- Landmark histories: the writing panel (edit.js) ---------- */
+
+.edit-history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px 0 4px;
+}
+
+.edit-history-status {
+    color: #555;
+}
+
+.edit-writer {
+    position: fixed;
+    z-index: 1050;                 /* Above the map and the editor's panel; the gallery goes over it */
+    top: 64px;
+    right: 10px;
+    bottom: 26px;
+    left: 340px;                   /* Set beside the editor's panel (placeWriter) */
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+}
+
+.edit-writer[hidden] {
+    display: none;
+}
+
+.edit-writer-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.edit-writer-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.edit-writer-modes {
+    display: inline-flex;
+}
+
+.edit-writer-modes button {
+    border-radius: 0;
+    margin-left: -1px;
+}
+
+.edit-writer-modes button:first-child { border-radius: 4px 0 0 4px; }
+.edit-writer-modes button:last-child { border-radius: 0 4px 4px 0; }
+
+.edit-writer-modes button.on {
+    background: #00B7FF;
+    border-color: #0096d1;
+    color: #fff;
+}
+
+.edit-writer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fafafa;
+}
+
+.edit-writer-tools button,
+.edit-writer-tools select {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12.5px;
+}
+
+.edit-writer-tools select {
+    max-width: 180px;
+}
+
+.edit-writer-help {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e5e5e5;
+    background: #fffbea;
+    line-height: 1.7;
+}
+
+.edit-writer-help code {
+    padding: 0 3px;
+    border-radius: 3px;
+    background: #f1ead0;
+    font-size: 12px;
+}
+
+.edit-writer-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.edit-writer-text {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 0;
+    padding: 14px 16px;
+    font: 14px/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: #222;
+    outline: none;
+}
+
+.edit-writer-preview {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    border-left: 1px solid #e5e5e5;
+    background: #fbfaf7;
+    font: 15px/1.6 Georgia, "Times New Roman", serif;
+    color: #222;
+}
+
+.edit-writer[data-mode="write"] .edit-writer-preview { display: none; }
+.edit-writer[data-mode="preview"] .edit-writer-text { display: none; }
+.edit-writer[data-mode="preview"] .edit-writer-preview { border-left: 0; }
+
+.edit-writer-preview .history-article {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.edit-writer-foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 12px;
+    border-top: 1px solid #e5e5e5;
+    color: #666;
+    font-size: 12px;
+}

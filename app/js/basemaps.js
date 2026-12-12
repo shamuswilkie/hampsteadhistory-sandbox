@@ -1273,6 +1273,28 @@ export function basemapControlElement() {
     return layersControl.getContainer();
 }
 
+// ---------- For the landmarks' histories (history.js) ----------
+
+// [words](basemap:Chace Hampstead (1857)): that basemap alone (Overlay off).
+// Its name as in the list (any case), an old name, or its link name
+// (chace-hampstead-1857). False if there's none by that name.
+export function showBasemap(name) {
+    const want = String(name || "").trim();
+    let found = known(newName(want)) ? newName(want) : null;
+    if (!found) {
+        const slug = basemapSlug(want);
+        found = Object.keys(basemapLayers).find(n => basemapSlug(n) === slug) ||
+                (Object.keys(RENAMED).find(old => basemapSlug(old) === slug) && RENAMED[Object.keys(RENAMED).find(old => basemapSlug(old) === slug)]) || null;
+    }
+    if (!found) return false;
+    overlay = false;
+    stack = [found];
+    currentBasemapName = found;
+    apply();
+    layersControl._render();
+    return true;
+}
+
 // Like the settings panel, the open list closes on a tap elsewhere or after
 // a pause (see autoClose in utils.js); opening it starts the countdown
 const layersBox = layersControl.getContainer();
