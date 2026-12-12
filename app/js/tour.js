@@ -84,7 +84,12 @@ const TOURS = {
                   await chooseBasemap(HSS);
                   await wait(900);
                   await dragRow(NAVIGATION, SATELLITE);
+                  // Off the list, which then closes (as it does when the mouse
+                  // leaves it), so the map shows
                   await moveOffPanel();
+                  await wait(400);
+                  holdBasemapList(false);
+                  placeBubble(null);
               } },
             { text: "That's the tour. Use the buttons down here to start over or exit and keep the maps as they are now, or exit and put your maps back to how they were before the tour started.", last: true,
               run: async () => {
