@@ -1,0 +1,5 @@
+{
+"note": "Where plan images go on the map (app/js/planoverlay.js): c = middle [lng, lat], s = web map metres per image pixel, a = turn in degrees. Saved by the editor.",
+"fits": {
+}
+}
