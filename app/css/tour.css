@@ -73,6 +73,7 @@
     cursor: pointer;
 }
 .tour-buttons button.tour-main { background: #2b579a; color: #fff; }
+.tour-buttons button:disabled { opacity: 0.4; cursor: default; }
 
 /* The guidance: a see-through bubble beside what's being pointed at, with an
    arrow on its left at --arrow-y (js/tour.js places it) */
@@ -211,6 +212,7 @@
     .tour-bar { bottom: 100px; gap: 6px; padding: 5px 6px 5px 10px; }
     .tour-title { display: none; }   /* No room: the count and buttons only */
     .tour-bar.tour-last .tour-count { display: none; }   /* …and on the last step, the buttons only */
+    .tour-word { display: none; }   /* Previous and Replay: just ◀ and ↺ */
     .tour-buttons { gap: 4px; }
     .tour-buttons button { padding: 5px 8px; font-size: 12.5px; }
     .tour-bubble { font-size: 14px; }
