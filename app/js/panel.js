@@ -258,7 +258,9 @@ function setupSettingsToggle() {
 //     would cover them (e.g. a phone turned sideways with the legend showing);
 //     base.css moves them by --bump
 //   - the plans' year slider starts below whatever is in that corner (the
-//     panel, or the gear when the panel is closed); plans.css uses --top-right-bottom
+//     panel, or the gear when the panel is closed) and ends above the map
+//     buttons in the bottom-right corner (the tour's ? included); plans.css
+//     uses --top-right-bottom and --bottom-right-clear
 function setupLayoutAroundPanel() {
     const corner = document.querySelector(".leaflet-bottom.leaflet-right");
     const gear = document.getElementById("settings-toggle");
@@ -270,6 +272,10 @@ function setupLayoutAroundPanel() {
         const gearBox = gear.getBoundingClientRect();
         const topRightBottom = panel.width ? panel.bottom : gearBox.width ? gearBox.bottom : 10;
         document.documentElement.style.setProperty("--top-right-bottom", Math.round(topRightBottom) + "px");
+        if (bars.length) {
+            const barsTop = Math.min(...bars.map(r => r.top));
+            document.documentElement.style.setProperty("--bottom-right-clear", Math.round(window.innerHeight - barsTop + 12) + "px");
+        }
         if (!bars.length || !panel.width) return;     // Panel closed
 
         const left = Math.min(...bars.map(r => r.left));
@@ -283,6 +289,7 @@ function setupLayoutAroundPanel() {
 
     // Runs whenever the panel opens, closes or changes size (legend on/off, screen turned)
     new ResizeObserver(function () { requestAnimationFrame(update); }).observe(toolsPanel);   // After this layout pass
+    new ResizeObserver(function () { requestAnimationFrame(update); }).observe(corner);       // A button added there (the tour's ?)
     window.addEventListener("resize", update);
 }
 

@@ -242,6 +242,8 @@ function draw(data) {
         if (!f.geometry || f.geometry.type !== "Point") return;
         const [lng, lat] = f.geometry.coordinates;
         const props = f.properties || {};
+        props.TypeLabel = typeOf(props).label;          // For search (below)
+        props.Review = props.Seed ? "to check" : null;
         const entry = { props: props, look: {} };
         const marker = L.marker([lat, lng], { icon: iconFor(props, { state: "standing" }), keyboard: true, title: "" , riseOnHover: true });
         marker.feature = f;
@@ -349,13 +351,14 @@ export function chosenLandmarkId() {
 
 registerSearch({
     key: "landmarks", one: "landmark", many: "landmarks", mapOnly: true, order: 2,
-    hint: "Landmarks: names, types or addresses",
+    hint: "Landmarks: names, types or addresses (\"to check\" finds the ones still to be checked)",
     fields: [
         { field: "Name", label: "Name" },
         { field: "TypeLabel", label: "Type" },
-        { field: "Address", label: "Address" }
+        { field: "Address", label: "Address" },
+        { field: "Review", label: "Review" }      // "to check": the ones entered from sources (Seed)
     ],
-    features: () => all.map(e => Object.assign(e.props, { TypeLabel: typeOf(e.props).label })),
+    features: () => all.map(e => e.props),
     on: () => choice !== "OFF",
     shown: props => { const s = stateOf(props); return s !== "hidden" && !(choice === "STANDING" && s === "gone"); }
 });
