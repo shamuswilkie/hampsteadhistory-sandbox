@@ -278,10 +278,11 @@ async function tap() {
 
 // ---------- Running a tour ----------
 
-let running = null;   // { tour, step, paused, stopped, skip, before, view, ui, target }
+let running = null;   // { tour, step, paused, stopped, skip, back, again, before, view, ui, target }
 
 class Stopped extends Error {}
-class Repeat extends Error {}   // Repeat: run the step again
+class Back extends Error {}    // Previous: go back a step
+class Again extends Error {}   // Replay: from the start again
 
 // Waits ms, longer while paused; Next cuts the wait short; Stop ends the tour
 function wait(ms) {
@@ -290,7 +291,8 @@ function wait(ms) {
         const run = running;
         (function tick() {
             if (!run || run.stopped) return reject(new Stopped());
-            if (run.repeat) return reject(new Repeat());
+            if (run.back) return reject(new Back());
+            if (run.again) return reject(new Again());
             const now = performance.now();
             if (!run.paused) left -= now - last;
             last = now;
@@ -318,25 +320,31 @@ export function startTour(id) {
 }
 
 async function play(run) {
+    const before = [];   // How things stood at the start of each step
+    let i = 0;
     try {
-        for (run.step = 0; run.step < run.tour.steps.length; run.step++) {
-            const step = run.tour.steps[run.step];
-            const before = snapshot();
-            for (;;) {
-                run.skip = false;
-                run.repeat = false;
-                showCaption(step);
-                try {
-                    await step.run();
-                    if (step.last) return;   // The last step waits for a choice
-                    await wait(readingTime(step.text));
-                    break;
-                } catch (err) {
-                    if (!(err instanceof Repeat)) throw err;
-                    restore(before);   // …and round again
-                    run.repeat = false;
-                    await wait(300);
+        while (i < run.tour.steps.length) {
+            const step = run.tour.steps[i];
+            run.step = i;
+            before[i] = snapshot();
+            run.skip = false;
+            showCaption(step);
+            try {
+                await step.run();
+                await wait(step.last ? Infinity : readingTime(step.text));   // The last step waits for a choice
+                i++;
+            } catch (err) {
+                if (err instanceof Back) {
+                    i = Math.max(0, i - 1);
+                    restore(before[i]);
+                } else if (err instanceof Again) {
+                    i = 0;
+                    restore({ basemaps: run.tour.start || before[0].basemaps, open: false, scroll: 0 });
+                } else {
+                    throw err;
                 }
+                run.back = run.again = run.paused = false;
+                await wait(300);
             }
         }
     } catch (err) {
@@ -356,17 +364,6 @@ function restore(snap) {
     setBasemapState(snap.basemaps);
     holdBasemapList(snap.open);
     basemapControlElement().querySelector(".leaflet-control-layers-list").scrollTop = snap.scroll;
-}
-
-// From the start again (the last step's Replay)
-function replay() {
-    const run = running;
-    releaseSlider();
-    holdBasemapList(false);
-    if (run.tour.start) setBasemapState(run.tour.start);
-    run.paused = false;
-    pointer.classList.remove("tour-pressed");
-    play(run);
 }
 
 function endTour(keep) {
@@ -427,9 +424,10 @@ function showCaption(step) {
     ui.querySelector(".tour-text").textContent = step.text;
     ui.querySelector(".tour-buttons").classList.remove("tour-attention");   // Only the last step's pulse
     ui.querySelector(".tour-bar").classList.toggle("tour-last", !!step.last);
+    const previous = `<button type="button" data-tour="previous" title="Go back a step"${running.step ? "" : " disabled"}>◀<span class="tour-word"> Previous</span></button>`;
     ui.querySelector(".tour-buttons").innerHTML = step.last
-        ? `<button type="button" data-tour="replay" title="Play the tour again from the start">↺ Replay</button><button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="back" class="tour-main">Put my maps back</button>`
-        : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="repeat" title="Show this step again">↺ Repeat</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
+        ? `${previous}<button type="button" data-tour="replay" title="Play the tour again from the start">↺<span class="tour-word"> Replay</span></button><button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="putback" class="tour-main">Put my maps back</button>`
+        : `${previous}<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
     placeBubble(running.target === undefined ? null : running.target);   // After the buttons: the bar's size can change
 }
 
@@ -493,11 +491,10 @@ function onButton(e) {
     const button = e.target.closest("[data-tour]");
     if (!button || !running) return;
     const what = button.dataset.tour;
-    if (what === "repeat") {
-        running.repeat = true;
-        running.paused = false;
+    if (what === "previous") {
+        running.back = true;
     } else if (what === "replay") {
-        replay();
+        running.again = true;
     } else if (what === "pause") {
         running.paused = !running.paused;
         button.textContent = running.paused ? "Play" : "Pause";
@@ -506,7 +503,7 @@ function onButton(e) {
         running.paused = false;
         const pause = running.ui.querySelector("[data-tour=pause]");
         if (pause) pause.textContent = "Pause";
-    } else if (what === "stop" || what === "back") {
+    } else if (what === "stop" || what === "putback") {
         endTour(false);
     } else if (what === "keep") {
         endTour(true);
