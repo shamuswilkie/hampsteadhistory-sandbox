@@ -126,9 +126,9 @@ box.className = "plan-onmap";
 box.hidden = true;
 box.innerHTML = `
     <div class="plan-onmap-row">
-        <button type="button" class="plan-onmap-page" data-act="page-prev" title="Previous page" aria-label="Previous page">&#9664;</button>
         <span class="plan-onmap-title"></span>
-        <button type="button" class="plan-onmap-page" data-act="page-next" title="Next page" aria-label="Next page">&#9654;</button>
+        <button type="button" class="plan-onmap-page" data-act="page-prev" title="Previous image" aria-label="Previous image">&#9664;</button>
+        <button type="button" class="plan-onmap-page" data-act="page-next" title="Next image" aria-label="Next image">&#9654;</button>
         <button type="button" class="plan-onmap-close" data-act="close" title="Take it off the map" aria-label="Take it off the map">&times;</button>
     </div>
     <div class="plan-onmap-row">

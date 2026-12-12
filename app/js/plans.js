@@ -291,7 +291,7 @@ function galleryItems(numbers, geometry) {
                 width: p.width,
                 height: p.height,
                 caption: entry.pages.length > 1 || p.of > 1 ? `${number}, page ${p.page} of ${p.of}` : number,
-                onMap: geometry ? () => toggleOnMap(deedPageOnMap(number, p, geometry), true) : undefined
+                onMap: geometry ? () => toggleOnMap(deedPageOnMap(numbers, p.name, geometry), true) : undefined
             });
         });
     });
@@ -323,21 +323,40 @@ const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="curren
 
 // ---------- On the map (planoverlay.js) ----------
 
-// A plan page for the map; with several pages, each knows the others
-// (pages, pageIndex: the box's arrows step through them)
-function deedPageOnMap(number, p, geometry) {
-    const entry = imagesFor(number);
-    const pages = (entry ? entry.pages : [p]).map(function (pg) {
-        return {
-            key: pg.name,
-            src: imageUrl("screen/", pg.name + ".webp"),
-            width: pg.width, height: pg.height,
-            title: entry && entry.pages.length > 1 ? `${number}, page ${pg.page} of ${pg.of}` : number,
-            geometry: geometry
-        };
+// Every page of these plan numbers for the map, in the card's order; each
+// knows the others (pages, pageIndex: the box's arrows step through them)
+function deedPagesOnMap(numbers, geometry) {
+    const pages = [];
+    const seen = new Set();
+    numbers.forEach(function (number) {
+        const entry = imagesFor(number);
+        if (!entry || seen.has(entry)) return;
+        seen.add(entry);
+        entry.pages.forEach(function (pg) {
+            pages.push({
+                key: pg.name,
+                src: imageUrl("screen/", pg.name + ".webp"),
+                width: pg.width, height: pg.height,
+                title: entry.pages.length > 1 || pg.of > 1 ? `${number}, page ${pg.page} of ${pg.of}` : number,
+                geometry: geometry
+            });
+        });
     });
     pages.forEach((item, i) => { item.pages = pages; item.pageIndex = i; });
-    return pages.find(item => item.key === p.name) || pages[0];
+    return pages;
+}
+
+// One page (by its image name) of a plan area's pages, or the first
+function deedPageOnMap(numbers, name, geometry) {
+    const pages = deedPagesOnMap(numbers, geometry);
+    return pages.find(item => item.key === name) || pages[0] || null;
+}
+
+// The first image of a plan for the map, or null if it has none
+function firstImageOnMap(layer) {
+    const props = layer.feature.properties;
+    if (props.File) return sheetOnMap(props.File, Number(props.Page), layer);
+    return deedPagesOnMap(splitList(props.PLAN), layer.feature.geometry)[0] || null;
 }
 
 // Show it, or take it off if it's the one showing (unless keep)
@@ -379,8 +398,9 @@ export function planImagesForMap(props, geometry) {
             geometry: geometry
         }];
     }
-    return splitList(props.PLAN).map(imagesFor).filter(Boolean)
-        .map((entry, i, all) => deedPageOnMap(entry.label, entry.pages[0], geometry));
+    const pages = deedPagesOnMap(splitList(props.PLAN), geometry);
+    return splitList(props.PLAN).map(imagesFor).filter((entry, i, all) => entry && all.indexOf(entry) === i)
+        .map(entry => pages.find(item => item.key === entry.pages[0].name));
 }
 
 // The NHDOT projects and their sets and pages (for the editor)
@@ -649,6 +669,13 @@ function pin(layer) {
     restyle(old);
     restyle(pinned);
     previewCard.classList.remove("visible");
+    // With a plan's image on the map, choosing another plan shows that
+    // plan's first image instead, or takes the image off if it has none
+    if (old !== layer && planOnMapKey()) {
+        const item = firstImageOnMap(layer);
+        if (item) showPlanOnMap(item);
+        else hidePlanOnMap();
+    }
     showDocked();
     dockedCard.scrollTop = 0;
     map.fire("planchosen");   // A marker's card closes (markers.js)
@@ -734,7 +761,7 @@ dockedCard.addEventListener("click", function (e) {
     if (onMap) {
         e.preventDefault();
         const entry = imagesFor(onMap.dataset.onmap);
-        if (entry) toggleOnMap(deedPageOnMap(onMap.dataset.onmap, entry.pages[0], pinned.feature.geometry));
+        if (entry) toggleOnMap(deedPageOnMap(splitList(props.PLAN), entry.pages[0].name, pinned.feature.geometry));
         return;
     }
     if (e.target.closest("[data-sheet-onmap]")) {
@@ -763,7 +790,9 @@ window.addEventListener("pointerdown", function () {
 }, true);
 
 map.on("click", function () {
-    if (pinned && !tapClosedList) unpin();
+    if (tapClosedList) return;
+    if (pinned) unpin();
+    if (planOnMapKey() && !chooseOverride) hidePlanOnMap();   // Not in the editor
 });
 
 // The open basemap list can reach down over the docked card (mostly on
