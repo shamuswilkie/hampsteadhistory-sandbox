@@ -6,7 +6,8 @@
 // at the end you choose to keep them.
 //
 // Start one from the ? button (bottom right; a list of the tours) or with a
-// link: …/map/?tour=oldmaps. Not on the editor page.
+// link: …/map/?tour=basemaps (?tour=oldmaps, its first name, still works).
+// Not on the editor page.
 //
 // Each tour is a list of steps: { text, run }. run() does the step's actions
 // (moving the pointer, clicking) with the helpers below; the caption shows
@@ -26,8 +27,8 @@ const CHACE = "Chace Hampstead (1857)";
 const HSS = "HSS Pin Map (18??)";
 
 const TOURS = {
-    oldmaps: {
-        title: "Old maps",
+    basemaps: {
+        title: "Basemaps and Overlays",
         // Starts from the Navigation map alone (no Overlay)
         start: { overlay: false, stack: [NAVIGATION], current: NAVIGATION, opacity: {} },
         steps: [
@@ -67,7 +68,7 @@ const TOURS = {
               run: () => untick(CHACE) },
             { text: "The same for the HSS Pin Map, an old hand-drawn map on display at the Hampstead Historical Society Museum.",
               run: () => chooseBasemap(HSS) },
-            { text: "…and off again. You can tick several at once to stack them and adjust their transparency. The highest in the list is drawn on top, and its handle drags it up or down.",
+            { text: "…and off again. You can tick several at once to stack them and adjust their transparency. The highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
               run: () => untick(HSS) },
             { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or put your maps back to how they were before the tour started.", last: true,
               run: async () => {
@@ -280,6 +281,7 @@ async function tap() {
 let running = null;   // { tour, step, paused, stopped, skip, before, view, ui, target }
 
 class Stopped extends Error {}
+class Repeat extends Error {}   // Repeat: run the step again
 
 // Waits ms, longer while paused; Next cuts the wait short; Stop ends the tour
 function wait(ms) {
@@ -288,6 +290,7 @@ function wait(ms) {
         const run = running;
         (function tick() {
             if (!run || run.stopped) return reject(new Stopped());
+            if (run.repeat) return reject(new Repeat());
             const now = performance.now();
             if (!run.paused) left -= now - last;
             last = now;
@@ -318,15 +321,52 @@ async function play(run) {
     try {
         for (run.step = 0; run.step < run.tour.steps.length; run.step++) {
             const step = run.tour.steps[run.step];
-            run.skip = false;
-            showCaption(step);
-            await step.run();
-            if (step.last) return;   // The last step waits for a choice
-            await wait(readingTime(step.text));
+            const before = snapshot();
+            for (;;) {
+                run.skip = false;
+                run.repeat = false;
+                showCaption(step);
+                try {
+                    await step.run();
+                    if (step.last) return;   // The last step waits for a choice
+                    await wait(readingTime(step.text));
+                    break;
+                } catch (err) {
+                    if (!(err instanceof Repeat)) throw err;
+                    restore(before);   // …and round again
+                    run.repeat = false;
+                    await wait(300);
+                }
+            }
         }
     } catch (err) {
         if (!(err instanceof Stopped)) { console.error("Tour stopped", err); endTour(false); }
     }
+}
+
+// How things stood at the start of a step, to run it again from there
+function snapshot() {
+    const list = basemapControlElement().querySelector(".leaflet-control-layers-list");
+    return { basemaps: basemapState(), open: listOpen(), scroll: list.scrollTop };
+}
+
+function restore(snap) {
+    releaseSlider();
+    pointer.classList.remove("tour-dragging", "tour-scrolling", "tour-down", "tour-up");
+    setBasemapState(snap.basemaps);
+    holdBasemapList(snap.open);
+    basemapControlElement().querySelector(".leaflet-control-layers-list").scrollTop = snap.scroll;
+}
+
+// From the start again (the last step's Replay)
+function replay() {
+    const run = running;
+    releaseSlider();
+    holdBasemapList(false);
+    if (run.tour.start) setBasemapState(run.tour.start);
+    run.paused = false;
+    pointer.classList.remove("tour-pressed");
+    play(run);
 }
 
 function endTour(keep) {
@@ -385,10 +425,12 @@ function showCaption(step) {
     const ui = running.ui;
     ui.querySelector(".tour-count").textContent = (running.step + 1) + " / " + running.tour.steps.length;
     ui.querySelector(".tour-text").textContent = step.text;
-    placeBubble(running.target === undefined ? null : running.target);
+    ui.querySelector(".tour-buttons").classList.remove("tour-attention");   // Only the last step's pulse
+    ui.querySelector(".tour-bar").classList.toggle("tour-last", !!step.last);
     ui.querySelector(".tour-buttons").innerHTML = step.last
-        ? `<button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="back" class="tour-main">Put my maps back</button>`
-        : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
+        ? `<button type="button" data-tour="replay" title="Play the tour again from the start">↺ Replay</button><button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="back" class="tour-main">Put my maps back</button>`
+        : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="repeat" title="Show this step again">↺ Repeat</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
+    placeBubble(running.target === undefined ? null : running.target);   // After the buttons: the bar's size can change
 }
 
 // Beside el: to its right (past the basemap list, when it's in the list), or
@@ -451,7 +493,12 @@ function onButton(e) {
     const button = e.target.closest("[data-tour]");
     if (!button || !running) return;
     const what = button.dataset.tour;
-    if (what === "pause") {
+    if (what === "repeat") {
+        running.repeat = true;
+        running.paused = false;
+    } else if (what === "replay") {
+        replay();
+    } else if (what === "pause") {
         running.paused = !running.paused;
         button.textContent = running.paused ? "Play" : "Pause";
     } else if (what === "next") {
@@ -506,6 +553,7 @@ if (presetName !== "edit") {
     new TourControl().addTo(map);
     let asked = null;
     try { asked = new URLSearchParams(location.search).get("tour"); } catch (err) { /* No tour */ }
+    if (asked === "oldmaps") asked = "basemaps";   // Its first name
     if (asked && TOURS[asked]) {
         // Out of the address, so reloading the page doesn't play it again
         try {

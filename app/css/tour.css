@@ -63,6 +63,7 @@
 .tour-count { color: #666; }
 .tour-buttons { display: flex; gap: 6px; }
 .tour-buttons button {
+    white-space: nowrap;
     font: 13px system-ui, sans-serif;
     padding: 5px 12px;
     border: 1px solid #2b579a;
@@ -207,7 +208,11 @@
    and the card stays clear of that row */
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
     .leaflet-bottom.leaflet-right .tour-control { order: 0; }
-    .tour-bar { bottom: 100px; }
+    .tour-bar { bottom: 100px; gap: 6px; padding: 5px 6px 5px 10px; }
+    .tour-title { display: none; }   /* No room: the count and buttons only */
+    .tour-bar.tour-last .tour-count { display: none; }   /* …and on the last step, the buttons only */
+    .tour-buttons { gap: 4px; }
+    .tour-buttons button { padding: 5px 8px; font-size: 12.5px; }
     .tour-bubble { font-size: 14px; }
     .tour-menu { bottom: calc(100% + 8px); right: 0; }
 }
