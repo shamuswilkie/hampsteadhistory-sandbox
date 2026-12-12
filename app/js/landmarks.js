@@ -26,7 +26,7 @@
 //
 // Zoomed out, nearby icons gather into a circle with their number
 // (Leaflet.markercluster, loaded by boot.js); click it to zoom in. Zoomed in
-// (LABEL_ZOOM), their names show beside them. Hovering one shows its name and
+// (LABEL_ZOOM), their names show under them. Hovering one shows its name and
 // years; clicking it opens its card in the bottom-left corner, like the
 // plans' and markers'. Search (search.js) finds them by name, type, address
 // and access. A private one has a small badge on its pin (an eye: view from
@@ -42,6 +42,7 @@ import { preset, presetName } from "./presets.js";
 import { openGallery } from "../../assets/gallery/gallery.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
+import { openHistory, closeHistory, historyOpenId } from "./history.js";
 
 // ---------- Types ----------
 
@@ -321,13 +322,16 @@ function draw(data) {
     });
     refresh();
     if (chosen) card.innerHTML = cardHtml(chosen.props);
-    if (sharedPick && sharedPick.kind === "landmark" && !chosen) {
+    if (sharedPick && sharedPick.kind === "landmark" && !chosen && !sharedDone) {
+        sharedDone = true;
         const found = all.find(e => e.props.id === sharedPick.id);
+        if (found && sharedPick.history && found.props.History) readHistory(found.props);
         if (found) choose(found);
     }
 }
 
 let choiceOverride = null;
+let sharedDone = false;   // A shared link's landmark is opened once
 if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
 
 // ---------- For the editor (edit.js) ----------
@@ -389,6 +393,7 @@ function cardHtml(props) {
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
         ${thumb ? `<a href="#" data-lm-photos="0" title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
         ${photos.length ? `<a href="#" class="plan-info-view-all" data-lm-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
+        ${props.History ? `<button type="button" class="lm-card-history" data-lm-history>Read its history</button>` : ""}
         ${props.Sources ? `<div class="lm-card-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}
         ${props.Test ? `<div class="lm-card-seed">Test entry: delete before going live.</div>` :
           props.Seed ? `<div class="lm-card-seed">Entered from published sources: its place and dates are still to be checked.</div>` : ""}
@@ -398,6 +403,7 @@ function cardHtml(props) {
 
 card.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) { e.preventDefault(); unchoose(); return; }
+    if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); return; }
     const photos = e.target.closest("[data-lm-photos]");
     if (photos && chosen) {
         e.preventDefault();
@@ -434,6 +440,41 @@ map.on("click planchosen markerchosen parcelchosen", unchoose);   // Empty map, 
 export function chosenLandmarkId() {
     return chosen ? chosen.props.id : null;
 }
+
+// ---------- Histories (history.js) ----------
+
+// What the reading panel needs to know about landmarks
+export const HISTORY_HELPERS = {
+    photos: landmarkPhotos,
+    photoUrls: landmarkPhotoUrls,
+    subtitle: function (props) {
+        const years = yearsText(props);
+        const access = accessText(props);
+        return [typeOf(props).label, years, props.Address, access].filter(Boolean).join(" · ");
+    }
+};
+
+function readHistory(props) {
+    openHistory(props, HISTORY_HELPERS);
+}
+
+// [words](landmark:12) in a history: go there and open its card (and its
+// history, if it has one and a history is being read)
+map.on("historylandmark", function (e) {
+    const entry = all.find(x => x.props.id === e.id);
+    if (!entry) return;
+    if (choice === "OFF" || !cluster.hasLayer(entry.marker)) {
+        // Turned off, or outside the years: its card still opens, where it is
+        map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 17));
+    } else if (cluster.zoomToShowLayer) {
+        cluster.zoomToShowLayer(entry.marker, () => {});
+        if (map.getZoom() < 17) map.setView(entry.marker.getLatLng(), 17);
+    } else {
+        map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 17));
+    }
+    choose(entry);
+    if (entry.props.History && historyOpenId() !== null) readHistory(entry.props);
+});
 
 // ---------- Search (search.js) ----------
 

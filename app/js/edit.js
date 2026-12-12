@@ -52,7 +52,8 @@ import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
-         landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS } from "./landmarks.js";
+         landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
+import { historyHtml } from "./history.js";
 
 // ---------- Rules ----------
 
@@ -258,7 +259,7 @@ const LAYERS = {
             { key: "Seed", label: "Still to be checked", type: "checkbox", hint: "Ticked on the ones Claude entered from published sources and the 1892 atlas: untick it once you've checked its place and details" },
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card" }
         ],
-        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Photos", "Photo", "Seed", "Test"],
+        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Photos", "Photo", "History", "Seed", "Test"],
         blank: { Name: "", Type: "", Built: null, Gone: null, GoneHow: null, LaterUse: null, Address: null, Access: null, AccessNote: null,
                  Summary: null, Sources: null, Photos: null, Photo: null, Seed: false },
         check: function (p) {
@@ -687,7 +688,7 @@ $(".edit-sheets-remove").addEventListener("change", function () {
 
 // Unsaved sheet removals and image fits (besides the layers' changes)
 function unsavedExtras() {
-    return Object.keys(sheetRemovals).length + unsavedPlanFits();
+    return Object.keys(sheetRemovals).length + unsavedPlanFits() + unsavedHistories().length;
 }
 map.on("planfitchange", refreshPanel);
 
@@ -1117,6 +1118,7 @@ function geometryEdited() {
 
 // Stop editing (keeping the changes)
 function finish() {
+    closeWriter();
     if (!selected) return;
     clearTimeout(recordTimer);
     const { key, layer } = selected;
@@ -1461,6 +1463,7 @@ function renderForm() {
         </div>`;
     });
     html += onMapHtml(selected.key, p);
+    html += historyFormHtml(selected.key, p);
     form.innerHTML = html;
     showProblems();
 }
@@ -1944,6 +1947,7 @@ function revertOne(key, id) {
 function revertSelected() {
     const { key, id } = selected;
     finish();
+    if (key === "landmarks" && id in historyEdits) { delete historyEdits[id]; writeLocal(HISTORY_KEY, Object.keys(historyEdits).length ? historyEdits : null); }
     revertOne(key, id);
     changed(key);
     redraw(key);
@@ -1958,12 +1962,409 @@ function discardAll() {
     sheetRemovals = {};
     writeLocal(REMOVE_KEY, null);
     discardPlanFits();
+    historyEdits = {};
+    writeLocal(HISTORY_KEY, null);
     Object.keys(LAYERS).forEach(function (key) {
         changedIds(key).forEach(id => revertOne(key, id));
         changed(key);
         redraw(key);
     });
     setNote("All unsaved changes undone.");
+}
+
+// ---------- Landmark histories (history.js) ----------
+// A landmark's written history is a Markdown file, content/landmarks/<id>.md
+// in the website folder (markdown.js says what it can hold). "Write the
+// history…" in a landmark's form opens the writing panel beside the editor:
+// the text on the left, how it will read on the right (or either alone), and
+// buttons for bold, headings, lists, footnotes and links to photos, other
+// landmarks, plans and basemaps. What's typed is kept in this browser until
+// Save, which writes the file (the old one copied to content/landmarks/backups/
+// first) and sets the landmark's History field, which gives its card the
+// "Read its history" button. An emptied history's file is deleted on Save.
+
+const HISTORY_KEY = "hampsteadHistory.edit.histories";   // Unsaved: id -> text
+var historyEdits = readLocal(HISTORY_KEY) || {};          // (var: counted by refreshPanel, which can run earlier)
+var historyOriginal = {};   // id -> text as saved (read when first needed)
+
+async function contentDir(create) {
+    return (await photosDir.getDirectoryHandle("content", { create: create })).getDirectoryHandle("landmarks", { create: create });
+}
+
+// A history as saved: from the website folder, or else the website
+async function loadHistoryText(id) {
+    if (id in historyOriginal) return historyOriginal[id];
+    let text = "";
+    try {
+        if (photosDir) {
+            const dir = await contentDir(false);
+            text = await (await (await dir.getFileHandle(id + ".md")).getFile()).text();
+        } else {
+            const r = await fetch(new URL(`../../content/landmarks/${encodeURIComponent(id)}.md`, import.meta.url), { cache: "no-store" });
+            text = r.ok ? await r.text() : "";
+        }
+    } catch (err) { text = ""; }   // None yet
+    historyOriginal[id] = text;
+    return text;
+}
+
+// The saved texts of the ones with unsaved changes (after a folder is chosen,
+// they're read again from it); unchanged ones stop counting
+async function loadHistoryOriginals() {
+    historyOriginal = {};
+    for (const id of Object.keys(historyEdits)) await loadHistoryText(id);
+    Object.keys(historyEdits).forEach(function (id) { if (historyEdits[id] === historyOriginal[id]) delete historyEdits[id]; });
+    writeLocal(HISTORY_KEY, Object.keys(historyEdits).length ? historyEdits : null);
+    refreshPanel();
+}
+
+function unsavedHistories() {
+    if (!historyEdits || !historyOriginal) return [];   // Not set up yet
+    return Object.keys(historyEdits).filter(id => historyEdits[id] !== historyOriginal[id]);
+}
+
+function historyText(id) {
+    return id in historyEdits ? historyEdits[id] : (historyOriginal[id] || "");
+}
+
+const writer = document.createElement("div");
+writer.className = "edit-writer";
+writer.hidden = true;
+writer.innerHTML = `
+    <div class="edit-writer-head">
+        <span class="edit-writer-title"></span>
+        <span class="edit-writer-modes" role="group" aria-label="Show">
+            <button type="button" data-wmode="write">Write</button>
+            <button type="button" data-wmode="both">Both</button>
+            <button type="button" data-wmode="preview">Preview</button>
+        </span>
+        <button type="button" data-wact="close" class="edit-primary" title="Close the writing panel (what you wrote is kept until you Save or Discard)">Done</button>
+    </div>
+    <div class="edit-writer-tools">
+        <button type="button" data-wtool="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-wtool="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-wtool="h1" title="Heading">H1</button>
+        <button type="button" data-wtool="h2" title="Smaller heading">H2</button>
+        <button type="button" data-wtool="ul" title="List">• List</button>
+        <button type="button" data-wtool="ol" title="Numbered list">1. List</button>
+        <button type="button" data-wtool="quote" title="Quotation">“ ”</button>
+        <button type="button" data-wtool="footnote" title="Footnote: a number here, and its note at the end">Note¹</button>
+        <button type="button" data-wtool="link" title="Link to another website">Web link</button>
+        <select data-wtool="photo" title="This landmark's photos: put one in the text, or link to it"></select>
+        <select data-wtool="landmark" title="Link to another landmark"></select>
+        <button type="button" data-wtool="plan" title="Link to a survey plan (shows it on the map)">Plan link</button>
+        <button type="button" data-wtool="basemap" title="Link that switches the map to a basemap">Basemap link</button>
+        <button type="button" data-wtool="help" title="How to mark the text">?</button>
+    </div>
+    <div class="edit-writer-help" hidden>
+        <b>How to mark the text</b> (the buttons above do it for you):
+        <code># Heading</code>, <code>## Smaller heading</code>, <code>**bold**</code>, <code>*italic*</code>,
+        <code>- list item</code>, <code>1. numbered item</code>, <code>&gt; quotation</code>, <code>---</code> a dividing line.
+        A blank line starts a new paragraph.
+        Links: <code>[words](https://…)</code>, <code>[words](photo:Name.jpg)</code>, <code>[words](landmark:12)</code>,
+        <code>[words](plan:D-12345)</code>, <code>[words](basemap:Chace Hampstead (1857))</code>.
+        A photo in the text: <code>![caption](photo:Name.jpg)</code>.
+        A footnote: <code>text[^1]</code>, and anywhere on its own line <code>[^1]: the note</code>.
+    </div>
+    <div class="edit-writer-body">
+        <textarea class="edit-writer-text" spellcheck="true" placeholder="Write the landmark's history here…"></textarea>
+        <div class="edit-writer-preview"><article class="history-article md-preview"></article></div>
+    </div>
+    <div class="edit-writer-foot"><span class="edit-writer-count"></span><span class="edit-writer-status"></span></div>
+`;
+document.body.appendChild(writer);
+var writerReady = true;   // (var: finish() can run before this point while the page sets up)
+L.DomEvent.disableClickPropagation(writer);
+L.DomEvent.disableScrollPropagation(writer);
+
+const writerText = writer.querySelector(".edit-writer-text");
+const writerPreview = writer.querySelector(".edit-writer-preview article");
+const WRITER_MODE_KEY = "hampsteadHistory.edit.writerMode";
+let writerId = null;      // The landmark being written about
+let previewTimer = null;
+
+function setWriterMode(mode) {
+    writer.dataset.mode = mode;
+    writer.querySelectorAll("[data-wmode]").forEach(b => b.classList.toggle("on", b.dataset.wmode === mode));
+    try { localStorage.setItem(WRITER_MODE_KEY, mode); } catch (err) { /* Fine */ }
+    if (mode !== "write") renderPreview();
+}
+
+// Beside the editor's panel, over the rest of the map
+function placeWriter() {
+    writer.style.left = Math.round(panel.getBoundingClientRect().right + 10) + "px";
+}
+window.addEventListener("resize", function () { if (!writer.hidden) placeWriter(); });
+
+async function openWriter() {
+    if (!selected || selected.key !== "landmarks") return;
+    const id = selected.id;
+    const p = data.landmarks.byId.get(id).properties;
+    writerId = id;
+    writer.querySelector(".edit-writer-title").textContent = "History: " + (p.Name || `Landmark ${id}`);
+    writerText.value = "";
+    writerText.disabled = true;
+    writer.hidden = false;
+    placeWriter();
+    let mode = "both";
+    try { mode = localStorage.getItem(WRITER_MODE_KEY) || "both"; } catch (err) { /* Fine */ }
+    fillWriterLists(p);
+    await loadHistoryText(id);
+    if (writerId !== id) return;
+    writerText.value = historyText(id);
+    writerText.disabled = false;
+    setWriterMode(mode);
+    writerStatus();
+    writerText.focus();
+}
+
+function closeWriter() {
+    if (!writerReady || writer.hidden) return;
+    writer.hidden = true;
+    writerId = null;
+    if (selected && selected.key === "landmarks") renderForm();   // Its history line
+}
+
+// The photo and landmark lists in the toolbar
+function fillWriterLists(p) {
+    const mine = layerPhotos("landmarks", p);
+    const others = (photoFiles.Landmarks || []).filter(f => !mine.includes(f));
+    writer.querySelector('[data-wtool="photo"]').innerHTML = `<option value="">Photo…</option>` +
+        (mine.length ? `<optgroup label="This landmark's photos">${mine.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</optgroup>` : "") +
+        (others.length ? `<optgroup label="Other photos in the Landmarks folder">${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</optgroup>` : "") +
+        (mine.length || others.length ? "" : `<option value="" disabled>No photos in assets\\images\\Landmarks yet</option>`);
+    const all = data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && f.properties.id !== p.id)
+        .map(f => f.properties).sort((a, b) => String(a.Name || "").localeCompare(String(b.Name || "")));
+    writer.querySelector('[data-wtool="landmark"]').innerHTML = `<option value="">Landmark link…</option>` +
+        all.map(q => `<option value="${q.id}">${esc(q.Name || `Landmark ${q.id}`)}</option>`).join("");
+}
+
+function writerStatus() {
+    const text = writerText.value;
+    const words = (text.match(/[A-Za-z0-9'’]+/g) || []).length;
+    writer.querySelector(".edit-writer-count").textContent = `${words} word${words === 1 ? "" : "s"}`;
+    const unsaved = writerId !== null && historyEdits[writerId] !== undefined && historyEdits[writerId] !== historyOriginal[writerId];
+    writer.querySelector(".edit-writer-status").textContent = unsaved ? "Unsaved: kept in this browser until you Save" : "Saved";
+}
+
+function renderPreview() {
+    if (writer.hidden || writer.dataset.mode === "write" || writerId === null) return;
+    const f = data.landmarks.byId.get(writerId);
+    if (!f) return;
+    writerPreview.innerHTML = historyHtml(f.properties, writerText.value, HISTORY_HELPERS);
+    writerPreview.querySelectorAll("img[data-file]").forEach(img => { img.dataset.folder = "Landmarks"; });
+}
+
+// Photos not on the website yet: from the website folder
+writerPreview.addEventListener("error", function (e) {
+    const img = e.target;
+    if (img.tagName !== "IMG" || !img.dataset.file || img.dataset.tried) return;
+    img.dataset.tried = "1";
+    img.dataset.folder = "Landmarks";
+    showLocalPhoto(img).then(function () {
+        if (!img.src.startsWith("blob:")) img.closest(".md-figure, .history-lead")?.classList.add("md-missing");
+    });
+}, true);
+writerPreview.addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); });
+
+// What's typed: kept, counted as unsaved, and the landmark's History set
+// (on when there's text, off when there's none)
+function historyTyped() {
+    if (writerId === null) return;
+    const id = writerId, text = writerText.value;
+    if (text === historyOriginal[id]) delete historyEdits[id];
+    else historyEdits[id] = text;
+    writeLocal(HISTORY_KEY, Object.keys(historyEdits).length ? historyEdits : null);
+    const f = data.landmarks.byId.get(id);
+    const want = text.trim() ? true : null;
+    if (f && (f.properties.History || null) !== want) {
+        if (want) f.properties.History = true;
+        else delete f.properties.History;
+        changed("landmarks");
+        if (selected && selected.key === "landmarks" && selected.id === id) record(true);
+        redraw("landmarks");
+    }
+    refreshPanel();
+    writerStatus();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(renderPreview, 150);
+}
+writerText.addEventListener("input", historyTyped);
+
+// ---------- The toolbar ----------
+
+function replaceSelection(text, selectFrom, selectTo) {
+    const start = writerText.selectionStart, end = writerText.selectionEnd;
+    writerText.focus();
+    writerText.setSelectionRange(start, end);
+    // Kept in the box's own undo list (Ctrl+Z) where the browser allows
+    if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+        writerText.setRangeText(text, start, end, "end");
+    }
+    if (selectFrom !== undefined) writerText.setSelectionRange(start + selectFrom, start + (selectTo === undefined ? selectFrom : selectTo));
+    historyTyped();
+}
+
+function selectedText() {
+    return writerText.value.slice(writerText.selectionStart, writerText.selectionEnd);
+}
+
+// **text** etc. around the selection (or a word to type over)
+function wrapSelection(mark, placeholder) {
+    const sel = selectedText() || placeholder;
+    replaceSelection(mark + sel + mark, mark.length, mark.length + sel.length);
+}
+
+// "# ", "- "... at the start of each selected line
+function prefixLines(prefix) {
+    const v = writerText.value;
+    let start = writerText.selectionStart, end = writerText.selectionEnd;
+    start = v.lastIndexOf("\n", start - 1) + 1;
+    const nl = v.indexOf("\n", end);
+    end = nl === -1 ? v.length : nl;
+    writerText.setSelectionRange(start, end);
+    const lines = v.slice(start, end).split("\n");
+    const out = lines.map((line, i) => (typeof prefix === "function" ? prefix(i) : prefix) + line.replace(/^(#{1,3} |[-*] |\d+\. |> )/, "")).join("\n");
+    replaceSelection(out, out.length);
+}
+
+function insertLink(href, fallbackWords) {
+    const words = selectedText() || fallbackWords;
+    const text = `[${words}](${href})`;
+    replaceSelection(text, 1, 1 + words.length);
+}
+
+function addFootnote() {
+    const v = writerText.value;
+    let n = 1;
+    while (v.includes(`[^${n}]`)) n++;
+    const at = writerText.selectionEnd;
+    writerText.setSelectionRange(at, at);
+    replaceSelection(`[^${n}]`);
+    const end = writerText.value.length;
+    writerText.setSelectionRange(end, end);
+    const lead = writerText.value.endsWith("\n\n") ? "" : writerText.value.endsWith("\n") ? "\n" : "\n\n";
+    replaceSelection(`${lead}[^${n}]: `);
+    writerText.scrollTop = writerText.scrollHeight;
+}
+
+writer.addEventListener("click", function (e) {
+    const mode = e.target.closest("[data-wmode]");
+    if (mode) { setWriterMode(mode.dataset.wmode); return; }
+    if (e.target.closest('[data-wact="close"]')) { closeWriter(); return; }
+    const tool = e.target.closest("button[data-wtool]");
+    if (!tool || writerText.disabled) return;
+    const t = tool.dataset.wtool;
+    if (t === "bold") wrapSelection("**", "bold words");
+    if (t === "italic") wrapSelection("*", "italic words");
+    if (t === "h1") prefixLines("# ");
+    if (t === "h2") prefixLines("## ");
+    if (t === "ul") prefixLines("- ");
+    if (t === "ol") prefixLines(i => `${i + 1}. `);
+    if (t === "quote") prefixLines("> ");
+    if (t === "footnote") addFootnote();
+    if (t === "link") {
+        const url = prompt("The website's address (starting https://):", "https://");
+        if (url && /^(https?:\/\/|mailto:)\S+$/i.test(url.trim())) insertLink(url.trim(), "words to click");
+    }
+    if (t === "plan") {
+        const n = prompt("The plan number (as on its card, e.g. D-12345 or C-123):");
+        if (n && n.trim()) insertLink("plan:" + n.trim(), "plan " + n.trim());
+    }
+    if (t === "basemap") {
+        const name = prompt("The basemap's name, as in the basemap list (e.g. Chace Hampstead (1857) or Hurd Hampstead (1892)):");
+        if (name && name.trim()) insertLink("basemap:" + name.trim(), name.trim());
+    }
+    if (t === "help") writer.querySelector(".edit-writer-help").hidden = !writer.querySelector(".edit-writer-help").hidden;
+});
+
+writer.addEventListener("change", function (e) {
+    const t = e.target.dataset.wtool;
+    if (!t || !e.target.value) return;
+    const value = e.target.value;
+    e.target.value = "";
+    if (t === "photo") {
+        const inText = confirm(`Put the photo itself in the text?\n\nOK: the photo, with a caption under it.\nCancel: a link to it instead (it opens in the gallery).`);
+        if (inText) {
+            const caption = selectedText() || "Caption";
+            const before = writerText.value.slice(0, writerText.selectionStart);
+            const lead = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+            const text = `${lead}![${caption}](photo:${value})\n\n`;
+            replaceSelection(text, lead.length + 2, lead.length + 2 + caption.length);
+        } else {
+            insertLink("photo:" + value, "the photo");
+        }
+    }
+    if (t === "landmark") {
+        const q = data.landmarks.byId.get(Number(value));
+        insertLink("landmark:" + value, q ? (q.properties.Name || "the landmark") : "the landmark");
+    }
+});
+
+writerText.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "b") { e.preventDefault(); wrapSelection("**", "bold words"); }
+        if (k === "i") { e.preventDefault(); wrapSelection("*", "italic words"); }
+    }
+    if (e.key === "Escape") { e.preventDefault(); closeWriter(); }
+});
+
+// The landmark form's history line and button (renderForm)
+function historyFormHtml(key, p) {
+    if (key !== "landmarks") return "";
+    const id = p.id;
+    let status;
+    if (!(id in historyOriginal) && !(id in historyEdits)) {
+        status = p.History ? "Has a history" : "No history yet";
+        loadHistoryText(id).then(function () { if (selected && selected.key === "landmarks" && selected.id === id && writer.hidden) renderForm(); });
+    } else {
+        const text = historyText(id);
+        const words = (text.match(/[A-Za-z0-9'’]+/g) || []).length;
+        status = text.trim() ? `${words} word${words === 1 ? "" : "s"}` : "No history yet";
+        if (unsavedHistories().includes(String(id))) status += " (unsaved changes)";
+    }
+    return `<div class="edit-onmap edit-history"><div class="edit-onmap-label">History</div>
+        <div class="edit-history-row"><span class="edit-history-status">${esc(status)}</span>
+        <button type="button" data-history="open" class="edit-primary">${p.History || historyText(id).trim() ? "Edit the history…" : "Write the history…"}</button></div>
+        <div class="edit-field-hint">A longer write-up, read from its card ("Read its history"). Saved as content\\landmarks\\${esc(id)}.md in the website folder.</div></div>`;
+}
+
+form.addEventListener("click", function (e) {
+    if (e.target.closest('[data-history="open"]')) openWriter();
+});
+
+// Saving: each changed history into content/landmarks (old one copied to its
+// backups/ first; an emptied one's file deleted), or downloaded
+async function saveHistories() {
+    const ids = unsavedHistories();
+    if (!ids.length) return null;
+    if (!photosDir) {
+        ids.forEach(function (id) {
+            if (historyEdits[id].trim()) download(id + ".md", historyEdits[id]);
+            historyOriginal[id] = historyEdits[id];
+            delete historyEdits[id];
+        });
+        writeLocal(HISTORY_KEY, Object.keys(historyEdits).length ? historyEdits : null);
+        return `${ids.length} histor${ids.length > 1 ? "ies" : "y"} (downloaded: put ${ids.length > 1 ? "them" : "it"} in content\\landmarks)`;
+    }
+    const dir = await contentDir(true);
+    let backups = null;
+    for (const id of ids) {
+        const name = id + ".md", text = historyEdits[id];
+        let existing = null;
+        try { existing = await (await dir.getFileHandle(name)).getFile(); } catch (err) { /* New */ }
+        if (existing) {
+            backups = backups || await dir.getDirectoryHandle("backups", { create: true });
+            await writeFile(await backups.getFileHandle(`${id}_${stamp()}.md`, { create: true }), await existing.text());
+        }
+        if (text.trim()) await writeFile(await dir.getFileHandle(name, { create: true }), text);
+        else if (existing) await dir.removeEntry(name);
+        historyOriginal[id] = text.trim() ? text : "";
+        delete historyEdits[id];
+        writeLocal(HISTORY_KEY, Object.keys(historyEdits).length ? historyEdits : null);
+    }
+    return `${ids.length} histor${ids.length > 1 ? "ies" : "y"} (content/landmarks${backups ? ", old ones kept in its backups folder" : ""})`;
 }
 
 // ---------- Check all ----------
@@ -2373,6 +2774,15 @@ async function saveAll() {
         redraw(key);
     }
     try {
+        const histories = await saveHistories();
+        if (histories) saved.push(histories);
+    } catch (err) {
+        console.error(err);
+        setNote((saved.length ? "Saved " + saved.join("; ") + ", but " : "") + `couldn't save the histories: ${err.message}`, true);
+        refreshPanel();
+        return;
+    }
+    try {
         if (unsavedPlanFits()) saved.push(await saveFits());
     } catch (err) {
         console.error(err);
@@ -2549,6 +2959,7 @@ async function reload() {
 // the removed NHDOT sheets (and their moved pictures) and the plan image fits
 let localImageUrls = [];
 async function loadFolderExtras() {
+    await loadHistoryOriginals();   // Histories with unsaved changes: their saved text, from the folder now
     if (!dataDir) return;
     const readJSON = async function (name) {
         try { return JSON.parse(await (await (await dataDir.getFileHandle(name)).getFile()).text()); } catch (err) { return null; }

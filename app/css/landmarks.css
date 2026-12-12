@@ -91,15 +91,18 @@
     opacity: .3;
 }
 
-/* Names beside the icons, zoomed in (the map gets lm-labels) */
+/* Names under the icons, zoomed in (the map gets lm-labels) */
 .lm-label {
     display: none;
     position: absolute;
-    left: 30px;
-    top: 50%;
-    transform: translateY(-50%);
-    white-space: nowrap;
-    font: 600 12px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    left: 50%;
+    top: 29px;                     /* Under the pin */
+    transform: translateX(-50%);
+    width: 110px;                  /* Long names wrap onto a few short lines */
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font: 600 11.5px/1.15 system-ui, -apple-system, "Segoe UI", sans-serif;
     color: #fff;
     text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
     pointer-events: none;
