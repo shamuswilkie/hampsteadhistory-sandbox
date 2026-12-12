@@ -797,7 +797,7 @@ fullCard.addEventListener("click", function (e) {
     showImages(chosen.feature.properties, link.dataset.plan || (link.hasAttribute("data-photos") ? "photos" : null));
 });
 
-map.on("click planchosen parcelchosen", unchoose);   // Empty map, or a plan or parcel chosen
+map.on("click planchosen parcelchosen landmarkchosen", unchoose);   // Empty map, or a plan, parcel or landmark chosen
 
 let dataReplaced = false;
 fetchJSON(new URL("../data/TownBoundaryMarkers.geojson", import.meta.url), function (data) {

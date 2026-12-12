@@ -445,7 +445,7 @@ function unchoose() {
 dockedCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) unchoose();
 });
-map.on("planchosen markerchosen", unchoose);
+map.on("planchosen markerchosen landmarkchosen", unchoose);
 
 // ---------- Picking (pick.js) ----------
 

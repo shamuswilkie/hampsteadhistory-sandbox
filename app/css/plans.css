@@ -17,7 +17,8 @@
     height: auto !important;
 }
 
-body.plans-on .plan-years {
+body.plans-on .plan-years,
+body.landmarks-on .plan-years {   /* landmarks.js uses the same years */
     display: block;
 }
 
