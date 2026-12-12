@@ -61,7 +61,9 @@ const TOURS = {
                   await wait(1500);
                   await slide(HURD, 90, true);
                   await wait(900);
-                  await slide(HURD, 55);
+                  // Still held at the end, so the map shows while the words are
+                  // read; let go when the pointer next moves
+                  await slide(HURD, 55, true);
               } },
             { text: "Untick to turn a map off again.",
               run: () => untick(HURD) },
@@ -72,13 +74,24 @@ const TOURS = {
             { text: "The same for the HSS Pin Map, an old hand-drawn map on display at the Hampstead Historical Society Museum.",
               run: () => chooseBasemap(HSS) },
             { text: "…and off again. You can tick several at once to stack them and adjust their transparency. The highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
-              run: () => untick(HSS) },
+              run: async () => {
+                  await untick(HSS);
+                  await wait(1200);
+                  // Stack the satellite and the pin map over Navigation, then
+                  // drag Navigation above the satellite
+                  await chooseBasemap(SATELLITE);
+                  await wait(700);
+                  await chooseBasemap(HSS);
+                  await wait(900);
+                  await dragRow(NAVIGATION, SATELLITE);
+              } },
             { text: "That's the tour. Use the buttons down here to keep the maps as they are now, or put your maps back to how they were before the tour started.", last: true,
               run: async () => {
                   holdBasemapList(false);
                   const buttons = running.ui.querySelector(".tour-buttons");
                   buttons.classList.add("tour-attention");
-                  await pointAt(buttons, buttons);
+                  pointer.classList.add("tour-hidden");   // It would cover the buttons
+                  placeBubble(buttons);
               } }
         ]
     }
@@ -111,6 +124,7 @@ function listOpen() {
 
 // Open the basemap list with its button (if it isn't open) and keep it open
 async function openList() {
+    releaseSlider();   // (a held slider hides most of the list)
     if (listOpen()) { holdBasemapList(true); return; }
     await pointAt(basemapButton());
     await tap();
@@ -234,6 +248,35 @@ function releaseSlider() {
     window.dispatchEvent(new PointerEvent("pointerup"));
 }
 
+// Drag a basemap in the stack by its ⠿ handle until it's above another
+async function dragRow(name, aboveName) {
+    await openList();
+    const grip = stackRow(name, "[data-grip]");
+    const target = basemapControlElement().querySelector(`.basemap-stack-row[data-name="${CSS.escape(aboveName)}"]`);
+    if (!grip || !target) return;
+    await pointAt(grip, grip);
+    const g = grip.getBoundingClientRect();
+    const x = g.left + g.width / 2, y0 = g.top + g.height / 2;
+    const id = 77;   // Its own pointer, so a real mouse moving doesn't count
+    pointer.classList.add("tour-pressed");
+    grip.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: id, clientX: x, clientY: y0 }));
+    try {
+        const t = target.getBoundingClientRect();
+        const y1 = t.top + t.height * 0.25;
+        const steps = 30;
+        for (let i = 1; i <= steps; i++) {
+            const e = i / steps, y = y0 + (y1 - y0) * (e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2);
+            window.dispatchEvent(new PointerEvent("pointermove", { pointerId: id, clientX: x, clientY: y }));
+            place({ x: x, y: y }, false);
+            await wait(30);
+        }
+        await wait(250);
+    } finally {
+        window.dispatchEvent(new PointerEvent("pointerup", { pointerId: id }));
+        pointer.classList.remove("tour-pressed");
+    }
+}
+
 // ---------- The pointer ----------
 
 let pointer = null;
@@ -247,6 +290,7 @@ function place(p, animate, ms) {
 }
 
 async function moveTo(p) {
+    releaseSlider();   // A slider the tour held lets go when the pointer moves on
     const d = pointerAt ? Math.hypot(p.x - pointerAt.x, p.y - pointerAt.y) : 0;
     const ms = Math.round(Math.min(900, 250 + d));
     place(p, true, ms);
@@ -427,6 +471,7 @@ function showCaption(step) {
     ui.querySelector(".tour-text").textContent = step.text;
     ui.querySelector(".tour-buttons").classList.remove("tour-attention");   // Only the last step's pulse
     ui.querySelector(".tour-bar").classList.toggle("tour-last", !!step.last);
+    pointer.classList.remove("tour-hidden");
     const previous = iconButton("previous", "Previous step", running.step ? "" : " disabled");
     ui.querySelector(".tour-buttons").innerHTML = step.last
         ? previous + iconButton("replay", "Start over") +
