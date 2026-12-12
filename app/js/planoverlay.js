@@ -40,6 +40,7 @@ function writeLocal() {
         if (Object.keys(localFits).length) localStorage.setItem(LOCAL_KEY, JSON.stringify(localFits));
         else localStorage.removeItem(LOCAL_KEY);
     } catch (err) { /* Kept for this visit only */ }
+    map.fire("planfitchange");   // The editor's count of unsaved changes
 }
 
 // ---------- Web map metres ----------
@@ -173,8 +174,10 @@ box.addEventListener("click", function (e) {
 // Show an image on the map: { key, src, width, height, title, geometry }
 // (width and height: the image's size as its fit counts pixels). With
 // pages (the plan's other pages, as the same kind of item) and pageIndex,
-// arrows beside the title step through them.
-export function showPlanOnMap(item) {
+// arrows beside the title step through them. An image with no outline
+// (geometry null) and no fit yet starts in the middle of the map's view.
+// Options: adjust (the editor): start with Adjust on.
+export function showPlanOnMap(item, options) {
     hidePlanOnMap();
     const img = document.createElement("img");
     img.className = "plan-onmap-image";
@@ -187,6 +190,7 @@ export function showPlanOnMap(item) {
     map.getPane("planImage").appendChild(img);
     dragOn(img, "move");   // While adjusting (otherwise clicks pass through it: planoverlay.css)
     shown = Object.assign({}, item, { img: img });
+    if (!item.geometry && !fitOf(item.key)) shown.viewFit = viewFit(item);
     box.querySelector(".plan-onmap-title").textContent = item.title || "Plan";
     box.querySelectorAll(".plan-onmap-page").forEach(b => { b.hidden = !(item.pages && item.pages.length > 1); });
     box.hidden = false;
@@ -196,7 +200,21 @@ export function showPlanOnMap(item) {
     // Bring it into view if it's off the screen
     const b = imageBounds();
     if (b && !map.getBounds().intersects(b)) map.fitBounds(b, { padding: [40, 40], maxZoom: 18 });
+    if (options && options.adjust && editing) setAdjusting(true);
     map.fire("planonmapchange", { key: item.key });
+}
+
+// In the middle of the map's view (beside a docked gallery), upright,
+// filling about 70% of it
+function viewFit(item) {
+    const size = map.getSize();
+    const dock = parseFloat(getComputedStyle(document.body).getPropertyValue("--gallery-dock")) ||
+                 parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gallery-dock")) || 0;
+    const w = Math.max(100, size.x - dock);
+    const a = crs.project(map.containerPointToLatLng([0, 0])), b = crs.project(map.containerPointToLatLng([w, size.y]));
+    const c = map.containerPointToLatLng([w / 2, size.y / 2]);
+    const s = 0.7 * Math.min(Math.abs(b.x - a.x) / item.width, Math.abs(b.y - a.y) / item.height);
+    return { c: [c.lng, c.lat], s: s, a: 0, rough: true, inView: true };
 }
 
 export function hidePlanOnMap() {
@@ -218,7 +236,7 @@ function fitOf(key) {
 }
 
 function currentFit() {
-    return fitOf(shown.key) || roughFit(shown.geometry, shown.width, shown.height) ||
+    return fitOf(shown.key) || roughFit(shown.geometry, shown.width, shown.height) || shown.viewFit ||
         { c: [map.getCenter().lng, map.getCenter().lat], s: 0.3, a: 0, rough: true };
 }
 
@@ -257,7 +275,7 @@ function place() {
     shown.img.style.transform = transformFor();
     const fit = currentFit();
     const note = fitOf(shown.key) && !fit.rough ? (localFits[shown.key] ? "Fitted (not saved yet)" : "") :
-        "Placed roughly from its outline" + (editing ? ": Adjust to line it up" : "");
+        (fit.inView ? "Placed in the middle of the map" : "Placed roughly from its outline") + (editing ? ": Adjust to line it up" : "");
     box.querySelector(".plan-onmap-note").textContent = note;
     box.querySelector(".plan-onmap-note").hidden = !note;
     if (adjusting) placeHandles();
@@ -304,6 +322,32 @@ export function planFitsText() {
     const keys = Object.keys(all).sort();
     return "{\n\"note\": \"Where plan images go on the map (app/js/planoverlay.js): c = middle [lng, lat], s = web map metres per image pixel, a = turn in degrees. Saved by the editor.\",\n\"fits\": {\n" +
         keys.map(k => `${JSON.stringify(k)}: ${JSON.stringify(all[k])}`).join(",\n") + "\n}\n}\n";
+}
+
+// Turn Adjust on or off (the editor: off while drawing an outline, so the
+// clicks reach the map)
+export function setPlanAdjusting(on) {
+    setAdjusting(on);
+}
+
+// Keep the shown image where it is now as its fit (e.g. still where it
+// started, before an outline is drawn for it)
+export function keepPlanFit() {
+    if (!shown || localFits[shown.key] || savedFits[shown.key]) return;
+    const fit = Object.assign({}, currentFit());
+    delete fit.rough;
+    delete fit.inView;
+    localFits[shown.key] = fit;
+    writeLocal();
+    place();
+}
+
+// Forget the unsaved fit changes: all, or one image's
+export function discardPlanFits(key) {
+    if (key) delete localFits[key];
+    else localFits = {};
+    writeLocal();
+    if (shown) place();
 }
 
 export function planFitsSaved() {

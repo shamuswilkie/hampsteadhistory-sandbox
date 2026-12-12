@@ -46,6 +46,8 @@ OUT_DIR = os.path.join(ROOT, "assets", "images", "plans", "NHDOT")
 SCREEN_DIR = os.path.join(OUT_DIR, "screen")
 THUMBS_DIR = os.path.join(OUT_DIR, "thumbs")
 INDEX_FILE = os.path.join(ROOT, "app", "data", "NHDOTSheets.json")
+REMOVED_FILE = os.path.join(ROOT, "app", "data", "NHDOTRemoved.json")   # Pages removed in the editor
+REMOVED_DIR = os.path.join(OUT_DIR, "removed")                         # Their images
 
 RENDER_DPI = 150       # Pages are drawn at this resolution, then shrunk
 SCREEN_MAX = 3600      # Longest side of the screen copy, in pixels (a 22x34" sheet at about 105 dpi)
@@ -81,8 +83,9 @@ def shrink(img, longest):
 
 def render_pages(pdf, stem, pages):
     """Each page to screen and thumbnail copies; returns [{page, width, height}]."""
-    os.makedirs(SCREEN_DIR, exist_ok=True)
-    os.makedirs(THUMBS_DIR, exist_ok=True)
+    removed = set()
+    if os.path.exists(REMOVED_FILE):
+        removed = set(json.load(open(REMOVED_FILE, encoding="utf-8")).get("removed", []))
     out = []
     with tempfile.TemporaryDirectory() as tmp:
         for n in range(1, pages + 1):
@@ -92,9 +95,13 @@ def render_pages(pdf, stem, pages):
             img = Image.open(base + ".png")
             img = img.convert("L") if img.mode in ("1", "L", "LA") else img.convert("RGB")
             name = f"{stem}-p{n:03d}.webp"
+            base_dir = REMOVED_DIR if name[:-5] in removed else OUT_DIR   # Removed pages stay in removed/
+            screen_dir, thumbs_dir = os.path.join(base_dir, "screen"), os.path.join(base_dir, "thumbs")
+            os.makedirs(screen_dir, exist_ok=True)
+            os.makedirs(thumbs_dir, exist_ok=True)
             screen = shrink(img, SCREEN_MAX)
-            screen.save(os.path.join(SCREEN_DIR, name), "WEBP", quality=SCREEN_QUALITY, method=6)
-            shrink(img, THUMB_MAX).save(os.path.join(THUMBS_DIR, name), "WEBP", quality=THUMB_QUALITY, method=6)
+            screen.save(os.path.join(screen_dir, name), "WEBP", quality=SCREEN_QUALITY, method=6)
+            shrink(img, THUMB_MAX).save(os.path.join(thumbs_dir, name), "WEBP", quality=THUMB_QUALITY, method=6)
             out.append({"page": n, "width": screen.width, "height": screen.height})
             os.remove(base + ".png")
             print(f"  page {n} of {pages}")
