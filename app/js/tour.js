@@ -51,9 +51,11 @@ const TOURS = {
               run: () => chooseBasemap(HURD) },
             { text: "Its slider sets how solid it is. Slide left to see through it to the map underneath, right to make it solid.",
               run: async () => {
-                  await slide(HURD, 15);
+                  // Held down the whole time, pauses included, so the list
+                  // stays hidden below the slider
+                  await slide(HURD, 15, true);
                   await wait(1500);
-                  await slide(HURD, 90);
+                  await slide(HURD, 90, true);
                   await wait(900);
                   await slide(HURD, 55);
               } },
@@ -191,8 +193,11 @@ async function clickInput(input) {
 }
 
 // Move a basemap's see-through slider to pct, as if dragged
-async function slide(name, pct) {
-    await openList();
+// keepHeld: stay pressed afterwards (the next slide() carries on from there)
+let sliderHeld = false;
+
+async function slide(name, pct, keepHeld) {
+    if (!sliderHeld) await openList();
     const input = stackRow(name, "input[data-opacity]");
     if (!input) return;
     const at = value => {
@@ -200,10 +205,13 @@ async function slide(name, pct) {
         return { x: r.left + 8 + (r.width - 16) * value / 100, y: r.top + r.height / 2 };
     };
     const from = Number(input.value);
-    placeBubble(input.closest(".basemap-stack-row") || input);
-    await moveTo(at(from));
-    input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));   // The list hides below the slider while it's held
-    pointer.classList.add("tour-pressed");
+    if (!sliderHeld) {
+        placeBubble(input.closest(".basemap-stack-row") || input);
+        await moveTo(at(from));
+        input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));   // The list hides below the slider while it's held
+        pointer.classList.add("tour-pressed");
+        sliderHeld = true;
+    }
     const steps = Math.max(8, Math.round(Math.abs(pct - from) / 2));
     for (let i = 1; i <= steps; i++) {
         const value = Math.round(from + (pct - from) * i / steps);
@@ -212,7 +220,13 @@ async function slide(name, pct) {
         place(at(value), false);
         await wait(28);
     }
-    pointer.classList.remove("tour-pressed");
+    if (!keepHeld) releaseSlider();
+}
+
+function releaseSlider() {
+    if (!sliderHeld) return;
+    sliderHeld = false;
+    if (pointer) pointer.classList.remove("tour-pressed");
     window.dispatchEvent(new PointerEvent("pointerup"));
 }
 
@@ -320,6 +334,7 @@ function endTour(keep) {
     if (!run) return;
     run.stopped = true;
     running = null;
+    releaseSlider();
     holdBasemapList(false);
     if (!keep) {
         setBasemapState(run.before);
@@ -358,6 +373,11 @@ function buildUI() {
     place({ x: window.innerWidth / 2, y: window.innerHeight * 0.62 }, false);
     ui.querySelector(".tour-title").textContent = running.tour.title + " tour";
     ui.querySelector(".tour-buttons").addEventListener("click", onButton);
+    // Clicking the tour's own buttons (Pause…) mustn't let go of a slider
+    // the tour is holding: the page would take it as the slider let go
+    for (const type of ["pointerup", "pointercancel"]) {
+        ui.addEventListener(type, function (e) { if (sliderHeld) e.stopPropagation(); });
+    }
     document.addEventListener("keydown", onKey, true);
 }
 
