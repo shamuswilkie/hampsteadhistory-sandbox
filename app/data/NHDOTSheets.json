@@ -27,7 +27,27 @@
     {
      "kind": "Construction",
      "pdf": "https://maps.dot.nh.gov/plan/S3187.POP.pdf",
-     "file": "S3187.POP"
+     "file": "S3187.POP",
+     "sha1": "776b76f3ed066cf377958f0ddc19dcec9c8910b6",
+     "settings": [
+      150,
+      3600,
+      72,
+      600,
+      70
+     ],
+     "pages": [
+      {
+       "page": 1,
+       "width": 3600,
+       "height": 2329
+      },
+      {
+       "page": 2,
+       "width": 3600,
+       "height": 2329
+      }
+     ]
     },
     {
      "kind": "Right of Way mark-ups",
