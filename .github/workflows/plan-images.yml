@@ -1,5 +1,5 @@
 # Plan images and photos: whenever the scans in assets/images/plans/, the plans
-# data or the photos (e.g. assets/images/TownBoundaryMarkers/) change on main,
+# data or the photos (assets/images/TownBoundaryMarkers/, assets/images/Landmarks/) change on main,
 # rerun tools/build_plan_images.py and tools/build_photo_copies.py and commit
 # what they make: the screen copies and thumbnails, app/data/PlanImages.json
 # (which plan numbers have images), app/data/Photos.json (the photos' sizes)
@@ -17,6 +17,7 @@ on:
       - "app/data/HampsteadPlans.geojson"
       - "tools/build_plan_images.py"
       - "assets/images/TownBoundaryMarkers/*"
+      - "assets/images/Landmarks/*"
       - "tools/build_photo_copies.py"
   workflow_dispatch:
 

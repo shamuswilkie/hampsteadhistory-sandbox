@@ -34,7 +34,7 @@ export const PRESETS = {
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
     edit: {
-        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF" }
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF", landmarks: "ALL" }
     }
 };
 

@@ -10,6 +10,7 @@ Needs Python 3 and Pillow (pip install Pillow).
 
 Photo folders (FOLDERS below), under assets/images/:
   TownBoundaryMarkers/   photos of the town boundary markers
+  Landmarks/             photos of the landmarks (houses, schools, churches...)
 
 For each photo <name>.<ext> in a folder, writes:
   <folder>/screen/<name>.webp   copy the gallery shows (at most 2400 px, much smaller file)
@@ -34,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES = os.path.join(ROOT, "assets", "images")
 INDEX_FILE = os.path.join(ROOT, "app", "data", "Photos.json")
 
-FOLDERS = ["TownBoundaryMarkers"]
+FOLDERS = ["TownBoundaryMarkers", "Landmarks"]
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff")
 SCREEN_MAX = 2400      # Longest side of the screen copy, in pixels
 SCREEN_QUALITY = 82
