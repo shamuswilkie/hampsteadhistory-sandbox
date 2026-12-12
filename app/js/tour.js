@@ -183,6 +183,7 @@ async function scrollListTo(el) {
 
 async function clickInput(input) {
     if (!input) return;
+    if (basemapControlElement().contains(input)) await openList();   // On a phone it may have closed to show the map
     await pointAt(input.closest("label") || input, input);
     await tap();
     input.click();   // The list's own change handler does the rest
