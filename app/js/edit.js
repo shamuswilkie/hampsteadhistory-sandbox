@@ -1273,7 +1273,7 @@ function onMapHtml(key, p) {
     const f = data[key].byId.get(selected.id);
     onMapItems = planImagesForMap(p, f.geometry);
     if (!onMapItems.length) return "";
-    return `<div class="edit-field edit-onmap"><label>Image on the map</label><div class="edit-onmap-buttons">` +
+    return `<div class="edit-onmap"><div class="edit-onmap-label">Image on the map</div><div class="edit-onmap-buttons">` +
         onMapItems.map((item, i) => `<button type="button" data-onmap-item="${i}"${planOnMapKey() === item.key ? ' class="on"' : ""}>${esc(item.title)}</button>`).join("") +
         `</div><div class="edit-field-hint">Lays it over the map; Adjust (in the box at the top) lines it up, then Save fits.</div></div>`;
 }

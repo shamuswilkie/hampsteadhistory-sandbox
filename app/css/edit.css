@@ -381,3 +381,5 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     cursor: pointer;
 }
 .edit-onmap-buttons button.on { background: #2b579a; color: #fff; }
+.edit-onmap { margin-top: 8px; }
+.edit-onmap-label { font-weight: 600; font-size: 12px; }
