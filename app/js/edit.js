@@ -526,8 +526,9 @@ function refreshSheets() {
     const counted = list.filter(x => !savedRemoved(x) || sheetName(x) in sheetRemovals || $(".edit-sheets-showremoved").checked);
     const at = counted.findIndex(x => x.file === s.file && x.page === s.page);
     const placedCount = counted.filter(sheetPlaced).length;
+    const removedCount = list.filter(sheetRemoved).length;
     $(".edit-sheets-count").textContent = (at >= 0 ? `Sheet ${at + 1} of ${counted.length}` : `${counted.length} sheets`) +
-        ` · ${placedCount} placed`;
+        ` · ${placedCount} placed · ${removedCount} removed`;
     img.hidden = false;
     img.classList.toggle("removed", sheetRemoved(s));
     const src = nhdotSheetImage(s.file, s.page, true);
@@ -2627,6 +2628,7 @@ setHint("Loading…");
         restored += changedIds(key).length;
         redraw(key);
     }
+    await loadFolderExtras();   // Removed sheets and image fits, from the folder too
     refreshPanel();
     loadPhotoFiles();
     if (restored) setNote(`${restored} unsaved change${restored > 1 ? "s" : ""} from last time ${restored > 1 ? "are" : "is"} still here.`);
