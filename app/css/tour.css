@@ -51,9 +51,9 @@
     gap: 10px;
     max-width: calc(100vw - 24px);
     box-sizing: border-box;
-    padding: 6px 8px 6px 14px;
+    padding: 5px 6px 5px 16px;
     background: rgba(255, 255, 255, 0.9);
-    border-radius: 22px;
+    border-radius: 28px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
     font: 13px system-ui, sans-serif;
     color: #333;
@@ -73,7 +73,21 @@
     cursor: pointer;
 }
 .tour-buttons button.tour-main { background: #2b579a; color: #fff; }
-.tour-buttons button:disabled { opacity: 0.4; cursor: default; }
+.tour-buttons button:disabled { opacity: 0.35; cursor: default; }
+
+/* Icon buttons: round, big enough to tap */
+.tour-buttons button.tour-icon {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.tour-buttons button.tour-icon svg { width: 22px; height: 22px; fill: currentColor; }
+.tour-buttons button.tour-icon:not(:disabled):hover { background: #e3ebf8; }
+.tour-buttons button.tour-icon.tour-main:hover { background: #1f477f; }
 
 /* The guidance: a see-through bubble beside what's being pointed at, with an
    arrow on its left at --arrow-y (js/tour.js places it) */
@@ -212,9 +226,10 @@
     .tour-bar { bottom: 100px; gap: 6px; padding: 5px 6px 5px 10px; }
     .tour-title { display: none; }   /* No room: the count and buttons only */
     .tour-bar.tour-last .tour-count { display: none; }   /* …and on the last step, the buttons only */
-    .tour-word { display: none; }   /* Previous and Replay: just ◀ and ↺ */
+
     .tour-buttons { gap: 4px; }
     .tour-buttons button { padding: 5px 8px; font-size: 12.5px; }
+    .tour-buttons button.tour-icon { width: 40px; height: 40px; }
     .tour-bubble { font-size: 14px; }
     .tour-menu { bottom: calc(100% + 8px); right: 0; }
 }
