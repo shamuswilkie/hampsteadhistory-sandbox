@@ -25,11 +25,20 @@ const LOCAL_KEY = "hampsteadHistory.planFits";   // Fits changed in the editor, 
 const ROUGH_SHARE = 0.6;   // A rough fit: the outline's long side is this share of the image's
 
 let savedFits = {};
+let fitsFromFolder = false;   // The editor read them from the website folder (newer than the site's)
 let localFits = readLocal();
 fetchJSON(FITS_FILE, function (data) {
+    if (fitsFromFolder) return;
     savedFits = data.fits || {};
     if (shown && !localFits[shown.key]) place();
 });
+
+// The saved fits as the website folder has them (the editor)
+export function setSavedPlanFits(fits) {
+    fitsFromFolder = true;
+    savedFits = fits || {};
+    if (shown) place();
+}
 
 function readLocal() {
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || {}; } catch (err) { return {}; }

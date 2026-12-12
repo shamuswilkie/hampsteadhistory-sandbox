@@ -41,9 +41,9 @@
 import { map } from "./map.js";
 import { setWallsData, wallsShown, getStoneDiameter } from "./walls.js";
 import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover, nhdotSheets, nhdotSheetImage, planImagesForMap,
-         nhdotSheetName, nhdotRemovedSheets, setNhdotRemovedSheets } from "./plans.js";
+         nhdotSheetName, nhdotRemovedSheets, setNhdotRemovedSheets, setNhdotLocalImages } from "./plans.js";
 import { showPlanOnMap, hidePlanOnMap, planOnMapKey, setPlanFitEditing, planFitsText, planFitsSaved, unsavedPlanFits,
-         setPlanAdjusting, keepPlanFit, discardPlanFits } from "./planoverlay.js";
+         setPlanAdjusting, keepPlanFit, discardPlanFits, setSavedPlanFits } from "./planoverlay.js";
 import { openGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
@@ -1470,7 +1470,11 @@ async function saveRemovals() {
     if (!photosDir) throw new Error("removing sheets moves their pictures, which needs the website's top folder (Change… and choose C:\\HampsteadHistoryWebsite)");
     const nhdot = await (await (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle("plans")).getDirectoryHandle("NHDOT");
     const removedDir = await nhdot.getDirectoryHandle("removed", { create: true });
-    const names = new Set(nhdotRemovedSheets());
+    // Start from the list in the folder as it is now (it may be newer than the one read)
+    let names = new Set(nhdotRemovedSheets());
+    try {
+        names = new Set(JSON.parse(await (await (await dataDir.getFileHandle("NHDOTRemoved.json")).getFile()).text()).removed || []);
+    } catch (err) { /* No list yet */ }
     for (const name of Object.keys(sheetRemovals)) {
         const remove = sheetRemovals[name];
         for (const sub of ["screen", "thumbs"]) {
@@ -2284,6 +2288,7 @@ async function save() {
     if (Object.keys(sheetRemovals).length) {
         try {
             saved.push(await saveRemovals());
+            await loadFolderExtras();   // The moved pictures, from the folder
         } catch (err) {
             console.error(err);
             setNote((saved.length ? "Saved " + saved.join("; ") + ", but " : "") + `couldn't save the removed sheets: ${err.message}`, true);
@@ -2442,7 +2447,42 @@ async function reload() {
         redraw(k);
     }
     if (key && data[key].byId.has(id)) select(key, id);
+    await loadFolderExtras();
     refreshPanel();
+}
+
+// From the website folder, not the site (which has them only once published):
+// the removed NHDOT sheets (and their moved pictures) and the plan image fits
+let localImageUrls = [];
+async function loadFolderExtras() {
+    if (!dataDir) return;
+    const readJSON = async function (name) {
+        try { return JSON.parse(await (await (await dataDir.getFileHandle(name)).getFile()).text()); } catch (err) { return null; }
+    };
+    const removed = await readJSON("NHDOTRemoved.json");
+    if (removed) setNhdotRemovedSheets(removed.removed || []);
+    const fits = await readJSON("PlanImageFits.json");
+    if (fits) setSavedPlanFits(fits.fits || {});
+    if (photosDir) {
+        localImageUrls.forEach(u => URL.revokeObjectURL(u));
+        localImageUrls = [];
+        const urls = new Map();
+        try {
+            const nhdot = await (await (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle("plans")).getDirectoryHandle("NHDOT");
+            const removedDir = await nhdot.getDirectoryHandle("removed");
+            for (const sub of ["screen", "thumbs"]) {
+                const dir = await removedDir.getDirectoryHandle(sub).catch(() => null);
+                if (!dir) continue;
+                for await (const [name, handle] of dir.entries()) {
+                    if (handle.kind !== "file") continue;
+                    const url = URL.createObjectURL(await handle.getFile());
+                    localImageUrls.push(url);
+                    urls.set(`removed/${sub}/${name}`, url);
+                }
+            }
+        } catch (err) { /* No removed pictures yet */ }
+        setNhdotLocalImages(urls);
+    }
 }
 
 // ---------- Buttons and keys ----------
