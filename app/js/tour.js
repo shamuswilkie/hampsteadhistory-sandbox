@@ -156,7 +156,7 @@ async function chooseBasemap(name) {
         await wait(250);
         const stackEl = basemapControlElement().querySelector(".basemap-stack");
         if (stackEl) {
-            await scrollListTo(stackEl);
+            await scrollListTo(listInput("[data-overlay]") || stackEl);   // Right to the top
             placeBubble(stackEl);
             const r = stackEl.getBoundingClientRect();
             await moveTo({ x: r.left + r.width / 2, y: r.bottom - 1 });
