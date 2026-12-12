@@ -204,16 +204,19 @@ export function showPlanOnMap(item, options) {
     map.fire("planonmapchange", { key: item.key });
 }
 
-// In the middle of the map's view (beside a docked gallery), upright,
-// filling about 70% of it
+// In the middle of the map's view (between the editor's panel and a docked
+// gallery), upright, filling about 70% of it
 function viewFit(item) {
     const size = map.getSize();
     const dock = parseFloat(getComputedStyle(document.body).getPropertyValue("--gallery-dock")) ||
                  parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gallery-dock")) || 0;
-    const w = Math.max(100, size.x - dock);
-    const a = crs.project(map.containerPointToLatLng([0, 0])), b = crs.project(map.containerPointToLatLng([w, size.y]));
-    const c = map.containerPointToLatLng([w / 2, size.y / 2]);
-    const s = 0.7 * Math.min(Math.abs(b.x - a.x) / item.width, Math.abs(b.y - a.y) / item.height);
+    const panel = document.querySelector(".edit-panel");
+    let left = panel && panel.offsetParent ? panel.getBoundingClientRect().right - map.getContainer().getBoundingClientRect().left + 10 : 0;
+    const right = size.x - dock;
+    if (right - left < 150) left = 0;
+    const a = crs.project(map.containerPointToLatLng([left, 0])), b = crs.project(map.containerPointToLatLng([right, size.y]));
+    const c = map.containerPointToLatLng([(left + right) / 2, size.y / 2]);
+    const s = 0.8 * Math.min(Math.abs(b.x - a.x) / item.width, Math.abs(b.y - a.y) / item.height);
     return { c: [c.lng, c.lat], s: s, a: 0, rough: true, inView: true };
 }
 
