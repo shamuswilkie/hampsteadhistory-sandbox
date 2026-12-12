@@ -140,7 +140,6 @@ function build() {
                 <input type="range" min="${TILE_SIZES.min}" max="${TILE_SIZES.max}" step="${TILE_SIZES.step}">
             </label>
             <div class="gallery-buttons">
-                <button type="button" data-act="onmap" hidden title="Show it on the map, lined up with its outline" aria-label="Show it on the map">${icon("onMap")}</button>
                 <button type="button" data-act="layout"></button>
                 <button type="button" data-act="dock" class="gallery-dock-button"></button>
                 <button type="button" data-act="fullscreen"></button>
@@ -155,6 +154,8 @@ function build() {
                     <div class="gallery-stage"></div>
                     <button type="button" class="gallery-arrow gallery-prev" data-act="prev" title="Previous (←)" aria-label="Previous">${icon("prev")}</button>
                     <button type="button" class="gallery-arrow gallery-next" data-act="next" title="Next (→)" aria-label="Next">${icon("next")}</button>
+                    <button type="button" class="gallery-original-link gallery-onmap-link" data-act="onmap" title="Show it on the map, lined up with its outline"
+                       aria-label="Show it on the map">${icon("onMap")}</button>
                     <a class="gallery-original-link gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
                        aria-label="Open the original in a new tab">${icon("original")}</a>
                     <div class="gallery-tools">
@@ -177,7 +178,13 @@ function build() {
     el.addEventListener("click", function (e) {
         const act = e.target.closest("[data-act]")?.dataset.act;
         if (act === "close") closeGallery();
-        if (act === "onmap") { const item = state.items[state.index]; if (item && item.onMap) item.onMap(); }
+        if (act === "onmap") {
+            // The single view's button (the image showing), or a tile's
+            const tile = e.target.closest("[data-map-index]");
+            const item = state.items[tile ? Number(tile.dataset.mapIndex) : state.index];
+            if (item && item.onMap) item.onMap();
+            return;
+        }
         if (act === "prev") step(-1);
         if (act === "next") step(1);
         if (act === "layout") setLayout(state.layout === "tiles" ? "single" : "tiles");
@@ -213,7 +220,7 @@ function build() {
         const img = el.querySelector(".gallery-stage .viewer-canvas img");
         const r = img && img.getBoundingClientRect();
         const on = Boolean(r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) ||
-            Boolean(e.target.closest(".gallery-original"));
+            Boolean(e.target.closest(".gallery-original, .gallery-onmap-link"));
         if (on !== pointerOnImage || on) { pointerOnImage = on; placeOriginal(); }
     });
     area.addEventListener("mouseleave", function () { pointerOnImage = false; placeOriginal(); });
@@ -388,15 +395,23 @@ function showCaption() {
     const original = el.querySelector('[data-act="original"]');
     original.href = item.original || item.src;
     original.title = item.originalTitle || "Open the original in a new tab";
-    el.querySelector('[data-act="onmap"]').hidden = !(item.onMap && state.layout !== "tiles");
     el.querySelector(".gallery-prev").hidden = state.items.length < 2;
     el.querySelector(".gallery-next").hidden = state.items.length < 2;
+    placeOriginal();   // Its map button comes and goes with the item
 }
 
-// "Open the original" over a picture's top-right corner, shown when the pointer is on it
+// "Open the original" over a picture's top-right corner, shown when the pointer
+// is on it; "Show it on the map" to its left, for items that can (onMap)
 function originalLink(item, className) {
+    const title = esc(item.originalTitle || "Open the original in a new tab");
     return `<a class="gallery-original-link ${className}" href="${esc(item.original || item.src)}" target="_blank" rel="noopener" ` +
-        `title="Open the original in a new tab" aria-label="Open the original in a new tab">${icon("original")}</a>`;
+        `title="${title}" aria-label="${title}">${icon("original")}</a>`;
+}
+
+function onMapButton(item, i, className) {
+    if (!item.onMap) return "";
+    return `<button type="button" class="gallery-original-link ${className}" data-act="onmap" data-map-index="${i}" ` +
+        `title="Show it on the map, lined up with its outline" aria-label="Show it on the map">${icon("onMap")}</button>`;
 }
 
 // Single view: the link sits at the big image's top-right corner (kept inside
@@ -409,14 +424,19 @@ function placeOriginal() {
     const touch = !window.matchMedia("(hover: hover)").matches;
     const show = state && state.layout === "single" && img && !el.querySelector(".gallery-stage").classList.contains("gallery-settling") &&
         (pointerOnImage || touch);
+    const mapLink = el.querySelector(".gallery-onmap-link");
+    const item = state && state.items[state.index];
     link.classList.toggle("visible", Boolean(show));
+    mapLink.classList.toggle("visible", Boolean(show && item && item.onMap));
     if (!show) return;
     const r = img.getBoundingClientRect(), a = area.getBoundingClientRect();
     const size = link.offsetWidth || 40, GAP = 6;
-    const left = Math.max(GAP, Math.min(r.right, a.right) - a.left - size - GAP);
+    const left = Math.max(GAP + size + GAP, Math.min(r.right, a.right) - a.left - size - GAP);
     const top = Math.min(a.height - size - GAP, Math.max(r.top, a.top) - a.top + GAP);
     link.style.left = left + "px";
     link.style.top = top + "px";
+    mapLink.style.left = (left - size - GAP) + "px";
+    mapLink.style.top = top + "px";
 }
 
 function renderTiles() {
@@ -426,6 +446,7 @@ function renderTiles() {
                 ${thumbHtml(item)}
                 <span>${esc(item.caption || "")}</span>
             </button>
+            ${onMapButton(item, i, "gallery-tile-original gallery-tile-onmap")}
             ${originalLink(item, "gallery-tile-original")}
         </div>`).join("");
     const current = el.querySelector(".gallery-tile.current");
