@@ -59,7 +59,35 @@ Hampstead (NH 111, 121, 121A, 111A...): look at their sheets.
    the NH road centerline.
 4. Gallery: the sheet's image, plus "Open PDF at this page" (link #page=N).
 
-## Open questions
-- Which sets are public now (NHDOT yes; deeds no; others?).
-- Host rendered page images on our site (copies) or link to DOT only.
-- Does the DOT server allow our site to read the PDFs directly (CORS)?
+## Decisions (2026-12-11)
+- Deeds stay public for now (dealt with later). NHDOT is its own, public set.
+- Copies of the sheets on our site (gallery, and later on the map), with
+  links to NHDOT's PDFs at the page.
+- Sub-folders per set under assets/images/plans/: NHDOT/ now; the deeds to
+  move into Deeds/ later (a big move: the deploy re-uploads ~420 MB).
+- The old S-3187 images in assets/images/plans/ can be ignored (maybe deleted
+  once the NHDOT sheets are in).
+
+## Done (version 120, sandbox)
+- tools/nhdot_projects.json: the 12 Hampstead projects, 23 drawing PDFs.
+- tools/build_nhdot_sheets.py <PDF folder>: every page to
+  assets/images/plans/NHDOT/screen|thumbs/<file>-p<NNN>.webp, and
+  app/data/NHDOTSheets.json. Shamus downloaded the PDFs to
+  C:\HampsteadHistoryPDFs\NHDOT (Download-NHDOT-Plans.ps1).
+- app/data/NHDOTPlans.geojson: the NHDOT set (one plan per sheet: File,
+  Page, Sheet, PlanName; PLAN and Date from the project; ids from 100001).
+- plans.js loads both sets; NHDOT cards: View sheet (gallery of the PDF's
+  pages), On map, PDF (#page=N).
+- Editor: "NHDOT sheets" layer with a sheet chooser (picture, back/next,
+  skip placed ones, "Place this sheet" draws its outline with File/Page set).
+- Plan images on the map (planoverlay.js): "On map" in a plan's card and the
+  gallery's map button; rough placing from the outline until fitted; in the
+  editor, Adjust (drag to move, corners to turn and scale) and Save fits
+  (app/data/PlanImageFits.json).
+
+## Next
+- Read the PDFs (folder access to C:\HampsteadHistoryPDFs), run the script,
+  check the pages, commit the images.
+- Later: place sheets from station numbers; neighbouring towns' projects
+  (Chester S1461, Salem-Atkinson 15504, Salem-Derry-Atkinson S7778B,
+  Plaistow-Atkinson 12359, Kingston S2450) if their sheets reach Hampstead.
