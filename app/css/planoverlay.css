@@ -18,7 +18,8 @@
 }
 
 /* While a plan image shows, the plans' yellow fill is faint so it doesn't tint it */
-body.plan-on-map .leaflet-plans-pane path { fill-opacity: 0.04; }
+body.plan-on-map .leaflet-plans-pane path,
+body.plan-on-map .leaflet-overlay-pane path { fill-opacity: 0.04; }   /* (the editor's chosen outline too) */
 
 /* Corner handles (turn and scale) while adjusting */
 .plan-onmap-handle {
