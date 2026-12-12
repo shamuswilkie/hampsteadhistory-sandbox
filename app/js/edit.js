@@ -626,8 +626,10 @@ $(".edit-sheets-remove").addEventListener("change", function () {
     if (want === savedRemoved(s)) delete sheetRemovals[sheetName(s)];
     else sheetRemovals[sheetName(s)] = want;
     writeLocal(REMOVE_KEY, Object.keys(sheetRemovals).length ? sheetRemovals : null);
-    if (galleryAt === `${s.file}#${s.page}` && isGalleryOpen()) showSheetInGallery(s);   // Its caption
+    if (want) moveSheet(1);   // On to the next sheet
     refreshPanel();
+    const next = currentSheet();
+    if (next) showSheetInGallery(next);
 });
 
 // Unsaved sheet removals and image fits (besides the layers' changes)

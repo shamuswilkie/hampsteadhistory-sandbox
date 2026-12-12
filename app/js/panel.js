@@ -169,7 +169,8 @@ function setupToolsPanel() {
         <div class="control-row" data-group="plans">
             <span class="control-label">Plans:</span>
             <button type="button" data-val="ALL">All</button>
-            <button type="button" data-val="IMAGES" title="Only plans that have scanned images">w/PNGs</button>
+            <button type="button" data-val="DEEDS" title="The Registry of Deeds plans">Deeds</button>
+            <button type="button" data-val="NHDOT" title="NHDOT's road plans (purple)">NHDOT</button>
             <button type="button" data-val="OFF">Off</button>
         </div>
         <div class="control-row" data-group="parcels">
