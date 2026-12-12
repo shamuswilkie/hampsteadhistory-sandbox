@@ -367,5 +367,6 @@ function dragOn(el, kind) {
         el.addEventListener("pointerup", up);
         el.addEventListener("pointercancel", up);
     });
-    ["mousedown", "touchstart", "dblclick"].forEach(type => el.addEventListener(type, function (e) { if (adjusting) e.stopPropagation(); }));
+    // Not a click on the map (which would choose or unchoose things there)
+    ["mousedown", "touchstart", "click", "dblclick", "contextmenu"].forEach(type => el.addEventListener(type, function (e) { if (adjusting) e.stopPropagation(); }));
 }
