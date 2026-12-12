@@ -210,6 +210,7 @@
     .leaflet-bottom.leaflet-right .tour-control { order: 0; }
     .tour-bar { bottom: 100px; gap: 6px; padding: 5px 6px 5px 10px; }
     .tour-title { display: none; }   /* No room: the count and buttons only */
+    .tour-bar.tour-last .tour-count { display: none; }   /* …and on the last step, the buttons only */
     .tour-buttons { gap: 4px; }
     .tour-buttons button { padding: 5px 8px; font-size: 12.5px; }
     .tour-bubble { font-size: 14px; }

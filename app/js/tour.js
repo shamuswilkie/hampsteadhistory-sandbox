@@ -426,6 +426,7 @@ function showCaption(step) {
     ui.querySelector(".tour-count").textContent = (running.step + 1) + " / " + running.tour.steps.length;
     ui.querySelector(".tour-text").textContent = step.text;
     ui.querySelector(".tour-buttons").classList.remove("tour-attention");   // Only the last step's pulse
+    ui.querySelector(".tour-bar").classList.toggle("tour-last", !!step.last);
     ui.querySelector(".tour-buttons").innerHTML = step.last
         ? `<button type="button" data-tour="replay" title="Play the tour again from the start">↺ Replay</button><button type="button" data-tour="keep">Keep these maps</button><button type="button" data-tour="back" class="tour-main">Put my maps back</button>`
         : `<button type="button" data-tour="pause">${running.paused ? "Play" : "Pause"}</button><button type="button" data-tour="repeat" title="Show this step again">↺ Repeat</button><button type="button" data-tour="next" class="tour-main">Next</button><button type="button" data-tour="stop">Stop</button>`;
