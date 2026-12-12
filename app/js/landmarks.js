@@ -7,8 +7,11 @@
 //   GoneHow (burned, razed, moved...), LaterUse (what it became), Address,
 //   Summary (a sentence or two for the card), Sources, Photos and Photo (as
 //   for the boundary markers: its photos, in assets/images/Landmarks/, in
-//   gallery order, and the one on its card). Seed: true marks one entered
-//   from published sources, still to be checked; Test: true a made-up one.
+//   gallery order, and the one on its card), Access (Public, Road: private
+//   but can be seen from the road, Private; empty: not known) and AccessNote
+//   (e.g. "open Saturdays 1-4"). Seed: true marks one entered from published
+//   sources, still to be checked ("Still to be checked" in the editor; search
+//   finds them with "to check"); Test: true a made-up one.
 // A landmark is kept as its original use (an old school that's now a house
 // is a School), with LaterUse saying what it became. One that was moved is
 // "gone" from where it stood (GoneHow: moved).
@@ -25,12 +28,17 @@
 // (Leaflet.markercluster, loaded by boot.js); click it to zoom in. Zoomed in
 // (LABEL_ZOOM), their names show beside them. Hovering one shows its name and
 // years; clicking it opens its card in the bottom-left corner, like the
-// plans' and markers'. Search (search.js) finds them by name, type and address.
+// plans' and markers'. Search (search.js) finds them by name, type, address
+// and access. A private one has a small badge on its pin (an eye: view from
+// the road; a lock: no public access), and says so on its card and hover.
+//
+// In the editor (edit.js) they're edited like the boundary markers: it hands
+// them over with setLandmarksData, and they aren't gathered.
 
 import { map } from "./map.js";
 import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
-import { preset } from "./presets.js";
+import { preset, presetName } from "./presets.js";
 import { openGallery } from "../../assets/gallery/gallery.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
@@ -64,6 +72,30 @@ export const TYPES = {
     Other:    { label: "Other",                icon: "other",    color: "#8e24aa" }
 };
 const GONE_COLOR = "#9e9e9e";
+
+// Access: can you go and see it? (Access field; empty means not known yet)
+//   badge: a small symbol on the pin's corner (none for Public)
+const BADGES = {
+    eye:  "M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+    lock: "M17 9V7A5 5 0 0 0 7 7v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm4 9.7V19h-2v-2.3a2 2 0 1 1 2 0z"
+};
+export const ACCESS = {
+    Public:  { label: "Public", text: "Open to the public", badge: null },
+    Road:    { label: "View from road", text: "Private property: please view it from the road", badge: "eye" },
+    Private: { label: "Private", text: "Private property: no public access", badge: "lock" }
+};
+
+function accessOf(props) {
+    return ACCESS[props.Access] || null;
+}
+
+// The access line for the card and hover: its text, and the note if there is one
+function accessText(props) {
+    const a = accessOf(props);
+    const note = props.AccessNote ? String(props.AccessNote) : "";
+    if (!a) return note;
+    return note ? `${a.text} (${note})` : a.text;
+}
 const LABEL_ZOOM = 16.5;          // Names beside the icons from this zoom in
 const CLUSTER_RADIUS = 45;        // Pixels: icons closer than this gather (zoomed out)
 
@@ -176,16 +208,26 @@ function iconFor(props, look) {
         className: cls.join(" "),
         html: `<div class="lm-pin" style="--lm-color:${look.state === "gone" ? GONE_COLOR : t.color}">` +
               `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
+              (accessOf(props) && accessOf(props).badge
+                  ? `<span class="lm-badge lm-badge-${accessOf(props).badge}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${BADGES[accessOf(props).badge]}"/></svg></span>` : "") +
               `<span class="lm-label">${esc(props.Name)}</span>`,
         iconSize: [26, 26],
         iconAnchor: [13, 13]
     });
 }
 
+// The one being edited (edit.js): its pin, ringed, as of the slider's years
+export function landmarkEditIcon(props) {
+    const icon = iconFor(props, { state: stateOf(props) === "gone" ? "gone" : "standing", chosen: true });
+    icon.options.className += " lm-editing";
+    return icon;
+}
+
 // ---------- The layer ----------
 
 const canHover = window.matchMedia("(hover: hover)");
-const cluster = L.markerClusterGroup ? L.markerClusterGroup({
+const editing = presetName === "edit";   // The editor: no gathering (every pin can be clicked), no hover labels
+const cluster = L.markerClusterGroup && !editing ? L.markerClusterGroup({
     maxClusterRadius: CLUSTER_RADIUS,
     disableClusteringAtZoom: 16,       // No gathering from here in
     showCoverageOnHover: false,
@@ -203,8 +245,8 @@ function lookKey(look) {
     return [look.state, look.chosen, look.search].join("|");
 }
 
-function searchLook(props) {
-    const s = searchState(props, "landmarks");
+function searchLook(entry) {
+    const s = searchState(entry.search, "landmarks");
     if (s === "match") return "match";
     if (s === "other") return searchMode() === "hide" ? "hidden" : searchMode() === "ghost" ? "ghost" : null;
     return null;
@@ -215,7 +257,7 @@ function refresh() {
     const keep = [];
     all.forEach(function (entry) {
         const state = stateOf(entry.props);
-        const search = searchLook(entry.props);
+        const search = searchLook(entry);
         const show = choice !== "OFF" && state !== "hidden" && !(choice === "STANDING" && state === "gone") && search !== "hidden";
         const look = { state: state, chosen: entry === chosen, search: search };
         if (lookKey(look) !== lookKey(entry.look)) {
@@ -235,36 +277,81 @@ function refresh() {
     map.fire("landmarkschange");   // Search's count (search.js)
 }
 
+function pointOf(geometry) {
+    if (!geometry) return null;
+    if (geometry.type === "Point") return geometry.coordinates;
+    if (geometry.type === "MultiPoint" && geometry.coordinates.length) return geometry.coordinates[0];   // As the editor saves them
+    return null;
+}
+
 function draw(data) {
+    const chosenId = chosen ? chosen.props.id : null;
     all.forEach(e => cluster.removeLayer(e.marker));
     all.length = 0;
+    chosen = null;
     (data.features || []).forEach(function (f) {
-        if (!f.geometry || f.geometry.type !== "Point") return;
-        const [lng, lat] = f.geometry.coordinates;
+        const point = pointOf(f.geometry);
+        if (!point) return;
+        const [lng, lat] = point;
         const props = f.properties || {};
-        props.TypeLabel = typeOf(props).label;          // For search (below)
-        props.Review = props.Seed ? "to check" : null;
-        const entry = { props: props, look: {} };
+        // What search looks through (a copy: the editor's data stays as it is)
+        const search = Object.assign({}, props, {
+            TypeLabel: typeOf(props).label,
+            AccessLabel: accessOf(props) ? accessOf(props).label : null,
+            Review: props.Seed ? "to check" : null
+        });
+        const entry = { props: props, search: search, look: {} };
         const marker = L.marker([lat, lng], { icon: iconFor(props, { state: "standing" }), keyboard: true, title: "" , riseOnHover: true });
         marker.feature = f;
         entry.marker = marker;
-        if (canHover.matches) {
+        if (canHover.matches && !editing) {
             marker.bindTooltip(function () {
                 const years = yearsText(props);
-                return `<b>${esc(props.Name)}</b><br>${esc(typeOf(props).label)}${years ? " · " + esc(years) : ""}`;
+                const access = accessText(props);
+                return `<b>${esc(props.Name)}</b><br>${esc(typeOf(props).label)}${years ? " · " + esc(years) : ""}` +
+                       (access ? `<br><span class="lm-tip-access">${esc(access)}</span>` : "");
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
         }
-        marker.on("click", function () { choose(entry); });
+        marker.on("click", function (e) {
+            if (choiceOverride) choiceOverride(e);   // The editor picks it instead (edit.js)
+            else choose(entry);
+        });
         all.push(entry);
+        if (props.id === chosenId) chosen = entry;
     });
     refresh();
+    if (chosen) card.innerHTML = cardHtml(chosen.props);
     if (sharedPick && sharedPick.kind === "landmark" && !chosen) {
         const found = all.find(e => e.props.id === sharedPick.id);
         if (found) choose(found);
     }
 }
 
-fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);
+let choiceOverride = null;
+if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
+
+// ---------- For the editor (edit.js) ----------
+
+// The landmarks to draw (the editor's, with its unsaved changes)
+export function setLandmarksData(data) {
+    draw(data);
+}
+
+// Clicking a landmark calls this instead of opening its card
+export function overrideLandmarkChoice(fn) {
+    choiceOverride = fn;
+}
+
+// Whether they're on, and which are showing now (by the year slider and Standing)
+export function landmarksShown() {
+    return choice !== "OFF";
+}
+
+export function shownLandmarkIds() {
+    const ids = new Set();
+    all.forEach(e => { if (cluster.hasLayer(e.marker)) ids.add(e.props.id); });
+    return ids;
+}
 
 // Names beside the icons, zoomed in
 function updateLabels() {
@@ -297,6 +384,7 @@ function cardHtml(props) {
             </div>
         </div>
         ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
+        ${accessText(props) ? `<div class="lm-card-access${accessOf(props) && accessOf(props).badge ? " lm-card-private" : ""}">${esc(accessText(props))}</div>` : ""}
         ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
         ${thumb ? `<a href="#" data-lm-photos="0" title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
@@ -356,9 +444,10 @@ registerSearch({
         { field: "Name", label: "Name" },
         { field: "TypeLabel", label: "Type" },
         { field: "Address", label: "Address" },
+        { field: "AccessLabel", label: "Access" },
         { field: "Review", label: "Review" }      // "to check": the ones entered from sources (Seed)
     ],
-    features: () => all.map(e => e.props),
+    features: () => all.map(e => e.search),
     on: () => choice !== "OFF",
     shown: props => { const s = stateOf(props); return s !== "hidden" && !(choice === "STANDING" && s === "gone"); }
 });

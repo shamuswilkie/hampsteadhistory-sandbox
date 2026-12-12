@@ -5,7 +5,8 @@
 // Leaflet-Geoman (https://geoman.io, MIT licence) for editing, drawing and snapping.
 //
 // How it works:
-//   - "Editing:" chooses the layer to work on (walls, plans, bound markers, or
+//   - "Editing:" chooses the layer to work on (walls, plans, bound markers,
+//     landmarks (landmarks.js: their details, Access and photos), or
 //     the pins that fit old maps such as Chace's 1857 map to today's: each pin
 //     goes from a spot on the old map to the same spot today; see basemaps.js).
 //     The settings panel still controls which layers show.
@@ -50,6 +51,8 @@ import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
+import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
+         landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS } from "./landmarks.js";
 
 // ---------- Rules ----------
 
@@ -231,6 +234,47 @@ const LAYERS = {
         },
         name: function (p) { return `Marker ${p.ID || p.id}`; },
         show: setMarkersData,
+        style: { color: "#00B7FF", weight: 3 }
+    },
+    // Landmarks (landmarks.js): houses, schools, churches, mills, cemeteries...
+    landmarks: {
+        label: "Landmarks", one: "landmark", file: "Landmarks.geojson", shape: "Point",
+        photoFolder: "Landmarks", photos: landmarkPhotos, photoUrls: landmarkPhotoUrls,
+        editIcon: p => landmarkEditIcon(p),   // The one being edited looks like itself
+        fields: [
+            { key: "Name", label: "Name", type: "text", hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house" },
+            { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label,
+              hint: "Its original use (an old school that's now a house is a School: say what it became under Later use)" },
+            { key: "Built", label: "Built", type: "text", hint: "As you'd write it: 1790, c. 1790, by 1857... The year in it decides when it appears on the year slider; leave empty if not known" },
+            { key: "Gone", label: "Gone", type: "text", hint: "When it burned, was razed or moved away (empty if it's still there). From then on its pin is gray" },
+            { key: "GoneHow", label: "How it went", type: "text", hint: "e.g. burned, razed, moved (a moved building: add it again where it went)" },
+            { key: "LaterUse", label: "Later use", type: "textarea", hint: "What it became, e.g. a house since 1920; the town hall since 1958" },
+            { key: "Address", label: "Address", type: "text" },
+            { key: "Access", label: "Access", type: "select", options: Object.keys(ACCESS), optionLabel: a => ACCESS[a].label, empty: "Not known",
+              hint: "Public: open to visit. View from road: on private land, but it can be seen from a public road. Private: no public access" },
+            { key: "AccessNote", label: "Access note", type: "text", hint: "Optional, e.g. open Saturdays 1–4; ask at the town office" },
+            { key: "Summary", label: "Summary", type: "textarea", hint: "A sentence or two for its card" },
+            { key: "Sources", label: "Sources", type: "textarea", hint: "Where the facts come from, separated by semicolons" },
+            { key: "Seed", label: "Still to be checked", type: "checkbox", hint: "Ticked on the ones Claude entered from published sources and the 1892 atlas: untick it once you've checked its place and details" },
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card" }
+        ],
+        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Photos", "Photo", "Seed", "Test"],
+        blank: { Name: "", Type: "", Built: null, Gone: null, GoneHow: null, LaterUse: null, Address: null, Access: null, AccessNote: null,
+                 Summary: null, Sources: null, Photos: null, Photo: null, Seed: false },
+        check: function (p) {
+            const problems = {};
+            if (!String(p.Name || "").trim()) problems.Name = "Enter its name";
+            if (!LANDMARK_TYPES[p.Type]) problems.Type = p.Type ? `"${p.Type}" isn't one of the types: choose one` : "Choose its type";
+            const built = yearOf(p.Built), gone = yearOf(p.Gone);
+            if (p.Built && !built) problems.Built = "Put a year in it (e.g. 1790 or c. 1790), or leave it empty";
+            if (p.Gone && !gone) problems.Gone = "Put a year in it (e.g. 1931), or leave it empty if it's still there";
+            if (built && gone && gone < built) problems.Gone = `Gone (${gone}) before it was built (${built})`;
+            if (p.GoneHow && !p.Gone) problems.Gone = "Say when it went (or clear How it went)";
+            if (p.Access && !ACCESS[p.Access]) problems.Access = `"${p.Access}" isn't one of the choices`;
+            return problems;
+        },
+        name: function (p) { return p.Name ? String(p.Name) : `Landmark ${p.id}`; },
+        show: setLandmarksData,
         style: { color: "#00B7FF", weight: 3 }
     },
     // Pins fitting an old map (basemaps.js) to today's ground: a line of two
@@ -667,7 +711,9 @@ function defaultHint() {
             : "Pins bend an old map to fit today's: each goes from a spot on the old map to the same spot today. Choose the old map below (and show it from the basemap list, overlaid on an aerial or topo). With \"Show fitted\" off, it shows where its source puts it: + then click the spot on the old map, then the same spot today. Click a pin to change it.";
     }
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
+    if (selected && selected.key === "landmarks") return "Drag it to move it. Unsaved changes show on the map as you type.";
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
+    if (active === "landmarks") return "Click a landmark to edit it, or + (beside Landmarks) to add one. Only those shown for the year slider's years (and Standing) can be clicked: widen the years to reach the rest. \"Check all\" lists any with problems.";
     return selected
         ? (selected.key === "walls"
             ? "Drag a point to move it; drag or click a dot between points to add one; click a point and press Delete to delete it. Right-click a point for Delete point or Split; right-click any wall for its Status and Sparse."
@@ -820,7 +866,7 @@ function redraw(key) {
     const layer = data[key];
     const hide = selected && selected.key === key ? selected.id : null;
     // Markers: the town line still goes through the one being edited, so all go, with its id
-    const keep = LAYERS[key].shape === "Point" || LAYERS[key].keepEdited ? f => !layer.removed.has(f.properties.id)
+    const keep = (LAYERS[key].shape === "Point" && !LAYERS[key].editIcon) || LAYERS[key].keepEdited ? f => !layer.removed.has(f.properties.id)
         : f => !layer.removed.has(f.properties.id) && f.properties.id !== hide;
     LAYERS[key].show(Object.assign({}, layer.fc, { features: layer.features.filter(keep) }), hide);
     scheduleSnapTargets();
@@ -830,6 +876,7 @@ function redraw(key) {
 function isLayerShown(key) {
     if (key === "walls") return wallsShown();
     if (key === "markers") return markersShown();
+    if (key === "landmarks") return landmarksShown();
     if (key === "pins") return active === "pins";
     return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
@@ -838,6 +885,7 @@ function isLayerShown(key) {
 function shownIds(key) {
     if (key === "walls") return wallsShown() ? null : new Set();
     if (key === "markers") return markersShown() ? null : new Set();
+    if (key === "landmarks") return landmarksShown() ? shownLandmarkIds() : new Set();   // By the year slider and Standing
     if (key === "pins") {
         if (active !== "pins" || !data.pins) return new Set();
         return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
@@ -980,6 +1028,7 @@ function onPick(latlng, target) {
 map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
 overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
 overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
+overrideLandmarkChoice(function (e) { onPick(e.latlng, null); });
 setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
@@ -1003,7 +1052,8 @@ function select(key, id, zoom, keepHistory) {
     if (!f) return;
     const layer = cfg.shape === "Point"
         ? L.marker(L.latLng(f.geometry.coordinates[0][1], f.geometry.coordinates[0][0]), {
-            icon: L.divIcon({ className: "edit-point", iconSize: [20, 20] }), snapIgnore: true
+            icon: cfg.editIcon ? cfg.editIcon(f.properties) : L.divIcon({ className: "edit-point", iconSize: [20, 20] }),
+            snapIgnore: true, zIndexOffset: 1000
         })
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
@@ -1239,12 +1289,12 @@ function hoverCardHtml(key, f) {
     let thumb = "";
     cfg.fields.forEach(function (field) {
         if (field.type === "photos") {
-            const photos = photosOf(p);
+            const photos = layerPhotos(key, p);
             if (!photos.length) return;
             const star = p.Photo && photos.includes(p.Photo) ? p.Photo : null;
             html += `<div class="edit-tip-row"><b>Photos:</b> ${photos.length}${star ? ", ★ set" : ", none starred (the first shows)"}</div>`;
             const file = star || photos[0];
-            thumb = `<img class="marker-tip-photo" src="${esc(photoUrls(file).thumb)}" data-folder="${esc(cfg.photoFolder)}" data-file="${esc(file)}" alt="">` +
+            thumb = `<img class="marker-tip-photo" src="${esc(layerPhotoUrls(key, file).thumb)}" data-folder="${esc(cfg.photoFolder)}" data-file="${esc(file)}" alt="">` +
                 `<div class="edit-tip-offsite" hidden>Not on the website yet: shown here from your folder; it shows on the map once it's pushed live.</div>`;
             return;
         }
@@ -1309,7 +1359,7 @@ function showHover(latlng) {
     }
     L.geoJSON(data[active].byId.get(id), {
         style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
-        pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: 10 }, HOVER.Point))
+        pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: active === "landmarks" ? 18 : 10 }, HOVER.Point))
     }).addTo(hoverLayer);
     map.getContainer().style.cursor = "pointer";
 }
@@ -1384,7 +1434,7 @@ function renderForm() {
         if (field.type === "select") {
             const options = field.options.includes(value) || !value ? field.options : [value].concat(field.options);
             input = `<select name="${field.key}">
-                ${value ? "" : `<option value="" selected>Choose…</option>`}
+                ${field.empty ? `<option value=""${value ? "" : " selected"}>${esc(field.empty)}</option>` : value ? "" : `<option value="" selected>Choose…</option>`}
                 ${options.map(o => `<option value="${esc(o)}"${o === value ? " selected" : ""}>${esc(field.optionLabel ? field.optionLabel(o) : o)}${field.options.includes(o) ? "" : " (no longer used)"}</option>`).join("")}
             </select>`;
         } else if (field.type === "checkbox") {
@@ -1612,7 +1662,7 @@ async function browsePhotos() {
     }
     await loadPhotoFiles();
     const p = data[selected.key].byId.get(selected.id).properties;
-    const have = photosOf(p);
+    const have = layerPhotos(selected.key, p);
     const photos = have.concat(picked.filter(f => !have.includes(f)));
     if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
     const notes = [];
@@ -1633,9 +1683,18 @@ async function showLocalPhoto(img) {
     if (localPhotos[key]) img.src = localPhotos[key];
 }
 
+// A feature's photos and their addresses, by layer (markers.js, landmarks.js)
+function layerPhotos(key, p) {
+    return (LAYERS[key].photos || photosOf)(p);
+}
+
+function layerPhotoUrls(key, file) {
+    return (LAYERS[key].photoUrls || photoUrls)(file);
+}
+
 function photosHtml(p) {
     const folder = LAYERS[selected.key].photoFolder;
-    const photos = photosOf(p);
+    const photos = layerPhotos(selected.key, p);
     const star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     const others = (photoFiles[folder] || []).filter(f => !photos.includes(f));
     const id = String(p.ID || "");
@@ -1644,7 +1703,7 @@ function photosHtml(p) {
     return `<div class="edit-photos">
         ${photos.map((file, i) => `
             <div class="edit-photo">
-                <img src="${esc(photoUrls(file).thumb)}" data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" loading="lazy">
+                <img src="${esc(layerPhotoUrls(selected.key, file).thumb)}" data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" loading="lazy">
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon" data-photo="up" data-i="${i}" title="Earlier in the gallery"${i ? "" : " disabled"}>↑</button>
@@ -1676,7 +1735,7 @@ form.addEventListener("click", function (e) {
     if (!btn || !selected) return;
     if (btn.dataset.photo === "browse") { browsePhotos(); return; }
     const p = data[selected.key].byId.get(selected.id).properties;
-    const photos = photosOf(p);
+    const photos = layerPhotos(selected.key, p);
     const i = Number(btn.dataset.i);
     let star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     if (btn.dataset.photo === "star") star = photos[i];
@@ -1689,7 +1748,7 @@ form.addEventListener("click", function (e) {
 form.addEventListener("change", function (e) {
     if (!selected || e.target.dataset.photo !== "add" || !e.target.value) return;
     const p = data[selected.key].byId.get(selected.id).properties;
-    const photos = photosOf(p).concat(e.target.value);
+    const photos = layerPhotos(selected.key, p).concat(e.target.value);
     setPhotos(photos, p.Photo || photos[0]);
 });
 
@@ -1705,7 +1764,9 @@ form.addEventListener("input", function (e) {
     if (!selected) return;
     const field = LAYERS[selected.key].fields.find(f => f.key === e.target.name);
     if (!field) return;
-    data[selected.key].byId.get(selected.id).properties[field.key] = fieldValue(field, e.target);
+    const props = data[selected.key].byId.get(selected.id).properties;
+    props[field.key] = fieldValue(field, e.target);
+    if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
     showProblems();
     changed(selected.key);
 
@@ -1770,7 +1831,7 @@ function startDrawing(mode) {
         map.pm.enableDraw(cfg.shape, { snappable: true, snapDistance: 15, finishOn: "dblclick", allowSelfIntersection: true });
     }
     setHint(cfg.twoPoints ? "Click the spot on the old map, then the same spot today; Esc cancels."
-        : cfg.shape === "Point" ? "Click where the new marker goes; Esc cancels."
+        : cfg.shape === "Point" ? `Click where the new ${cfg.one} goes; Esc cancels.`
         : mode === "extend"
         ? "Click to add points to this end, double-click the last one to finish; Esc cancels."
         : "Click to add points, double-click to finish; Esc cancels.");
@@ -1960,7 +2021,7 @@ function drawProblems() {
     problemsLayer.clearLayers();
     const look = { renderer: problemsRenderer, pane: "problems", interactive: false, pmIgnore: true, snapIgnore: true, color: "#E53935" };
     // Just above the layer being edited, so other layers stay on top
-    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581 }[active] || 460;
+    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581, landmarks: 605 }[active] || 460;
     [active].forEach(function (key) {   // Just the layer being edited
         const layer = data[key];
         if (!layer || !isLayerShown(key)) return;
@@ -1971,7 +2032,8 @@ function drawProblems() {
             if (!problemsOf(key, f).length) return;
             const shape = LAYERS[key].shape;
             if (shape === "Point") {
-                eachPoint(f.geometry, c => L.circleMarker([c[1], c[0]], Object.assign({ radius: 9, weight: 2.5, fill: true, fillColor: "#FF8A80", fillOpacity: 0.85 }, look)).addTo(problemsLayer));
+                const ring = key === "landmarks" ? { radius: 17, weight: 3, fill: false } : { radius: 9, weight: 2.5, fill: true, fillColor: "#FF8A80", fillOpacity: 0.85 };
+                eachPoint(f.geometry, c => L.circleMarker([c[1], c[0]], Object.assign(ring, look)).addTo(problemsLayer));
             } else if (shape === "Polygon") {
                 // Shaded see-through red inside, red edge
                 const polys = f.geometry.coordinates.map(poly => poly.map(r => r.map(c => [c[1], c[0]])));
@@ -1989,7 +2051,7 @@ function drawProblems() {
         });
     });
 }
-map.on("wallschange planschange markerschange zoomend", scheduleProblems);   // Stones change size with the zoom
+map.on("wallschange planschange markerschange landmarkschange zoomend", scheduleProblems);   // Stones change size with the zoom
 
 // ---------- Right-click menu (walls) ----------
 // On the wall being edited: Delete point (on a point), Split here. On any wall,
