@@ -766,7 +766,8 @@ function choose(marker) {
     chosen = marker;
     marker.setStyle(markerStyle(marker.feature.properties, "chosen"));
     unpinPlan();
-    map.fire("markerchosen");   // A parcel's card closes (parcels.js)
+    // A parcel's card closes (parcels.js); an open history lists the histories (history.js)
+    map.fire("markerchosen", { historyTitle: `Boundary marker ${marker.feature.properties.ID}` });
     fullCard.innerHTML = fullCardHtml(marker.feature.properties);
     fullCard.classList.add("visible");
     fullCard.scrollTop = 0;

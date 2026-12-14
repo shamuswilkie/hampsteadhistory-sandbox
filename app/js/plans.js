@@ -723,7 +723,9 @@ function pin(layer) {
     }
     showDocked();
     dockedCard.scrollTop = 0;
-    map.fire("planchosen");   // A marker's card closes (markers.js)
+    // A marker's card closes (markers.js); an open history lists the histories (history.js)
+    const props = layer && layer.feature ? layer.feature.properties : {};
+    map.fire("planchosen", { historyTitle: clean(props.PlanName) || "Survey plan" });
 }
 
 // Double click or double tap on a plan: chosen as by a single click (which

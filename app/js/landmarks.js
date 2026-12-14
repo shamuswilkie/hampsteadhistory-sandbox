@@ -43,10 +43,10 @@ import { map } from "./map.js";
 import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset, presetName } from "./presets.js";
-import { openGallery, galleryKey, galleryCoversPage } from "../../assets/gallery/gallery.js";
+import { openGallery, galleryKey, galleryCoversPage, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
-import { openHistory, closeHistory, historyOpenId } from "./history.js";
+import { openHistory, closeHistory, historyOpenId, isHistoryOpen, setHistoryIndex } from "./history.js";
 
 // ---------- Types ----------
 
@@ -166,7 +166,7 @@ export function landmarkGalleryKey(props) {
     return "landmark:" + props.id;
 }
 
-function showPhotos(props, start) {
+function showPhotos(props, start, layout) {
     const photos = landmarkPhotos(props);
     if (!photos.length) return;
     openGallery({
@@ -177,8 +177,19 @@ function showPhotos(props, start) {
             return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
         }),
         start: start || 0,
-        layout: start === undefined && photos.length > 1 ? "tiles" : "single"
+        layout: layout || (start === undefined && photos.length > 1 ? "tiles" : "single")
     });
+}
+
+// Chosen with the history or the gallery open: they show this one instead
+// (as for boundary markers and plans). With no photos the gallery stays open
+// with a note; with no history the panel lists the landmarks that have one.
+function followChoice(props) {
+    if (isHistoryOpen() && historyOpenId() !== props.id) readHistory(props);
+    if (isGalleryOpen() && galleryKey() !== landmarkGalleryKey(props)) {
+        if (landmarkPhotos(props).length) showPhotos(props, undefined, "same");
+        else showGalleryMessage(props.Name || "Landmark", "No photos for this landmark yet.");
+    }
 }
 
 // ---------- Years ----------
@@ -340,6 +351,7 @@ function draw(data) {
             holdDoubleClickZoom();
             choose(entry);
             if (double) openBoth(entry.props);
+            else followChoice(entry.props);
         });
         marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);
@@ -526,7 +538,8 @@ function readHistory(props) {
 }
 
 // [words](landmark:12) in a history: go there and open its card (and its
-// history, if it has one and a history is being read)
+// history or photos, where those are open); from the list of histories
+// (read: true) its history opens too
 map.on("historylandmark", function (e) {
     const entry = all.find(x => x.props.id === e.id);
     if (!entry) return;
@@ -540,7 +553,15 @@ map.on("historylandmark", function (e) {
         map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 17));
     }
     choose(entry);
-    if (entry.props.History && historyOpenId() !== null) readHistory(entry.props);
+    if (e.read) readHistory(entry.props);   // Chosen from the list of histories
+    followChoice(entry.props);
+});
+
+// The list the history panel shows where there's no history (history.js)
+setHistoryIndex(function () {
+    return all.filter(e => e.props.History)
+        .map(e => ({ id: e.props.id, name: e.props.Name || "Landmark", sub: [typeOf(e.props).label, yearsText(e.props)].filter(Boolean).join(" · ") }))
+        .sort((a, b) => a.name.localeCompare(b.name));
 });
 
 // ---------- Search (search.js) ----------
