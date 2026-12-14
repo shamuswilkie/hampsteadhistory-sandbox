@@ -331,15 +331,16 @@ function draw(data) {
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
         }
         marker.on("click", function (e) {
-            if (choiceOverride) choiceOverride(e);   // The editor picks it instead (edit.js)
-            else choose(entry);
-        });
-        marker.on("dblclick", function (e) {
-            L.DomEvent.stopPropagation(e);   // Not the map's zoom
-            if (choiceOverride) return;
+            if (choiceOverride) { choiceOverride(e); return; }   // The editor picks it instead (edit.js)
+            // A second click soon after: a double-click (counted here, as the
+            // first click redraws its icon, so the browser sees two single clicks)
+            const now = Date.now();
+            const double = lastClick.entry === entry && now - lastClick.time < DOUBLE_CLICK_MS;
+            lastClick = double ? {} : { entry: entry, time: now };
             choose(entry);
-            openBoth(entry.props);
+            if (double) openBoth(entry.props);
         });
+        marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);
         if (props.id === chosenId) chosen = entry;
     });
@@ -354,6 +355,8 @@ function draw(data) {
 }
 
 let choiceOverride = null;
+const DOUBLE_CLICK_MS = 450;
+let lastClick = {};
 let sharedDone = false;   // A shared link's landmark is opened once
 if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
 

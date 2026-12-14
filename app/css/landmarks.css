@@ -148,6 +148,16 @@
 
 .lm-tip-address { color: #555; }
 
+.lm-tip-summary {                  /* The card has it all */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+}
+
+.leaflet-tooltip.lm-tip { opacity: 1 !important; }
+
 /* Its card: as tall as the page allows (it doesn't scroll unless it must) */
 .plan-info.landmark-card {
     max-height: calc(100vh - 85px);   /* Up to just under the top-left buttons */
