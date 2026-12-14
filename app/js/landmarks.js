@@ -337,6 +337,7 @@ function draw(data) {
             const now = Date.now();
             const double = lastClick.entry === entry && now - lastClick.time < DOUBLE_CLICK_MS;
             lastClick = double ? {} : { entry: entry, time: now };
+            holdDoubleClickZoom();
             choose(entry);
             if (double) openBoth(entry.props);
         });
@@ -357,6 +358,17 @@ function draw(data) {
 let choiceOverride = null;
 const DOUBLE_CLICK_MS = 450;
 let lastClick = {};
+
+// The browser sends a double-click on a landmark to the map (its icon is
+// redrawn by the first click): the map's double-click zoom waits a moment
+let zoomHold = null;
+function holdDoubleClickZoom() {
+    if (!map.doubleClickZoom) return;
+    if (zoomHold) clearTimeout(zoomHold);
+    else if (map.doubleClickZoom.enabled()) map.doubleClickZoom.disable();
+    else return;   // Off anyway
+    zoomHold = setTimeout(function () { zoomHold = null; map.doubleClickZoom.enable(); }, DOUBLE_CLICK_MS + 150);
+}
 let sharedDone = false;   // A shared link's landmark is opened once
 if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
 
