@@ -16,8 +16,8 @@ on:
       - "assets/images/plans/*"
       - "app/data/HampsteadPlans.geojson"
       - "tools/build_plan_images.py"
-      - "assets/images/TownBoundaryMarkers/*"
-      - "assets/images/Landmarks/*"
+      - "assets/images/TownBoundaryMarkers/**"
+      - "assets/images/Landmarks/**"
       - "tools/build_photo_copies.py"
   workflow_dispatch:
 
@@ -56,6 +56,7 @@ jobs:
           git add -A assets/images/plans/screen assets/images/plans/thumbs \
                      app/data/PlanImages.json PLAN-IMAGES-REPORT.md plans-without-images.csv \
                      assets/images/TownBoundaryMarkers/screen assets/images/TownBoundaryMarkers/thumbs \
+                     assets/images/Landmarks/screen assets/images/Landmarks/thumbs \
                      app/data/Photos.json
           if git diff --cached --quiet; then
             echo "Nothing to update."

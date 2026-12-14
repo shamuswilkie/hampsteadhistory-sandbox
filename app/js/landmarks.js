@@ -130,7 +130,8 @@ fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
 });
 
 function photoUrl(sub, file) {
-    return new URL(sub + encodeURIComponent(file), PHOTOS_DIR).href;
+    // A photo in a subfolder is named by its path, e.g. "Schools/District 4.jpg"
+    return new URL(sub + String(file).split("/").map(encodeURIComponent).join("/"), PHOTOS_DIR).href;
 }
 
 export function landmarkPhotoUrls(file) {
@@ -162,7 +163,7 @@ function showPhotos(props, start) {
         title: props.Name || "Landmark",
         items: photos.map(function (file) {
             const u = landmarkPhotoUrls(file);
-            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
+            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
         }),
         start: start || 0,
         layout: start === undefined && photos.length > 1 ? "tiles" : "single"
