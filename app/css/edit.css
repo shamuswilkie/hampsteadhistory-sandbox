@@ -283,10 +283,32 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     display: flex;
     align-items: center;
     gap: 4px;
+    padding: 2px 0;
+    border-radius: 4px;
+    cursor: grab;
+    touch-action: none;            /* Dragged to reorder (edit.js) */
+    user-select: none;
+}
+.edit-photo:hover { background: #f3f7fb; }
+.edit-photo.dragging {
+    cursor: grabbing;
+    background: #e3f2fd;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.25);
+    position: relative;
+    z-index: 1;
+}
+.edit-photo-grip {
+    flex: 0 0 auto;
+    width: 12px;
+    color: #999;
+    font-size: 14px;
+    line-height: 1;
+    text-align: center;
 }
 .edit-photo img {
     width: 44px;
     height: 44px;
+    pointer-events: none;          /* The row is dragged, not the picture */
     object-fit: cover;
     border-radius: 3px;
     background: #eee;
@@ -296,9 +318,13 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;       /* Long names wrap, up to three lines */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     font-size: 12px;
+    line-height: 1.25;
 }
 .edit-panel .edit-photo .edit-icon { width: 24px; height: 24px; font-size: 14px; }
 .edit-panel .edit-photo .edit-icon.on { color: #e6a700; }
