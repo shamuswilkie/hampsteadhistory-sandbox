@@ -329,6 +329,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-panel .edit-photo .edit-icon { width: 24px; height: 24px; font-size: 14px; }
 .edit-panel .edit-photo .edit-icon.on { color: #e6a700; }
 .edit-photo-add { display: flex; align-items: center; gap: 4px; }
+.edit-panel .edit-photo-convert { align-self: flex-start; font-size: 12px; padding: 3px 8px; margin: 2px 0; }
 .edit-photos select { flex: 1 1 auto; min-width: 0; }
 .edit-panel .edit-photo-add .edit-icon { width: 28px; height: 24px; font-size: 14px; font-weight: bold; }
 
