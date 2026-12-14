@@ -1825,6 +1825,7 @@ function photosHtml(p) {
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
+        ${photos.length > 1 ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large, and drag them into order">Arrange photos larger…</button>` : ""}
         ${photos.some(f => CONVERTIBLE.test(f)) && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG photo here, delete the PNGs from the website folder, and use the JPEGs instead">Convert ${photos.filter(f => CONVERTIBLE.test(f)).length} PNG photo${photos.filter(f => CONVERTIBLE.test(f)).length > 1 ? "s" : ""} to JPEG…</button>` : ""}
         <div class="edit-photo-add">
             <select data-photo="add">
@@ -2026,6 +2027,7 @@ form.addEventListener("click", function (e) {
     if (!btn || !selected) return;
     if (btn.dataset.photo === "browse") { browsePhotos(); return; }
     if (btn.dataset.photo === "convert") { convertAttached(); return; }
+    if (btn.dataset.photo === "arrange") { openPhotoSorter(); return; }
     const p = data[selected.key].byId.get(selected.id).properties;
     const photos = layerPhotos(selected.key, p);
     const i = Number(btn.dataset.i);
@@ -2034,6 +2036,190 @@ form.addEventListener("click", function (e) {
     if (btn.dataset.photo === "remove") photos.splice(i, 1);
     setPhotos(photos, star);
 });
+
+// ---------- Photos, larger ----------
+// "Arrange photos larger…" (under a feature's photos) covers the page with its
+// photos in a grid, as large as the Size slider says, to drag into order
+// (left to right, then down). The star picks the tooltip's photo; a click on a
+// photo shows it as large as the page allows (arrow keys for the next one).
+// Done keeps the new order, Cancel or Esc leaves it as it was.
+const SORTER_SIZE_KEY = "hampsteadHistory.edit.sorterSize";
+let sorter = null;
+
+function openPhotoSorter() {
+    if (!selected || sorter) return;
+    const { key, id } = selected;
+    const folder = LAYERS[key].photoFolder;
+    const p = data[key].byId.get(id).properties;
+    const photos = layerPhotos(key, p);
+    let size = Number(localStorage.getItem(SORTER_SIZE_KEY)) || 280;
+    const el = document.createElement("div");
+    el.className = "edit-sorter";
+    el.innerHTML = `
+        <div class="edit-sorter-bar">
+            <b class="edit-sorter-title">${esc(p.Name || p.ID || "Photos")}</b>
+            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · click one to see it larger</span>
+            <label class="edit-sorter-size">Size <input type="range" min="140" max="560" step="20" value="${size}"></label>
+            <button type="button" data-sorter="cancel">Cancel</button>
+            <button type="button" class="edit-sorter-done" data-sorter="done">Done</button>
+        </div>
+        <div class="edit-sorter-grid">
+            ${photos.map(file => `
+                <div class="edit-sorter-tile" data-file="${esc(file)}">
+                    <div class="edit-sorter-pic"><img ${photoSrc(key, file, 800, "screen")} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" draggable="false"></div>
+                    <div class="edit-sorter-foot">
+                        <span class="edit-sorter-num"></span>
+                        <span class="edit-sorter-name" title="${esc(file)}">${esc(file.split("/").pop())}</span>
+                        <button type="button" class="edit-sorter-star" data-sorter="star"></button>
+                    </div>
+                </div>`).join("")}
+        </div>
+        <div class="edit-sorter-view" hidden><img alt=""><div class="edit-sorter-view-name"></div></div>`;
+    document.body.appendChild(el);
+    sorter = {
+        el: el, key: key, id: id, before: photos.slice(),
+        star: p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0],
+        grid: el.querySelector(".edit-sorter-grid"),
+        view: el.querySelector(".edit-sorter-view"),
+        viewing: -1, drag: null
+    };
+    el.style.setProperty("--tile", size + "px");
+    el.querySelector(".edit-sorter-size input").addEventListener("input", function (e) {
+        size = Number(e.target.value);
+        el.style.setProperty("--tile", size + "px");
+        try { localStorage.setItem(SORTER_SIZE_KEY, String(size)); } catch (err) { /* Not kept */ }
+    });
+    el.addEventListener("click", sorterClick);
+    sorter.grid.addEventListener("pointerdown", sorterDown);
+    sorter.grid.addEventListener("pointermove", sorterMove);
+    sorter.grid.addEventListener("pointerup", sorterUp);
+    sorter.grid.addEventListener("pointercancel", sorterUp);
+    sorterLabels();
+    fillLocalPhotos(el);
+}
+
+function sorterOrder() {
+    return [...sorter.grid.querySelectorAll(".edit-sorter-tile")].map(t => t.dataset.file);
+}
+
+// Their numbers and stars
+function sorterLabels() {
+    sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile, i) {
+        const on = tile.dataset.file === sorter.star;
+        tile.querySelector(".edit-sorter-num").textContent = i + 1;
+        const star = tile.querySelector(".edit-sorter-star");
+        star.textContent = on ? "★" : "☆";
+        star.classList.toggle("on", on);
+        star.title = on ? "Shown in the tooltip" : "Show this one in the tooltip";
+    });
+}
+
+function closePhotoSorter(keep) {
+    if (!sorter) return;
+    const { el, key, id, before, star } = sorter;
+    const after = sorterOrder();
+    sorter = null;
+    el.remove();
+    if (!keep || !selected || selected.key !== key || selected.id !== id) return;
+    const p = data[key].byId.get(id).properties;
+    const oldStar = p.Photo && before.includes(p.Photo) ? p.Photo : before[0];
+    if (after.join("\n") === before.join("\n") && star === oldStar) return;
+    setPhotos(after, star);
+}
+
+function sorterClick(e) {
+    const btn = e.target.closest("[data-sorter]");
+    if (btn && btn.dataset.sorter === "done") { closePhotoSorter(true); return; }
+    if (btn && btn.dataset.sorter === "cancel") { closePhotoSorter(false); return; }
+    if (btn && btn.dataset.sorter === "star") {
+        sorter.star = btn.closest(".edit-sorter-tile").dataset.file;
+        sorterLabels();
+        return;
+    }
+    if (e.target.closest(".edit-sorter-view")) showSorterPhoto(-1);
+}
+
+// A tile is dragged among the others; a tile let go where it was picked up
+// (a click) is shown larger
+function sorterDown(e) {
+    const tile = e.target.closest(".edit-sorter-tile");
+    if (!tile || e.button !== 0 || e.target.closest("button")) return;
+    e.preventDefault();
+    tile.setPointerCapture(e.pointerId);
+    sorter.drag = { tile: tile, x: e.clientX, y: e.clientY, moved: false };
+}
+
+function sorterMove(e) {
+    const drag = sorter && sorter.drag;
+    if (!drag) return;
+    if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+        drag.moved = true;
+        drag.tile.classList.add("dragging");
+    }
+    // Near the top or bottom: scroll
+    const box = sorter.grid.getBoundingClientRect();
+    if (e.clientY < box.top + 40) sorter.grid.scrollTop -= 20;
+    else if (e.clientY > box.bottom - 40) sorter.grid.scrollTop += 20;
+    // Before the tile it's over (its left half) or after it (its right half)
+    const over = [...sorter.grid.querySelectorAll(".edit-sorter-tile")].find(function (t) {
+        if (t === drag.tile) return false;
+        const r = t.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    if (!over) return;
+    const r = over.getBoundingClientRect();
+    const target = e.clientX < r.left + r.width / 2 ? over : over.nextElementSibling;
+    if (target !== drag.tile && drag.tile.nextElementSibling !== target) {
+        sorter.grid.insertBefore(drag.tile, target);
+        sorterLabels();
+    }
+}
+
+function sorterUp() {
+    const drag = sorter && sorter.drag;
+    if (!drag) return;
+    sorter.drag = null;
+    drag.tile.classList.remove("dragging");
+    if (!drag.moved) showSorterPhoto(sorterOrder().indexOf(drag.tile.dataset.file));
+}
+
+// One photo as large as the page allows (i: its place in the order; -1 closes)
+function showSorterPhoto(i) {
+    const order = sorterOrder();
+    sorter.viewing = i;
+    sorter.view.hidden = i < 0;
+    if (i < 0) return;
+    const file = order[i];
+    const img = sorter.view.querySelector("img");
+    const tileImg = sorter.grid.querySelector(`.edit-sorter-tile[data-file="${CSS.escape(file)}"] img`);
+    img.src = tileImg && tileImg.src ? tileImg.src : "";   // The tile's for now
+    sorter.view.querySelector(".edit-sorter-view-name").textContent = `${i + 1} of ${order.length} · ${file.split("/").pop()}`;
+    const u = layerPhotoUrls(sorter.key, file);
+    if (u.width) {
+        img.src = u.screen;
+    } else {
+        photoThumb(LAYERS[sorter.key].photoFolder, file, 1800).then(function (url) {
+            if (url && sorter && sorter.viewing === i) img.src = url;
+        });
+    }
+}
+
+// Its keys go nowhere else (not the editor's Delete or Undo)
+window.addEventListener("keydown", function (e) {
+    if (!sorter) return;
+    e.stopPropagation();
+    if (e.target.closest("input")) return;   // The size slider's arrows
+    const n = sorterOrder().length;
+    if (e.key === "Escape") {
+        e.preventDefault();
+        if (sorter.viewing >= 0) showSorterPhoto(-1);
+        else closePhotoSorter(false);
+    } else if (sorter.viewing >= 0 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        showSorterPhoto((sorter.viewing + (e.key === "ArrowRight" ? 1 : n - 1)) % n);
+    }
+}, true);
 
 // Photos: dragged up or down to change their order (the gallery's order). The
 // row moves among the others as it's dragged; letting go keeps the new order.
