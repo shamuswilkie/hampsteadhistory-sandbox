@@ -1946,6 +1946,53 @@ function renamePhotoEverywhere(folder, map) {
     });
 }
 
+// PNGs already converted: the website converts any PNG scans and photos to
+// JPEG as it builds (tools/convert_pngs.py), and the JPEGs come back to the
+// website folder beside the PNGs. When the editor finds a PNG with its JPEG
+// beside it, it offers to delete the PNG (keep your originals elsewhere).
+const LEFTOVER_KEY = "hampsteadHistory.edit.keptPngs";   // The ones you chose to keep
+
+async function leftoverPngs() {
+    const found = [];
+    const look = async function (dir, path, deep, top) {
+        const names = new Set(), subdirs = [];
+        for await (const [name, handle] of dir.entries()) {
+            if (handle.kind === "file") names.add(name);
+            else if (deep && !(top && ["screen", "thumbs", "NHDOT", "removed", "backups"].includes(name))) subdirs.push([name, handle]);
+        }
+        names.forEach(function (name) {
+            if (!/\.png$/i.test(name)) return;
+            const stem = name.slice(0, -4);
+            if (names.has(stem + ".jpg") || names.has(stem + ".jpeg") || names.has(stem + ".JPG")) found.push({ dir: dir, name: name, path: path + name });
+        });
+        for (const [name, handle] of subdirs) await look(handle, path + name + "/", deep, false);
+    };
+    for (const [folder, deep] of [["plans", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
+        try { await look(await photoDir(folder), folder + "/", deep, true); } catch (err) { /* No such folder */ }
+    }
+    return found;
+}
+
+async function checkLeftoverPngs() {
+    if (!photosDir) return;
+    let kept = [];
+    try { kept = JSON.parse(localStorage.getItem(LEFTOVER_KEY) || "[]"); } catch (err) { kept = []; }
+    const found = (await leftoverPngs()).filter(f => !kept.includes(f.path));
+    if (!found.length) return;
+    const list = found.slice(0, 8).map(f => "  " + f.path).join("\n") + (found.length > 8 ? `\n  …and ${found.length - 8} more` : "");
+    if (!confirm(`${found.length} PNG${found.length > 1 ? "s have" : " has"} been converted to JPEG for the website, and the JPEG${found.length > 1 ? "s are" : " is"} now beside ${found.length > 1 ? "them" : "it"} in your website folder:\n\n${list}\n\n` +
+        `Delete the PNG${found.length > 1 ? "s" : ""} from the website folder? (Keep your originals somewhere else.)\nCancel keeps them, and won't ask about these again.`)) {
+        try { localStorage.setItem(LEFTOVER_KEY, JSON.stringify(kept.concat(found.map(f => f.path)))); } catch (err) { /* Fine */ }
+        return;
+    }
+    const failed = [];
+    for (const f of found) {
+        try { await f.dir.removeEntry(f.name); } catch (err) { failed.push(f.path); }
+    }
+    setNote(failed.length ? `Couldn't delete: ${failed.join(", ")}.` : `Deleted ${found.length} converted PNG${found.length > 1 ? "s" : ""} from the website folder.`, failed.length > 0);
+    loadPhotoFiles();
+}
+
 // A list of photos for a <select>, those in subfolders grouped by subfolder
 function photoOptions(files) {
     const top = files.filter(f => !f.includes("/"));
@@ -3254,6 +3301,7 @@ async function reload() {
 let localImageUrls = [];
 async function loadFolderExtras() {
     await loadHistoryOriginals();   // Histories with unsaved changes: their saved text, from the folder now
+    checkLeftoverPngs();
     if (!dataDir) return;
     const readJSON = async function (name) {
         try { return JSON.parse(await (await (await dataDir.getFileHandle(name)).getFile()).text()); } catch (err) { return null; }

@@ -1,6 +1,8 @@
 # Plan images and photos: whenever the scans in assets/images/plans/, the plans
 # data or the photos (assets/images/TownBoundaryMarkers/, assets/images/Landmarks/) change on main,
-# rerun tools/build_plan_images.py and tools/build_photo_copies.py and commit
+# first convert any PNGs among them to JPEG (tools/convert_pngs.py: the PNG is
+# deleted and everything naming it names the JPEG), then rerun
+# tools/build_plan_images.py and tools/build_photo_copies.py and commit
 # what they make: the screen copies and thumbnails, app/data/PlanImages.json
 # (which plan numbers have images), app/data/Photos.json (the photos' sizes)
 # and PLAN-IMAGES-REPORT.md / plans-without-images.csv (images that match no
@@ -42,6 +44,9 @@ jobs:
       - name: Install Pillow
         run: pip install Pillow
 
+      - name: Convert PNG scans and photos to JPEG, and update what names them
+        run: python3 tools/convert_pngs.py
+
       - name: Match images to plans, make copies, write the index and report
         run: python3 tools/build_plan_images.py
 
@@ -53,11 +58,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets/images/plans/screen assets/images/plans/thumbs \
+          git add -A assets/images/plans assets/images/TownBoundaryMarkers assets/images/Landmarks \
                      app/data/PlanImages.json PLAN-IMAGES-REPORT.md plans-without-images.csv \
-                     assets/images/TownBoundaryMarkers/screen assets/images/TownBoundaryMarkers/thumbs \
-                     assets/images/Landmarks/screen assets/images/Landmarks/thumbs \
-                     app/data/Photos.json
+                     app/data/Photos.json app/data/TownBoundaryMarkers.geojson app/data/Landmarks.geojson \
+                     content/landmarks
           if git diff --cached --quiet; then
             echo "Nothing to update."
           else
