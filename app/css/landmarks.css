@@ -150,8 +150,8 @@
 
 /* Its card: as tall as the page allows (it doesn't scroll unless it must) */
 .plan-info.landmark-card {
-    max-height: calc(100vh - 140px);
-    width: min(330px, calc(100vw - var(--gallery-dock, 0px) - var(--history-dock, 0px) - 110px));   /* Its buttons fit on one line */
+    max-height: calc(100vh - 85px);   /* Up to just under the top-left buttons */
+    width: min(350px, calc(100vw - var(--gallery-dock, 0px) - var(--history-dock, 0px) - 110px));   /* Its buttons fit on one line */
     max-width: none;
 }
 
