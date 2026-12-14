@@ -260,6 +260,8 @@ const LAYERS = {
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card" }
         ],
         order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Photos", "Photo", "History", "Seed", "Test"],
+        // The hover card's order (as on the map's hover and card); the photo last
+        tipOrder: ["Name", "Type", "Built", "Gone", "GoneHow", "Access", "AccessNote", "Address", "Summary", "LaterUse", "Sources", "Seed", "Photos"],
         blank: { Name: "", Type: "", Built: null, Gone: null, GoneHow: null, LaterUse: null, Address: null, Access: null, AccessNote: null,
                  Summary: null, Sources: null, Photos: null, Photo: null, Seed: false },
         check: function (p) {
@@ -1294,7 +1296,8 @@ function hoverCardHtml(key, f) {
     const p = f.properties;
     let html = `<div class="marker-tip-title">${esc(cfg.name(p))}</div><div class="edit-tip-id">ID ${esc(p.id)}</div>`;
     let thumb = "";
-    cfg.fields.forEach(function (field) {
+    const fields = cfg.tipOrder ? cfg.tipOrder.map(k => cfg.fields.find(f => f.key === k)).filter(Boolean) : cfg.fields;
+    fields.forEach(function (field) {
         if (field.type === "photos") {
             const photos = layerPhotos(key, p);
             if (!photos.length) return;
@@ -2526,6 +2529,7 @@ writerText.addEventListener("input", historyTyped);
 // The preview's photos: the website's copies, or (none yet) left empty for the
 // editor's own copy (fillLocalPhotos), not the full-size file
 const WRITER_HELPERS = Object.assign({}, HISTORY_HELPERS, {
+    noGalleryButton: true,
     photoUrls: function (file) {
         const u = landmarkPhotoUrls(file);
         return u.width ? u : { thumb: "", screen: "", original: "" };

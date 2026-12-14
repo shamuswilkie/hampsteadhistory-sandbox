@@ -26,9 +26,13 @@
 //
 // Zoomed out, nearby icons gather into a circle with their number
 // (Leaflet.markercluster, loaded by boot.js); click it to zoom in. Zoomed in
-// (LABEL_ZOOM), their names show under them. Hovering one shows its name and
-// years; clicking it opens its card in the bottom-left corner, like the
-// plans' and markers'. Search (search.js) finds them by name, type, address
+// (LABEL_ZOOM), their names show under them. Hovering one shows its name,
+// years, access, address, summary, later use and its photo; clicking it opens
+// its card in the bottom-left corner, like the plans' and markers' (the same
+// details, then a row of buttons: Read History, Open N photos, and Open Both
+// beside the page on wide screens; each shows only while there's one to open
+// that isn't open already). Double-clicking one opens its history and its
+// photos together. Search (search.js) finds them by name, type, address
 // and access. A private one has a small badge on its pin (an eye: view from
 // the road; a lock: no public access), and says so on its card and hover.
 //
@@ -39,7 +43,7 @@ import { map } from "./map.js";
 import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset, presetName } from "./presets.js";
-import { openGallery } from "../../assets/gallery/gallery.js";
+import { openGallery, galleryKey, galleryCoversPage } from "../../assets/gallery/gallery.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId } from "./history.js";
@@ -97,6 +101,7 @@ function accessText(props) {
     if (!a) return note;
     return note ? `${a.text} (${note})` : a.text;
 }
+const SMALL_SCREEN = window.matchMedia("(max-width: 768px), (hover: none) and (pointer: coarse)");   // As the gallery's
 const LABEL_ZOOM = 16.5;          // Names beside the icons from this zoom in
 const CLUSTER_RADIUS = 45;        // Pixels: icons closer than this gather (zoomed out)
 
@@ -156,11 +161,17 @@ function thumbnailOf(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
+// The gallery's key for a landmark's photos (history.js opens them the same way)
+export function landmarkGalleryKey(props) {
+    return "landmark:" + props.id;
+}
+
 function showPhotos(props, start) {
     const photos = landmarkPhotos(props);
     if (!photos.length) return;
     openGallery({
         title: props.Name || "Landmark",
+        key: landmarkGalleryKey(props),
         items: photos.map(function (file) {
             const u = landmarkPhotoUrls(file);
             return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
@@ -310,14 +321,27 @@ function draw(data) {
             marker.bindTooltip(function () {
                 const years = yearsText(props);
                 const access = accessText(props);
+                const thumb = thumbnailOf(props);
                 return `<b>${esc(props.Name)}</b><br>${esc(typeOf(props).label)}${years ? " · " + esc(years) : ""}` +
-                       (access ? `<br><span class="lm-tip-access">${esc(access)}</span>` : "");
+                       (access ? `<br><span class="lm-tip-access">${esc(access)}</span>` : "") +
+                       (props.Address ? `<div class="lm-tip-address">${esc(props.Address)}</div>` : "") +
+                       (props.Summary ? `<div class="lm-tip-summary">${esc(props.Summary)}</div>` : "") +
+                       (props.LaterUse ? `<div class="lm-tip-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : "") +
+                       (thumb ? `<img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="">` : "");
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
         }
         marker.on("click", function (e) {
-            if (choiceOverride) choiceOverride(e);   // The editor picks it instead (edit.js)
-            else choose(entry);
+            if (choiceOverride) { choiceOverride(e); return; }   // The editor picks it instead (edit.js)
+            // A second click soon after: a double-click (counted here, as the
+            // first click redraws its icon, so the browser sees two single clicks)
+            const now = Date.now();
+            const double = lastClick.entry === entry && now - lastClick.time < DOUBLE_CLICK_MS;
+            lastClick = double ? {} : { entry: entry, time: now };
+            holdDoubleClickZoom();
+            choose(entry);
+            if (double) openBoth(entry.props);
         });
+        marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);
         if (props.id === chosenId) chosen = entry;
     });
@@ -332,6 +356,19 @@ function draw(data) {
 }
 
 let choiceOverride = null;
+const DOUBLE_CLICK_MS = 450;
+let lastClick = {};
+
+// The browser sends a double-click on a landmark to the map (its icon is
+// redrawn by the first click): the map's double-click zoom waits a moment
+let zoomHold = null;
+function holdDoubleClickZoom() {
+    if (!map.doubleClickZoom) return;
+    if (zoomHold) clearTimeout(zoomHold);
+    else if (map.doubleClickZoom.enabled()) map.doubleClickZoom.disable();
+    else return;   // Off anyway
+    zoomHold = setTimeout(function () { zoomHold = null; map.doubleClickZoom.enable(); }, DOUBLE_CLICK_MS + 150);
+}
 let sharedDone = false;   // A shared link's landmark is opened once
 if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
 
@@ -388,13 +425,12 @@ function cardHtml(props) {
                 <div class="plan-info-owner">${esc(t.label)}${years ? " · " + esc(years) : ""}</div>
             </div>
         </div>
-        ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
         ${accessText(props) ? `<div class="lm-card-access${accessOf(props) && accessOf(props).badge ? " lm-card-private" : ""}">${esc(accessText(props))}</div>` : ""}
-        ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
+        ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
-        ${thumb ? `<a href="#" data-lm-photos="0" title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
-        ${photos.length ? `<a href="#" class="plan-info-view-all" data-lm-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
-        ${props.History ? `<button type="button" class="lm-card-history" data-lm-history>Read its history</button>` : ""}
+        ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
+        ${thumb ? `<a href="#" data-lm-photos="${photos.indexOf(thumb)}" title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
+        <div class="lm-card-buttons">${buttonsHtml(props)}</div>
         ${props.Sources ? `<div class="lm-card-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}
         ${props.Test ? `<div class="lm-card-seed">Test entry: delete before going live.</div>` :
           props.Seed ? `<div class="lm-card-seed">Entered from published sources: its place and dates are still to be checked.</div>` : ""}
@@ -402,9 +438,38 @@ function cardHtml(props) {
     `;
 }
 
+// The buttons under its photo: each only while there's one to open that isn't
+// open already; Open Both only where the two sit side by side
+function buttonsHtml(props) {
+    const history = Boolean(props.History) && historyOpenId() !== props.id;
+    const count = landmarkPhotos(props).length;
+    const photos = count > 0 && galleryKey() !== landmarkGalleryKey(props);
+    const both = history && photos && !SMALL_SCREEN.matches && !galleryCoversPage();
+    return (history ? `<button type="button" data-lm-history>Read History</button>` : "") +
+        (photos ? `<button type="button" data-lm-photos>Open ${count} photo${count > 1 ? "s" : ""}</button>` : "") +
+        (both ? `<button type="button" data-lm-both>Open Both</button>` : "");
+}
+
+function refreshButtons() {
+    if (!chosen) return;
+    const row = card.querySelector(".lm-card-buttons");
+    if (row) row.innerHTML = buttonsHtml(chosen.props);
+}
+window.addEventListener("gallerychange", refreshButtons);
+map.on("historychange", refreshButtons);
+SMALL_SCREEN.addEventListener("change", refreshButtons);
+
+// Its history and photos together: the history first, then the gallery over it
+// (beside each other on wide screens)
+function openBoth(props) {
+    if (props.History && historyOpenId() !== props.id) readHistory(props);
+    if (landmarkPhotos(props).length && galleryKey() !== landmarkGalleryKey(props)) showPhotos(props);
+}
+
 card.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) { e.preventDefault(); unchoose(); return; }
     if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); return; }
+    if (e.target.closest("[data-lm-both]") && chosen) { openBoth(chosen.props); return; }
     const photos = e.target.closest("[data-lm-photos]");
     if (photos && chosen) {
         e.preventDefault();
@@ -448,6 +513,7 @@ export function chosenLandmarkId() {
 export const HISTORY_HELPERS = {
     photos: landmarkPhotos,
     photoUrls: landmarkPhotoUrls,
+    galleryKey: landmarkGalleryKey,
     subtitle: function (props) {
         const years = yearsText(props);
         const access = accessText(props);

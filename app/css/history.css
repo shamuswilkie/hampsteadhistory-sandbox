@@ -248,21 +248,43 @@ body.history-docked .loading-indicator {
     transition: background .6s;
 }
 
-/* The card's button (landmarks.js) */
-.lm-card-history {
-    display: block;
+/* The card's buttons (landmarks.js): one row */
+.lm-card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-top: 8px;
-    padding: 5px 10px;
+}
+
+.lm-card-buttons:empty {
+    display: none;
+}
+
+.lm-card-buttons button,
+.history-gallery-button {
+    padding: 5px 8px;
     border: 1px solid #b9a77d;
     border-radius: 4px;
     background: #f7f1e3;
     color: #5a4520;
-    font: 600 12.5px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+    font: 600 12px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+    white-space: nowrap;
     cursor: pointer;
 }
 
-.lm-card-history:hover {
+.lm-card-buttons button:hover,
+.history-gallery-button:hover {
     background: #efe5cc;
+}
+
+/* The history's own (history.js) */
+.history-gallery-button {
+    display: block;
+    margin: 0 0 14px;
+}
+
+.history-gallery-button[hidden] {
+    display: none;
 }
 
 @media (max-width: 768px) {
