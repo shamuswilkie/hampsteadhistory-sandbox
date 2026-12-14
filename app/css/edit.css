@@ -329,7 +329,132 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-panel .edit-photo .edit-icon { width: 24px; height: 24px; font-size: 14px; }
 .edit-panel .edit-photo .edit-icon.on { color: #e6a700; }
 .edit-photo-add { display: flex; align-items: center; gap: 4px; }
-.edit-panel .edit-photo-convert { align-self: flex-start; font-size: 12px; padding: 3px 8px; margin: 2px 0; }
+.edit-panel .edit-photo-convert,
+.edit-panel .edit-photo-arrange { align-self: flex-start; font-size: 12px; padding: 3px 8px; margin: 2px 0; }
+
+/* Photos, larger (edit.js): over the whole page */
+.edit-sorter {
+    --tile: 280px;
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    background: rgba(24, 24, 24, 0.97);
+    color: #eee;
+    font: 13px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.edit-sorter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #444;
+}
+.edit-sorter-title { font-size: 15px; }
+.edit-sorter-hint { color: #aaa; flex: 1 1 auto; }
+.edit-sorter-size { display: flex; align-items: center; gap: 6px; }
+.edit-sorter-bar button {
+    padding: 5px 14px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    background: #333;
+    color: #eee;
+    font: inherit;
+    cursor: pointer;
+}
+.edit-sorter-bar .edit-sorter-done { background: #1976d2; border-color: #1976d2; color: #fff; font-weight: 600; }
+.edit-sorter-grid {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr));
+    gap: 12px;
+    padding: 14px;
+    align-content: start;
+}
+.edit-sorter-tile {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: #2e2e2e;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.edit-sorter-tile:hover { border-color: #666; }
+.edit-sorter-tile.dragging {
+    cursor: grabbing;
+    border-color: #64b5f6;
+    opacity: 0.6;
+}
+.edit-sorter-pic {
+    height: calc(var(--tile) * 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+}
+.edit-sorter-pic img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+.edit-sorter-pic img.edit-photo-missing { display: none; }
+.edit-sorter-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 6px;
+}
+.edit-sorter-num {
+    flex: 0 0 auto;
+    min-width: 22px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    background: #555;
+    text-align: center;
+    font-weight: 600;
+}
+.edit-sorter-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    color: #ccc;
+}
+.edit-sorter-star {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    color: #bbb;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.edit-sorter-star.on { color: #ffc107; }
+.edit-sorter-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.94);
+    cursor: zoom-out;
+}
+.edit-sorter-view[hidden] { display: none; }
+.edit-sorter-view img {
+    max-width: 100%;
+    max-height: calc(100% - 30px);
+    object-fit: contain;
+}
+.edit-sorter-view-name { color: #ccc; }
 .edit-photos select { flex: 1 1 auto; min-width: 0; }
 .edit-panel .edit-photo-add .edit-icon { width: 28px; height: 24px; font-size: 14px; font-weight: bold; }
 
