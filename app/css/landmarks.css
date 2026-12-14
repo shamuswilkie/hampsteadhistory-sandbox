@@ -134,6 +134,31 @@
 /* Hover */
 .lm-tip {
     font-size: 12.5px;
+    white-space: normal;           /* Leaflet's are one line: these wrap */
+    width: max-content;
+    max-width: 260px;
+}
+
+.lm-tip-address,
+.lm-tip-summary,
+.lm-tip-later {
+    margin-top: 4px;
+    line-height: 1.35;
+}
+
+.lm-tip-address { color: #555; }
+
+/* Its card: as tall as the page allows (it doesn't scroll unless it must) */
+.plan-info.landmark-card {
+    max-height: calc(100vh - 140px);
+    width: min(330px, calc(100vw - var(--gallery-dock, 0px) - var(--history-dock, 0px) - 110px));   /* Its buttons fit on one line */
+    max-width: none;
+}
+
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .plan-info.landmark-card {
+        max-height: calc(100vh - 220px);   /* Above the row of map buttons, below the top ones */
+    }
 }
 
 /* The card (shares the plans' card look, plans.css) */

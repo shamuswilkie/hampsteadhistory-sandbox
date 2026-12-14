@@ -9,6 +9,7 @@
 //        (e.g. "Open the NHDOT PDF at this page"); onMap, a function: a "Show
 //        on the map" button calls it for the picture showing)
 //       start: 0,             // which image to show first
+//       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
 //                             // "tiles":  all the images as thumbnails (size set by a slider)
 //                             // "same":   if the gallery is already open, keep its layout (else "single")
@@ -30,6 +31,9 @@
 //   - Full screen (the browser's own), from its top bar.
 //   - The thumbnail ribbon under the big image scrolls, and its top edge drags
 //     to make it taller or shorter; the tile size has a slider. Both are remembered.
+// galleryKey() is the key of what's showing (null when closed, or for a gallery
+// opened without one); a window "gallerychange" event says when it changes.
+//
 // While docked, it sets --gallery-dock on the page (its width) and adds the
 // class "gallery-docked" to <body>, so a page can make room for it; it also
 // sends a window "resize" event whenever it changes size, so maps redraw.
@@ -347,6 +351,7 @@ function applyPlacement() {
 function setDocked(dock) {
     savePrefs({ docked: dock });
     applyPlacement();
+    changed();   // Whether it sits beside the page (the landmark card's buttons)
 }
 
 function toggleFullscreen() {
@@ -555,6 +560,7 @@ export function openGallery(options) {
     const layout = options.layout === "same" ? (wasOpen && state ? state.layout : "single") : options.layout;
     state = {
         title: options.title || "",
+        key: options.key || null,
         items: items,
         index: Math.max(0, Math.min(options.start || 0, items.length - 1)),
         layout: layout === "tiles" && items.length > 1 ? "tiles" : "single"
@@ -569,13 +575,18 @@ export function openGallery(options) {
         }
     }
     setLayout(state.layout);
+    changed();
+}
+
+function changed() {
+    window.dispatchEvent(new Event("gallerychange"));
 }
 
 // An open gallery shows a title and a message instead of images (see the top)
 export function showGalleryMessage(title, message) {
     if (!isOpen()) return;
     if (viewer) { viewer.destroy(); viewer = null; }
-    state = { title: title || "", items: [], index: 0, layout: state ? state.layout : "single", empty: true };
+    state = { title: title || "", key: null, items: [], index: 0, layout: state ? state.layout : "single", empty: true };
     el.querySelector(".gallery-title").textContent = state.title;
     el.querySelector(".gallery-caption").textContent = "";
     el.querySelector(".gallery-empty").textContent = message || "No images";
@@ -585,6 +596,7 @@ export function showGalleryMessage(title, message) {
     el.dataset.layout = "empty";
     updateButtons();
     el.querySelector(".gallery-tile-size").hidden = true;
+    changed();
 }
 
 export function closeGallery() {
@@ -602,8 +614,20 @@ export function closeGallery() {
         historyPushed = false;
         history.back();
     }
+    changed();
 }
 
 export function isGalleryOpen() {
     return isOpen();
+}
+
+// The key it was opened with (openGallery), while it's open
+export function galleryKey() {
+    return isOpen() && state ? state.key : null;
+}
+
+// Whether it covers the whole page when open (phones, or floating), rather
+// than sitting beside the page
+export function galleryCoversPage() {
+    return SMALL_SCREEN.matches || loadPrefs().docked === false;
 }

@@ -11,13 +11,15 @@
 //   - Phones and narrow windows: always over the whole page.
 //   - Share copies a link that opens the map at this view with the history
 //     open (?s=landmark-12&h=1, see settings.js).
+//   - A landmark with photos has an "Open Photo Gallery" button under its
+//     heading, while its photos aren't already showing beside it.
 //   - Links in the text: a photo opens in the gallery; a landmark, plan or
 //     basemap shows on the map (leaving full screen so the map can be seen).
 //     Footnote numbers jump to their note and back.
 
 import { map } from "./map.js";
 import { renderMarkdown, esc } from "./markdown.js";
-import { openGallery } from "../../assets/gallery/gallery.js";
+import { openGallery, galleryKey, galleryCoversPage } from "../../assets/gallery/gallery.js";
 import { openPlanByNumber } from "./plans.js";
 import { showBasemap } from "./basemaps.js";
 import { openShare } from "./share.js";
@@ -89,7 +91,9 @@ NARROW.addEventListener("change", place);
 
 // ---------- What's shown ----------
 
-// helpers (from landmarks.js): photos(props), photoUrls(file), subtitle(props)
+// helpers (from landmarks.js): photos(props), photoUrls(file), subtitle(props),
+// galleryKey(props); noGalleryButton: true leaves out the gallery button (the
+// editor's preview)
 function imageHtml(helpers) {
     return function (file, caption) {
         const u = helpers.photoUrls(file);
@@ -109,6 +113,7 @@ export function historyHtml(props, text, helpers) {
             <h1>${esc(props.Name || "Landmark")}</h1>
             <div class="history-sub">${esc(helpers.subtitle(props))}</div>
         </header>
+        ${photos.length && !helpers.noGalleryButton ? `<button type="button" class="history-gallery-button" data-act="gallery">Open Photo Gallery (${photos.length})</button>` : ""}
         ${lead ? `<a href="#" class="history-lead" data-link="photo" data-target="${esc(lead)}" title="See the photos"><img src="${esc(helpers.photoUrls(lead).screen)}" data-file="${esc(lead)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
         <div class="history-body">${body}</div>
         ${props.Sources ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;
@@ -129,6 +134,7 @@ export function openHistory(props, helpers) {
         .then(function (text) {
             if (token !== loadToken || !current || current.props !== props) return;
             article.innerHTML = historyHtml(props, text, helpers);
+            galleryButton();
         });
     map.fire("historychange");
 }
@@ -140,6 +146,30 @@ export function closeHistory() {
     loadToken++;
     place();
     map.fire("historychange");
+}
+
+// Its gallery button: hidden while its photos are showing beside it (on a
+// phone, or a floating gallery, they cover it, so it stays)
+function galleryButton() {
+    const btn = article.querySelector(".history-gallery-button");
+    if (!btn || !current) return;
+    btn.hidden = galleryKey() === current.helpers.galleryKey(current.props) && !galleryCoversPage();
+}
+window.addEventListener("gallerychange", galleryButton);
+
+function showGallery(start, list) {
+    const photos = current.helpers.photos(current.props);
+    list = list || photos;
+    openGallery({
+        title: current.props.Name || "Landmark",
+        key: list === photos ? current.helpers.galleryKey(current.props) : null,
+        items: list.map(function (file) {
+            const u = current.helpers.photoUrls(file);
+            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
+        }),
+        start: start,
+        layout: start === undefined && list.length > 1 ? "tiles" : "single"
+    });
 }
 
 // The landmark whose history is open (for a shared link, share.js), or null
@@ -162,6 +192,7 @@ panel.addEventListener("click", function (e) {
         if (act.dataset.act === "close") closeHistory();
         if (act.dataset.act === "full") { saveFull(!panel.classList.contains("full")); place(); }
         if (act.dataset.act === "share") openShare();
+        if (act.dataset.act === "gallery" && current) showGallery();
         return;
     }
     const note = e.target.closest("[data-note]"), back = e.target.closest("[data-ref]");
@@ -183,15 +214,7 @@ panel.addEventListener("click", function (e) {
     if (link.dataset.link === "photo") {
         const photos = current.helpers.photos(current.props);
         const list = photos.includes(target) ? photos : [target];
-        openGallery({
-            title: current.props.Name || "Landmark",
-            items: list.map(function (file) {
-                const u = current.helpers.photoUrls(file);
-                return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
-            }),
-            start: Math.max(0, list.indexOf(target)),
-            layout: "single"
-        });
+        showGallery(Math.max(0, list.indexOf(target)), list);
     } else if (link.dataset.link === "landmark") {
         leaveFull();
         map.fire("historylandmark", { id: Number(target) });   // landmarks.js goes there
