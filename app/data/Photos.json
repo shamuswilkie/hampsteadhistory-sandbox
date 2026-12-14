@@ -250,6 +250,66 @@
    }
   },
   "Landmarks": {
+   "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-1906-Postcard",
+    "width": 4282,
+    "height": 6754,
+    "sha1": "c083e65245fcae9c108bb315acf1d8f97a797315"
+   },
+   "HighSchool-TownHall/HighSchool-1920s-Colorized-Postcard.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-1920s-Colorized-Postcard",
+    "width": 6710,
+    "height": 4357,
+    "sha1": "aa44c2cea7ed72afffaa8522c583a559e0373eaf"
+   },
+   "HighSchool-TownHall/HighSchool-1920s-Postcard.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-1920s-Postcard",
+    "width": 6729,
+    "height": 4280,
+    "sha1": "89b722b8e399204d26768a26459c34772037c975"
+   },
+   "HighSchool-TownHall/HighSchool-Birdseye-1906-InezWilsonPostcardCollection.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-Birdseye-1906-InezWilsonPostcardCollection",
+    "width": 3328,
+    "height": 2147,
+    "sha1": "94b8abb6f375a0402688a486d6a2778382ee3175"
+   },
+   "HighSchool-TownHall/HighSchool-MeetingHouse-BlueTint-Photo.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-MeetingHouse-BlueTint-Photo",
+    "width": 4366,
+    "height": 6740,
+    "sha1": "1550397ec2c86dfe5570c9d4c453a6fbba09743c"
+   },
+   "HighSchool-TownHall/HighSchool-MeetingHouse-Photo.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-MeetingHouse-Photo",
+    "width": 6760,
+    "height": 4342,
+    "sha1": "830d003ae65bf282b1861879f4718599b26850aa"
+   },
+   "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard",
+    "width": 6505,
+    "height": 4204,
+    "sha1": "b41e75abf94ceeec2b557ca4ac77acbe1b0bf91b"
+   },
+   "HighSchool-TownHall/HighSchool-Photo.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-Photo",
+    "width": 7645,
+    "height": 5151,
+    "sha1": "7b671b2f14cf4985bb20f803a615ac043970cac1"
+   },
+   "HighSchool-TownHall/TownHall-1981-Postcard.jpg": {
+    "name": "HighSchool-TownHall/TownHall-1981-Postcard",
+    "width": 6865,
+    "height": 4348,
+    "sha1": "d3043b58730fafac8972fd7e3ae5fca7ab0f9e6b"
+   },
+   "HighSchool-TownHall/TownHall-Postcard.jpg": {
+    "name": "HighSchool-TownHall/TownHall-Postcard",
+    "width": 6810,
+    "height": 4340,
+    "sha1": "16328d870f04d9c08aa9ffca416b8e8511fac395"
+   },
    "OldMeetingHouse/OldMeetingHouse-1906-Postcard.jpg": {
     "name": "OldMeetingHouse/OldMeetingHouse-1906-Postcard",
     "width": 4221,
