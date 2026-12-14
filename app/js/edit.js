@@ -1731,12 +1731,11 @@ function photosHtml(p) {
     others.sort((a, b) => (b.startsWith(id) - a.startsWith(id)) || a.localeCompare(b, undefined, { numeric: true }));
     return `<div class="edit-photos">
         ${photos.map((file, i) => `
-            <div class="edit-photo">
+            <div class="edit-photo" data-file="${esc(file)}" title="Drag up or down to change the gallery's order">
+                <span class="edit-photo-grip" aria-hidden="true">⠿</span>
                 <img src="${esc(layerPhotoUrls(selected.key, file).thumb)}" data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" loading="lazy">
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
-                <button type="button" class="edit-icon" data-photo="up" data-i="${i}" title="Earlier in the gallery"${i ? "" : " disabled"}>↑</button>
-                <button type="button" class="edit-icon" data-photo="down" data-i="${i}" title="Later in the gallery"${i < photos.length - 1 ? "" : " disabled"}>↓</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
         <div class="edit-photo-add">
@@ -1783,11 +1782,51 @@ form.addEventListener("click", function (e) {
     const i = Number(btn.dataset.i);
     let star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     if (btn.dataset.photo === "star") star = photos[i];
-    if (btn.dataset.photo === "up" && i > 0) [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]];
-    if (btn.dataset.photo === "down" && i < photos.length - 1) [photos[i + 1], photos[i]] = [photos[i], photos[i + 1]];
     if (btn.dataset.photo === "remove") photos.splice(i, 1);
     setPhotos(photos, star);
 });
+
+// Photos: dragged up or down to change their order (the gallery's order). The
+// row moves among the others as it's dragged; letting go keeps the new order.
+let photoDrag = null;
+
+form.addEventListener("pointerdown", function (e) {
+    const row = e.target.closest(".edit-photo");
+    if (!row || e.button !== 0 || e.target.closest("button, select, input") || !selected) return;
+    e.preventDefault();
+    row.setPointerCapture(e.pointerId);
+    photoDrag = { row: row, list: row.parentElement, before: photoOrder(row.parentElement) };
+    row.classList.add("dragging");
+});
+
+form.addEventListener("pointermove", function (e) {
+    if (!photoDrag) return;
+    const { row, list } = photoDrag;
+    const others = [...list.querySelectorAll(".edit-photo")].filter(r => r !== row);
+    const next = others.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+    if (next) {
+        if (row.nextElementSibling !== next) list.insertBefore(row, next);
+    } else if (others.length && others[others.length - 1].nextElementSibling !== row) {
+        others[others.length - 1].after(row);
+    }
+});
+
+function photoOrder(list) {
+    return [...list.querySelectorAll(".edit-photo")].map(r => r.dataset.file);
+}
+
+function endPhotoDrag() {
+    if (!photoDrag) return;
+    const { row, list, before } = photoDrag;
+    photoDrag = null;
+    row.classList.remove("dragging");
+    const after = photoOrder(list);
+    if (after.join("\n") === before.join("\n") || !selected) return;
+    const p = data[selected.key].byId.get(selected.id).properties;
+    setPhotos(after, p.Photo && after.includes(p.Photo) ? p.Photo : after[0]);
+}
+form.addEventListener("pointerup", endPhotoDrag);
+form.addEventListener("pointercancel", endPhotoDrag);
 
 form.addEventListener("change", function (e) {
     if (!selected || e.target.dataset.photo !== "add" || !e.target.value) return;
