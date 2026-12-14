@@ -249,6 +249,79 @@
     "sha1": "71b7c05dd88c70ad4252ba722123b70970a31fe1"
    }
   },
-  "Landmarks": {}
+  "Landmarks": {
+   "OldMeetingHouse/OldMeetingHouse-1906-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-1906-Postcard",
+    "width": 4221,
+    "height": 6733,
+    "sha1": "6571876196c2b7e959b1297e3dfbbaffa7d6c4fc"
+   },
+   "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999",
+    "width": 3686,
+    "height": 4440,
+    "sha1": "f23a1b07bb46103062dab390944c2a6f650b9cd3"
+   },
+   "OldMeetingHouse/OldMeetingHouse-1924-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-1924-Postcard",
+    "width": 5458,
+    "height": 3390,
+    "sha1": "8571f0d313d32b3436bac0b5c57b91ddce6bd036"
+   },
+   "OldMeetingHouse/OldMeetingHouse-3qtrView-1909-10-Photo.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-3qtrView-1909-10-Photo",
+    "width": 3076,
+    "height": 5081,
+    "sha1": "d9b487942860898f97156bd21b2d107fc056df82"
+   },
+   "OldMeetingHouse/OldMeetingHouse-3qtrView-1930s-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-3qtrView-1930s-Postcard",
+    "width": 4427,
+    "height": 6743,
+    "sha1": "bd38a746e0b7b2d6bf2b23e84e1f953c6fff7d42"
+   },
+   "OldMeetingHouse/OldMeetingHouse-3qtrView-1960s-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-3qtrView-1960s-Postcard",
+    "width": 4316,
+    "height": 6762,
+    "sha1": "c1e9e10bb2a042df67e07bed8817bcc1c278767b"
+   },
+   "OldMeetingHouse/OldMeetingHouse-3qtrView-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-3qtrView-Postcard",
+    "width": 6852,
+    "height": 4285,
+    "sha1": "5ab96462c050bfd8416bd0143052c30fc7f894b0"
+   },
+   "OldMeetingHouse/OldMeetingHouse-3qtrViewZoomed-1960s-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-3qtrViewZoomed-1960s-Postcard",
+    "width": 4409,
+    "height": 6787,
+    "sha1": "445553315e942b2817f58a8fc48704564849351d"
+   },
+   "OldMeetingHouse/OldMeetingHouse-Bell-InezWilsonPostcardCollection.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-Bell-InezWilsonPostcardCollection",
+    "width": 3322,
+    "height": 2138,
+    "sha1": "ccfabd8f6f1f130c016370964b063fc06f349976"
+   },
+   "OldMeetingHouse/OldMeetingHouse-Front-Postcard-.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-Front-Postcard-",
+    "width": 6752,
+    "height": 4559,
+    "sha1": "e5224332a967c1455ce67bd7375ec63518ec313c"
+   },
+   "OldMeetingHouse/OldMeetingHouse-FrontColorized-Postcard.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-FrontColorized-Postcard",
+    "width": 6786,
+    "height": 4422,
+    "sha1": "c785bcea4f26a4b1c6079c6e4fe6d984bb8d0338"
+   },
+   "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999.jpg": {
+    "name": "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999",
+    "width": 4008,
+    "height": 5124,
+    "sha1": "9355e31c4b9a9e4012dc967342f61c314af1c30c"
+   }
+  }
  }
 }
