@@ -427,7 +427,8 @@ function setHovered(entry, e) {
 
 function choose(entry) {
     unpinPlan();
-    map.fire("parcelchosen");   // A marker's card closes (markers.js)
+    // A marker's card closes (markers.js); an open history lists the histories (history.js)
+    map.fire("parcelchosen", { historyTitle: `Parcel ${taxId(entry.props.displayid) || ""}`.trim() });
     chosen = entry;
     if (hovered === entry) previewCard.classList.remove("visible");
     restyleOutlines();

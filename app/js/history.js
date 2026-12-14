@@ -16,6 +16,11 @@
 //   - Links in the text: a photo opens in the gallery; a landmark, plan or
 //     basemap shows on the map (leaving full screen so the map can be seen).
 //     Footnote numbers jump to their note and back.
+//   - It follows what's chosen on the map: another landmark shows its history
+//     (landmarks.js). One without a history, or a boundary marker, plan or
+//     parcel, shows a note that it has none and the list of landmarks that
+//     have one (setHistoryIndex); choosing one there goes to it on the map and
+//     opens its history (and its photos, if the gallery is open).
 
 import { map } from "./map.js";
 import { renderMarkdown, esc } from "./markdown.js";
@@ -57,7 +62,24 @@ L.DomEvent.disableClickPropagation(panel);
 L.DomEvent.disableScrollPropagation(panel);
 
 const article = panel.querySelector(".history-article");
-let current = null;   // { props, helpers }
+let current = null;   // { props, helpers }, or { title } for the list alone
+let historyIndex = () => [];   // The landmarks with a history (setHistoryIndex)
+
+// landmarks.js: a function giving [{ id, name, sub }] of the landmarks that
+// have a history
+export function setHistoryIndex(fn) {
+    historyIndex = fn;
+}
+
+// The note that there's no history here, and the list of the ones there are
+function listHtml(note, exceptId) {
+    const items = historyIndex().filter(x => x.id !== exceptId);
+    return `<p class="history-empty">${esc(note)}</p>` +
+        (items.length ? `<div class="history-index">
+            <h2>Landmarks with a history</h2>
+            <ul>${items.map(x => `<li><a href="#" data-link="history" data-target="${esc(String(x.id))}">${esc(x.name)}</a>${x.sub ? `<span class="history-index-sub">${esc(x.sub)}</span>` : ""}</li>`).join("")}</ul>
+        </div>` : "");
+}
 let loadToken = 0;
 
 function readFull() {
@@ -123,11 +145,20 @@ export function historyHtml(props, text, helpers) {
 export function openHistory(props, helpers) {
     current = { props: props, helpers: helpers };
     panel.querySelector(".history-bar-title").textContent = props.Name || "";
-    article.innerHTML = `<p class="history-loading">Loading…</p>`;
+    panel.querySelector('[data-act="share"]').hidden = false;
     panel.hidden = false;
     place();
     panel.querySelector(".history-scroll").scrollTop = 0;
     const token = ++loadToken;
+    if (!props.History) {
+        // None written: its heading and photos, then the ones that have one
+        article.innerHTML = historyHtml(props, "", helpers)
+            .replace(/<div class="history-body">[\s\S]*?<\/div>/, () => `<div class="history-body">${listHtml("No history has been written for this landmark yet.", props.id)}</div>`);
+        galleryButton();
+        map.fire("historychange");
+        return;
+    }
+    article.innerHTML = `<p class="history-loading">Loading…</p>`;
     fetch(new URL(encodeURIComponent(String(props.id)) + ".md", CONTENT), { cache: "no-cache" })
         .then(r => (r.ok ? r.text() : Promise.reject(new Error(r.status))))
         .catch(() => "")
@@ -137,6 +168,31 @@ export function openHistory(props, helpers) {
             galleryButton();
         });
     map.fire("historychange");
+}
+
+// Something without a history chosen on the map (a boundary marker, plan or
+// parcel) while the panel is open: the note and the list. Nothing happens
+// while it's closed.
+export function showHistoryList(title, note) {
+    if (panel.hidden) return;
+    current = { props: null, helpers: null, title: title };
+    loadToken++;
+    panel.querySelector(".history-bar-title").textContent = title || "";
+    panel.querySelector('[data-act="share"]').hidden = true;   // Nothing to share
+    article.innerHTML = `<header class="history-head"><h1>${esc(title || "")}</h1></header>` +
+        `<div class="history-body">${listHtml(note || "There's no written history for this.")}</div>`;
+    panel.querySelector(".history-scroll").scrollTop = 0;
+    map.fire("historychange");
+}
+
+// A boundary marker, plan or parcel chosen on the map
+let followingLink = false;
+map.on("markerchosen planchosen parcelchosen", function (e) {
+    if (!followingLink) showHistoryList(e.historyTitle, "There's no written history for this.");
+});
+
+export function isHistoryOpen() {
+    return !panel.hidden;
 }
 
 export function closeHistory() {
@@ -152,7 +208,7 @@ export function closeHistory() {
 // phone, or a floating gallery, they cover it, so it stays)
 function galleryButton() {
     const btn = article.querySelector(".history-gallery-button");
-    if (!btn || !current) return;
+    if (!btn || !current || !current.props) return;
     btn.hidden = galleryKey() === current.helpers.galleryKey(current.props) && !galleryCoversPage();
 }
 window.addEventListener("gallerychange", galleryButton);
@@ -174,7 +230,7 @@ function showGallery(start, list) {
 
 // The landmark whose history is open (for a shared link, share.js), or null
 export function historyOpenId() {
-    return current ? current.props.id : null;
+    return current && current.props ? current.props.id : null;
 }
 
 // ---------- Buttons and links ----------
@@ -192,7 +248,7 @@ panel.addEventListener("click", function (e) {
         if (act.dataset.act === "close") closeHistory();
         if (act.dataset.act === "full") { saveFull(!panel.classList.contains("full")); place(); }
         if (act.dataset.act === "share") openShare();
-        if (act.dataset.act === "gallery" && current) showGallery();
+        if (act.dataset.act === "gallery" && current && current.props) showGallery();
         return;
     }
     const note = e.target.closest("[data-note]"), back = e.target.closest("[data-ref]");
@@ -211,7 +267,11 @@ panel.addEventListener("click", function (e) {
     if (!link || !current) return;
     e.preventDefault();
     const target = link.dataset.target;
-    if (link.dataset.link === "photo") {
+    if (link.dataset.link === "history") {
+        // From the list: go to it and read its history here (staying open)
+        map.fire("historylandmark", { id: Number(target), read: true });
+    } else if (link.dataset.link === "photo") {
+        if (!current.props) return;
         const photos = current.helpers.photos(current.props);
         const list = photos.includes(target) ? photos : [target];
         showGallery(Math.max(0, list.indexOf(target)), list);
@@ -220,7 +280,10 @@ panel.addEventListener("click", function (e) {
         map.fire("historylandmark", { id: Number(target) });   // landmarks.js goes there
     } else if (link.dataset.link === "plan") {
         leaveFull();
-        if (!openPlanByNumber(target)) flash(link, `Plan ${target} isn't on the map`);
+        followingLink = true;   // Shown from the history: the history stays
+        let found = false;
+        try { found = openPlanByNumber(target); } finally { followingLink = false; }
+        if (!found) flash(link, `Plan ${target} isn't on the map`);
     } else if (link.dataset.link === "basemap") {
         if (!showBasemap(target)) { flash(link, `There's no basemap called "${target}"`); return; }
         leaveFull();
