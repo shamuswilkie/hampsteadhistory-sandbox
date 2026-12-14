@@ -1693,7 +1693,8 @@ async function browsePhotos() {
     await loadPhotoFiles();
     const p = data[selected.key].byId.get(selected.id).properties;
     const have = layerPhotos(selected.key, p);
-    const photos = have.concat(picked.filter(f => !have.includes(f)));
+    const added = await offerConversion(folder, picked.filter(f => !have.includes(f)));
+    const photos = have.concat(added.filter(f => !have.includes(f)));
     if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
     const notes = [];
     if (copied.length) notes.push(`Copied into assets/images/${folder}: ${copied.join(", ")}.`);
@@ -1821,6 +1822,7 @@ function photosHtml(p) {
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
+        ${photos.some(f => CONVERTIBLE.test(f)) && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG photo here, delete the PNGs from the website folder, and use the JPEGs instead">Convert ${photos.filter(f => CONVERTIBLE.test(f)).length} PNG photo${photos.filter(f => CONVERTIBLE.test(f)).length > 1 ? "s" : ""} to JPEG…</button>` : ""}
         <div class="edit-photo-add">
             <select data-photo="add">
                 <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
@@ -1829,6 +1831,119 @@ function photosHtml(p) {
             ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${photosDir ? `Browse for photos (opens in assets\\images\\${esc(folder)} in your website folder; photos from elsewhere are copied there)` : "Choose the website's top folder (e.g. C:\\HampsteadHistoryWebsite) to browse for photos"}"${photosDir ? "" : " disabled"}>…</button>` : ""}
         </div>
     </div>`;
+}
+
+// ---------- PNG photos to JPEG ----------
+// PNG scans can be huge (tens of MB) and every visitor who opens the original
+// downloads it. Adding PNG photos (or the Convert button under a feature's PNG
+// photos) offers to make a high-quality JPEG of each, in the same folder with
+// the same name, delete the PNG from the website folder (keep your originals
+// somewhere else), and use the JPEG instead, here and in any other feature
+// that shows the same photo. The files change on disk at once; the features'
+// new photo names are unsaved changes like any other, until Save.
+
+const CONVERTIBLE = /\.png$/i;
+const JPEG_QUALITY = 0.92;
+
+// Photos about to be added: the PNGs among them converted if wanted.
+// Returns the names to add (the JPEGs' in place of converted PNGs).
+async function offerConversion(folder, files) {
+    const pngs = files.filter(f => CONVERTIBLE.test(f));
+    if (!pngs.length || !photosDir) return files;
+    const ask = pngs.length === 1 ? `"${pngs[0].split("/").pop()}" is a PNG` : `${pngs.length} of these photos are PNGs`;
+    if (!confirm(`${ask}. Convert ${pngs.length === 1 ? "it" : "them"} to JPEG?\n\n` +
+        `OK: a high-quality JPEG is made of each, the PNG is deleted from the website folder (keep your original elsewhere), and the JPEG is used instead.\n` +
+        `Cancel: add ${pngs.length === 1 ? "it" : "them"} as ${pngs.length === 1 ? "it is" : "they are"}.`)) return files;
+    const map = await convertPngs(folder, pngs);
+    return files.map(f => map[f] || f);
+}
+
+// The Convert button: this feature's PNG photos
+async function convertAttached() {
+    const { key } = selected;
+    const folder = LAYERS[key].photoFolder;
+    const pngs = layerPhotos(key, data[key].byId.get(selected.id).properties).filter(f => CONVERTIBLE.test(f));
+    if (!pngs.length) return;
+    if (!confirm(`Convert ${pngs.length} PNG photo${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
+        `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
+    await convertPngs(folder, pngs);
+}
+
+// Converts the PNGs (one at a time: big ones take a lot of memory) and points
+// every feature showing them at the JPEGs. Returns { png path: jpeg path }.
+async function convertPngs(folder, pngs) {
+    const map = {}, failed = [];
+    let before = 0, after = 0;
+    for (let i = 0; i < pngs.length; i++) {
+        setNote(`Converting ${i + 1} of ${pngs.length}: ${pngs[i].split("/").pop()}…`);
+        try {
+            const result = await convertOne(folder, pngs[i]);
+            map[pngs[i]] = result.path;
+            before += result.before;
+            after += result.after;
+        } catch (err) {
+            console.error(err);
+            failed.push(`${pngs[i].split("/").pop()} (${err.message})`);
+        }
+    }
+    renamePhotoEverywhere(folder, map);
+    await loadPhotoFiles();
+    if (selected) renderForm();
+    refreshPanel();
+    const n = Object.keys(map).length;
+    const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+    const done = n ? `Converted ${n} photo${n > 1 ? "s" : ""} to JPEG: ${mb(before)} MB down to ${mb(after)} MB. The PNGs are deleted from the website folder; Save keeps the new names.` : "";
+    setNote([done, failed.length ? `Not converted: ${failed.join("; ")}.` : ""].filter(Boolean).join(" "), failed.length > 0);
+    return map;
+}
+
+async function convertOne(folder, path) {
+    const parts = path.split("/");
+    let dir = await photoDir(folder);
+    for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+    const name = parts[parts.length - 1];
+    const file = await (await dir.getFileHandle(name)).getFile();
+    // A free name: Name.jpg, or Name-2.jpg... if that's taken
+    const stem = name.replace(/\.[^.]+$/, "");
+    let jpeg = stem + ".jpg";
+    for (let n = 2; await dir.getFileHandle(jpeg).then(() => true, () => false); n++) jpeg = `${stem}-${n}.jpg`;
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";   // JPEGs have no see-through parts
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    canvas.width = canvas.height = 0;   // Frees its memory now
+    if (!blob) throw new Error("too big for the browser to convert");
+    const out = await (await dir.getFileHandle(jpeg, { create: true })).createWritable();
+    await out.write(blob);
+    await out.close();
+    await dir.removeEntry(name);
+    return { path: parts.slice(0, -1).concat(jpeg).join("/"), before: file.size, after: blob.size };
+}
+
+// Every feature (in the layers using this photo folder) showing a renamed
+// photo shows it under its new name; unsaved changes, kept until Save
+function renamePhotoEverywhere(folder, map) {
+    if (!Object.keys(map).length) return;
+    Object.keys(LAYERS).filter(key => LAYERS[key].photoFolder === folder).forEach(function (key) {
+        let touched = false;
+        data[key].features.forEach(function (f) {
+            const p = f.properties;
+            const photos = layerPhotos(key, p);
+            if (!photos.some(x => map[x]) && !map[p.Photo]) return;
+            const renamed = photos.map(x => map[x] || x);
+            p.Photos = renamed.length ? renamed.join(",") : null;
+            if (p.Photo) p.Photo = map[p.Photo] || p.Photo;
+            touched = true;
+            if (selected && selected.key === key && selected.id === p.id) record(true);
+        });
+        if (touched) { changed(key); redraw(key); }
+    });
 }
 
 // A list of photos for a <select>, those in subfolders grouped by subfolder
@@ -1860,6 +1975,7 @@ form.addEventListener("click", function (e) {
     const btn = e.target.closest("button[data-photo]");
     if (!btn || !selected) return;
     if (btn.dataset.photo === "browse") { browsePhotos(); return; }
+    if (btn.dataset.photo === "convert") { convertAttached(); return; }
     const p = data[selected.key].byId.get(selected.id).properties;
     const photos = layerPhotos(selected.key, p);
     const i = Number(btn.dataset.i);
@@ -1911,10 +2027,15 @@ function endPhotoDrag() {
 form.addEventListener("pointerup", endPhotoDrag);
 form.addEventListener("pointercancel", endPhotoDrag);
 
-form.addEventListener("change", function (e) {
+form.addEventListener("change", async function (e) {
     if (!selected || e.target.dataset.photo !== "add" || !e.target.value) return;
-    const p = data[selected.key].byId.get(selected.id).properties;
-    const photos = layerPhotos(selected.key, p).concat(e.target.value);
+    const value = e.target.value;
+    const { key, id } = selected;
+    const added = await offerConversion(LAYERS[key].photoFolder, [value]);
+    if (!selected || selected.key !== key || selected.id !== id) return;
+    const p = data[key].byId.get(id).properties;
+    const have = layerPhotos(key, p);
+    const photos = have.concat(added.filter(f => !have.includes(f)));
     setPhotos(photos, p.Photo || photos[0]);
 });
 
