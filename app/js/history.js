@@ -187,7 +187,7 @@ panel.addEventListener("click", function (e) {
             title: current.props.Name || "Landmark",
             items: list.map(function (file) {
                 const u = current.helpers.photoUrls(file);
-                return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
+                return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
             }),
             start: Math.max(0, list.indexOf(target)),
             layout: "single"

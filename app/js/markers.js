@@ -243,7 +243,8 @@ fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
 });
 
 function photoUrl(sub, file) {
-    return new URL(sub + encodeURIComponent(file), PHOTOS_DIR).href;
+    // A photo in a subfolder is named by its path, e.g. "Schools/District 4.jpg"
+    return new URL(sub + String(file).split("/").map(encodeURIComponent).join("/"), PHOTOS_DIR).href;
 }
 
 // URLs for a photo: the website copies if they've been made, else the photo itself
@@ -281,7 +282,7 @@ function thumbnailOf(props) {
 function galleryFor(props) {
     const items = photosOf(props).map(function (file) {
         const u = photoUrls(file);
-        return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file };
+        return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
     });
     const starts = { photos: 0 };
     const plans = planGalleryItems(splitList(props.Plans));

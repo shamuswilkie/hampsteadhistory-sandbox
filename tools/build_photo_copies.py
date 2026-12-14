@@ -12,10 +12,15 @@ Photo folders (FOLDERS below), under assets/images/:
   TownBoundaryMarkers/   photos of the town boundary markers
   Landmarks/             photos of the landmarks (houses, schools, churches...)
 
-For each photo <name>.<ext> in a folder, writes:
-  <folder>/screen/<name>.webp   copy the gallery shows (at most 2400 px, much smaller file)
-  <folder>/thumbs/<name>.webp   small copy for tooltips and thumbnails
-and app/data/Photos.json: every photo's size, by folder and file name.
+Photos can be sorted into subfolders of a photo folder (e.g.
+Landmarks/Schools/, Landmarks/Houses/Smith farm/): they're named by their path
+within it, e.g. "Schools/District 4.jpg", and the same file name can be used in
+different subfolders.
+
+For each photo <path>/<name>.<ext> in a folder, writes:
+  <folder>/screen/<path>/<name>.webp   copy the gallery shows (at most 2400 px, much smaller file)
+  <folder>/thumbs/<path>/<name>.webp   small copy for tooltips and thumbnails
+and app/data/Photos.json: every photo's size, by folder and path.
 
 Which photos belong to which feature isn't decided here: each feature lists its
 own (its Photos and Photo fields, set in the editor).
@@ -54,9 +59,38 @@ def sha1(path):
 
 
 def save_copy(img, path, longest, quality):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     copy = img.copy()
     copy.thumbnail((longest, longest), Image.LANCZOS)
     copy.save(path, "WEBP", quality=quality, method=6)
+
+
+def photos_in(src):
+    """Every photo in a photo folder and its subfolders (not the copies), as
+    paths within it with / between folders, sorted."""
+    found = []
+    for here, dirs, files in os.walk(src):
+        rel = os.path.relpath(here, src)
+        if rel == ".":
+            dirs[:] = [d for d in dirs if d not in ("screen", "thumbs")]   # The copies
+        dirs.sort()
+        for file in files:
+            if os.path.splitext(file)[1].lower() in IMAGE_TYPES:
+                found.append(file if rel == "." else rel.replace(os.sep, "/") + "/" + file)
+    return sorted(found)
+
+
+def remove_gone(top, keep):
+    """Delete the copies (under screen/ or thumbs/) whose photo has gone, and
+    any subfolders left empty."""
+    for here, dirs, files in os.walk(top, topdown=False):
+        rel = os.path.relpath(here, top)
+        for copy in files:
+            path = copy if rel == "." else rel.replace(os.sep, "/") + "/" + copy
+            if os.path.splitext(path)[0] not in keep:
+                os.remove(os.path.join(here, copy))
+        if here != top and not os.listdir(here):
+            os.rmdir(here)
 
 
 def main():
@@ -80,18 +114,16 @@ def main():
         before = old.get("folders", {}).get(folder, {})
         entries = {}
         names = set()
-        for file in sorted(os.listdir(src)):
-            path = os.path.join(src, file)
-            stem, ext = os.path.splitext(file)
-            if not os.path.isfile(path) or ext.lower() not in IMAGE_TYPES:
-                continue
+        for file in photos_in(src):
+            path = os.path.join(src, *file.split("/"))
+            stem = os.path.splitext(file)[0]
             if stem in names:
                 print(f"Skipped {folder}/{file}: another photo has the same name")
                 continue
             names.add(stem)
             fingerprint = sha1(path)
             prev = before.get(file)
-            copies = [os.path.join(screen, stem + ".webp"), os.path.join(thumbs, stem + ".webp")]
+            copies = [os.path.join(screen, *(stem + ".webp").split("/")), os.path.join(thumbs, *(stem + ".webp").split("/"))]
             if prev and prev.get("sha1") == fingerprint and same_settings and all(map(os.path.exists, copies)):
                 entries[file] = prev
                 continue
@@ -102,12 +134,11 @@ def main():
                 save_copy(img, copies[0], SCREEN_MAX, SCREEN_QUALITY)
                 save_copy(img, copies[1], THUMB_MAX, THUMB_QUALITY)
                 entries[file] = {"name": stem, "width": img.width, "height": img.height, "sha1": fingerprint}
+            print(f"Copied {folder}/{file}")
             made += 1
         # Copies whose photo has gone
         for sub in (screen, thumbs):
-            for copy in os.listdir(sub):
-                if os.path.splitext(copy)[0] not in names:
-                    os.remove(os.path.join(sub, copy))
+            remove_gone(sub, names)
         index["folders"][folder] = entries
     with open(INDEX_FILE, "w", encoding="utf-8") as f:
         json.dump(index, f, indent=1, ensure_ascii=False)

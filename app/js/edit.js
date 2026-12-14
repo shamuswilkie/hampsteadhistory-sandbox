@@ -1608,6 +1608,28 @@ async function photoDir(folder) {
     return (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
 }
 
+// Photos can be sorted into subfolders of the photo folder: they're named by
+// their path within it, e.g. "Schools/District 4.jpg" (tools/build_photo_copies.py
+// makes their copies the same way). Every photo in a folder, as such paths:
+async function photoPaths(dir, prefix) {
+    const out = [];
+    for await (const [name, handle] of dir.entries()) {
+        if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?)$/i.test(name)) out.push(prefix + name);
+        else if (handle.kind === "directory" && !(prefix === "" && (name === "screen" || name === "thumbs"))) {
+            out.push(...await photoPaths(handle, prefix + name + "/"));
+        }
+    }
+    return out;
+}
+
+// A photo's file, from its path
+async function photoFileHandle(folder, path) {
+    let dir = await photoDir(folder);
+    const parts = String(path).split("/");
+    for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+    return dir.getFileHandle(parts[parts.length - 1]);
+}
+
 async function loadPhotoFiles() {
     const before = JSON.stringify(photoFiles);
     for (const key of Object.keys(LAYERS)) {
@@ -1616,11 +1638,7 @@ async function loadPhotoFiles() {
         let names = null;
         if (photosDir) {
             try {
-                const dir = await photoDir(folder);
-                names = [];
-                for await (const [name, handle] of dir.entries()) {
-                    if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?)$/i.test(name)) names.push(name);
-                }
+                names = await photoPaths(await photoDir(folder), "");
             } catch (err) { names = null; }
         }
         if (!names) {
@@ -1654,8 +1672,11 @@ async function browsePhotos() {
     const picked = [], copied = [], skipped = [];
     for (const handle of handles) {
         const inFolder = await dir.resolve(handle);
-        if (inFolder && inFolder.length === 1) { picked.push(handle.name); continue; }
-        if (inFolder) { skipped.push(handle.name + " (in a folder inside it)"); continue; }
+        if (inFolder && (inFolder[0] === "screen" || inFolder[0] === "thumbs") && inFolder.length > 1) {
+            skipped.push(handle.name + " (that's one of the website's copies: choose the photo itself)");
+            continue;
+        }
+        if (inFolder) { picked.push(inFolder.join("/")); continue; }   // In the folder, or a subfolder of it
         // From elsewhere: copied in, unless a different file already has that name
         let existing = null;
         try { existing = await dir.getFileHandle(handle.name); } catch (err) { /* Not there */ }
@@ -1685,7 +1706,7 @@ async function showLocalPhoto(img) {
     if (!localPhotos[key] && photosDir) {
         try {
             const dir = await photoDir(folder);
-            localPhotos[key] = URL.createObjectURL(await (await dir.getFileHandle(file)).getFile());
+            localPhotos[key] = URL.createObjectURL(await (await photoFileHandle(folder, file)).getFile());
         } catch (err) { return; }
     }
     if (localPhotos[key]) img.src = localPhotos[key];
@@ -1721,11 +1742,26 @@ function photosHtml(p) {
         <div class="edit-photo-add">
             <select data-photo="add">
                 <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
-                ${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}
+                ${photoOptions(others)}
             </select>
             ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${photosDir ? `Browse for photos (opens in assets\\images\\${esc(folder)} in your website folder; photos from elsewhere are copied there)` : "Choose the website's top folder (e.g. C:\\HampsteadHistoryWebsite) to browse for photos"}"${photosDir ? "" : " disabled"}>…</button>` : ""}
         </div>
     </div>`;
+}
+
+// A list of photos for a <select>, those in subfolders grouped by subfolder
+function photoOptions(files) {
+    const top = files.filter(f => !f.includes("/"));
+    const groups = new Map();
+    files.filter(f => f.includes("/")).forEach(function (f) {
+        const sub = f.slice(0, f.lastIndexOf("/"));
+        if (!groups.has(sub)) groups.set(sub, []);
+        groups.get(sub).push(f);
+    });
+    const option = f => `<option value="${esc(f)}">${esc(f.split("/").pop())}</option>`;
+    return top.map(option).join("") +
+        [...groups.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+            .map(sub => `<optgroup label="${esc(sub)}">${groups.get(sub).map(option).join("")}</optgroup>`).join("");
 }
 
 function setPhotos(photos, star) {
