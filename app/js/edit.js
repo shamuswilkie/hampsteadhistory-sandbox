@@ -1301,8 +1301,8 @@ function hoverCardHtml(key, f) {
             const star = p.Photo && photos.includes(p.Photo) ? p.Photo : null;
             html += `<div class="edit-tip-row"><b>Photos:</b> ${photos.length}${star ? ", ★ set" : ", none starred (the first shows)"}</div>`;
             const file = star || photos[0];
-            thumb = `<img class="marker-tip-photo" src="${esc(layerPhotoUrls(key, file).thumb)}" data-folder="${esc(cfg.photoFolder)}" data-file="${esc(file)}" alt="">` +
-                `<div class="edit-tip-offsite" hidden>Not on the website yet: shown here from your folder; it shows on the map once it's pushed live.</div>`;
+            thumb = `<img class="marker-tip-photo" ${photoSrc(key, file, 400)} data-folder="${esc(cfg.photoFolder)}" data-file="${esc(file)}" alt="">` +
+                `<div class="edit-tip-offsite"${layerPhotoUrls(key, file).width ? " hidden" : ""}>Not on the website yet: shown here from your folder; it shows on the map once it's pushed live.</div>`;
             return;
         }
         const value = shownValue(field, p[field.key]);
@@ -1346,6 +1346,7 @@ function showHover(latlng) {
         return;
     }
     hoverCard.innerHTML = hoverCardHtml(active, data[active].byId.get(id));
+    fillLocalPhotos(hoverCard);
     hoverCard.classList.add("visible");
     placeHoverCard(latlng);
     const img = hoverCard.querySelector("img");
@@ -1465,6 +1466,7 @@ function renderForm() {
     html += onMapHtml(selected.key, p);
     html += historyFormHtml(selected.key, p);
     form.innerHTML = html;
+    fillLocalPhotos(form);
     showProblems();
 }
 
@@ -1602,7 +1604,6 @@ function fieldValue(field, el) {
 // into the folder.
 
 const photoFiles = {};    // Folder -> file names
-const localPhotos = {};   // "folder/file" -> object URL of the file in the website folder
 
 async function photoDir(folder) {
     return (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
@@ -1702,14 +1703,96 @@ async function browsePhotos() {
 
 // A photo not on the site yet: shown from the website folder instead
 async function showLocalPhoto(img) {
-    const folder = img.dataset.folder, file = img.dataset.file, key = folder + "/" + file;
-    if (!localPhotos[key] && photosDir) {
-        try {
-            const dir = await photoDir(folder);
-            localPhotos[key] = URL.createObjectURL(await (await photoFileHandle(folder, file)).getFile());
-        } catch (err) { return; }
-    }
-    if (localPhotos[key]) img.src = localPhotos[key];
+    const url = await photoThumb(img.dataset.folder, img.dataset.file, Number(img.dataset.local) || 160);
+    if (url) img.src = url;
+}
+
+// ---------- The editor's own small copies of photos ----------
+// The website's lighter copies of photos (tools/build_photo_copies.py) are
+// made on GitHub, so photos added since aren't there yet, and the files
+// themselves can be very large (a 60 MB scan as a 44-pixel thumbnail makes the
+// list slow to draw and drag). The editor makes its own small copy of each,
+// once, from the website folder (or else the website), and keeps it in this
+// browser for next time (remade when the file changes).
+
+const THUMB_DB = "hampsteadHistoryEditorThumbs";
+const thumbUrls = {};        // "folder/file|size" -> object URL
+let thumbQueue = Promise.resolve();   // One at a time: big photos take a lot of memory to read
+
+function thumbStore(mode, fn) {
+    return new Promise(function (resolve, reject) {
+        const open = indexedDB.open(THUMB_DB, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("thumbs");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = function () {
+            const tx = open.result.transaction("thumbs", mode);
+            const req = fn(tx.objectStore("thumbs"));
+            tx.oncomplete = () => { resolve(req && req.result); open.result.close(); };
+            tx.onerror = () => reject(tx.error);
+        };
+    });
+}
+
+// An object URL of a copy of the photo at most `longest` pixels wide, or null
+function photoThumb(folder, file, longest) {
+    const key = `${folder}/${file}|${longest}`;
+    if (thumbUrls[key]) return Promise.resolve(thumbUrls[key]);
+    const job = thumbQueue.then(async function () {
+        if (thumbUrls[key]) return thumbUrls[key];
+        let source = null, stamp = "site";
+        if (photosDir) {
+            try {
+                source = await (await photoFileHandle(folder, file)).getFile();
+                stamp = source.lastModified + ":" + source.size;
+            } catch (err) { source = null; }
+        }
+        let cached = null;
+        try { cached = await thumbStore("readonly", store => store.get(key)); } catch (err) { /* No store */ }
+        if (cached && cached.stamp === stamp && cached.blob) return (thumbUrls[key] = URL.createObjectURL(cached.blob));
+        if (!source) {
+            try {
+                const r = await fetch(new URL(`../../assets/images/${folder}/${String(file).split("/").map(encodeURIComponent).join("/")}`, import.meta.url));
+                if (r.ok) source = await r.blob();
+            } catch (err) { /* Not there */ }
+        }
+        if (!source) return null;
+        let bitmap;
+        try { bitmap = await createImageBitmap(source, { resizeWidth: longest, resizeQuality: "high" }); }
+        catch (err) {
+            try { bitmap = await createImageBitmap(source); } catch (err2) { return null; }
+        }
+        const scale = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+        if (!blob) return null;
+        thumbStore("readwrite", store => store.put({ stamp: stamp, blob: blob }, key)).catch(() => {});
+        return (thumbUrls[key] = URL.createObjectURL(blob));
+    });
+    thumbQueue = job.catch(() => null);
+    return job;
+}
+
+// An <img>'s source for a photo: the website's copy if it has one; otherwise
+// none yet (data-local: the editor's own copy, filled in by fillLocalPhotos)
+function photoSrc(key, file, longest, which) {
+    const u = layerPhotoUrls(key, file);
+    if (u.width) return `src="${esc(u[which || "thumb"])}"`;   // Copies made (Photos.json)
+    return `data-local="${longest}"`;
+}
+
+function fillLocalPhotos(root) {
+    root.querySelectorAll("img[data-local]:not([src])").forEach(function (img) {
+        photoThumb(img.dataset.folder, img.dataset.file, Number(img.dataset.local)).then(function (url) {
+            if (url) img.src = url;
+            else img.classList.add("edit-photo-missing");
+        });
+    });
 }
 
 // A feature's photos and their addresses, by layer (markers.js, landmarks.js)
@@ -1733,7 +1816,7 @@ function photosHtml(p) {
         ${photos.map((file, i) => `
             <div class="edit-photo" data-file="${esc(file)}" title="Drag up or down to change the gallery's order">
                 <span class="edit-photo-grip" aria-hidden="true">⠿</span>
-                <img src="${esc(layerPhotoUrls(selected.key, file).thumb)}" data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" loading="lazy">
+                <img ${photoSrc(selected.key, file, 120)} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="">
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
@@ -1837,7 +1920,7 @@ form.addEventListener("change", function (e) {
 
 // A photo whose website copy isn't there: try the file in the website folder
 form.addEventListener("error", function (e) {
-    if (e.target.tagName === "IMG" && e.target.dataset.file && !e.target.dataset.tried) {
+    if (e.target.tagName === "IMG" && e.target.dataset.file && !e.target.dataset.tried && !e.target.dataset.local) {
         e.target.dataset.tried = "1";
         showLocalPhoto(e.target);
     }
@@ -2228,14 +2311,18 @@ function renderPreview() {
     if (writer.hidden || writer.dataset.mode === "write" || writerId === null) return;
     const f = data.landmarks.byId.get(writerId);
     if (!f) return;
-    writerPreview.innerHTML = historyHtml(f.properties, writerText.value, HISTORY_HELPERS);
-    writerPreview.querySelectorAll("img[data-file]").forEach(img => { img.dataset.folder = "Landmarks"; });
+    writerPreview.innerHTML = historyHtml(f.properties, writerText.value, WRITER_HELPERS);
+    writerPreview.querySelectorAll("img[data-file]").forEach(function (img) {
+        img.dataset.folder = "Landmarks";
+        if (!img.getAttribute("src")) { img.removeAttribute("src"); img.dataset.local = "1200"; }   // No website copy yet
+    });
+    fillLocalPhotos(writerPreview);
 }
 
 // Photos not on the website yet: from the website folder
 writerPreview.addEventListener("error", function (e) {
     const img = e.target;
-    if (img.tagName !== "IMG" || !img.dataset.file || img.dataset.tried) return;
+    if (img.tagName !== "IMG" || !img.dataset.file || img.dataset.tried || img.dataset.local) return;
     img.dataset.tried = "1";
     img.dataset.folder = "Landmarks";
     showLocalPhoto(img).then(function () {
@@ -2267,6 +2354,15 @@ function historyTyped() {
     previewTimer = setTimeout(renderPreview, 150);
 }
 writerText.addEventListener("input", historyTyped);
+
+// The preview's photos: the website's copies, or (none yet) left empty for the
+// editor's own copy (fillLocalPhotos), not the full-size file
+const WRITER_HELPERS = Object.assign({}, HISTORY_HELPERS, {
+    photoUrls: function (file) {
+        const u = landmarkPhotoUrls(file);
+        return u.width ? u : { thumb: "", screen: "", original: "" };
+    }
+});
 
 // ---------- The toolbar ----------
 
