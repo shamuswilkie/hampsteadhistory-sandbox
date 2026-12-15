@@ -754,7 +754,11 @@ function slideTo(dir) {
         const imgs = [...incoming.querySelectorAll("img")];
         const wait = imgs.filter(i => !i.complete);
         if (!wait.length) run();
-        else { let n = wait.length; wait.forEach(i => i.addEventListener("load", () => { if (--n === 0) run(); }, { once: true })); }
+        else {
+            let n = wait.length;
+            wait.forEach(i => i.addEventListener("load", () => { if (--n === 0) run(); }, { once: true }));
+            setTimeout(run, 150);   // Fetched ahead (preloadAround), so this is only a moment
+        }
     } else if (ready) {
         run();
     } else {
