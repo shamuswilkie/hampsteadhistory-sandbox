@@ -45,6 +45,7 @@ import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset, presetName } from "./presets.js";
 import { openGallery, galleryKey, galleryCoversPage, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
+import { compareFor } from "./photopairs.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
@@ -162,6 +163,13 @@ function thumbnailOf(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
+// A photo's gallery item, with its Then & Now pair if it has one (photopairs.js)
+export function landmarkGalleryItem(file) {
+    const u = landmarkPhotoUrls(file);
+    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
+             compare: compareFor(file, name => name in photoSizes, landmarkPhotoUrls) };
+}
+
 // The gallery's key for a landmark's photos (history.js opens them the same way)
 export function landmarkGalleryKey(props) {
     return "landmark:" + props.id;
@@ -173,10 +181,7 @@ function showPhotos(props, start, layout) {
     openGallery({
         title: props.Name || "Landmark",
         key: landmarkGalleryKey(props),
-        items: photos.map(function (file) {
-            const u = landmarkPhotoUrls(file);
-            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
-        }),
+        items: photos.map(landmarkGalleryItem),
         start: start || 0,
         layout: layout || (start === undefined && photos.length > 1 ? "tiles" : "single")
     });
@@ -569,6 +574,7 @@ export const HISTORY_HELPERS = {
     photos: landmarkPhotos,
     photoUrls: landmarkPhotoUrls,
     galleryKey: landmarkGalleryKey,
+    galleryItem: landmarkGalleryItem,
     details: function (props) {
         return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +
             (props.LaterUse ? `<p><b>Later:</b> ${esc(props.LaterUse)}</p>` : "") +
