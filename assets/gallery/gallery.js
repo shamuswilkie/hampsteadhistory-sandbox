@@ -634,6 +634,7 @@ async function renderSingle() {
             state.index = e.detail.index;
             showCaption();
             markRibbon();
+            preloadAround();
         }
     });
 }
@@ -645,6 +646,21 @@ function show(index) {
     showCaption();
     markRibbon();
     autoCompare();
+    preloadAround();
+}
+
+// The pictures either side, fetched ahead, so a swipe slides them in at once
+const preloaded = new Set();
+function preloadAround() {
+    if (!state || state.layout !== "single" || state.items.length < 2) return;
+    [1, -1].forEach(function (d) {
+        const item = state.items[(state.index + d + state.items.length) % state.items.length];
+        [item.src].concat(item.compare ? [item.compare.then, item.compare.now] : []).forEach(function (url) {
+            if (!url || preloaded.has(url)) return;
+            preloaded.add(url);
+            new Image().src = url;
+        });
+    });
 }
 
 function step(delta) {
@@ -744,7 +760,7 @@ function slideTo(dir) {
     } else {
         go = run;
     }
-    sliding.timer = setTimeout(run, 450);   // Not ready by now: slide anyway
+    sliding.timer = setTimeout(run, 300);   // Not ready by now: slide anyway
 }
 
 function setLayout(layout) {
