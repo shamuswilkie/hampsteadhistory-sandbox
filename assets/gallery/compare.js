@@ -240,7 +240,7 @@ export function mountCompare(container, options) {
         dragging = false;
         thenImg.style.clipPath = "";
         hint.textContent = mode === "peek" ? "Press and hold to see Then" :
-            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · wheel: size" : "Drag on the picture to see Then") : "";
+            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · Mouse wheel changes size" : "Drag on the picture to see Then") : "";
         hint.style.opacity = 1;
         if (mode === "fade") {
             pausedAt = 0;
