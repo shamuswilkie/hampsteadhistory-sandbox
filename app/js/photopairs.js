@@ -52,5 +52,5 @@ export function compareFor(file, has, urls) {
     const pair = pairFor(file, has);
     if (!pair) return undefined;
     const t = urls(pair.then), n = urls(pair.now);
-    return { then: t.screen, now: n.screen, width: t.width || n.width, height: t.height || n.height };
+    return { then: t.screen, now: n.screen, thenThumb: t.thumb, nowThumb: n.thumb, width: t.width || n.width, height: t.height || n.height };
 }
