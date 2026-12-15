@@ -133,7 +133,7 @@ export function historyHtml(props, text, helpers) {
         </header>
         ${photos.length && !helpers.noGalleryButton ? `<button type="button" class="history-gallery-button" data-act="gallery">Open Photo Gallery (${photos.length})</button>` : ""}
         <div class="history-body">${body}</div>
-        ${props.Sources ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;
+        ${props.Sources && !(text && text.trim()) ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;   // A written history gives its own (footnotes)
 }
 
 // Open a landmark's history (its file is read now)
