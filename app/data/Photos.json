@@ -334,17 +334,53 @@
     "height": 4342,
     "sha1": "830d003ae65bf282b1861879f4718599b26850aa"
    },
+   "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard-Now.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard-Now",
+    "width": 1626,
+    "height": 1051,
+    "sha1": "8dc68961be1cf9b6aa78b459dd6f00633539387e"
+   },
+   "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard-Then.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard-Then",
+    "width": 1626,
+    "height": 1051,
+    "sha1": "6768411ebd8e8043f3c2546d2c04c945d4c29380"
+   },
    "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard.jpg": {
     "name": "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard",
     "width": 6505,
     "height": 4204,
     "sha1": "b41e75abf94ceeec2b557ca4ac77acbe1b0bf91b"
    },
+   "HighSchool-TownHall/HighSchool-NoyesBook1899.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-NoyesBook1899",
+    "width": 4935,
+    "height": 4044,
+    "sha1": "410a39cd2ca9aaa54dc8284dfc4775099c880637"
+   },
    "HighSchool-TownHall/HighSchool-Photo.jpg": {
     "name": "HighSchool-TownHall/HighSchool-Photo",
     "width": 7645,
     "height": 5151,
     "sha1": "7b671b2f14cf4985bb20f803a615ac043970cac1"
+   },
+   "HighSchool-TownHall/HighSchool-Students-NoyesBook1899-Now.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-Students-NoyesBook1899-Now",
+    "width": 657,
+    "height": 881,
+    "sha1": "b7a7f08f43fcfa6b89a8136eb9cf4224dcd6616b"
+   },
+   "HighSchool-TownHall/HighSchool-Students-NoyesBook1899-Then.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-Students-NoyesBook1899-Then",
+    "width": 657,
+    "height": 881,
+    "sha1": "96c12e72126f251790972e127c8ee647aa3e190d"
+   },
+   "HighSchool-TownHall/HighSchool-Students-NoyesBook1899.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-Students-NoyesBook1899",
+    "width": 4660,
+    "height": 6377,
+    "sha1": "9a4f5485da1e6b10dd917addff5a62d816827a8d"
    },
    "HighSchool-TownHall/TownHall-1981-Postcard.jpg": {
     "name": "HighSchool-TownHall/TownHall-1981-Postcard",
@@ -453,6 +489,78 @@
     "width": 4008,
     "height": 5124,
     "sha1": "9355e31c4b9a9e4012dc967342f61c314af1c30c"
+   },
+   "ShoeShops/225thBooklet1974-EmersonShoeFactory.jpg": {
+    "name": "ShoeShops/225thBooklet1974-EmersonShoeFactory",
+    "width": 5467,
+    "height": 3128,
+    "sha1": "9e96330299b2a22548d4ae1e6b48afa356851a77"
+   },
+   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Now.jpg": {
+    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Now",
+    "width": 1019,
+    "height": 811,
+    "sha1": "655c598d780022c7af279c8f193e3b9636183a83"
+   },
+   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Then.jpg": {
+    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Then",
+    "width": 1019,
+    "height": 811,
+    "sha1": "9af295fbe784e86f09002ce5f378055351223635"
+   },
+   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
+    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999",
+    "width": 5096,
+    "height": 4056,
+    "sha1": "1058ec4058bc7ed6566b7c66797feea7e16f1c04"
+   },
+   "ShoeShops/EmersonShoeFactory-Fishing.jpg": {
+    "name": "ShoeShops/EmersonShoeFactory-Fishing",
+    "width": 3308,
+    "height": 2113,
+    "sha1": "b85dba4b7ef855ea02950277d52e2426fae4bf37"
+   },
+   "ShoeShops/Photo-EmersonShoeFactory.jpg": {
+    "name": "ShoeShops/Photo-EmersonShoeFactory",
+    "width": 3340,
+    "height": 2136,
+    "sha1": "5abbced660cb23167b0a5ca70a048ea4eb0e5d2c"
+   },
+   "ShoeShops/Photo-ShoeFactory-Fire.jpg": {
+    "name": "ShoeShops/Photo-ShoeFactory-Fire",
+    "width": 8820,
+    "height": 6336,
+    "sha1": "e122df3c398539f977b02b4ab2f8fe2f1be8b040"
+   },
+   "ShoeShops/Photos-CobblerShopMove.jpg": {
+    "name": "ShoeShops/Photos-CobblerShopMove",
+    "width": 7014,
+    "height": 9924,
+    "sha1": "d0b72947d2115990eb7317f0063141973c5eb4e2"
+   },
+   "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1.jpg": {
+    "name": "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1",
+    "width": 6664,
+    "height": 4264,
+    "sha1": "170b8ee614b8fc99cf86ed312399ededa5dda932"
+   },
+   "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2.jpg": {
+    "name": "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2",
+    "width": 6496,
+    "height": 4109,
+    "sha1": "26c1d66ea03be8bc48662032304c9ee10045f037"
+   },
+   "ShoeShops/Postcard-ShoeFactory-ShopPond.jpg": {
+    "name": "ShoeShops/Postcard-ShoeFactory-ShopPond",
+    "width": 6628,
+    "height": 4251,
+    "sha1": "728194a06ac608fcd84e2bf42d4e0e07442c83de"
+   },
+   "ShoeShops/Postcard-ShoeFactory.jpg": {
+    "name": "ShoeShops/Postcard-ShoeFactory",
+    "width": 6718,
+    "height": 4425,
+    "sha1": "9dabf05be57e7991b3cfcb26d1fea7efb9654987"
    }
   }
  }
