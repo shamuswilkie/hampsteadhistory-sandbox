@@ -8,9 +8,11 @@
 //       (also, per item: originalTitle, the "open the original" link's tooltip
 //        (e.g. "Open the NHDOT PDF at this page"); onMap, a function: a "Show
 //        on the map" button calls it for the picture showing; compare:
-//        { then, now, width, height }, a Then & Now pair for this picture: in
-//        the single view, buttons over it show the pair faded one into the
-//        other or with a slider (compare.js), and its thumbnails get a badge)
+//        { then, now, width, height, thenThumb, nowThumb }, a Then & Now pair
+//        for this picture: in the single view it starts fading from one to
+//        the other (compare.js), with buttons for the other ways and ✕ for
+//        the photo itself; its thumbnails fade between the pair's too, and
+//        get a badge)
 //       start: 0,             // which image to show first
 //       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
@@ -127,16 +129,33 @@ function esc(s) {
 
 // Thumbnail <img>, with its true shape known before it loads
 function thumbHtml(item) {
+    const c = item.compare;
+    if (c && c.thenThumb && c.nowThumb) {
+        // The pair's own thumbnails, Then fading into Now and back (gallery.css)
+        const size = c.width && c.height ? ` width="${c.width}" height="${c.height}"` : "";
+        return `<span class="gallery-tn-thumb">` +
+            `<img src="${esc(c.nowThumb)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
+            `<img class="gallery-tn-then" src="${esc(c.thenThumb)}" alt="" loading="lazy" draggable="false"></span>` +
+            `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>`;
+    }
     const size = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
     return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
-        (item.compare ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` : "");
+        (c ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` : "");
 }
 
 // ---------- Then & Now (compare.js) ----------
 
 let compare = null;   // The Then & Now view over the single view's picture, while it shows
+let compareOff = -1;  // The picture whose Then & Now was closed (✕, Esc): it stays the photo until another is chosen
 
-function startCompare(mode) {
+// A picture with a pair starts on its fade, in the single view
+function autoCompare() {
+    const item = state && state.items[state.index];
+    if (!item || !item.compare || compare || state.layout !== "single" || state.index === compareOff) return;
+    startCompare("fade", true);
+}
+
+function startCompare(mode, quietly) {
     const item = state && state.items[state.index];
     if (!item || !item.compare) return;
     const box = el.querySelector(".gallery-compare");
@@ -147,7 +166,7 @@ function startCompare(mode) {
         el.classList.add("gallery-comparing");
     }
     markCompareButtons();
-    box.querySelector(".tn-frame").focus({ preventScroll: true });
+    if (!quietly) box.querySelector(".tn-frame").focus({ preventScroll: true });
 }
 
 function stopCompare() {
@@ -243,7 +262,7 @@ function build() {
             return;
         }
         if (act && act.startsWith("tn-")) {
-            if (act === "tn-off") stopCompare();
+            if (act === "tn-off") { compareOff = state.index; stopCompare(); }
             else startCompare(act.slice(3));
             return;
         }
@@ -308,7 +327,7 @@ function build() {
 
     document.addEventListener("keydown", function (e) {
         if (!isOpen() || e.target.closest("input, textarea, select")) return;
-        if (e.key === "Escape" && compare) { stopCompare(); return; }   // Back to the photo first
+        if (e.key === "Escape" && compare) { compareOff = state.index; stopCompare(); return; }   // Back to the photo first
         if (e.key === "Escape" && !document.fullscreenElement) closeGallery();
         if (state.layout === "single" && e.key === "ArrowLeft") step(-1);
         if (state.layout === "single" && e.key === "ArrowRight") step(1);
@@ -588,11 +607,12 @@ async function renderSingle() {
 }
 
 function show(index) {
-    if (index !== state.index) stopCompare();
+    if (index !== state.index) { stopCompare(); compareOff = -1; }
     state.index = index;
     if (viewer) viewer.view(index);
     showCaption();
     markRibbon();
+    autoCompare();
 }
 
 function step(delta) {
@@ -612,6 +632,7 @@ function setLayout(layout) {
     }
     showCaption();
     updateButtons();
+    autoCompare();
 }
 
 // ---------- Opening and closing ----------
@@ -622,6 +643,7 @@ export function openGallery(options) {
     if (!items.length) return;
     const wasOpen = isOpen();
     const layout = options.layout === "same" ? (wasOpen && state ? state.layout : "single") : options.layout;
+    compareOff = -1;
     state = {
         title: options.title || "",
         key: options.key || null,
