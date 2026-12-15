@@ -2046,6 +2046,7 @@ async function convertPngs(folder, pngs) {
         }
     }
     renamePhotoEverywhere(folder, map);
+    await renameInHistories(folder, map);
     await loadPhotoFiles();
     if (selected) renderForm();
     refreshPanel();
@@ -2103,6 +2104,31 @@ function renamePhotoEverywhere(folder, map) {
         });
         if (touched) { changed(key); redraw(key); }
     });
+}
+
+// The landmarks' written histories (content/landmarks/<id>.md) showing or
+// linking a renamed photo (photo:…) name the new one: unsaved changes, kept
+// until Save, as if typed in the writing panel
+async function renameInHistories(folder, map) {
+    if (folder !== LAYERS.landmarks.photoFolder || !Object.keys(map).length || !data.landmarks) return;
+    const ids = new Set(data.landmarks.features.map(f => String(f.properties.id)).concat(Object.keys(historyEdits)));
+    const pattern = new RegExp("photo:(" + Object.keys(map).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?=[)\\s\"'#]|$)", "g");
+    let n = 0;
+    for (const id of ids) {
+        const text = id in historyEdits ? historyEdits[id] : await loadHistoryText(id);
+        if (!text) continue;
+        const renamed = text.replace(pattern, (m, old) => "photo:" + map[old]);
+        if (renamed === text) continue;
+        historyEdits[id] = renamed;
+        n++;
+        if (writerId !== null && String(writerId) === id) {   // Open in the writing panel: it shows the new text
+            writerText.value = renamed;
+            writerText.dispatchEvent(new Event("input"));
+        }
+    }
+    if (!n) return;
+    writeLocal(HISTORY_KEY, historyEdits);
+    refreshPanel();
 }
 
 // PNGs already converted: the website converts any PNG scans and photos to

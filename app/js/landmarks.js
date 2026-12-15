@@ -6,7 +6,7 @@
 //   Name, Built, Gone ("c. 1745", "1850"...: the year is read from the text),
 //   GoneHow (burned, razed, moved...), LaterUse (what it became), Address,
 //   Summary (a sentence or two for the card), Sources, Photos and Photo (as
-//   for the boundary markers: its photos, in assets/images/Landmarks/, in
+//   for the boundary markers: its photos, in assets/images/landmarks/, in
 //   gallery order, and the one on its card), Access (Public, Road: private
 //   but can be seen from the road, Private; empty: not known) and AccessNote
 //   (e.g. "open Saturdays 1-4"). Seed: true marks one entered from published
@@ -293,11 +293,21 @@ const cluster = L.markerClusterGroup && !editing ? L.markerClusterGroup({
     spiderfyOnMaxZoom: true,
     iconCreateFunction: function (c) {
         const n = c.getChildCount();
-        return L.divIcon({ className: "lm-cluster", html: `<div>${n}</div>`, iconSize: [34, 34] });
+        return L.divIcon({ className: "lm-cluster" + clusterSearchClass(c), html: `<div>${n}</div>`, iconSize: [34, 34] });
     }
 }) : L.featureGroup();   // The add-on didn't load: no gathering
 
 const all = [];                  // { marker, props, look }
+
+// A numbered circle while a search is on: " cl-match" if a match is in it
+// (ringed green), " cl-ghost" if everything in it is faded (landmarks.css);
+// each marker carries its own look (searchLook, set by refresh)
+export function clusterSearchClass(c) {
+    const looks = c.getAllChildMarkers().map(m => m.searchLook || "");
+    if (looks.includes("match")) return " cl-match";
+    if (looks.length && looks.every(l => l === "ghost")) return " cl-ghost";
+    return "";
+}
 let chosen = null;               // The entry whose card is open
 
 function lookKey(look) {
@@ -314,15 +324,18 @@ function searchLook(entry) {
 // Which landmarks are on the map now, and how each looks
 function refresh() {
     const keep = [];
+    let looksChanged = false;
     all.forEach(function (entry) {
         const state = stateOf(entry.props);
         const search = searchLook(entry);
         const show = choice !== "OFF" && state !== "hidden" && !(choice === "STANDING" && state === "gone") && search !== "hidden";
         const look = { state: state, chosen: entry === chosen, search: search };
         if (lookKey(look) !== lookKey(entry.look)) {
+            if (look.search !== entry.look.search) looksChanged = true;
             entry.look = look;
             entry.marker.setIcon(iconFor(entry.props, look));
         }
+        entry.marker.searchLook = look.search;
         if (show) keep.push(entry.marker);
         else if (entry === chosen) unchoose();
     });
@@ -333,6 +346,7 @@ function refresh() {
     if (out.length) cluster.removeLayers ? cluster.removeLayers(out) : out.forEach(m => cluster.removeLayer(m));
     const add = keep.filter(m => !cluster.hasLayer(m));
     if (add.length) cluster.addLayers ? cluster.addLayers(add) : add.forEach(m => cluster.addLayer(m));
+    if (looksChanged && cluster.refreshClusters) cluster.refreshClusters();   // Their circles' rings and fading
     map.fire("landmarkschange");   // Search's count (search.js)
 }
 
