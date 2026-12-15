@@ -82,12 +82,26 @@
     border-color: #e0e0e0;
 }
 
-/* Search (search.js) */
+/* Search (search.js): matches ringed in the search's green (highlight.js
+   HIGHLIGHT.match), the rest faded. The fading is on the icon's insides:
+   the numbered circles (Leaflet.markercluster) set the icon's own opacity
+   as they gather and spread them, which would undo it there */
 .lm-match .lm-pin {
-    box-shadow: 0 0 0 4px rgba(255, 214, 0, .8), 0 1px 4px rgba(0, 0, 0, .45);
+    box-shadow: 0 0 0 4px rgba(0, 226, 91, .85), 0 1px 4px rgba(0, 0, 0, .45);
 }
 
-.lm-ghost {
+.lm-ghost .lm-pin,
+.lm-ghost .lm-badge,
+.lm-ghost .lm-label {
+    opacity: .3;
+}
+
+/* A numbered circle with a match in it: ringed the same; one whose every
+   landmark is faded: faded too (landmarks.js clusterIcon) */
+.lm-cluster.cl-match div {
+    box-shadow: 0 0 0 4px rgba(0, 226, 91, .85), 0 1px 5px rgba(0, 0, 0, .5);
+}
+.lm-cluster.cl-ghost div {
     opacity: .3;
 }
 

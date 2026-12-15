@@ -36,13 +36,13 @@ export const PRESETS = {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL", markers: "LINES", parcels: "OFF" }
     },
 
-    // /Landmarks/: the basemaps and the landmarks, nothing else
+    // /landmarks/: the basemaps and the landmarks, nothing else
     landmarks: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", landmarks: "ALL" },
         only: ["landmarks"]
     },
 
-    // /Photos/: the basemaps and the photo locations, nothing else
+    // /photos/: the basemaps and the photo locations, nothing else
     photos: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", photos: "ALL" },
         only: ["photos"]

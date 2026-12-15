@@ -28,7 +28,7 @@ import { saved, saveSettings } from "./settings.js";
 import { preset, presetName } from "./presets.js";
 import { fetchJSON } from "./utils.js";
 import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
-import { landmarkPhotoUrls, landmarkGalleryItem, TYPES } from "./landmarks.js";
+import { landmarkPhotoUrls, landmarkGalleryItem, TYPES, clusterSearchClass } from "./landmarks.js";
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 import { pairFor, pairFadeHtml } from "./photopairs.js";
 
@@ -134,7 +134,7 @@ const group = L.markerClusterGroup && !editing ? L.markerClusterGroup({
     showCoverageOnHover: false,
     spiderfyOnMaxZoom: true,
     iconCreateFunction: function (c) {
-        return L.divIcon({ className: "lm-cluster ps-cluster", html: `<div>${c.getChildCount()}</div>`, iconSize: [34, 34] });
+        return L.divIcon({ className: "lm-cluster ps-cluster" + clusterSearchClass(c), html: `<div>${c.getChildCount()}</div>`, iconSize: [34, 34] });
     }
 }) : L.featureGroup();
 
@@ -259,12 +259,15 @@ function shows(props) {
 
 function refresh() {
     const add = [], out = [];
+    let looksChanged = false;
     all.forEach(function (e) {
         const look = searchLook(e);
         if (look !== e.look) {
+            looksChanged = true;
             e.look = look;
             e.marker.setIcon(iconFor(e.props, { search: look === "hidden" ? "" : look }));
         }
+        e.marker.searchLook = look;   // For the numbered circles (landmarks.js clusterSearchClass)
         const on = shows(e.props) && look !== "hidden";
         if (on && !group.hasLayer(e.marker)) add.push(e.marker);
         if (!on && group.hasLayer(e.marker)) out.push(e.marker);
@@ -272,6 +275,7 @@ function refresh() {
     // All at once: the numbered circles are worked out once
     if (out.length) group.removeLayers ? group.removeLayers(out) : out.forEach(m => group.removeLayer(m));
     if (add.length) group.addLayers ? group.addLayers(add) : add.forEach(m => group.addLayer(m));
+    if (looksChanged && group.refreshClusters) group.refreshClusters();   // Their circles' rings and fading
     markOpen();
     map.fire("photospotschange");
 }
