@@ -54,6 +54,7 @@ import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./base
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
+import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
@@ -281,6 +282,32 @@ const LAYERS = {
         },
         name: function (p) { return p.Name ? String(p.Name) : `Landmark ${p.id}`; },
         show: setLandmarksData,
+        style: { color: "#00B7FF", weight: 3 }
+    },
+    // Photo locations (photospots.js): where photos were taken from, and
+    // which way the camera pointed (the round handle turns it: aimHandle)
+    photospots: {
+        label: "Photo locations", one: "photo location", file: "PhotoLocations.geojson", shape: "Point",
+        photoFolder: "Landmarks", photos: photoSpotPhotos, photoUrls: landmarkPhotoUrls,
+        editIcon: p => photoSpotEditIcon(p),
+        fields: [
+            { key: "Description", label: "Description", type: "textarea", hint: "Shown on hover with its main photo, e.g. The Meetinghouse from Emerson Avenue" },
+            { key: "Year", label: "Year", type: "text", hint: "The year of its photos (e.g. 1906): the year slider hides it outside its years. Leave empty to always show it" },
+            { key: "Direction", label: "Direction", type: "number", hint: "Which way the camera pointed, in degrees clockwise from north (0 north, 90 east). Or drag the round handle on the map" },
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on hover. A photo with a Then & Now pair (◐) makes it a video camera" }
+        ],
+        order: ["id", "Description", "Year", "Direction", "Photos", "Photo"],
+        blank: { Description: "", Year: null, Direction: 0, Photos: null, Photo: null },
+        check: function (p) {
+            const problems = {};
+            if (p.Year && !/^\s*\d{4}\s*$/.test(String(p.Year))) problems.Year = "A year, e.g. 1906 (or leave it empty)";
+            const d = p.Direction;
+            if (d !== null && d !== undefined && d !== "" && (typeof d !== "number" || d < 0 || d >= 360)) problems.Direction = "Degrees from 0 to 359";
+            if (!photoSpotPhotos(p).length) problems.Photos = "Add the photos taken from here";
+            return problems;
+        },
+        name: function (p) { return p.Description ? String(p.Description).slice(0, 50) : `Photo location ${p.id}`; },
+        show: setPhotoSpotsData,
         style: { color: "#00B7FF", weight: 3 }
     },
     // Pins fitting an old map (basemaps.js) to today's ground: a line of two
@@ -718,6 +745,8 @@ function defaultHint() {
     }
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
     if (selected && selected.key === "landmarks") return "Drag it to move it. Unsaved changes show on the map as you type.";
+    if (selected && selected.key === "photospots") return "Drag the camera to move it, and the round handle to aim it (or type its Direction). Unsaved changes show on the map as you type.";
+    if (active === "photospots") return "Click a camera to edit it, or + (beside Photo locations) to add one where you stood. Only those shown for the year slider's years (and the Photos choice) can be clicked.";
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
     if (active === "landmarks") return "Click a landmark to edit it, or + (beside Landmarks) to add one. Only those shown for the year slider's years (and Standing) can be clicked: widen the years to reach the rest. \"Check all\" lists any with problems.";
     return selected
@@ -777,13 +806,16 @@ const SITE_DATA = new URL("../data/", import.meta.url);
 async function loadLayer(key) {
     const cfg = LAYERS[key];
     let text, lastModified = null, source;
-    if (dataDir) {
-        const file = await (await dataDir.getFileHandle(cfg.file)).getFile();
+    let handle = null;
+    if (dataDir) handle = await dataDir.getFileHandle(cfg.file).catch(() => null);   // A layer newer than the folder's files: the website's copy
+    if (handle) {
+        const file = await handle.getFile();
         text = await file.text();
         lastModified = file.lastModified;
         source = "folder";
     } else {
-        text = await (await fetch(new URL(cfg.file, SITE_DATA), { cache: "no-store" })).text();
+        const r = await fetch(new URL(cfg.file, SITE_DATA), { cache: "no-store" }).catch(() => null);
+        text = r && r.ok ? await r.text() : '{"type":"FeatureCollection","features":[]}';   // None yet: an empty one
         source = "site";
     }
     const fc = JSON.parse(text);
@@ -883,6 +915,7 @@ function isLayerShown(key) {
     if (key === "walls") return wallsShown();
     if (key === "markers") return markersShown();
     if (key === "landmarks") return landmarksShown();
+    if (key === "photospots") return photoSpotsShown();
     if (key === "pins") return active === "pins";
     return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
@@ -892,6 +925,7 @@ function shownIds(key) {
     if (key === "walls") return wallsShown() ? null : new Set();
     if (key === "markers") return markersShown() ? null : new Set();
     if (key === "landmarks") return landmarksShown() ? shownLandmarkIds() : new Set();   // By the year slider and Standing
+    if (key === "photospots") return photoSpotsShown() ? shownPhotoSpotIds() : new Set();   // By the year slider and Then & Now
     if (key === "pins") {
         if (active !== "pins" || !data.pins) return new Set();
         return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
@@ -1040,6 +1074,7 @@ map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
 overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
 overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
 overrideLandmarkChoice(function (e) { onPick(e.latlng, null); });
+overridePhotoSpotChoice(function (e) { onPick(e.latlng, null); });
 setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
@@ -1094,7 +1129,7 @@ function select(key, id, zoom, keepHistory) {
     });
     layer.on("pm:vertexclick", function (e) { if (e.markerEvent) pickVertex(e.markerEvent.target); });
     layer.on("pm:dragstart", function () { lastDrag = Date.now(); dragging = true; clearTimeout(recordTimer); });
-    layer.on("pm:drag", function () { showGhosts(layer.getLatLng()); });
+    layer.on("pm:drag", function () { showGhosts(layer.getLatLng()); placeAimHandle(); });
     layer.on("pm:dragend", function () {
         lastDrag = Date.now();
         dragging = false;
@@ -1105,6 +1140,7 @@ function select(key, id, zoom, keepHistory) {
         refreshPanel();
     });
     redraw(key);
+    if (key === "photospots") showAimHandle();
     if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
     else if (zoom) map.setView(layer.getLatLng(), Math.max(map.getZoom(), 17));
     renderForm();
@@ -1121,6 +1157,70 @@ function geometryEdited() {
     if (LAYERS[selected.key].shape === "Point" || LAYERS[selected.key].keepEdited) redraw(selected.key);   // The town line follows; an old map refits
 }
 
+// ---------- Aiming a photo location ----------
+// The one being edited has a round handle out in front of its lens: dragging
+// it round turns the camera (its Direction: degrees clockwise from north).
+const AIM_REACH = 64;   // Pixels from the camera to the handle
+let aim = null;         // { handle, line }
+
+function aimPoint() {
+    const props = data.photospots.byId.get(selected.id).properties;
+    const a = (Number(props.Direction) || 0) * Math.PI / 180;
+    const c = map.latLngToLayerPoint(selected.layer.getLatLng());
+    return map.layerPointToLatLng(c.add([Math.sin(a) * AIM_REACH, -Math.cos(a) * AIM_REACH]));
+}
+
+function showAimHandle() {
+    hideAimHandle();
+    if (!selected || selected.key !== "photospots") return;
+    const handle = L.marker(aimPoint(), {
+        icon: L.divIcon({ className: "ps-aim", iconSize: [16, 16] }),
+        draggable: true, zIndexOffset: 1100, pmIgnore: true, snapIgnore: true, title: "Drag round to aim the camera"
+    }).addTo(map);
+    const line = L.polyline([selected.layer.getLatLng(), handle.getLatLng()], {
+        color: "#ffb300", weight: 2, dashArray: "4 4", interactive: false, pmIgnore: true, snapIgnore: true, className: "ps-aim-line"
+    }).addTo(map);
+    handle.on("dragstart", function () { lastDrag = Date.now(); dragging = true; clearTimeout(recordTimer); });
+    handle.on("drag", function () {
+        if (!selected) return;
+        const c = map.latLngToContainerPoint(selected.layer.getLatLng());
+        const h = map.latLngToContainerPoint(handle.getLatLng());
+        let deg = Math.round(Math.atan2(h.x - c.x, -(h.y - c.y)) * 180 / Math.PI);
+        if (deg < 0) deg += 360;
+        const props = data.photospots.byId.get(selected.id).properties;
+        props.Direction = deg % 360;
+        selected.layer.setIcon(photoSpotEditIcon(props));
+        line.setLatLngs([selected.layer.getLatLng(), handle.getLatLng()]);
+        const input = form.querySelector('[name="Direction"]');
+        if (input) input.value = props.Direction;
+        changed("photospots");
+    });
+    handle.on("dragend", function () {
+        lastDrag = Date.now();
+        dragging = false;
+        placeAimHandle();   // Back out to its reach, in line with the lens
+        record(true);
+        showProblems();
+        refreshPanel();
+    });
+    aim = { handle: handle, line: line };
+}
+
+function placeAimHandle() {
+    if (!aim || !selected || selected.key !== "photospots") return;
+    const at = aimPoint();
+    aim.handle.setLatLng(at);
+    aim.line.setLatLngs([selected.layer.getLatLng(), at]);
+}
+
+function hideAimHandle() {
+    if (!aim) return;
+    map.removeLayer(aim.handle);
+    map.removeLayer(aim.line);
+    aim = null;
+}
+map.on("zoomend", placeAimHandle);   // The handle keeps its distance on screen
+
 // Stop editing (keeping the changes)
 function finish() {
     closeWriter();
@@ -1130,6 +1230,7 @@ function finish() {
     pickVertex(null);
     layer.pm.disable();
     map.removeLayer(layer);
+    hideAimHandle();
     selected = null;
     endHandles.clearLayers();
     clearGhosts();
@@ -2608,6 +2709,7 @@ form.addEventListener("input", function (e) {
     const props = data[selected.key].byId.get(selected.id).properties;
     props[field.key] = fieldValue(field, e.target);
     if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
+    if (field.key === "Direction") placeAimHandle();
     showProblems();
     changed(selected.key);
 
@@ -3276,7 +3378,7 @@ function drawProblems() {
     problemsLayer.clearLayers();
     const look = { renderer: problemsRenderer, pane: "problems", interactive: false, pmIgnore: true, snapIgnore: true, color: "#E53935" };
     // Just above the layer being edited, so other layers stay on top
-    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581, landmarks: 605 }[active] || 460;
+    map.getPane("problems").style.zIndex = { plans: 436, walls: 452, markers: 461, pins: 581, landmarks: 605, photospots: 606 }[active] || 460;
     [active].forEach(function (key) {   // Just the layer being edited
         const layer = data[key];
         if (!layer || !isLayerShown(key)) return;
