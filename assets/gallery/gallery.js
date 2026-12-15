@@ -261,9 +261,9 @@ function build() {
         }
         const thumb = e.target.closest("[data-index]");
         if (thumb) {
-            state.index = Number(thumb.dataset.index);
-            if (state.layout === "tiles") setLayout("single");
-            else show(state.index);
+            const index = Number(thumb.dataset.index);
+            if (state.layout === "tiles") { state.index = index; setLayout("single"); }
+            else show(index);   // Leaves Then & Now, as the arrows do
         }
     });
 

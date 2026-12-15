@@ -17,7 +17,9 @@
 //   "horizontal": the same with the line across: Then above, Now below.
 //   "peek":       Now, and Then while the picture is pressed (or Space held).
 //   "spotlight":  Now, with Then seen through a circle that follows the
-//                 pointer (dragged, on a phone); the mouse wheel sizes it.
+//                 mouse (the wheel sizes it). On a touch screen a finger
+//                 anywhere on the picture moves it along as the finger moves,
+//                 so the finger needn't cover it; two fingers pinch to size it.
 //   "blend":      a slider under the picture fades it from Then to Now by hand.
 //   The arrow keys move the sliders too.
 //
@@ -147,6 +149,36 @@ export function mountCompare(container, options) {
         ring.style.left = (spot.x / 100 * w - rpx).toFixed(1) + "px";
         ring.style.top = (spot.y / 100 * h - rpx).toFixed(1) + "px";
     }
+    // Touch: the circle moves with the finger(s), from wherever they start
+    const touches = new Map();   // Pointer id -> { x, y }
+    let pinch = null;
+    function spotTouchDown(e) {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) {
+            const [a, b] = [...touches.values()];
+            pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, r: spot.r };
+        }
+    }
+    function spotTouchMove(e) {
+        const was = touches.get(e.pointerId);
+        if (!was) return;
+        const now = { x: e.clientX, y: e.clientY };
+        touches.set(e.pointerId, now);
+        if (touches.size >= 2 && pinch) {
+            const [a, b] = [...touches.values()];
+            spot.r = Math.max(5, Math.min(60, pinch.r * Math.hypot(a.x - b.x, a.y - b.y) / pinch.dist));
+        } else {
+            const r = frame.getBoundingClientRect();
+            spot.x = Math.max(0, Math.min(100, spot.x + (now.x - was.x) / r.width * 100));
+            spot.y = Math.max(0, Math.min(100, spot.y + (now.y - was.y) / r.height * 100));
+        }
+        showSpot();
+    }
+    function spotTouchUp(e) {
+        touches.delete(e.pointerId);
+        if (touches.size < 2) pinch = null;
+    }
+
     function spotAt(e) {
         const r = frame.getBoundingClientRect();
         spot.x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
@@ -169,16 +201,20 @@ export function mountCompare(container, options) {
         if (mode === "blend") return;
         e.preventDefault();
         dragging = true;
-        frame.setPointerCapture(e.pointerId);
+        try { frame.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         if (mode === "peek") showPeek(true);
-        else if (mode === "spotlight") spotAt(e);
+        else if (mode === "spotlight") { if (e.pointerType === "mouse") spotAt(e); else spotTouchDown(e); }
         else splitAt(e);
     });
     frame.addEventListener("pointermove", function (e) {
-        if (mode === "spotlight" && (dragging || e.pointerType === "mouse")) spotAt(e);   // A mouse just hovers
-        else if (dragging && (mode === "vertical" || mode === "horizontal")) splitAt(e);
+        if (mode === "spotlight") {
+            if (e.pointerType === "mouse") spotAt(e);   // A mouse just hovers
+            else spotTouchMove(e);
+        } else if (dragging && (mode === "vertical" || mode === "horizontal")) splitAt(e);
     });
-    const stopDrag = function () {
+    const stopDrag = function (e) {
+        if (e && e.pointerType !== "mouse") spotTouchUp(e);
+        if (mode === "spotlight" && touches.size) return;   // A finger still down
         dragging = false;
         if (mode === "peek") showPeek(false);
     };
@@ -238,9 +274,12 @@ export function mountCompare(container, options) {
         cancelAnimationFrame(raf);
         pausedNote.hidden = true;
         dragging = false;
+        touches.clear();
+        pinch = null;
         thenImg.style.clipPath = "";
         hint.textContent = mode === "peek" ? "Press and hold to see Then" :
-            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · Mouse wheel changes size" : "Drag on the picture to see Then") : "";
+            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · Mouse wheel changes size" :
+                "Drag anywhere to move the circle · Pinch to change its size") : "";
         hint.style.opacity = 1;
         if (mode === "fade") {
             pausedAt = 0;
