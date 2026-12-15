@@ -436,6 +436,17 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     cursor: pointer;
 }
 .edit-sorter-star.on { color: #ffc107; }
+.edit-sorter-tn {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    color: #888;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+}
+.edit-sorter-tn.on { color: #64b5f6; }
+.edit-sorter-tn:hover { color: #fff; }
 .edit-sorter-remove {
     flex: 0 0 auto;
     border: 0;

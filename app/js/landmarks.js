@@ -653,7 +653,7 @@ export function setLandmarks(val) {
     if (on && !map.hasLayer(cluster)) cluster.addTo(map);
     if (!on && map.hasLayer(cluster)) { map.removeLayer(cluster); unchoose(); }
     document.body.classList.toggle("landmarks-on", on);   // Shows the year slider (plans.css)
-    setYearFloor(on || document.body.classList.contains("photospots-on"));   // Photo locations use the early years too
+    setYearFloor(on);   // The landmarks' early years
     refresh();
     if (available) saveSettings({ landmarks: choice });
 }

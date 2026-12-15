@@ -18,8 +18,7 @@
 }
 
 body.plans-on .plan-years,
-body.landmarks-on .plan-years,
-body.photospots-on .plan-years {   /* landmarks.js and photospots.js use the same years */
+body.landmarks-on .plan-years {   /* landmarks.js uses the same years */
     display: block;
 }
 
