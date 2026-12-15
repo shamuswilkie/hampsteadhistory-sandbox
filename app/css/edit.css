@@ -816,3 +816,31 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-tn-gif-status { font-size: 12px; line-height: 1.5; color: #ccc; }
 .edit-tn-gif-status a { color: #90caf9; }
 .edit-tn-check input { margin: 0; }
+
+/* The writing panel's Photo… form (edit.js choosePhoto): over the panel */
+.edit-writer-photo {
+    position: absolute;
+    left: 50%;
+    top: 90px;
+    transform: translateX(-50%);
+    z-index: 5;
+    width: min(440px, calc(100% - 32px));
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    font: 13px/1.35 system-ui, sans-serif;
+    color: #222;
+}
+.edit-writer-photo[hidden] { display: none; }
+.edit-writer-photo fieldset { margin: 10px 0 0; padding: 6px 10px 8px; border: 1px solid #ddd; border-radius: 4px; }
+.edit-writer-photo fieldset[hidden] { display: none; }
+.edit-writer-photo legend { padding: 0 4px; color: #555; }
+.edit-writer-photo label { display: block; margin: 3px 0; cursor: pointer; }
+.edit-writer-photo-pick { margin-top: 6px; }
+.edit-writer-photo-pick select { width: 100%; }
+.edit-writer-photo-name { overflow-wrap: anywhere; color: #1565c0; }
+.edit-writer-photo-note { margin-top: 4px; font-size: 12px; color: #777; }
+.edit-writer-photo-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
