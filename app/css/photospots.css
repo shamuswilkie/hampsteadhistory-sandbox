@@ -66,3 +66,7 @@
 /* Their numbered circles, zoomed out: the landmarks' (landmarks.css), in the
    cameras' colour so the two counts can be told apart */
 .lm-cluster.ps-cluster div { background: rgba(38, 50, 56, 0.85); box-shadow: 0 0 0 2px #4fc3f7, 0 1px 5px rgba(0, 0, 0, 0.5); }
+
+/* Search (search.js): matches ringed in yellow, the rest faded (Ghost others) */
+.ps-icon.ps-match .ps-cam { filter: drop-shadow(0 0 2px #ffd600) drop-shadow(0 0 3px #ffd600); }
+.ps-icon.ps-ghost { opacity: 0.3; }

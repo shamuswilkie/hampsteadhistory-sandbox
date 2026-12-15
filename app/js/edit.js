@@ -292,14 +292,17 @@ const LAYERS = {
         editIcon: p => photoSpotEditIcon(p),
         fields: [
             { key: "Description", label: "Description", type: "textarea", hint: "Shown on hover with its main photo, e.g. The Meetinghouse from Emerson Avenue" },
+            { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label, empty: "Not set",
+              hint: "What the photos show, from the landmarks' types (optional): shown on hover, and found by search" },
             { key: "Year", label: "Year", type: "text", hint: "The year of its photos (e.g. 1906): the year slider hides it outside its years. Leave empty to always show it" },
             { key: "Direction", label: "Direction", type: "number", hint: "Which way the camera pointed, in degrees clockwise from north (0 north, 90 east). Or drag the round handle on the map" },
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on hover. A photo with a Then & Now pair (◐) makes it a video camera" }
         ],
-        order: ["id", "Description", "Year", "Direction", "Photos", "Photo"],
-        blank: { Description: "", Year: null, Direction: 0, Photos: null, Photo: null },
+        order: ["id", "Description", "Type", "Year", "Direction", "Photos", "Photo"],
+        blank: { Description: "", Type: null, Year: null, Direction: 0, Photos: null, Photo: null },
         check: function (p) {
             const problems = {};
+            if (p.Type && !LANDMARK_TYPES[p.Type]) problems.Type = `"${p.Type}" isn't one of the types: choose one`;
             if (p.Year && !/^\s*\d{4}\s*$/.test(String(p.Year))) problems.Year = "A year, e.g. 1906 (or leave it empty)";
             const d = p.Direction;
             if (d !== null && d !== undefined && d !== "" && (typeof d !== "number" || d < 0 || d >= 360)) problems.Direction = "Degrees from 0 to 359";
@@ -1053,16 +1056,19 @@ document.addEventListener("pointerdown", function (e) {
     }
 }, true);
 
-// With nothing being edited, a click on another kind of thing than "Editing"
-// is set to switches to that kind and picks it: points first (the one the
-// click came from, if a landmark or photo location), then lines, then shapes
+// A click on another kind of thing than "Editing" is set to switches to that
+// kind and picks it, in one click (whatever was being edited is let go):
+// points first (the one the click came from, if a landmark, photo location or
+// marker), then lines, then shapes. While something is being edited, a shape
+// counts only when the click is on its edge: a click inside one just lets go
+// (as a click on empty map does).
 const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot"];
 
 function otherAt(latlng, first) {
     const keys = first ? [first].concat(PICK_ORDER.filter(k => k !== first)) : PICK_ORDER;
     for (const key of keys) {
         if (key === active || !data[key] || !isLayerShown(key)) continue;
-        const id = featureAt(key, latlng);
+        const id = featureAt(key, latlng, selected ? { edgesOnly: true } : undefined);
         if (id !== null) return { key: key, id: id };
     }
     return null;
@@ -1080,9 +1086,9 @@ function onPick(latlng, target, from) {
     pickVertex(null);
     if (pinsLocked()) return;
     const id = isLayerShown(active) || selected ? featureAt(active, latlng) : null;
-    if (id === null && !selected && !drawing) {
+    if (id === null && !drawing) {
         const other = otherAt(latlng, from);
-        if (other) { setActive(other.key); select(other.key, other.id); return; }
+        if (other) { setActive(other.key); select(other.key, other.id); return; }   // setActive lets go of the one being edited
     }
     if (!isLayerShown(active) && !selected) return;
     if (id === null) finish();

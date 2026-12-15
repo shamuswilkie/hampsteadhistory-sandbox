@@ -11,7 +11,7 @@
 
 import { map } from "./map.js";
 import { loadSettings } from "./settings.js";
-import { preset, presetName } from "./presets.js";
+import { preset, presetName, presetShows } from "./presets.js";
 import { basemapsForLink } from "./basemaps.js";
 import { chosenPlanId } from "./plans.js";
 import { chosenMarkerId } from "./markers.js";
@@ -30,15 +30,16 @@ export function shareLink() {
         "v=" + c.lat.toFixed(5) + "," + c.lng.toFixed(5) + "," + z,
         "b=" + basemapsForLink()
     ];
+    // Only the rows this page has (presets.js "only")
     const lidar = (s.lidar || d.lidar || "OFF").toLowerCase();
-    parts.push("l=" + (lidar === "off" ? "off" :
+    if (presetShows("lidar")) parts.push("l=" + (lidar === "off" ? "off" :
         [lidar, Math.round(s.opacity ?? d.opacity ?? 80), s.blend || d.blend || "normal"].join(",")));
-    parts.push("w=" + (s.walls || d.walls || "OFF").toLowerCase());
-    parts.push("p=" + (s.plans || d.plans || "OFF").toLowerCase());
+    if (presetShows("walls")) parts.push("w=" + (s.walls || d.walls || "OFF").toLowerCase());
+    if (presetShows("plans")) parts.push("p=" + (s.plans || d.plans || "OFF").toLowerCase());
     const markers = (s.markers || d.markers || "ALL").toUpperCase();
-    parts.push("m=" + (markers === "ON" ? "all" : markers.toLowerCase()));
+    if (presetShows("markers")) parts.push("m=" + (markers === "ON" ? "all" : markers.toLowerCase()));
     const parcels = (s.parcels || d.parcels || "OFF").toLowerCase();
-    if (parcels !== "off") parts.push("t=" + parcels);
+    if (parcels !== "off" && presetShows("parcels")) parts.push("t=" + parcels);
     if (landmarksAvailable) parts.push("k=" + (s.landmarks || d.landmarks || "ALL").toLowerCase());
     if (Array.isArray(s.planYears) && s.planYears.length === 2) parts.push("y=" + s.planYears.join("-"));
     const plan = chosenPlanId(), marker = chosenMarkerId(), landmark = chosenLandmarkId();

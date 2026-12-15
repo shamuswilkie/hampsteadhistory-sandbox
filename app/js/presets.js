@@ -15,8 +15,10 @@
 //   landmarks: "ALL", "STANDING" or "OFF"; photos: photo locations, "ALL",
 //            "THENNOW" or "OFF" (a page without these has no such layer)
 //
-// Later, presets can also say which controls a page shows (e.g. a trails page
-// without the LiDAR buttons).
+// "only" (optional) lists the panel rows a page has: the rest are left out and
+// their features stay off (presetShows below). Rows: "lidar" (with Blend and
+// the opacity slider), "landmarks", "photos", "markers", "walls", "plans",
+// "parcels". Without it, a page has them all.
 
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
@@ -34,6 +36,18 @@ export const PRESETS = {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "ALL", markers: "LINES", parcels: "OFF" }
     },
 
+    // /Landmarks/: the basemaps and the landmarks, nothing else
+    landmarks: {
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", landmarks: "ALL" },
+        only: ["landmarks"]
+    },
+
+    // /Photos/: the basemaps and the photo locations, nothing else
+    photos: {
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", photos: "ALL" },
+        only: ["photos"]
+    },
+
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
     edit: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" }
@@ -44,3 +58,8 @@ const requested = document.documentElement.dataset.preset;
 
 export const presetName = Object.prototype.hasOwnProperty.call(PRESETS, requested) ? requested : "full";
 export const preset = PRESETS[presetName];
+
+// Whether this page has a panel row (and its feature): see "only" above
+export function presetShows(group) {
+    return !preset.only || preset.only.includes(group);
+}
