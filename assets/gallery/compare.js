@@ -201,7 +201,7 @@ export function mountCompare(container, options) {
         if (mode === "blend") return;
         e.preventDefault();
         dragging = true;
-        frame.setPointerCapture(e.pointerId);
+        try { frame.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         if (mode === "peek") showPeek(true);
         else if (mode === "spotlight") { if (e.pointerType === "mouse") spotAt(e); else spotTouchDown(e); }
         else splitAt(e);
