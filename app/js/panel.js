@@ -16,6 +16,7 @@ import { startLandmarks, setLandmarks, landmarksAvailable } from "./landmarks.js
 import { startPhotoSpots, setPhotoSpots, photoSpotsAvailable } from "./photospots.js";
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
+import { presetShows } from "./presets.js";
 
 const slider = document.getElementById("slider");
 const toolsPanel = document.getElementById("map-tools");
@@ -214,6 +215,13 @@ function setupToolsPanel() {
     legendEl = toolsPanel.querySelector("#wall-legend");
     blendRow = toolsPanel.querySelector('.control-row[data-group="blend"]');
 
+    // A page with only some rows (presets.js "only"): the others go (Blend with LiDAR)
+    toolsPanel.querySelectorAll(".control-row").forEach(function (row) {
+        const group = row.getAttribute("data-group") === "blend" ? "lidar" : row.getAttribute("data-group");
+        if (!presetShows(group)) row.remove();
+    });
+    if (!presetShows("walls")) legendEl.remove();
+
     // A layer whose server isn't answering (loading.js serviceProblem)
     map.on("featureoff", function (e) {
         if (e.group === "lidar") chooseLidar("OFF");
@@ -313,12 +321,14 @@ export function setupPanel() {
     setupSettingsToggle();
     setupLayoutAroundPanel();
 
+    // Rows the page doesn't have: their features stay off
+    const start = (group, value) => presetShows(group) ? value : "OFF";
     chooseBlend(startBlend);
-    chooseLidar(startLidar);
-    chooseWalls(startWalls);
-    choosePlans(startPlans);
-    chooseMarkers(startMarkers);
-    chooseParcels(startParcels);
+    chooseLidar(start("lidar", startLidar));
+    chooseWalls(start("walls", startWalls));
+    choosePlans(start("plans", startPlans));
+    chooseMarkers(start("markers", startMarkers));
+    chooseParcels(start("parcels", startParcels));
     if (landmarksAvailable) chooseLandmarks(startLandmarks);
     if (photoSpotsAvailable) choosePhotoSpots(startPhotoSpots);
     if (nhWallsAvailable) chooseNhWalls(startNhWalls);

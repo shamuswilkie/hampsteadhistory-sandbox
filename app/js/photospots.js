@@ -3,6 +3,8 @@
 //
 // Each location is a point with:
 //   Description  shown on hover, with its main photo
+//   Type         optional: what it shows, from the landmarks' types (a school,
+//                a church...): on hover, and searched
 //   Year         optional: the year of its photos; the year slider hides it
 //                outside the slider's years (empty: always shown)
 //   Direction    which way the camera pointed, in degrees clockwise from
@@ -17,7 +19,8 @@
 // as the landmarks do (not in the editor). A faint cone shows what it saw while the pointer
 // is on it or its photos are open. Clicking one opens its photos in the
 // gallery (Then & Now buttons and all). The panel's Photos row: All, Then &
-// Now (only those with a pair) or Off.
+// Now (only those with a pair) or Off. Search (search.js) finds them by
+// description, type, year or photo name.
 //
 // The editor (edit.js) places them, aims them (a handle to drag round) and
 // fills in their details.
@@ -28,7 +31,8 @@ import { preset, presetName } from "./presets.js";
 import { fetchJSON } from "./utils.js";
 import { yearRange, setYearFloor } from "./plans.js";
 import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
-import { landmarkPhotoUrls, landmarkGalleryItem } from "./landmarks.js";
+import { landmarkPhotoUrls, landmarkGalleryItem, TYPES } from "./landmarks.js";
+import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 import { pairFor, pairFadeHtml } from "./photopairs.js";
 
 const available = preset.defaults.photos !== undefined;
@@ -102,9 +106,15 @@ export function photoSpotIconSvg(props, size) {
         <g transform="translate(${MID} ${MID}) rotate(${direction})"><g class="ps-scale">${CONE}<g class="ps-cam" transform="scale(${CAM_SCALE})">${video ? VIDEO : CAMERA}</g></g></g></svg>`;
 }
 
+// Its type's label (the landmarks' types), or null
+function typeLabel(props) {
+    return props.Type && TYPES[props.Type] ? TYPES[props.Type].label : null;
+}
+
 function iconFor(props, look) {
     return L.divIcon({
-        className: "ps-icon" + (hasPair(props) ? " ps-video" : "") + (look && look.on ? " ps-on" : "") + (look && look.edit ? " ps-edit" : ""),
+        className: "ps-icon" + (hasPair(props) ? " ps-video" : "") + (look && look.on ? " ps-on" : "") + (look && look.edit ? " ps-edit" : "") +
+            (look && look.search ? " ps-" + look.search : ""),
         html: photoSpotIconSvg(props),
         iconSize: [SIZE, SIZE],
         iconAnchor: [MID, MID]
@@ -174,7 +184,7 @@ function tooltipHtml(props) {
     }
     const n = photoSpotPhotos(props).length;
     return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
-        (props.Year ? `<div class="ps-tip-year">${esc(props.Year)}</div>` : "") +
+        (props.Year || typeLabel(props) ? `<div class="ps-tip-year">${esc([typeLabel(props), props.Year].filter(Boolean).join(" · "))}</div>` : "") +
         photo +
         `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
 }
@@ -211,7 +221,12 @@ function draw(data) {
         const props = f.properties || {};
         const marker = L.marker([point[1], point[0]], { icon: iconFor(props), keyboard: true, riseOnHover: true });
         marker.feature = f;
-        const entry = { marker: marker, props: props };
+        // What search looks through (a copy: the editor's data stays as it is)
+        const search = Object.assign({}, props, {
+            TypeLabel: typeLabel(props),
+            PhotoNames: photoSpotPhotos(props).map(f => f.split("/").pop().replace(/\.[^.]+$/, "")).join(", ") || null
+        });
+        const entry = { marker: marker, props: props, search: search, look: "" };
         if (canHover.matches && !editing) {
             marker.bindTooltip(() => tooltipHtml(props), Object.assign({ className: "ps-tip" }, tipSide(props)));
             marker.on("tooltipopen", function (e) {
@@ -226,9 +241,19 @@ function draw(data) {
         marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);
     });
+    searchDataChanged();
     refresh();
 }
 
+// "match" or "ghost" while a search is on, "hidden" (Hide others), or ""
+function searchLook(e) {
+    const s = searchState(e.search, "photospots");
+    if (s === "match") return "match";
+    if (s === "other") return searchMode() === "hide" ? "hidden" : searchMode() === "ghost" ? "ghost" : "";
+    return "";
+}
+
+// On the map, by the Photos row and the year slider (search aside)
 function shows(props) {
     if (choice === "OFF") return false;
     if (choice === "THENNOW" && !hasPair(props)) return false;
@@ -243,7 +268,12 @@ function shows(props) {
 function refresh() {
     const add = [], out = [];
     all.forEach(function (e) {
-        const on = shows(e.props);
+        const look = searchLook(e);
+        if (look !== e.look) {
+            e.look = look;
+            e.marker.setIcon(iconFor(e.props, { search: look === "hidden" ? "" : look }));
+        }
+        const on = shows(e.props) && look !== "hidden";
         if (on && !group.hasLayer(e.marker)) add.push(e.marker);
         if (!on && group.hasLayer(e.marker)) out.push(e.marker);
     });
@@ -263,7 +293,23 @@ function markOpen() {
     });
 }
 window.addEventListener("gallerychange", markOpen);
-map.on("yearschange", refresh);
+map.on("yearschange searchchange", refresh);
+
+// ---------- Search (search.js) ----------
+
+registerSearch({
+    key: "photospots", one: "photo location", many: "photo locations", mapOnly: true, order: 3,
+    hint: "Photo locations: descriptions, types, years or photo names",
+    fields: [
+        { field: "Description", label: "Description" },
+        { field: "TypeLabel", label: "Type" },
+        { field: "Year", label: "Year" },
+        { field: "PhotoNames", label: "Photo", list: true }
+    ],
+    features: () => all.map(e => e.search),
+    on: () => choice !== "OFF",
+    shown: props => shows(props)
+});
 
 // Photos.json first (which have pairs), then the locations
 let sizesRead = false, spotsData = null;
