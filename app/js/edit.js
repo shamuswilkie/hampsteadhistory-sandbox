@@ -294,16 +294,15 @@ const LAYERS = {
             { key: "Description", label: "Description", type: "textarea", hint: "Shown on hover with its main photo, e.g. The Meetinghouse from Emerson Avenue" },
             { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label, empty: "Not set",
               hint: "What the photos show, from the landmarks' types (optional): shown on hover, and found by search" },
-            { key: "Year", label: "Year", type: "text", hint: "The year of its photos (e.g. 1906): the year slider hides it outside its years. Leave empty to always show it" },
             { key: "Direction", label: "Direction", type: "number", hint: "Which way the camera pointed, in degrees clockwise from north (0 north, 90 east). Or drag the round handle on the map" },
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on hover. A photo with a Then & Now pair (◐) makes it a video camera" }
         ],
-        order: ["id", "Description", "Type", "Year", "Direction", "Photos", "Photo"],
-        blank: { Description: "", Type: null, Year: null, Direction: 0, Photos: null, Photo: null },
+        order: ["id", "Description", "Type", "Direction", "Photos", "Photo"],
+        dropped: ["Year"],   // No longer used: left out when saving
+        blank: { Description: "", Type: null, Direction: 0, Photos: null, Photo: null },
         check: function (p) {
             const problems = {};
             if (p.Type && !LANDMARK_TYPES[p.Type]) problems.Type = `"${p.Type}" isn't one of the types: choose one`;
-            if (p.Year && !/^\s*\d{4}\s*$/.test(String(p.Year))) problems.Year = "A year, e.g. 1906 (or leave it empty)";
             const d = p.Direction;
             if (d !== null && d !== undefined && d !== "" && (typeof d !== "number" || d < 0 || d >= 360)) problems.Direction = "Degrees from 0 to 359";
             if (!photoSpotPhotos(p).length) problems.Photos = "Add the photos taken from here";
@@ -1968,7 +1967,7 @@ function photosHtml(p) {
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
         ${photos.length ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large: drag them into order, add or remove them">Arrange photos larger…</button>` : ""}
-        ${photos.some(f => CONVERTIBLE.test(f)) && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG photo here, delete the PNGs from the website folder, and use the JPEGs instead">Convert ${photos.filter(f => CONVERTIBLE.test(f)).length} PNG photo${photos.filter(f => CONVERTIBLE.test(f)).length > 1 ? "s" : ""} to JPEG…</button>` : ""}
+        ${pngsOf(folder, photos).length && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead">${convertLabel(pngsOf(folder, photos).length)}</button>` : ""}
         <div class="edit-photo-add">
             <select data-photo="add">
                 <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
@@ -2004,11 +2003,25 @@ async function offerConversion(folder, files) {
     return files.map(f => map[f] || f);
 }
 
-// The Convert button: this feature's PNG photos
+// The PNGs among these photos and their Then & Now pairs (◐): what Convert converts
+function pngsOf(folder, photos) {
+    const out = photos.filter(f => CONVERTIBLE.test(f));
+    photos.forEach(function (f) {
+        const pair = filePair(folder, f);
+        if (pair) [pair.then, pair.now].forEach(p => { if (CONVERTIBLE.test(p) && !out.includes(p)) out.push(p); });
+    });
+    return out;
+}
+
+function convertLabel(n) {
+    return `Convert ${n} PNG${n > 1 ? "s" : ""} to JPEG…`;
+}
+
+// The Convert button: this feature's PNG photos (and PNGs in their Then & Now pairs)
 async function convertAttached() {
     const { key } = selected;
     const folder = LAYERS[key].photoFolder;
-    const pngs = layerPhotos(key, data[key].byId.get(selected.id).properties).filter(f => CONVERTIBLE.test(f));
+    const pngs = pngsOf(folder, layerPhotos(key, data[key].byId.get(selected.id).properties));
     if (!pngs.length) return;
     if (!confirm(`Convert ${pngs.length} PNG photo${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
         `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
@@ -2275,6 +2288,7 @@ function closeThenNow() {
     tn.urls.forEach(u => URL.revokeObjectURL(u));
     tn.el.remove();
     tn = null;
+    if (sorter) { sorterLabels(); sorterAddList(); }   // Its ◐ buttons and Convert, after a pair was saved
 }
 
 // What to show: the chosen photos (not saved yet), else the saved pair
@@ -2540,11 +2554,12 @@ function openPhotoSorter() {
     el.innerHTML = `
         <div class="edit-sorter-bar">
             <b class="edit-sorter-title">${esc(p.Name || p.ID || "Photos")}</b>
-            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · ✕ takes one off · click one to see it larger</span>
+            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · ◐ its Then &amp; Now · ✕ takes one off · click one to see it larger</span>
             <span class="edit-sorter-add">
                 <select data-sorter-add></select>
                 ${"showOpenFilePicker" in window ? `<button type="button" data-sorter="browse"${photosDir ? "" : ` disabled title="Choose the website's top folder first (Use folder…)"`}>Browse…</button>` : ""}
             </span>
+            <button type="button" data-sorter="convert" hidden title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead"></button>
             <label class="edit-sorter-size">Size <input type="range" min="140" max="560" step="20" value="${size}"></label>
             <button type="button" data-sorter="cancel">Cancel</button>
             <button type="button" class="edit-sorter-done" data-sorter="done">Done</button>
@@ -2586,6 +2601,7 @@ function sorterTileHtml(key, folder, file) {
             <div class="edit-sorter-foot">
                 <span class="edit-sorter-num"></span>
                 <span class="edit-sorter-name" title="${esc(file)}">${esc(file.split("/").pop())}</span>
+                <button type="button" class="edit-sorter-tn" data-sorter="tn"></button>
                 <button type="button" class="edit-sorter-star" data-sorter="star"></button>
                 <button type="button" class="edit-sorter-remove" data-sorter="remove" title="Take this one off (the file stays in the folder)">✕</button>
             </div>
@@ -2600,6 +2616,28 @@ function sorterAddList() {
     sorter.el.querySelector("[data-sorter-add]").innerHTML =
         `<option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>` + photoOptions(others);
     sorter.el.querySelector(".edit-sorter-empty").hidden = order.length > 0;
+}
+
+// Convert: the PNGs here (and in their pairs) to JPEG; the tiles take the new names
+async function sorterConvert() {
+    const folder = LAYERS[sorter.key].photoFolder;
+    const pngs = pngsOf(folder, sorterOrder());
+    if (!pngs.length || !confirm(`Convert ${pngs.length} PNG${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
+        `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
+    const map = await convertPngs(folder, pngs);
+    if (!sorter) return;
+    sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile) {
+        const now = map[tile.dataset.file];
+        if (!now) return;
+        tile.dataset.file = now;
+        tile.querySelector(".edit-sorter-name").textContent = now.split("/").pop();
+        tile.querySelector(".edit-sorter-name").title = now;
+        tile.querySelector("img").dataset.file = now;
+    });
+    sorter.before = sorter.before.map(f => map[f] || f);   // The feature itself was renamed too (convertPngs)
+    if (map[sorter.star]) sorter.star = map[sorter.star];
+    sorterLabels();
+    sorterAddList();
 }
 
 // Photos added at the end (PNGs offered for converting first, as in the form)
@@ -2624,9 +2662,19 @@ function sorterOrder() {
     return [...sorter.grid.querySelectorAll(".edit-sorter-tile")].map(t => t.dataset.file);
 }
 
-// Their numbers and stars
+// Their numbers, stars and Then & Now buttons, and the Convert button
 function sorterLabels() {
+    const folder = LAYERS[sorter.key].photoFolder;
+    const convert = sorter.el.querySelector('[data-sorter="convert"]');
+    const pngs = photosDir ? pngsOf(folder, sorterOrder()) : [];
+    convert.hidden = !pngs.length;
+    convert.textContent = convertLabel(pngs.length);
     sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile, i) {
+        const pair = filePair(folder, tile.dataset.file);
+        const tnButton = tile.querySelector(".edit-sorter-tn");
+        tnButton.textContent = "◐";
+        tnButton.classList.toggle("on", Boolean(pair));
+        tnButton.title = pair ? "Then & Now: this photo has a pair (see it, replace it, make a GIF)" : "Then & Now: add a pair of photos for this one";
         const on = tile.dataset.file === sorter.star;
         tile.querySelector(".edit-sorter-num").textContent = i + 1;
         const star = tile.querySelector(".edit-sorter-star");
@@ -2653,6 +2701,11 @@ function sorterClick(e) {
     const btn = e.target.closest("[data-sorter]");
     if (btn && btn.dataset.sorter === "done") { closePhotoSorter(true); return; }
     if (btn && btn.dataset.sorter === "cancel") { closePhotoSorter(false); return; }
+    if (btn && btn.dataset.sorter === "tn") {
+        openThenNow(LAYERS[sorter.key].photoFolder, btn.closest(".edit-sorter-tile").dataset.file);
+        return;
+    }
+    if (btn && btn.dataset.sorter === "convert") { sorterConvert(); return; }
     if (btn && btn.dataset.sorter === "remove") {
         const tile = btn.closest(".edit-sorter-tile");
         tile.remove();
@@ -2746,7 +2799,7 @@ function showSorterPhoto(i) {
 
 // Its keys go nowhere else (not the editor's Delete or Undo)
 window.addEventListener("keydown", function (e) {
-    if (!sorter) return;
+    if (!sorter || tn) return;   // The Then & Now dialog over it has its own
     e.stopPropagation();
     if (e.target.closest("input")) return;   // The size slider's arrows
     const n = sorterOrder().length;
@@ -3734,7 +3787,7 @@ function fileText(key) {
     const features = layer.features.filter(f => !layer.removed.has(f.properties.id)).map(function (f) {
         const props = {};
         order.forEach(k => { props[k] = k in f.properties ? f.properties[k] : null; });
-        Object.keys(f.properties).forEach(k => { if (!(k in props)) props[k] = f.properties[k]; });
+        Object.keys(f.properties).forEach(k => { if (!(k in props) && !(LAYERS[key].dropped || []).includes(k)) props[k] = f.properties[k]; });
         return JSON.stringify({ type: "Feature", properties: props, geometry: f.geometry });
     });
     return "{\n\"type\": \"FeatureCollection\",\n" +

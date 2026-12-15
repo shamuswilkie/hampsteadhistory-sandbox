@@ -5,8 +5,6 @@
 //   Description  shown on hover, with its main photo
 //   Type         optional: what it shows, from the landmarks' types (a school,
 //                a church...): on hover, and searched
-//   Year         optional: the year of its photos; the year slider hides it
-//                outside the slider's years (empty: always shown)
 //   Direction    which way the camera pointed, in degrees clockwise from
 //                north (0 north, 90 east...)
 //   Photos       its photos (from the landmarks' photo folder, the same files
@@ -29,7 +27,6 @@ import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
 import { preset, presetName } from "./presets.js";
 import { fetchJSON } from "./utils.js";
-import { yearRange, setYearFloor } from "./plans.js";
 import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
 import { landmarkPhotoUrls, landmarkGalleryItem, TYPES } from "./landmarks.js";
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
@@ -184,7 +181,7 @@ function tooltipHtml(props) {
     }
     const n = photoSpotPhotos(props).length;
     return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
-        (props.Year || typeLabel(props) ? `<div class="ps-tip-year">${esc([typeLabel(props), props.Year].filter(Boolean).join(" · "))}</div>` : "") +
+        (typeLabel(props) ? `<div class="ps-tip-year">${esc(typeLabel(props))}</div>` : "") +
         photo +
         `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
 }
@@ -253,15 +250,10 @@ function searchLook(e) {
     return "";
 }
 
-// On the map, by the Photos row and the year slider (search aside)
+// On the map, by the Photos row (search aside)
 function shows(props) {
     if (choice === "OFF") return false;
     if (choice === "THENNOW" && !hasPair(props)) return false;
-    const year = Number(String(props.Year || "").match(/\d{4}/)?.[0]);
-    if (year) {
-        const [from, to] = yearRange();
-        if (year < from || year > to) return false;
-    }
     return true;
 }
 
@@ -303,7 +295,6 @@ registerSearch({
     fields: [
         { field: "Description", label: "Description" },
         { field: "TypeLabel", label: "Type" },
-        { field: "Year", label: "Year" },
         { field: "PhotoNames", label: "Photo", list: true }
     ],
     features: () => all.map(e => e.search),
@@ -354,8 +345,7 @@ export function setPhotoSpots(val) {
     const on = choice !== "OFF";
     if (on && !map.hasLayer(group)) group.addTo(map);
     if (!on && map.hasLayer(group)) map.removeLayer(group);
-    document.body.classList.toggle("photospots-on", on);   // Shows the year slider (plans.css)
-    setYearFloor(on || document.body.classList.contains("landmarks-on"));
+    document.body.classList.toggle("photospots-on", on);
     refresh();
     if (available) saveSettings({ photos: choice });
 }
