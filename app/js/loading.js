@@ -8,6 +8,7 @@
 // Esri basemaps draw with a different engine and aren't counted.
 
 import { map, bottomButtonsRow } from "./map.js";
+import { gpsBadgeSpace } from "./gpsaccuracy.js";
 
 const indicator = document.getElementById("loading-indicator");
 const text = indicator.querySelector(".loading-text");
@@ -44,12 +45,13 @@ function update() {
 function place() {
     const row = bottomButtonsRow();
     if (!row) return;
-    indicator.style.bottom = Math.round(window.innerHeight - row.bottom) + "px";
+    indicator.style.bottom = Math.round(window.innerHeight - row.bottom + gpsBadgeSpace()) + "px";   // Above the GPS accuracy, if it shows
     indicator.style.height = Math.round(row.bottom - row.top) + "px";
     indicator.style.maxWidth = Math.max(60, Math.round(row.left - 10 - 8)) + "px";
 }
 
 window.addEventListener("resize", function () { if (!indicator.hidden) place(); });
+window.addEventListener("gpsbadgechange", function () { if (!indicator.hidden) place(); });
 
 // ---------- A data server not answering ----------
 // A note above the loading notice for a few seconds, naming the server, so a

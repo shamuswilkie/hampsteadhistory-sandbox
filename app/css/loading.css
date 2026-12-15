@@ -77,3 +77,36 @@
     cursor: pointer;
 }
 .service-notice[hidden] { display: none; }
+
+/* GPS accuracy, bottom-left while "show me where I am" is on (js/gpsaccuracy.js) */
+.gps-accuracy {
+    position: fixed;
+    left: 10px;
+    bottom: 24px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    font: 600 14px/1 sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #1b3a6b;
+    pointer-events: none;
+}
+.gps-accuracy[hidden] { display: none; }
+.gps-accuracy.stale { color: #999; }
+@media (hover: none) and (pointer: coarse) {
+    .gps-accuracy { font-size: 15px; }
+}
+.gps-accuracy.stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    font-size: 13px;
+}
