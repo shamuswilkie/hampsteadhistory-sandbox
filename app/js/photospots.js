@@ -84,7 +84,8 @@ const VIDEO = `
     <path d="M-5 -3 L-9 -13 L9 -13 L5 -3 Z" class="ps-body"/>
     <rect x="-3.5" y="15" width="7" height="3.5" rx="1" class="ps-body"/>
     <path d="M-2.5 3 L3.5 6.5 L-2.5 10 Z" class="ps-glass"/>`;
-const CONE_ANGLE = 28, CONE_LENGTH = 46;   // Half the view's width (degrees), and its reach (px)
+const CAM_SCALE = 1.5;   // The camera's size (its shapes above are drawn at 1)
+const CONE_ANGLE = 28, CONE_LENGTH = 52;   // Half the view's width (degrees), and its reach (px)
 const CONE = (function () {
     const a = CONE_ANGLE * Math.PI / 180;
     const x = Math.sin(a) * CONE_LENGTH, y = -Math.cos(a) * CONE_LENGTH;
@@ -96,7 +97,7 @@ export function photoSpotIconSvg(props, size) {
     const video = hasPair(props);
     const s = size || SIZE;
     return `<svg viewBox="0 0 ${SIZE} ${SIZE}" width="${s}" height="${s}" aria-hidden="true">
-        <g transform="translate(${MID} ${MID}) rotate(${direction})"><g class="ps-scale">${CONE}<g class="ps-cam">${video ? VIDEO : CAMERA}</g></g></g></svg>`;
+        <g transform="translate(${MID} ${MID}) rotate(${direction})"><g class="ps-scale">${CONE}<g class="ps-cam" transform="scale(${CAM_SCALE})">${video ? VIDEO : CAMERA}</g></g></g></svg>`;
 }
 
 function iconFor(props, look) {
@@ -179,10 +180,10 @@ function tooltipHtml(props) {
 // The tooltip goes on the side away from where the camera points, clear of its cone
 function tipSide(props) {
     const d = ((Number(props.Direction) || 0) % 360 + 360) % 360;
-    if (d >= 315 || d < 45) return { direction: "bottom", offset: [0, 16] };
-    if (d < 135) return { direction: "left", offset: [-16, 0] };
-    if (d < 225) return { direction: "top", offset: [0, -16] };
-    return { direction: "right", offset: [16, 0] };
+    if (d >= 315 || d < 45) return { direction: "bottom", offset: [0, 24] };
+    if (d < 135) return { direction: "left", offset: [-24, 0] };
+    if (d < 225) return { direction: "top", offset: [0, -24] };
+    return { direction: "right", offset: [24, 0] };
 }
 
 function showPhotos(props) {
