@@ -240,6 +240,15 @@
     position: relative;
     flex: 1;
     min-height: 0;
+    overflow: hidden;              /* Pictures sliding in and out (gallery.js slideTo) */
+}
+
+/* The picture sliding out (a copy: gallery.js slideTo) */
+.gallery-slide-ghost {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
 }
 
 .gallery-stage {
@@ -690,15 +699,15 @@
     .gallery-tn-buttons { padding-left: 4px; }
 }
 
-/* Phones held sideways, in Then & Now: only the picture and the Then & Now
-   buttons, in a column down the left (the bar, ribbon, arrows and zoom
+/* Phones held sideways, in Then & Now: only the picture, the arrows and the
+   Then & Now buttons, in a column down the left (the bar, ribbon and zoom
    buttons hide; ✕ leaves Then & Now and brings them back) */
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
     .gallery.gallery-comparing .gallery-bar,
     .gallery.gallery-comparing .gallery-resize,
     .gallery.gallery-comparing .gallery-ribbon,
-    .gallery.gallery-comparing .gallery-arrow,
     .gallery.gallery-comparing .gallery-original-link { display: none !important; }
+    .gallery.gallery-comparing .gallery-prev { left: 58px; }   /* Clear of the buttons' column */
     .gallery.gallery-comparing .gallery-tn-buttons {
         left: 4px;
         top: 50%;

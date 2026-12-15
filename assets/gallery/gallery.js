@@ -47,7 +47,7 @@
 // https://github.com/fengyuanchen/viewerjs), loaded the first time a gallery
 // opens. Its own toolbar and thumbnail strip are replaced by the gallery's.
 
-import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
+import { mountCompare, swipeGoes, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
 
 const VIEWER_VERSION = "1.15.2";
 const VIEWER_BASE = `https://cdn.jsdelivr.net/npm/viewerjs@${VIEWER_VERSION}/dist/`;
@@ -107,12 +107,42 @@ function loadViewer() {
             document.head.appendChild(css);
             const script = document.createElement("script");
             script.src = VIEWER_BASE + "viewer.min.js";
-            script.onload = function () { resolve(window.Viewer); };
+            script.onload = function () { patchViewer(window.Viewer); resolve(window.Viewer); };
             script.onerror = function () { viewerLoading = null; reject(new Error("Viewer.js didn't load")); };
             document.head.appendChild(script);
         });
     }
     return viewerLoading;
+}
+
+// A finger swiping a picture that fits the stage: Viewer.js moves the picture
+// with the finger, but only changes picture when it's let go past half the
+// stage's width (a long way on a phone held sideways), and then the new one
+// just appears. Instead, a swipe goes on as the gallery's own swipes do
+// (compare.js swipeGoes: a fifth of the width, or a flick), and the gallery
+// slides the pictures across (slideTo). Its handlers are bound when a viewer
+// is made, so this changes them for every viewer.
+function patchViewer(V) {
+    if (!V || V.prototype.galleryPatched) return;
+    V.prototype.galleryPatched = true;
+    const down = V.prototype.pointerdown, up = V.prototype.pointerup;
+    V.prototype.pointerdown = function (event) {
+        this.swipeStart = performance.now();
+        return down.call(this, event);
+    };
+    V.prototype.pointerup = function (event) {
+        const onSwipe = this.options.onSwipe;
+        if (onSwipe && this.action === "switch" && this.switching) {
+            const dx = this.imageData.x - this.switching.x;
+            if (swipeGoes(dx, performance.now() - (this.swipeStart || 0), this.viewerData.width)) {
+                this.switching = false;   // Viewer.js leaves the picture where the finger left it...
+                up.call(this, event);
+                onSwipe(dx < 0 ? 1 : -1);   // ...and it slides on from there
+                return;
+            }
+        }
+        return up.call(this, event);
+    };
 }
 
 // ---------- The panel ----------
@@ -162,7 +192,7 @@ function startCompare(mode, quietly) {
     if (compare) compare.setMode(mode);
     else {
         box.hidden = false;
-        compare = mountCompare(box, Object.assign({ mode: mode }, item.compare));
+        compare = mountCompare(box, Object.assign({ mode: mode, onSwipe: dir => slideTo(dir) }, item.compare));
         el.classList.add("gallery-comparing");
     }
     markCompareButtons();
@@ -592,12 +622,14 @@ async function renderSingle() {
         transition: false,
         loop: true,
         rotateOnTouch: false,          // Pinching zooms without turning the image
+        onSwipe: dir => slideTo(dir),  // A finger swiped it (patchViewer)
         zoomRatio: 0.2,
         moved: () => placeOriginal(),
         zoomed: () => placeOriginal(),
         rotated: () => placeOriginal(),
         viewed: function (e) {
             stage.classList.remove("gallery-settling");
+            if (slideReady) slideReady();
             requestAnimationFrame(placeOriginal);
             state.index = e.detail.index;
             showCaption();
@@ -617,10 +649,106 @@ function show(index) {
 
 function step(delta) {
     if (!state || state.items.length < 2) return;
-    show((state.index + delta + state.items.length) % state.items.length);
+    if (state.layout === "single") slideTo(delta);
+    else show((state.index + delta + state.items.length) % state.items.length);
+}
+
+// ---------- Sliding to the next picture ----------
+// The picture showing (the photo, or its Then & Now) carries on out the way
+// it was swiped (or the arrow pointed), from wherever the finger left it, and
+// the next one comes in behind it from the other side, as if they were side by
+// side. A copy of the outgoing one slides out over the stage while the stage
+// itself (or the Then & Now over it) brings the new one in; that waits until
+// the new picture is ready (a moment at most), so it slides in whole.
+
+const SLIDE_MS = 280;
+let slideReady = null;   // Starts the slide once the new photo is ready (the viewer's "viewed")
+let sliding = null;      // { ghost, incoming, timer } while a slide runs
+
+function endSlide() {
+    if (!sliding) return;
+    clearTimeout(sliding.timer);
+    if (sliding.ghost) sliding.ghost.remove();
+    if (sliding.incoming) { sliding.incoming.style.transition = ""; sliding.incoming.style.transform = ""; }
+    sliding = null;
+    slideReady = null;
+}
+
+// dir: 1 the next picture (the old one leaves to the left), -1 the previous one
+function slideTo(dir) {
+    if (!state || state.items.length < 2) return;
+    const index = (state.index + dir + state.items.length) % state.items.length;
+    const area = el.querySelector(".gallery-stage-area");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    endSlide();
+    if (still || !area || state.layout !== "single") { show(index); return; }
+    const width = area.clientWidth;
+
+    // A copy of what's showing, where it is now
+    let ghost = null;
+    const box = el.querySelector(".gallery-compare");
+    if (compare && !box.hidden) {
+        ghost = box.cloneNode(true);   // The Then & Now as it is (moved along by the finger, or not)
+        ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        // Where it is now (its place can change once the new picture shows)
+        ghost.style.cssText = `left:${box.offsetLeft}px;top:${box.offsetTop}px;width:${box.offsetWidth}px;height:${box.offsetHeight}px;right:auto;bottom:auto`;
+    } else {
+        const img = el.querySelector(".gallery-stage .viewer-canvas img");
+        if (img && img.complete) {
+            const a = area.getBoundingClientRect(), r = img.getBoundingClientRect();
+            ghost = document.createElement("div");
+            const copy = img.cloneNode(false);
+            copy.removeAttribute("class");
+            copy.style.cssText = `position:absolute;left:${r.left - a.left}px;top:${r.top - a.top}px;width:${r.width}px;height:${r.height}px;max-width:none;margin:0;transform:none`;
+            ghost.appendChild(copy);
+        }
+    }
+    if (ghost) {
+        ghost.classList.add("gallery-slide-ghost");
+        ghost.hidden = false;
+        area.appendChild(ghost);
+    }
+
+    // The viewer can say it's ready while show() runs (a photo it already has)
+    let ready = false, go = null;
+    slideReady = function () { ready = true; if (go) go(); };
+    show(index);
+
+    // What brings the new one in: its Then & Now, or the stage
+    const incoming = compare ? el.querySelector(".gallery-compare") : el.querySelector(".gallery-stage");
+    incoming.style.transition = "none";
+    incoming.style.transform = `translateX(${dir * width}px)`;
+    sliding = { ghost: ghost, incoming: incoming, timer: 0 };
+    const run = function () {
+        if (!sliding || sliding.incoming !== incoming) return;
+        slideReady = null;
+        clearTimeout(sliding.timer);
+        incoming.getBoundingClientRect();   // Its start, before the move
+        const ease = `transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.7, 0.3, 1)`;
+        incoming.style.transition = ease;
+        incoming.style.transform = "";
+        if (ghost) {
+            ghost.style.transition = ease;
+            ghost.style.transform = `translateX(${-dir * width}px)`;
+        }
+        sliding.timer = setTimeout(endSlide, SLIDE_MS + 60);
+    };
+    // The new photo ready: the viewer says so ("viewed"); a Then & Now once its pictures load
+    if (compare) {
+        const imgs = [...incoming.querySelectorAll("img")];
+        const wait = imgs.filter(i => !i.complete);
+        if (!wait.length) requestAnimationFrame(run);
+        else { let n = wait.length; wait.forEach(i => i.addEventListener("load", () => { if (--n === 0) run(); }, { once: true })); }
+    } else if (ready) {
+        requestAnimationFrame(run);
+    } else {
+        go = run;
+    }
+    sliding.timer = setTimeout(run, 450);   // Not ready by now: slide anyway
 }
 
 function setLayout(layout) {
+    endSlide();
     stopCompare();
     state.layout = layout;
     el.dataset.layout = layout;
@@ -688,6 +816,7 @@ export function showGalleryMessage(title, message) {
 }
 
 export function closeGallery() {
+    endSlide();
     if (!isOpen()) return;
     if (document.fullscreenElement) document.exitFullscreen();
     stopCompare();

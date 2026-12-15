@@ -5,7 +5,8 @@
 //       then: "then.webp", now: "now.webp",   // the two pictures (the same view, lined up)
 //       width: 1688, height: 1140,            // their shape (only the ratio counts)
 //       mode: "fade",                         // one of COMPARE_MODES (below)
-//       hold: 1.6, fade: 4                    // seconds, for "fade"
+//       hold: 1.6, fade: 4,                   // seconds, for "fade"
+//       onSwipe: dir => ...                   // optional: a finger swiped it (1 next, -1 previous)
 //   });
 //   view.setMode("vertical");   view.destroy();
 //
@@ -22,6 +23,10 @@
 //                 so the finger needn't cover it; two fingers pinch to size it.
 //   "blend":      a slider under the picture fades it from Then to Now by hand.
 //   The arrow keys move the sliders too.
+//   With onSwipe, a finger dragged sideways moves the picture along with it
+//   and, let go far or fast enough (swipeGoes), swipes to the next or previous
+//   picture, in the ways where a sideways drag means nothing else: fade,
+//   horizontal, peek and blend (not vertical or spotlight, which drag).
 //
 // The container must be positioned (relative or absolute); the pictures are
 // fitted inside it, centred, keeping their shape. Used by the gallery
@@ -29,6 +34,14 @@
 // makes GIFs with the same timing.
 
 export const DEFAULT_TIMING = { hold: 1.6, fade: 4 };
+
+// Whether a sideways drag let go is a swipe to the next picture: a fifth of
+// the width (at most 90 px), or a quick flick. The gallery uses it too.
+export function swipeGoes(dx, ms, width) {
+    const a = Math.abs(dx);
+    return a > Math.min(90, width * 0.18) || (a > 25 && a / Math.max(ms, 1) > 0.35);
+}
+const SWIPE_MODES = ["fade", "horizontal", "peek", "blend"];
 
 export function mountCompare(container, options) {
     const opts = Object.assign({ mode: "fade" }, DEFAULT_TIMING, options);
@@ -197,9 +210,22 @@ export function mountCompare(container, options) {
     // Presses, drags and pinches count anywhere in the view, not only on the
     // picture (a pinch's fingers can start or end beside it)
     let dragging = false;
+    let swipe = null;   // A finger that may be swiping: { id, x, y, t, dx, on }
     root.addEventListener("pointerdown", function (e) {
         if (e.button !== 0 || e.target.closest(".tn-blend")) return;
-        if (mode === "fade") { if (paused) play(); else pause(); return; }
+        const touch = e.pointerType !== "mouse";
+        if (touch && opts.onSwipe && SWIPE_MODES.includes(mode) && !swipe) {
+            swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false };
+            root.style.transition = "";
+            try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
+        } else if (swipe) {
+            swipe = null;   // A second finger: not a swipe
+            root.style.transform = "";
+        }
+        if (mode === "fade") {
+            if (!touch) { if (paused) play(); else pause(); }   // A finger: on letting go, if it wasn't a swipe
+            return;
+        }
         if (mode === "blend") return;
         e.preventDefault();
         dragging = true;
@@ -209,11 +235,46 @@ export function mountCompare(container, options) {
         else splitAt(e);
     });
     root.addEventListener("pointermove", function (e) {
+        if (swipe && e.pointerId === swipe.id) {
+            const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+            if (!swipe.on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                swipe.on = true;
+                dragging = false;
+                if (mode === "peek") showPeek(false);
+            }
+            if (swipe.on) {
+                swipe.dx = dx;
+                root.style.transform = `translateX(${dx}px)`;   // Follows the finger
+                return;
+            }
+        }
         if (mode === "spotlight") {
             if (e.pointerType === "mouse") spotAt(e);   // A mouse just hovers
             else spotTouchMove(e);
         } else if (dragging && (mode === "vertical" || mode === "horizontal")) splitAt(e);
     });
+    // A swipe let go: on to the next picture, or back into place
+    root.addEventListener("pointerup", function (e) {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        const s = swipe;
+        swipe = null;
+        if (!s.on) {
+            if (mode === "fade" && e.type === "pointerup") { if (paused) play(); else pause(); }   // A tap
+            return;
+        }
+        if (swipeGoes(s.dx, performance.now() - s.t, root.clientWidth)) {
+            opts.onSwipe(s.dx < 0 ? 1 : -1);   // Left: the next one (it slides on from here: gallery.js)
+        } else {
+            root.style.transition = "transform 0.2s ease-out";
+            root.style.transform = "";
+        }
+    }, true);
+    root.addEventListener("pointercancel", function () {
+        if (!swipe) return;
+        swipe = null;
+        root.style.transition = "transform 0.2s ease-out";
+        root.style.transform = "";
+    }, true);
     const stopDrag = function (e) {
         if (e && e.pointerType !== "mouse") spotTouchUp(e);
         if (mode === "spotlight" && touches.size) return;   // A finger still down

@@ -79,11 +79,13 @@ const CAMERA = `
     <rect x="-4.5" y="-11" width="9" height="7" rx="1.5" class="ps-body"/>
     <circle cx="0" cy="2" r="3.2" class="ps-glass"/>
     <rect x="5" y="-7.5" width="3.5" height="2.5" rx="0.8" class="ps-body"/>`;
+// The video camera: the camera's body, with a flared lens in front, an
+// eyepiece behind and a play symbol on top (and its own colour)
 const VIDEO = `
-    <rect x="-7" y="-3" width="14" height="18" rx="2.5" class="ps-body"/>
-    <path d="M-5 -3 L-9 -13 L9 -13 L5 -3 Z" class="ps-body"/>
-    <rect x="-3.5" y="15" width="7" height="3.5" rx="1" class="ps-body"/>
-    <path d="M-2.5 3 L3.5 6.5 L-2.5 10 Z" class="ps-glass"/>`;
+    <rect x="-10" y="-5" width="20" height="14" rx="3" class="ps-body"/>
+    <path d="M-4 -5 L-7.5 -12 L7.5 -12 L4 -5 Z" class="ps-body"/>
+    <rect x="-3.5" y="9" width="7" height="3.5" rx="1" class="ps-body"/>
+    <path d="M-2.6 -1.2 L3.8 2 L-2.6 5.2 Z" class="ps-glass"/>`;
 const CAM_SCALE = 1.5;   // The camera's size (its shapes above are drawn at 1)
 const CONE_ANGLE = 28, CONE_LENGTH = 52;   // Half the view's width (degrees), and its reach (px)
 const CONE = (function () {
