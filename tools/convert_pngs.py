@@ -147,7 +147,8 @@ def update_histories(renames):
             text = f.read()
         new = text
         for old, to in renames.items():
-            new = re.sub(r"\(\s*photo:" + re.escape(old) + r"\s*\)", "(photo:" + to + ")", new)
+            # Also with #then or #now after it (just that one of its Then & Now pair)
+            new = re.sub(r"\(\s*photo:" + re.escape(old) + r"(#[A-Za-z]+)?\s*\)", lambda m: "(photo:" + to + (m.group(1) or "") + ")", new)
         if new != text:
             changed += 1
             if not DRY:

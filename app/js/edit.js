@@ -3184,7 +3184,7 @@ writer.innerHTML = `
         <button type="button" data-wtool="quote" title="Quotation">“ ”</button>
         <button type="button" data-wtool="footnote" title="Footnote: a number here, and its note at the end">Note¹</button>
         <button type="button" data-wtool="link" title="Link to another website">Web link</button>
-        <select data-wtool="photo" title="This landmark's photos: put one in the text, or link to it"></select>
+        <button type="button" data-wtool="photo" title="Put a photo in the text, or link to one: choose it in the Landmarks photo folder">Photo…</button>
         <select data-wtool="landmark" title="Link to another landmark"></select>
         <button type="button" data-wtool="plan" title="Link to a survey plan (shows it on the map)">Plan link</button>
         <button type="button" data-wtool="basemap" title="Link that switches the map to a basemap">Basemap link</button>
@@ -3197,7 +3197,8 @@ writer.innerHTML = `
         A blank line starts a new paragraph.
         Links: <code>[words](https://…)</code>, <code>[words](photo:Name.jpg)</code>, <code>[words](landmark:12)</code>,
         <code>[words](plan:D-12345)</code>, <code>[words](basemap:Chace Hampstead (1857))</code>.
-        A photo in the text: <code>![caption](photo:Name.jpg)</code>.
+        A photo in the text: <code>![caption](photo:Name.jpg)</code>; one with a Then &amp; Now pair fades between them,
+        or add <code>#then</code> or <code>#now</code> after its name for just that one, still: <code>![caption](photo:Name.jpg#then)</code>.
         A footnote: <code>text[^1]</code>, and anywhere on its own line <code>[^1]: the note</code>.
     </div>
     <div class="edit-writer-body">
@@ -3205,6 +3206,20 @@ writer.innerHTML = `
         <div class="edit-writer-preview"><article class="history-article md-preview"></article></div>
     </div>
     <div class="edit-writer-foot"><span class="edit-writer-count"></span><span class="edit-writer-status"></span></div>
+    <form class="edit-writer-photo" hidden>
+        <b>Photo</b>
+        <div class="edit-writer-photo-pick"></div>
+        <fieldset><legend>Put in</legend>
+            <label><input type="radio" name="wp-use" value="text" checked> The photo itself, with a caption under it</label>
+            <label><input type="radio" name="wp-use" value="link"> A link to it (opens it in the gallery)</label>
+        </fieldset>
+        <fieldset class="edit-writer-photo-pair" hidden><legend>It has a Then &amp; Now pair: show</legend>
+            <label><input type="radio" name="wp-show" value="" checked> Then and Now, fading into each other</label>
+            <label><input type="radio" name="wp-show" value="then"> Just Then, still</label>
+            <label><input type="radio" name="wp-show" value="now"> Just Now, still</label>
+        </fieldset>
+        <div class="edit-writer-photo-buttons"><button type="button" data-wphoto="cancel">Cancel</button><button type="submit" class="edit-primary">Insert</button></div>
+    </form>
 `;
 document.body.appendChild(writer);
 var writerReady = true;   // (var: finish() can run before this point while the page sets up)
@@ -3261,14 +3276,91 @@ function closeWriter() {
     if (selected && selected.key === "landmarks") renderForm();   // Its history line
 }
 
-// The photo and landmark lists in the toolbar
+// ---------- A photo for the history (the Photo… button) ----------
+// The usual file picker, opening in the Landmarks photo folder (photos from
+// elsewhere are copied in, PNGs offered for converting, as for a landmark's
+// photos); without the website folder chosen, a list of the website's photos
+// instead. Then a small form: the photo in the text or a link to it, and for
+// one with a Then & Now pair, whether it fades or shows just Then or Now
+// (#then, #now after its name: history.js).
+const photoForm = writer.querySelector(".edit-writer-photo");
+let photoChoice = [];   // The photos chosen, waiting for the form
+
+async function choosePhoto() {
+    const folder = LAYERS.landmarks.photoFolder;
+    if (photosDir && "showOpenFilePicker" in window) {
+        const found = await pickPhotoFiles(folder);
+        if (!found) return;
+        pickedNote(folder, found);
+        const files = await offerConversion(folder, found.picked);
+        if (files.length) openPhotoForm(files);
+    } else {
+        openPhotoForm([]);   // Chosen from the list in the form
+    }
+}
+
+function openPhotoForm(files) {
+    photoChoice = files;
+    const pick = photoForm.querySelector(".edit-writer-photo-pick");
+    if (files.length) {
+        pick.innerHTML = files.map(f => `<div class="edit-writer-photo-name">${esc(f)}</div>`).join("");
+    } else {
+        const p = writerId !== null && data.landmarks.byId.get(writerId) ? data.landmarks.byId.get(writerId).properties : {};
+        const mine = layerPhotos("landmarks", p);
+        const others = (photoFiles.Landmarks || []).filter(f => !mine.includes(f) && !isPairPhoto(f));
+        pick.innerHTML = `<select name="wp-file"><option value="">Choose a photo…</option>` +
+            (mine.length ? `<optgroup label="This landmark's photos">${mine.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</optgroup>` : "") +
+            (others.length ? `<optgroup label="Other photos">${photoOptions(others)}</optgroup>` : "") + `</select>` +
+            `<div class="edit-writer-photo-note">Choose the website folder (Use folder…) to browse for photos instead.</div>`;
+    }
+    photoForm.querySelector('[name="wp-use"][value="text"]').checked = true;
+    photoForm.querySelector('[name="wp-show"][value=""]').checked = true;
+    showPairChoice();
+    photoForm.hidden = false;
+    (photoForm.querySelector("select") || photoForm.querySelector('[type="submit"]')).focus();
+}
+
+function chosenPhotos() {
+    const sel = photoForm.querySelector('[name="wp-file"]');
+    return sel ? (sel.value ? [sel.value] : []) : photoChoice;
+}
+
+// The fade / Then / Now choice: for a photo in the text with a pair
+function showPairChoice() {
+    const folder = LAYERS.landmarks.photoFolder;
+    const inText = photoForm.querySelector('[name="wp-use"]:checked').value === "text";
+    photoForm.querySelector(".edit-writer-photo-pair").hidden = !(inText && chosenPhotos().some(f => filePair(folder, f)));
+}
+photoForm.addEventListener("change", showPairChoice);
+photoForm.addEventListener("keydown", function (e) {
+    e.stopPropagation();   // Not the writer's or editor's keys
+    if (e.key === "Escape") { e.preventDefault(); photoForm.hidden = true; writerText.focus(); }
+});
+photoForm.addEventListener("click", function (e) {
+    if (e.target.closest('[data-wphoto="cancel"]')) { photoForm.hidden = true; writerText.focus(); }
+});
+photoForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const files = chosenPhotos();
+    if (!files.length) return;
+    const folder = LAYERS.landmarks.photoFolder;
+    const inText = photoForm.querySelector('[name="wp-use"]:checked').value === "text";
+    const show = photoForm.querySelector('[name="wp-show"]:checked').value;
+    photoForm.hidden = true;
+    writerText.focus();
+    if (!inText) { insertLink("photo:" + files[0], "the photo"); return; }
+    const caption = selectedText() || "Caption";
+    const before = writerText.value.slice(0, writerText.selectionStart);
+    const lead = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+    const text = lead + files.map(function (f, i) {
+        const suffix = show && filePair(folder, f) ? "#" + show : "";
+        return `![${i ? "Caption" : caption}](photo:${f}${suffix})\n\n`;
+    }).join("");
+    replaceSelection(text, lead.length + 2, lead.length + 2 + caption.length);   // The first caption, selected to type over
+});
+
+// The landmark list in the toolbar
 function fillWriterLists(p) {
-    const mine = layerPhotos("landmarks", p);
-    const others = (photoFiles.Landmarks || []).filter(f => !mine.includes(f));
-    writer.querySelector('[data-wtool="photo"]').innerHTML = `<option value="">Photo…</option>` +
-        (mine.length ? `<optgroup label="This landmark's photos">${mine.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</optgroup>` : "") +
-        (others.length ? `<optgroup label="Other photos in the Landmarks folder">${others.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</optgroup>` : "") +
-        (mine.length || others.length ? "" : `<option value="" disabled>No photos in assets\\images\\Landmarks yet</option>`);
     const all = data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && f.properties.id !== p.id)
         .map(f => f.properties).sort((a, b) => String(a.Name || "").localeCompare(String(b.Name || "")));
     writer.querySelector('[data-wtool="landmark"]').innerHTML = `<option value="">Landmark link…</option>` +
@@ -3413,6 +3505,7 @@ writer.addEventListener("click", function (e) {
     if (t === "ol") prefixLines(i => `${i + 1}. `);
     if (t === "quote") prefixLines("> ");
     if (t === "footnote") addFootnote();
+    if (t === "photo") choosePhoto();
     if (t === "link") {
         const url = prompt("The website's address (starting https://):", "https://");
         if (url && /^(https?:\/\/|mailto:)\S+$/i.test(url.trim())) insertLink(url.trim(), "words to click");
@@ -3433,18 +3526,6 @@ writer.addEventListener("change", function (e) {
     if (!t || !e.target.value) return;
     const value = e.target.value;
     e.target.value = "";
-    if (t === "photo") {
-        const inText = confirm(`Put the photo itself in the text?\n\nOK: the photo, with a caption under it.\nCancel: a link to it instead (it opens in the gallery).`);
-        if (inText) {
-            const caption = selectedText() || "Caption";
-            const before = writerText.value.slice(0, writerText.selectionStart);
-            const lead = !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
-            const text = `${lead}![${caption}](photo:${value})\n\n`;
-            replaceSelection(text, lead.length + 2, lead.length + 2 + caption.length);
-        } else {
-            insertLink("photo:" + value, "the photo");
-        }
-    }
     if (t === "landmark") {
         const q = data.landmarks.byId.get(Number(value));
         insertLink("landmark:" + value, q ? (q.properties.Name || "the landmark") : "the landmark");

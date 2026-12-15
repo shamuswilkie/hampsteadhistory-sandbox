@@ -290,3 +290,8 @@ body.history-docked .loading-indicator {
 @media (max-width: 768px) {
     .history-article { padding: 14px 16px 40px; }
 }
+
+/* A photo with a Then & Now pair, fading (photopairs.js pairFadeHtml): its
+   Then over its Now, the same size */
+.md-figure .pair-fade { margin: 0; }
+.md-figure .pair-fade > img.pair-fade-then { box-shadow: none; border-radius: 3px; }

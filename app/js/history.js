@@ -103,25 +103,27 @@ NARROW.addEventListener("change", place);
 // any Then & Now pair), details(props) (what its card says, for one with no
 // history written); noGalleryButton: true leaves out the gallery button (the
 // editor's preview)
+//
+// A photo in the text, ![caption](photo:Name.jpg): with a Then & Now pair, its
+// Then and Now fade into each other (photopairs.js); photo:Name.jpg#then or
+// #now shows just that one, still. A click opens it in the gallery.
 function imageHtml(helpers) {
-    return function (file, caption) {
-        const u = helpers.photoUrls(file);
-        return `<span class="md-figure"><a href="#" data-link="photo" data-target="${esc(file)}" title="See it bigger">` +
-            `<img src="${esc(u.thumb)}" data-file="${esc(file)}" alt="${esc(caption || file)}" loading="lazy"></a>` +
+    return function (target, caption) {
+        const m = /^(.*?)(?:#(then|now))?$/i.exec(target);
+        const file = m[1], only = m[2] ? m[2].toLowerCase() : null;
+        const pair = helpers.galleryItem ? helpers.galleryItem(file).compare : null;
+        const attrs = `data-file="${esc(file)}" alt="${esc(caption || file)}" loading="lazy"`;
+        let picture;
+        if (pair && !only) picture = pairFadeHtml(pair, attrs, false);
+        else if (pair) picture = `<img src="${esc(only === "then" ? pair.then : pair.now)}" ${attrs}>`;
+        else picture = `<img src="${esc(helpers.photoUrls(file).screen)}" ${attrs}>`;
+        return `<span class="md-figure"><a href="#" data-link="photo" data-target="${esc(file)}" title="See it bigger">${picture}</a>` +
             (caption ? `<span class="md-caption">${esc(caption)}</span>` : "") + `</span>`;
     };
 }
 
-// The lead photo (a Then & Now pair fades)
-function leadHtml(file, props, helpers) {
-    const pair = helpers.galleryItem && helpers.galleryItem(file).compare;
-    const attrs = `data-file="${esc(file)}" alt="Photo of ${esc(props.Name)}"`;
-    return pair ? pairFadeHtml(pair, attrs, false) : `<img src="${esc(helpers.photoUrls(file).screen)}" ${attrs}>`;
-}
-
 export function historyHtml(props, text, helpers) {
     const photos = helpers.photos(props);
-    const lead = props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0];
     const body = text && text.trim() ? renderMarkdown(text, { image: imageHtml(helpers) }).html
         : `<p class="history-empty">No history has been written for this landmark yet.</p>`;
     return `
@@ -130,7 +132,6 @@ export function historyHtml(props, text, helpers) {
             <div class="history-sub">${esc(helpers.subtitle(props))}</div>
         </header>
         ${photos.length && !helpers.noGalleryButton ? `<button type="button" class="history-gallery-button" data-act="gallery">Open Photo Gallery (${photos.length})</button>` : ""}
-        ${lead ? `<a href="#" class="history-lead" data-link="photo" data-target="${esc(lead)}" title="See the photos">${leadHtml(lead, props, helpers)}</a>` : ""}
         <div class="history-body">${body}</div>
         ${props.Sources ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;
 }
@@ -258,8 +259,9 @@ panel.addEventListener("click", function (e) {
     const link = e.target.closest("[data-link]");
     if (!link || !current) return;
     e.preventDefault();
-    const target = link.dataset.target;
+    let target = link.dataset.target;
     if (link.dataset.link === "photo") {
+        target = target.replace(/#(then|now)$/i, "");   // A link written as photo:Name.jpg#then opens the photo
         if (!current.props) return;
         const photos = current.helpers.photos(current.props);
         const list = photos.includes(target) ? photos : [target];
