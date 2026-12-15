@@ -46,7 +46,7 @@ import { preset, presetName } from "./presets.js";
 import { openGallery, galleryKey, galleryCoversPage, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
-import { openHistory, closeHistory, historyOpenId, isHistoryOpen, setHistoryIndex } from "./history.js";
+import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 
 // ---------- Types ----------
 
@@ -183,13 +183,26 @@ function showPhotos(props, start, layout) {
 
 // Chosen with the history or the gallery open: they show this one instead
 // (as for boundary markers and plans). With no photos the gallery stays open
-// with a note; with no history the panel lists the landmarks that have one.
+// with a note; with no history the panel shows what its card says.
 function followChoice(props) {
     if (isHistoryOpen() && historyOpenId() !== props.id) readHistory(props);
     if (isGalleryOpen() && galleryKey() !== landmarkGalleryKey(props)) {
         if (landmarkPhotos(props).length) showPhotos(props, undefined, "same");
         else showGalleryMessage(props.Name || "Landmark", "No photos for this landmark yet.");
     }
+}
+
+// The tooltip's photo, its size set from the start (Photos.json) so the
+// tooltip, placed above the pin, doesn't grow down over it as the photo loads
+const TIP_PHOTO_MAX = { width: 220, height: 180 };   // As .marker-tip-photo (markers.css)
+function tipPhotoHtml(file) {
+    const u = landmarkPhotoUrls(file);
+    let size = "";
+    if (u.width && u.height) {
+        const scale = Math.min(TIP_PHOTO_MAX.width / u.width, TIP_PHOTO_MAX.height / u.height);
+        size = ` width="${Math.round(u.width * scale)}" height="${Math.round(u.height * scale)}"`;
+    }
+    return `<img class="marker-tip-photo" src="${esc(u.thumb)}"${size} alt="">`;
 }
 
 // ---------- Years ----------
@@ -338,8 +351,13 @@ function draw(data) {
                        (props.Address ? `<div class="lm-tip-address">${esc(props.Address)}</div>` : "") +
                        (props.Summary ? `<div class="lm-tip-summary">${esc(props.Summary)}</div>` : "") +
                        (props.LaterUse ? `<div class="lm-tip-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : "") +
-                       (thumb ? `<img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="">` : "");
+                       (thumb ? tipPhotoHtml(thumb) : "");
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
+            // A photo whose size wasn't known: the tooltip moves up to fit it once it's in
+            marker.on("tooltipopen", function (e) {
+                const img = e.tooltip.getElement().querySelector("img.marker-tip-photo");
+                if (img && !img.complete) img.addEventListener("load", () => e.tooltip.update(), { once: true });
+            });
         }
         marker.on("click", function (e) {
             if (choiceOverride) { choiceOverride(e); return; }   // The editor picks it instead (edit.js)
@@ -526,6 +544,12 @@ export const HISTORY_HELPERS = {
     photos: landmarkPhotos,
     photoUrls: landmarkPhotoUrls,
     galleryKey: landmarkGalleryKey,
+    details: function (props) {
+        return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +
+            (props.LaterUse ? `<p><b>Later:</b> ${esc(props.LaterUse)}</p>` : "") +
+            (props.Test ? `<div class="lm-card-seed">Test entry: delete before going live.</div>` :
+             props.Seed ? `<div class="lm-card-seed">Entered from published sources: its place and dates are still to be checked.</div>` : "");
+    },
     subtitle: function (props) {
         const years = yearsText(props);
         const access = accessText(props);
@@ -538,8 +562,7 @@ function readHistory(props) {
 }
 
 // [words](landmark:12) in a history: go there and open its card (and its
-// history or photos, where those are open); from the list of histories
-// (read: true) its history opens too
+// history or photos, where those are open)
 map.on("historylandmark", function (e) {
     const entry = all.find(x => x.props.id === e.id);
     if (!entry) return;
@@ -553,16 +576,9 @@ map.on("historylandmark", function (e) {
         map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 17));
     }
     choose(entry);
-    if (e.read) readHistory(entry.props);   // Chosen from the list of histories
     followChoice(entry.props);
 });
 
-// The list the history panel shows where there's no history (history.js)
-setHistoryIndex(function () {
-    return all.filter(e => e.props.History)
-        .map(e => ({ id: e.props.id, name: e.props.Name || "Landmark", sub: [typeOf(e.props).label, yearsText(e.props)].filter(Boolean).join(" · ") }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-});
 
 // ---------- Search (search.js) ----------
 

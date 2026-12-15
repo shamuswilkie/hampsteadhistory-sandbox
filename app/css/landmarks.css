@@ -158,6 +158,9 @@
 
 .leaflet-tooltip.lm-tip { opacity: 1 !important; }
 
+/* While the history panel is open, it shows what the card would (history.js) */
+body.history-open .plan-info.landmark-card { display: none; }
+
 /* Its card: as tall as the page allows (it doesn't scroll unless it must) */
 .plan-info.landmark-card {
     max-height: calc(100vh - 85px);   /* Up to just under the top-left buttons */
