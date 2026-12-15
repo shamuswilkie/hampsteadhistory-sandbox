@@ -20,7 +20,9 @@ different subfolders.
 For each photo <path>/<name>.<ext> in a folder, writes:
   <folder>/screen/<path>/<name>.webp   copy the gallery shows (at most 2400 px, much smaller file)
   <folder>/thumbs/<path>/<name>.webp   small copy for tooltips and thumbnails
-and app/data/Photos.json: every photo's size, by folder and path.
+and app/data/Photos.json: every photo's size, by folder and path, and the
+date it first turned up here ("added", YYYY-MM-DD; for showing what's new).
+Photos already listed before dates were kept have none.
 
 Which photos belong to which feature isn't decided here: each feature lists its
 own (its Photos and Photo fields, set in the editor).
@@ -30,6 +32,7 @@ fingerprint is kept in the index) or the copy settings below have changed, and
 copies whose photo has gone are deleted.
 """
 
+import datetime
 import hashlib
 import json
 import os
@@ -105,6 +108,7 @@ def main():
         "folders": {}
     }
     made = 0
+    today = datetime.date.today().isoformat()
     for folder in FOLDERS:
         src = os.path.join(IMAGES, folder)
         screen = os.path.join(src, "screen")
@@ -134,6 +138,10 @@ def main():
                 save_copy(img, copies[0], SCREEN_MAX, SCREEN_QUALITY)
                 save_copy(img, copies[1], THUMB_MAX, THUMB_QUALITY)
                 entries[file] = {"name": stem, "width": img.width, "height": img.height, "sha1": fingerprint}
+                # When it first turned up: kept when the photo is changed; new ones today
+                added = prev.get("added") if prev else today
+                if added:
+                    entries[file]["added"] = added
             print(f"Copied {folder}/{file}")
             made += 1
         # Copies whose photo has gone

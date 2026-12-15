@@ -344,6 +344,85 @@ const LAYERS = {
     }
 };
 
+// ---------- Added and Last updated ----------
+// Landmarks, photo locations and boundary markers keep when each was put on
+// the website (Added) and when it last changed meaningfully (Updated), as
+// YYYY-MM-DD, for showing visitors what's new. Added is set when one is made;
+// Updated by its 📅 button, or when you finish with one whose details, photos
+// or history you changed without touching Updated, the editor asks
+// (askUpdated). Moving it, aiming it, its photos' order or star don't count.
+// Both can be typed in too; ones made before these dates were kept have none.
+const DATED = { landmarks: [], photospots: ["Direction"], markers: ["Longitude", "Latitude"] };   // Kind -> its fields that don't count
+const DATE_FIELDS = [
+    { key: "Added", label: "Added", type: "date", hint: "When it was put on the website: set by itself when it's made" },
+    { key: "Updated", label: "Last updated", type: "date", today: true,
+      hint: "When its details, photos or history last changed meaningfully (for showing what's new). 📅 sets today's; the editor asks when you finish with one you changed" }
+];
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+Object.keys(DATED).forEach(function (key) {
+    const cfg = LAYERS[key];
+    cfg.dated = true;
+    cfg.minorFields = DATED[key];
+    cfg.fields = cfg.fields.concat(DATE_FIELDS);
+    cfg.order = cfg.order.concat(["Added", "Updated"]);
+    cfg.blank = Object.assign({}, cfg.blank, { Added: null, Updated: null });
+    const check = cfg.check;
+    cfg.check = function (p, f) {
+        const problems = check(p, f);
+        DATE_FIELDS.forEach(function (d) {
+            if (p[d.key] && !DATE_PATTERN.test(String(p[d.key]))) problems[d.key] = "A date as YYYY-MM-DD (or leave it empty)";
+        });
+        return problems;
+    };
+});
+
+function today() {
+    const d = new Date(), two = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+// What counts as a meaningful change: everything but its dates, its starred
+// photo, its photos' order (or a PNG becoming a JPEG) and the kind's minor fields
+function majorSig(key, p) {
+    const skip = new Set(["Added", "Updated", "Photo"].concat(LAYERS[key].minorFields || []));
+    const out = {};
+    Object.keys(p).sort().forEach(function (k) {
+        if (skip.has(k)) return;
+        let v = p[k];
+        if (k === "Photos") v = layerPhotos(key, p).map(f => f.replace(/\.[^./]+$/, "")).sort().join(",");
+        out[k] = v === "" || v === undefined ? null : v;
+    });
+    return JSON.stringify(out);
+}
+
+function makeBaseline(key, id) {
+    const p = data[key].byId.get(id).properties;
+    return { sig: majorSig(key, p), updated: p.Updated || null };
+}
+
+// Changed meaningfully since it was chosen, with Updated left as it was: ask
+// whether Updated should be today (not for one added today)
+function askUpdated() {
+    if (!selected || !LAYERS[selected.key].dated || !selected.baseline) return;
+    const { key, id } = selected;
+    const f = data[key].byId.get(id);
+    if (!f || data[key].removed.has(id)) return;
+    const p = f.properties, t = today();
+    const writing = typeof writerOpenText === "string" && !writer.hidden && writerId === id && writerText.value !== writerOpenText;
+    const major = majorSig(key, p) !== selected.baseline.sig || selected.historyChanged || writing;
+    if (major && (p.Updated || null) === selected.baseline.updated && p.Updated !== t && p.Added !== t) {
+        if (confirm(`You changed ${LAYERS[key].name(p)}. Set its "Last updated" date to today (${t})?\n\n` +
+            `OK: yes (it'll show as updated). Cancel: leave it ${p.Updated ? "at " + p.Updated : "empty"} (a small fix, say).`)) {
+            p.Updated = t;
+            changed(key);
+            record(true);
+        }
+    }
+    selected.baseline = makeBaseline(key, id);
+    selected.historyChanged = false;
+    if (writing) writerOpenText = writerText.value;
+}
+
 // An NHDOT sheet's plan number and year, from its project
 function deriveNhdot(p) {
     const found = nhdotSheets().get(p.File);
@@ -1115,8 +1194,10 @@ const editOptions = key => LAYERS[key].twoPoints ? Object.assign({ hideMiddleMar
 // keepHistory: the same one again (after Undo, or adding points), keeping its Undo steps
 function select(key, id, zoom, keepHistory) {
     if (key === "pins" && pinsLocked()) return;
-    const history = keepHistory && selected && selected.key === key && selected.id === id ? selected.history : null;
-    finish();
+    const same = keepHistory && selected && selected.key === key && selected.id === id;
+    const history = same ? selected.history : null;
+    const baseline = same ? selected.baseline : null;   // The same one again: no asking about Updated yet
+    finish(same ? { quiet: true } : undefined);
     const cfg = LAYERS[key];
     const f = data[key].byId.get(id);
     if (!f) return;
@@ -1127,6 +1208,7 @@ function select(key, id, zoom, keepHistory) {
         })
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
+    if (cfg.dated) selected.baseline = baseline || makeBaseline(key, id);
     clearHover();
     layer.addTo(map);
     layer.pm.enable(editOptions(key));
@@ -1245,10 +1327,11 @@ function hideAimHandle() {
 }
 map.on("zoomend", placeAimHandle);   // The handle keeps its distance on screen
 
-// Stop editing (keeping the changes)
-function finish() {
+// Stop editing (keeping the changes); options.quiet: without asking about Updated
+function finish(options) {
     closeWriter();
     if (!selected) return;
+    if (!(options && options.quiet)) askUpdated();
     clearTimeout(recordTimer);
     const { key, layer } = selected;
     pickVertex(null);
@@ -1582,6 +1665,9 @@ function renderForm() {
             input = `<textarea name="${field.key}" rows="3">${esc(value)}</textarea>`;
         } else if (field.type === "photos") {
             input = photosHtml(p);
+        } else if (field.type === "date") {
+            input = `<span class="edit-date"><input type="date" name="${field.key}" value="${esc(value || "")}">` +
+                (field.today ? `<button type="button" class="edit-icon edit-today" data-today="${field.key}" title="Set to today">📅</button>` : "") + `</span>`;
         } else if (field.type === "shown") {
             input = `<span class="edit-value">${value == null || value === "" ? "–" : esc(typeof value === "number" ? value.toFixed(3) : value)}</span>`;
         } else {
@@ -2901,6 +2987,17 @@ form.addEventListener("error", function (e) {
     }
 }, true);
 
+// 📅: Last updated set to today
+form.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-today]");
+    if (!b || !selected) return;
+    e.preventDefault();
+    const input = form.querySelector(`input[name="${b.dataset.today}"]`);
+    if (!input) return;
+    input.value = today();
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+
 form.addEventListener("input", function (e) {
     if (!selected) return;
     const field = LAYERS[selected.key].fields.find(f => f.key === e.target.name);
@@ -3014,6 +3111,7 @@ map.on("pm:create", function (e) {
             geometry: toMulti(geometry)
         };
         pendingNew = {};
+        if (LAYERS[active].dated) f.properties.Added = today();
         data[active].features.push(f);
         data[active].byId.set(id, f);
         if (placing) {
@@ -3230,6 +3328,7 @@ const writerText = writer.querySelector(".edit-writer-text");
 const writerPreview = writer.querySelector(".edit-writer-preview article");
 const WRITER_MODE_KEY = "hampsteadHistory.edit.writerMode";
 let writerId = null;      // The landmark being written about
+var writerOpenText = null;   // Its text when the panel opened (var: askUpdated can run before this point)
 let previewTimer = null;
 
 function setWriterMode(mode) {
@@ -3261,6 +3360,7 @@ async function openWriter() {
     await loadHistoryText(id);
     if (writerId !== id) return;
     writerText.value = historyText(id);
+    writerOpenText = writerText.value;   // A change to it counts toward Updated (askUpdated)
     writerText.disabled = false;
     setWriterMode(mode);
     writerStatus();
@@ -3271,6 +3371,7 @@ async function openWriter() {
 
 function closeWriter() {
     if (!writerReady || writer.hidden) return;
+    if (selected && selected.key === "landmarks" && selected.id === writerId && writerText.value !== writerOpenText) selected.historyChanged = true;
     writer.hidden = true;
     writerId = null;
     if (selected && selected.key === "landmarks") renderForm();   // Its history line
@@ -3936,6 +4037,7 @@ async function save() {
 }
 
 async function saveAll() {
+    askUpdated();   // The one being edited, before it's saved
     const keys = Object.keys(LAYERS).filter(k => changedIds(k).length);
     if (!keys.length && !unsavedExtras()) return;
     setNote("Saving…");
