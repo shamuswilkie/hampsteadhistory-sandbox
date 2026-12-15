@@ -13,6 +13,7 @@ import { startPlans, setPlans } from "./plans.js";
 import { startMarkers, setMarkers } from "./markers.js";
 import { startParcels, setParcels } from "./parcels.js";
 import { startLandmarks, setLandmarks, landmarksAvailable } from "./landmarks.js";
+import { startPhotoSpots, setPhotoSpots, photoSpotsAvailable } from "./photospots.js";
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
 
@@ -132,6 +133,11 @@ function chooseLandmarks(val) {
     markActive("landmarks", val);
 }
 
+function choosePhotoSpots(val) {
+    setPhotoSpots(val);
+    markActive("photos", val);
+}
+
 function chooseMarkers(val) {
     setMarkers(val);
     markActive("markers", val === "ON" ? "ALL" : val);
@@ -159,6 +165,12 @@ function setupToolsPanel() {
             <span class="control-label">Landmarks:</span>
             <button type="button" data-val="ALL" title="Houses, schools, churches, mills, cemeteries, monuments... (gray once gone, by the year slider)">All</button>
             <button type="button" data-val="STANDING" title="Only those still standing in the slider's later year">Standing</button>
+            <button type="button" data-val="OFF">Off</button>
+        </div>` : ""}
+        ${photoSpotsAvailable ? `<div class="control-row" data-group="photos">
+            <span class="control-label">Photos:</span>
+            <button type="button" data-val="ALL" title="Where photos were taken from, and which way the camera pointed">All</button>
+            <button type="button" data-val="THENNOW" title="Only the ones with Then &amp; Now pairs (video cameras)">Then &amp; Now</button>
             <button type="button" data-val="OFF">Off</button>
         </div>` : ""}
         <div class="control-row" data-group="markers">
@@ -223,6 +235,7 @@ function setupToolsPanel() {
         if (group === "plans") choosePlans(val);
         if (group === "markers") chooseMarkers(val);
         if (group === "landmarks") chooseLandmarks(val);
+        if (group === "photos") choosePhotoSpots(val);
         if (group === "parcels") chooseParcels(val);
         if (group === "nhwalls") chooseNhWalls(val);
     });
@@ -307,5 +320,6 @@ export function setupPanel() {
     chooseMarkers(startMarkers);
     chooseParcels(startParcels);
     if (landmarksAvailable) chooseLandmarks(startLandmarks);
+    if (photoSpotsAvailable) choosePhotoSpots(startPhotoSpots);
     if (nhWallsAvailable) chooseNhWalls(startNhWalls);
 }

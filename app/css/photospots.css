@@ -1,0 +1,57 @@
+/* Photo locations (js/photospots.js): a camera from above, turned the way it
+   pointed; a video camera where there's a Then & Now pair. The cone (what it
+   saw) shows on hover and while its photos are open (ps-on). Only the camera
+   itself takes clicks: the cone never covers anything. */
+
+.leaflet-marker-icon.ps-icon {
+    pointer-events: none !important;
+    background: none;
+    border: none;
+}
+.ps-icon svg { display: block; overflow: visible; }
+.ps-icon .ps-cam { pointer-events: auto; cursor: pointer; }
+.ps-icon .ps-body {
+    fill: #263238;
+    stroke: #fff;
+    stroke-width: 1.6;
+    paint-order: stroke;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+}
+.ps-icon .ps-glass { fill: #4fc3f7; }
+.ps-icon.ps-video .ps-body { fill: #6a1b9a; }
+.ps-icon.ps-video .ps-glass { fill: #fff; }
+.ps-icon .ps-cone {
+    fill: rgba(255, 213, 79, 0.28);
+    stroke: rgba(255, 193, 7, 0.95);
+    stroke-width: 1.5;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+.ps-icon:hover .ps-cone,
+.ps-icon.ps-on .ps-cone { opacity: 1; }
+.ps-icon.ps-video .ps-cone { fill: rgba(206, 147, 216, 0.3); stroke: rgba(171, 71, 188, 0.95); }
+
+/* Its tooltip: the description, the year, the main photo */
+.ps-tip {
+    font-size: 12.5px;
+    white-space: normal;
+    width: max-content;
+    max-width: 240px;
+    opacity: 1 !important;
+}
+.ps-tip-text { line-height: 1.35; font-weight: 600; }
+.ps-tip-year { color: #555; margin-top: 2px; }
+.ps-tip-more { margin-top: 4px; font-size: 11px; color: #555; }
+
+/* The editor's aiming handle (edit.js): drag it round to turn the camera */
+.ps-aim {
+    width: 16px !important;
+    height: 16px !important;
+    margin: -8px 0 0 -8px !important;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #ffb300;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+}
+.ps-aim-line { pointer-events: none; }

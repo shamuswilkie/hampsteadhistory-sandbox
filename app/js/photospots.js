@@ -1,0 +1,269 @@
+// Photo locations: where photos were taken from, and which way the camera
+// pointed (app/data/PhotoLocations.geojson).
+//
+// Each location is a point with:
+//   Description  shown on hover, with its main photo
+//   Year         optional: the year of its photos; the year slider hides it
+//                outside the slider's years (empty: always shown)
+//   Direction    which way the camera pointed, in degrees clockwise from
+//                north (0 north, 90 east...)
+//   Photos       its photos (from the landmarks' photo folder, the same files
+//                the landmarks show), in gallery order; Photo, the main one
+//
+// On the map each is a camera seen from above, its lens pointing the way the
+// camera pointed; one with a Then & Now pair among its photos (photopairs.js)
+// is a video camera instead. A faint cone shows what it saw while the pointer
+// is on it or its photos are open. Clicking one opens its photos in the
+// gallery (Then & Now buttons and all). The panel's Photos row: All, Then &
+// Now (only those with a pair) or Off.
+//
+// The editor (edit.js) places them, aims them (a handle to drag round) and
+// fills in their details.
+
+import { map } from "./map.js";
+import { saved, saveSettings } from "./settings.js";
+import { preset, presetName } from "./presets.js";
+import { fetchJSON } from "./utils.js";
+import { yearRange, setYearFloor } from "./plans.js";
+import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
+import { landmarkPhotoUrls, landmarkGalleryItem } from "./landmarks.js";
+import { pairFor } from "./photopairs.js";
+
+const available = preset.defaults.photos !== undefined;
+const editing = presetName === "edit";
+
+function photosChoice(val) {
+    return ["ALL", "THENNOW", "OFF"].includes(val) ? val : null;
+}
+export const startPhotoSpots = available ? (photosChoice(saved.photos) || photosChoice(preset.defaults.photos) || "ALL") : "OFF";
+export const photoSpotsAvailable = available;
+let choice = "OFF";
+
+// ---------- Photos (the landmarks' folder) ----------
+
+const PHOTO_FOLDER = "Landmarks";
+let photoSizes = null;   // Photos.json's entries for the folder, once read
+
+function splitList(value) {
+    return String(value == null ? "" : value).split(/[;,]/).map(s => s.trim()).filter(Boolean);
+}
+
+export function photoSpotPhotos(props) {
+    return splitList(props.Photos);
+}
+
+function mainPhoto(props) {
+    const photos = photoSpotPhotos(props);
+    return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
+}
+
+// Whether any of its photos has a Then & Now pair
+function hasPair(props) {
+    if (!photoSizes) return false;
+    return photoSpotPhotos(props).some(file => pairFor(file, name => name in photoSizes));
+}
+
+function esc(s) {
+    return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// ---------- The icon ----------
+// 96 px square, the camera in the middle (the point), turned to its
+// Direction; the cone (what it saw) shows on hover or while its photos are open
+
+const SIZE = 96, MID = SIZE / 2;
+const CAMERA = `
+    <rect x="-10" y="-5" width="20" height="14" rx="3" class="ps-body"/>
+    <rect x="-4.5" y="-11" width="9" height="7" rx="1.5" class="ps-body"/>
+    <circle cx="0" cy="2" r="3.2" class="ps-glass"/>
+    <rect x="5" y="-7.5" width="3.5" height="2.5" rx="0.8" class="ps-body"/>`;
+const VIDEO = `
+    <rect x="-7" y="-3" width="14" height="18" rx="2.5" class="ps-body"/>
+    <path d="M-5 -3 L-9 -13 L9 -13 L5 -3 Z" class="ps-body"/>
+    <rect x="-3.5" y="15" width="7" height="3.5" rx="1" class="ps-body"/>
+    <path d="M-2.5 3 L3.5 6.5 L-2.5 10 Z" class="ps-glass"/>`;
+const CONE_ANGLE = 28, CONE_LENGTH = 46;   // Half the view's width (degrees), and its reach (px)
+const CONE = (function () {
+    const a = CONE_ANGLE * Math.PI / 180;
+    const x = Math.sin(a) * CONE_LENGTH, y = -Math.cos(a) * CONE_LENGTH;
+    return `<path d="M0 0 L${x.toFixed(1)} ${y.toFixed(1)} A${CONE_LENGTH} ${CONE_LENGTH} 0 0 0 ${(-x).toFixed(1)} ${y.toFixed(1)} Z" class="ps-cone"/>`;
+}());
+
+export function photoSpotIconSvg(props, size) {
+    const direction = Number(props.Direction) || 0;
+    const video = hasPair(props);
+    const s = size || SIZE;
+    return `<svg viewBox="0 0 ${SIZE} ${SIZE}" width="${s}" height="${s}" aria-hidden="true">
+        <g transform="translate(${MID} ${MID}) rotate(${direction})">${CONE}<g class="ps-cam">${video ? VIDEO : CAMERA}</g></g></svg>`;
+}
+
+function iconFor(props, look) {
+    return L.divIcon({
+        className: "ps-icon" + (hasPair(props) ? " ps-video" : "") + (look && look.on ? " ps-on" : "") + (look && look.edit ? " ps-edit" : ""),
+        html: photoSpotIconSvg(props),
+        iconSize: [SIZE, SIZE],
+        iconAnchor: [MID, MID]
+    });
+}
+
+// The one being edited (edit.js): itself, with its cone showing
+export function photoSpotEditIcon(props) {
+    return iconFor(props, { on: true, edit: true });
+}
+
+// ---------- The layer ----------
+
+const canHover = window.matchMedia("(hover: hover)");
+const group = L.featureGroup();
+const all = [];               // { marker, props }
+let choiceOverride = null;    // The editor's click (edit.js)
+
+function pointOf(geometry) {
+    if (!geometry) return null;
+    if (geometry.type === "Point") return geometry.coordinates;
+    if (geometry.type === "MultiPoint" && geometry.coordinates.length) return geometry.coordinates[0];   // As the editor saves them
+    return null;
+}
+
+const keyOf = props => "photospot:" + props.id;
+
+function tooltipHtml(props) {
+    const file = mainPhoto(props);
+    let photo = "";
+    if (file) {
+        const u = landmarkPhotoUrls(file);
+        let size = "";
+        if (u.width && u.height) {
+            const k = Math.min(220 / u.width, 180 / u.height);
+            size = ` width="${Math.round(u.width * k)}" height="${Math.round(u.height * k)}"`;   // Its size from the start: the tooltip doesn't grow over the icon
+        }
+        photo = `<img class="marker-tip-photo" src="${esc(u.thumb)}"${size} alt="">`;
+    }
+    const n = photoSpotPhotos(props).length;
+    return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
+        (props.Year ? `<div class="ps-tip-year">${esc(props.Year)}</div>` : "") +
+        photo +
+        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
+}
+
+function showPhotos(props) {
+    const photos = photoSpotPhotos(props);
+    if (!photos.length) return;
+    if (galleryKey() === keyOf(props)) return;   // Showing already
+    const main = mainPhoto(props);
+    openGallery({
+        title: props.Description || "Photos",
+        key: keyOf(props),
+        items: photos.map(landmarkGalleryItem),
+        start: Math.max(0, photos.indexOf(main)),
+        layout: photos.length > 1 ? "tiles" : "single"
+    });
+}
+
+function draw(data) {
+    all.forEach(e => group.removeLayer(e.marker));
+    all.length = 0;
+    (data.features || []).forEach(function (f) {
+        const point = pointOf(f.geometry);
+        if (!point) return;
+        const props = f.properties || {};
+        const marker = L.marker([point[1], point[0]], { icon: iconFor(props), keyboard: true, riseOnHover: true });
+        marker.feature = f;
+        const entry = { marker: marker, props: props };
+        if (canHover.matches && !editing) {
+            marker.bindTooltip(() => tooltipHtml(props), { direction: "top", offset: [0, -16], className: "ps-tip" });
+            marker.on("tooltipopen", function (e) {
+                const img = e.tooltip.getElement().querySelector("img");
+                if (img && !img.complete) img.addEventListener("load", () => e.tooltip.update(), { once: true });
+            });
+        }
+        marker.on("click", function (e) {
+            if (choiceOverride) { choiceOverride(e); return; }
+            showPhotos(props);
+        });
+        marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
+        all.push(entry);
+    });
+    refresh();
+}
+
+function shows(props) {
+    if (choice === "OFF") return false;
+    if (choice === "THENNOW" && !hasPair(props)) return false;
+    const year = Number(String(props.Year || "").match(/\d{4}/)?.[0]);
+    if (year) {
+        const [from, to] = yearRange();
+        if (year < from || year > to) return false;
+    }
+    return true;
+}
+
+function refresh() {
+    all.forEach(function (e) {
+        const on = shows(e.props);
+        if (on && !group.hasLayer(e.marker)) group.addLayer(e.marker);
+        if (!on && group.hasLayer(e.marker)) group.removeLayer(e.marker);
+    });
+    markOpen();
+    map.fire("photospotschange");
+}
+
+// The one whose photos are open shows its cone
+function markOpen() {
+    const key = galleryKey();
+    all.forEach(function (e) {
+        const el = e.marker.getElement();
+        if (el) el.classList.toggle("ps-on", key === keyOf(e.props));
+    });
+}
+window.addEventListener("gallerychange", markOpen);
+map.on("yearschange", refresh);
+
+// Photos.json first (which have pairs), then the locations
+let sizesRead = false, spotsData = null;
+fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
+    photoSizes = (data.folders && data.folders[PHOTO_FOLDER]) || {};
+    sizesRead = true;
+    if (spotsData) draw(spotsData);
+});
+if (!editing && available) {
+    fetchJSON(new URL("../data/PhotoLocations.geojson", import.meta.url), function (data) {
+        spotsData = data;
+        if (sizesRead) draw(data);
+    });
+}
+
+// ---------- For the editor (edit.js) ----------
+
+export function setPhotoSpotsData(data) {
+    spotsData = data;
+    draw(data);
+}
+
+export function overridePhotoSpotChoice(fn) {
+    choiceOverride = fn;
+}
+
+export function photoSpotsShown() {
+    return choice !== "OFF";
+}
+
+export function shownPhotoSpotIds() {
+    const ids = new Set();
+    all.forEach(e => { if (group.hasLayer(e.marker)) ids.add(e.props.id); });
+    return ids;
+}
+
+// ---------- On / off ----------
+
+// "ALL", "THENNOW" (only those with a Then & Now pair) or "OFF"
+export function setPhotoSpots(val) {
+    choice = available ? (photosChoice(val) || "OFF") : "OFF";
+    const on = choice !== "OFF";
+    if (on && !map.hasLayer(group)) group.addTo(map);
+    if (!on && map.hasLayer(group)) map.removeLayer(group);
+    document.body.classList.toggle("photospots-on", on);   // Shows the year slider (plans.css)
+    setYearFloor(on || document.body.classList.contains("landmarks-on"));
+    refresh();
+    if (available) saveSettings({ photos: choice });
+}

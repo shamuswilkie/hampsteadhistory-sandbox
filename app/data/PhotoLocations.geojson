@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "PhotoLocations",
+"crs": {"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},
+"features": [
+{"type":"Feature","properties":{"id":1,"Description":"Sample: the Meetinghouse from Emerson Avenue. Move it, aim it and describe it in the editor (or delete it).","Year":null,"Direction":0,"Photos":"OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg,OldMeetingHouse/OldMeetingHouse-1924-Postcard.jpg","Photo":"OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg"},"geometry":{"type":"MultiPoint","coordinates":[[-71.17942111924184,42.874956842675466]]}}
+]
+}
