@@ -12,7 +12,9 @@
 //
 // On the map each is a camera seen from above, its lens pointing the way the
 // camera pointed; one with a Then & Now pair among its photos (photopairs.js)
-// is a video camera instead. A faint cone shows what it saw while the pointer
+// is a video camera instead. They get smaller as the map zooms out, and
+// zoomed out (below 16) ones near each other gather into a numbered circle,
+// as the landmarks do (not in the editor). A faint cone shows what it saw while the pointer
 // is on it or its photos are open. Clicking one opens its photos in the
 // gallery (Then & Now buttons and all). The panel's Photos row: All, Then &
 // Now (only those with a pair) or Off.
@@ -94,7 +96,7 @@ export function photoSpotIconSvg(props, size) {
     const video = hasPair(props);
     const s = size || SIZE;
     return `<svg viewBox="0 0 ${SIZE} ${SIZE}" width="${s}" height="${s}" aria-hidden="true">
-        <g transform="translate(${MID} ${MID}) rotate(${direction})">${CONE}<g class="ps-cam">${video ? VIDEO : CAMERA}</g></g></svg>`;
+        <g transform="translate(${MID} ${MID}) rotate(${direction})"><g class="ps-scale">${CONE}<g class="ps-cam">${video ? VIDEO : CAMERA}</g></g></g></svg>`;
 }
 
 function iconFor(props, look) {
@@ -114,7 +116,30 @@ export function photoSpotEditIcon(props) {
 // ---------- The layer ----------
 
 const canHover = window.matchMedia("(hover: hover)");
-const group = L.featureGroup();
+// Zoomed out, ones near each other gather into a numbered circle (as the
+// landmarks do); the editor shows every one, to click
+const group = L.markerClusterGroup && !editing ? L.markerClusterGroup({
+    maxClusterRadius: 45,
+    disableClusteringAtZoom: 16,
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    iconCreateFunction: function (c) {
+        return L.divIcon({ className: "lm-cluster ps-cluster", html: `<div>${c.getChildCount()}</div>`, iconSize: [34, 34] });
+    }
+}) : L.featureGroup();
+
+// Smaller as the map zooms out (photospots.css reads --ps-scale)
+function scaleFor(zoom) {
+    if (zoom >= 18) return 1;
+    if (zoom >= 17) return 0.82;
+    if (zoom >= 16) return 0.68;
+    return 0.56;
+}
+function updateScale() {
+    map.getContainer().style.setProperty("--ps-scale", scaleFor(map.getZoom()));
+}
+map.on("zoomend", updateScale);
+updateScale();
 const all = [];               // { marker, props }
 let choiceOverride = null;    // The editor's click (edit.js)
 
@@ -170,7 +195,7 @@ function showPhotos(props) {
 }
 
 function draw(data) {
-    all.forEach(e => group.removeLayer(e.marker));
+    group.clearLayers();
     all.length = 0;
     (data.features || []).forEach(function (f) {
         const point = pointOf(f.geometry);
@@ -208,11 +233,15 @@ function shows(props) {
 }
 
 function refresh() {
+    const add = [], out = [];
     all.forEach(function (e) {
         const on = shows(e.props);
-        if (on && !group.hasLayer(e.marker)) group.addLayer(e.marker);
-        if (!on && group.hasLayer(e.marker)) group.removeLayer(e.marker);
+        if (on && !group.hasLayer(e.marker)) add.push(e.marker);
+        if (!on && group.hasLayer(e.marker)) out.push(e.marker);
     });
+    // All at once: the numbered circles are worked out once
+    if (out.length) group.removeLayers ? group.removeLayers(out) : out.forEach(m => group.removeLayer(m));
+    if (add.length) group.addLayers ? group.addLayers(add) : add.forEach(m => group.addLayer(m));
     markOpen();
     map.fire("photospotschange");
 }
