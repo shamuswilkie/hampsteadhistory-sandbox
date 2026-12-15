@@ -1556,11 +1556,16 @@ function placeHoverCard(latlng) {
 
 function showHover(latlng) {
     if (drawing || dragging) return clearHover();
-    const editable = data[active] && isLayerShown(active);
-    let id = editable ? featureAt(active, latlng, { exclude: selected && selected.key === active ? selected.id : null }) : null;
+    // Picking a landmark's cameras: only cameras light up
+    const picking = cameraPicking && selected && selected.key === "landmarks";
+    const key = picking ? "photospots" : active;
+    const editable = data[key] && isLayerShown(key);
+    let id = editable ? featureAt(key, latlng, { exclude: selected && selected.key === key ? selected.id : null }) : null;
     // Nothing of ours here: an NH Stone Wall Mapper wall, if they're on (nhwalls.js)
-    const nhWall = id === null ? nhWallAt(latlng) : null;
+    const nhWall = id === null && !picking ? nhWallAt(latlng) : null;
     if (nhWall) id = "nh:" + nhWall.feature.properties.OBJECTID;
+    const fid = id;
+    if (id !== null) id = key + ":" + id;
     if (id === hoverId) { if (id !== null) placeHoverCard(latlng); return; }
     clearHover();
     if (id === null) return;
@@ -1572,7 +1577,7 @@ function showHover(latlng) {
         L.geoJSON(nhWall.feature, { style: HOVER.Line, pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true }).addTo(hoverLayer);
         return;
     }
-    hoverCard.innerHTML = hoverCardHtml(active, data[active].byId.get(id));
+    hoverCard.innerHTML = hoverCardHtml(key, data[key].byId.get(fid));
     fillLocalPhotos(hoverCard);
     hoverCard.classList.add("visible");
     placeHoverCard(latlng);
@@ -1592,9 +1597,9 @@ function showHover(latlng) {
             if (hoverId === id) placeHoverCard(latlng);
         });
     }
-    L.geoJSON(data[active].byId.get(id), {
-        style: HOVER[LAYERS[active].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
-        pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: active === "landmarks" ? 18 : 10 }, HOVER.Point))
+    L.geoJSON(data[key].byId.get(fid), {
+        style: HOVER[LAYERS[key].shape], pane: "hover", interactive: false, pmIgnore: true, snapIgnore: true,
+        pointToLayer: (f, ll) => L.circleMarker(ll, Object.assign({ radius: key === "landmarks" ? 18 : 10 }, HOVER.Point))
     }).addTo(hoverLayer);
     map.getContainer().style.cursor = "pointer";
 }
@@ -2461,6 +2466,8 @@ form.addEventListener("click", function (e) {
         if (cameraPicking) endCameraPick();
         else {
             cameraPicking = true;
+            map.getContainer().classList.add("edit-picking-cameras");
+            clearHover();
             setNote(isLayerShown("photospots") ? "Click cameras on the map to tick or untick them for this landmark. Done picking (or Esc) when finished."
                 : "Turn on Photos in the settings panel to see the cameras, then click them to tick or untick them.");
         }
@@ -2481,6 +2488,8 @@ let cameraPicking = false;
 function endCameraPick() {
     if (!cameraPicking) return;
     cameraPicking = false;
+    map.getContainer().classList.remove("edit-picking-cameras");
+    clearHover();
     setNote("");
 }
 
