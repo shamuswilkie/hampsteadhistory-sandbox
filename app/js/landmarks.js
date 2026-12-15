@@ -346,7 +346,8 @@ function refresh() {
     if (out.length) cluster.removeLayers ? cluster.removeLayers(out) : out.forEach(m => cluster.removeLayer(m));
     const add = keep.filter(m => !cluster.hasLayer(m));
     if (add.length) cluster.addLayers ? cluster.addLayers(add) : add.forEach(m => cluster.addLayer(m));
-    if (looksChanged && cluster.refreshClusters) cluster.refreshClusters();   // Their circles' rings and fading
+    // Their circles' rings and fading (only while on the map: markercluster has no circles otherwise)
+    if (looksChanged && cluster.refreshClusters && map.hasLayer(cluster)) cluster.refreshClusters();
     map.fire("landmarkschange");   // Search's count (search.js)
 }
 

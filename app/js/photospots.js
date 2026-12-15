@@ -275,7 +275,8 @@ function refresh() {
     // All at once: the numbered circles are worked out once
     if (out.length) group.removeLayers ? group.removeLayers(out) : out.forEach(m => group.removeLayer(m));
     if (add.length) group.addLayers ? group.addLayers(add) : add.forEach(m => group.addLayer(m));
-    if (looksChanged && group.refreshClusters) group.refreshClusters();   // Their circles' rings and fading
+    // Their circles' rings and fading (only while on the map: markercluster has no circles otherwise)
+    if (looksChanged && group.refreshClusters && map.hasLayer(group)) group.refreshClusters();
     markOpen();
     map.fire("photospotschange");
 }
