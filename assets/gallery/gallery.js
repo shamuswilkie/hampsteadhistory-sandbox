@@ -209,6 +209,7 @@ function build() {
                     <a class="gallery-original-link gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
                        aria-label="Open the original in a new tab">${icon("original")}</a>
                     <div class="gallery-compare" hidden></div>
+                    <button type="button" class="gallery-tn-fs" data-act="fullscreen"></button>
                     <div class="gallery-tn-buttons" hidden>
                         <span class="gallery-tn-label">Then &amp; Now</span>
                         ${COMPARE_MODES.map(m => `<button type="button" data-act="tn-${m}" title="${COMPARE_TITLES[m]}" aria-label="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
@@ -433,11 +434,13 @@ function updateButtons() {
     dockBtn.title = isDocked() ? "Float over the page" : "Dock beside the page";
     dockBtn.setAttribute("aria-label", dockBtn.title);
 
-    const fsBtn = el.querySelector('[data-act="fullscreen"]');
-    fsBtn.innerHTML = icon(document.fullscreenElement ? "exitFullscreen" : "fullscreen");
-    fsBtn.title = document.fullscreenElement ? "Leave full screen" : "Full screen";
-    fsBtn.setAttribute("aria-label", fsBtn.title);
-    fsBtn.hidden = !document.fullscreenEnabled;
+    // The top bar's, and the one over Then & Now (top right)
+    el.querySelectorAll('[data-act="fullscreen"]').forEach(function (fsBtn) {
+        fsBtn.innerHTML = icon(document.fullscreenElement ? "exitFullscreen" : "fullscreen");
+        fsBtn.title = document.fullscreenElement ? "Leave full screen" : "Full screen";
+        fsBtn.setAttribute("aria-label", fsBtn.title);
+        fsBtn.hidden = !document.fullscreenEnabled;   // iPhones can't, for a page
+    });
 }
 
 // Maps and the big image redraw for the new size
