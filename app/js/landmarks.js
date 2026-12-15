@@ -45,7 +45,7 @@ import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset, presetName } from "./presets.js";
 import { openGallery, galleryKey, galleryCoversPage, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
-import { compareFor } from "./photopairs.js";
+import { compareFor, pairFadeHtml } from "./photopairs.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
@@ -202,6 +202,8 @@ function followChoice(props) {
 // tooltip, placed above the pin, doesn't grow down over it as the photo loads
 const TIP_PHOTO_MAX = { width: 220, height: 180 };   // As .marker-tip-photo (markers.css)
 function tipPhotoHtml(file) {
+    const pair = landmarkGalleryItem(file).compare;
+    if (pair) return pairFadeHtml(pair, `class="marker-tip-photo"${tipSize(pair.width, pair.height)} alt=""`, true);
     const u = landmarkPhotoUrls(file);
     let size = "";
     if (u.width && u.height) {
@@ -209,6 +211,20 @@ function tipPhotoHtml(file) {
         size = ` width="${Math.round(u.width * scale)}" height="${Math.round(u.height * scale)}"`;
     }
     return `<img class="marker-tip-photo" src="${esc(u.thumb)}"${size} alt="">`;
+}
+
+function tipSize(width, height) {
+    if (!width || !height) return "";
+    const scale = Math.min(TIP_PHOTO_MAX.width / width, TIP_PHOTO_MAX.height / height);
+    return ` width="${Math.round(width * scale)}" height="${Math.round(height * scale)}"`;
+}
+
+// The card's photo (a Then & Now pair fades)
+function cardPhotoHtml(file, name) {
+    const pair = landmarkGalleryItem(file).compare;
+    const alt = `alt="Photo of ${esc(name)}"`;
+    return pair ? pairFadeHtml(pair, `class="marker-tip-photo" ${alt}`, true)
+        : `<img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(file).thumb)}" ${alt}>`;
 }
 
 // ---------- Years ----------
@@ -475,7 +491,7 @@ function cardHtml(props) {
         ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
         ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
-        ${thumb ? `<a href="#" data-lm-photos="${photos.indexOf(thumb)}" title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(landmarkPhotoUrls(thumb).thumb)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
+        ${thumb ? `<a href="#" data-lm-photos="${photos.indexOf(thumb)}" title="View the photo${photos.length > 1 ? "s" : ""}">${cardPhotoHtml(thumb, props.Name)}</a>` : ""}
         <div class="lm-card-buttons">${buttonsHtml(props)}</div>
         ${props.Sources ? `<div class="lm-card-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}
         ${props.Test ? `<div class="lm-card-seed">Test entry: delete before going live.</div>` :

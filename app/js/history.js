@@ -23,6 +23,7 @@
 
 import { map } from "./map.js";
 import { renderMarkdown, esc } from "./markdown.js";
+import { pairFadeHtml } from "./photopairs.js";
 import { openGallery, galleryKey, galleryCoversPage } from "../../assets/gallery/gallery.js";
 import { openPlanByNumber } from "./plans.js";
 import { showBasemap } from "./basemaps.js";
@@ -111,6 +112,13 @@ function imageHtml(helpers) {
     };
 }
 
+// The lead photo (a Then & Now pair fades)
+function leadHtml(file, props, helpers) {
+    const pair = helpers.galleryItem && helpers.galleryItem(file).compare;
+    const attrs = `data-file="${esc(file)}" alt="Photo of ${esc(props.Name)}"`;
+    return pair ? pairFadeHtml(pair, attrs, false) : `<img src="${esc(helpers.photoUrls(file).screen)}" ${attrs}>`;
+}
+
 export function historyHtml(props, text, helpers) {
     const photos = helpers.photos(props);
     const lead = props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0];
@@ -122,7 +130,7 @@ export function historyHtml(props, text, helpers) {
             <div class="history-sub">${esc(helpers.subtitle(props))}</div>
         </header>
         ${photos.length && !helpers.noGalleryButton ? `<button type="button" class="history-gallery-button" data-act="gallery">Open Photo Gallery (${photos.length})</button>` : ""}
-        ${lead ? `<a href="#" class="history-lead" data-link="photo" data-target="${esc(lead)}" title="See the photos"><img src="${esc(helpers.photoUrls(lead).screen)}" data-file="${esc(lead)}" alt="Photo of ${esc(props.Name)}"></a>` : ""}
+        ${lead ? `<a href="#" class="history-lead" data-link="photo" data-target="${esc(lead)}" title="See the photos">${leadHtml(lead, props, helpers)}</a>` : ""}
         <div class="history-body">${body}</div>
         ${props.Sources ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;
 }

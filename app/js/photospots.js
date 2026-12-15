@@ -29,7 +29,7 @@ import { fetchJSON } from "./utils.js";
 import { yearRange, setYearFloor } from "./plans.js";
 import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
 import { landmarkPhotoUrls, landmarkGalleryItem } from "./landmarks.js";
-import { pairFor } from "./photopairs.js";
+import { pairFor, pairFadeHtml } from "./photopairs.js";
 
 const available = preset.defaults.photos !== undefined;
 const editing = presetName === "edit";
@@ -155,7 +155,12 @@ const keyOf = props => "photospot:" + props.id;
 function tooltipHtml(props) {
     const file = mainPhoto(props);
     let photo = "";
-    if (file) {
+    const pair = file && landmarkGalleryItem(file).compare;
+    if (pair) {
+        const k = Math.min(220 / (pair.width || 220), 180 / (pair.height || 180));
+        const size = pair.width && pair.height ? ` width="${Math.round(pair.width * k)}" height="${Math.round(pair.height * k)}"` : "";
+        photo = pairFadeHtml(pair, `class="marker-tip-photo"${size} alt=""`, true);   // Its Then & Now, fading
+    } else if (file) {
         const u = landmarkPhotoUrls(file);
         let size = "";
         if (u.width && u.height) {

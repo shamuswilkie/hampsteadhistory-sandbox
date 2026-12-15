@@ -37,7 +37,7 @@ import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
-import { compareFor } from "./photopairs.js";
+import { compareFor, pairFadeHtml } from "./photopairs.js";
 import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { registerPick, pickClick, pickDouble, pickingOn } from "./pick.js";
@@ -328,6 +328,14 @@ function whereHtml(props) {
         (props["ID-OLD"] != null && props["ID-OLD"] !== "" ? `<div class="marker-tip-old">Old ID: ${esc(props["ID-OLD"])}</div>` : "");
 }
 
+// A marker's photo in its tooltip and card (a Then & Now pair fades)
+function markerPhotoHtml(file, props) {
+    const pair = compareFor(file, name => name in photoSizes, photoUrls);
+    const alt = `alt="Photo of marker ${esc(props.ID)}"`;
+    return pair ? pairFadeHtml(pair, `class="marker-tip-photo" ${alt}`, true)
+        : `<img class="marker-tip-photo" src="${esc(photoUrls(file).thumb)}" ${alt}>`;
+}
+
 function tooltipHtml(props) {
     const thumb = thumbnailOf(props);
     const photos = photosOf(props);
@@ -340,7 +348,7 @@ function tooltipHtml(props) {
         <div class="marker-tip-towns">${esc(towns.join(" · "))}${isExtra(props) ? " (not on the town line)" : ""}</div>
         ${whereHtml(props)}
         ${rows.join("")}
-        ${thumb ? `<img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}">` : ""}
+        ${thumb ? markerPhotoHtml(thumb, props) : ""}
         ${photos.length ? `<div class="marker-tip-more">${photos.length} photo${photos.length > 1 ? "s" : ""}: double-click to view</div>` : ""}
     `;
 }
@@ -746,7 +754,7 @@ function fullCardHtml(props) {
         ${whereHtml(props)}
         ${props.Notes ? `<div class="marker-tip-notes">${esc(props.Notes)}</div>` : ""}
         ${plans.length ? `<table class="plan-info-plans"><tr><th>${plans.length > 1 ? "Plans" : "Plan"}</th><td>${plansHtml}</td></tr></table>` : ""}
-        ${thumb ? `<a href="#" data-photos title="View the photo${photos.length > 1 ? "s" : ""}"><img class="marker-tip-photo" src="${esc(photoUrls(thumb).thumb)}" alt="Photo of marker ${esc(props.ID)}"></a>` : ""}
+        ${thumb ? `<a href="#" data-photos title="View the photo${photos.length > 1 ? "s" : ""}">${markerPhotoHtml(thumb, props)}</a>` : ""}
         ${photos.length ? `<a href="#" class="plan-info-view-all" data-photos>${photos.length} photo${photos.length > 1 ? "s" : ""}</a>` : ""}
         ${count > photos.length && count > 1 ? `<a href="#" class="plan-info-view-all" data-view-all>View all ${count} images</a>` : ""}
         ${onLine ? `<div class="marker-step" role="group" aria-label="Next marker round the town line">

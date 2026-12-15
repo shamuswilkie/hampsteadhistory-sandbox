@@ -1053,7 +1053,22 @@ document.addEventListener("pointerdown", function (e) {
     }
 }, true);
 
-function onPick(latlng, target) {
+// With nothing being edited, a click on another kind of thing than "Editing"
+// is set to switches to that kind and picks it: points first (the one the
+// click came from, if a landmark or photo location), then lines, then shapes
+const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot"];
+
+function otherAt(latlng, first) {
+    const keys = first ? [first].concat(PICK_ORDER.filter(k => k !== first)) : PICK_ORDER;
+    for (const key of keys) {
+        if (key === active || !data[key] || !isLayerShown(key)) continue;
+        const id = featureAt(key, latlng);
+        if (id !== null) return { key: key, id: id };
+    }
+    return null;
+}
+
+function onPick(latlng, target, from) {
     // While a drag is still finishing: letting go of a dragged marker or
     // landmark clicks the map before Geoman reports the drop (it waits 10 ms),
     // and that click mustn't deselect it (it would go back where it was)
@@ -1064,17 +1079,21 @@ function onPick(latlng, target) {
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
     if (pinsLocked()) return;
+    const id = isLayerShown(active) || selected ? featureAt(active, latlng) : null;
+    if (id === null && !selected && !drawing) {
+        const other = otherAt(latlng, from);
+        if (other) { setActive(other.key); select(other.key, other.id); return; }
+    }
     if (!isLayerShown(active) && !selected) return;
-    const id = featureAt(active, latlng);
     if (id === null) finish();
     else if (!selected || selected.key !== active || selected.id !== id) select(active, id);
 }
 
 map.on("click", function (e) { onPick(e.latlng, e.originalEvent.target); });
 overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
-overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
-overrideLandmarkChoice(function (e) { onPick(e.latlng, null); });
-overridePhotoSpotChoice(function (e) { onPick(e.latlng, null); });
+overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target, "markers"); });
+overrideLandmarkChoice(function (e) { onPick(e.latlng, null, "landmarks"); });
+overridePhotoSpotChoice(function (e) { onPick(e.latlng, null, "photospots"); });
 setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
