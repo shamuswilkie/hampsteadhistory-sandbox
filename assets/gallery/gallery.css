@@ -687,3 +687,25 @@
     .gallery-tn-label { display: none; }
     .gallery-tn-buttons { padding-left: 4px; }
 }
+
+/* Phones held sideways, in Then & Now: only the picture and the Then & Now
+   buttons, in a column down the left (the bar, ribbon, arrows and zoom
+   buttons hide; ✕ leaves Then & Now and brings them back) */
+@media (orientation: landscape) and (max-height: 540px) {
+    .gallery.gallery-comparing .gallery-bar,
+    .gallery.gallery-comparing .gallery-resize,
+    .gallery.gallery-comparing .gallery-ribbon,
+    .gallery.gallery-comparing .gallery-arrow,
+    .gallery.gallery-comparing .gallery-original-link { display: none !important; }
+    .gallery.gallery-comparing .gallery-tn-buttons {
+        left: 4px;
+        top: 50%;
+        flex-direction: column;
+        padding: 4px;
+        transform: translateY(-50%);
+    }
+    .gallery.gallery-comparing .gallery-tn-label { display: none; }
+    .gallery.gallery-comparing .gallery-tn-buttons button { width: 40px; height: 40px; }
+    .gallery.gallery-comparing .gallery-compare { left: 52px; }
+    .gallery.gallery-comparing .tn-hint { top: 6px; }
+}
