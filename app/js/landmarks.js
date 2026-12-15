@@ -369,6 +369,7 @@ function draw(data) {
             lastClick = double ? {} : { entry: entry, time: now };
             holdDoubleClickZoom();
             choose(entry);
+            if (!double) passClicksThroughCard();
             if (double) openBoth(entry.props);
             else followChoice(entry.props);
         });
@@ -389,6 +390,15 @@ function draw(data) {
 let choiceOverride = null;
 const DOUBLE_CLICK_MS = 450;
 let lastClick = {};
+
+// The card opens on the first click of a double-click and may cover the pin
+// (bottom left): the second click goes through it, to the pin, meanwhile
+let cardPass = null;
+function passClicksThroughCard() {
+    card.classList.add("lm-card-passing");
+    clearTimeout(cardPass);
+    cardPass = setTimeout(() => card.classList.remove("lm-card-passing"), DOUBLE_CLICK_MS);
+}
 
 // The browser sends a double-click on a landmark to the map (its icon is
 // redrawn by the first click): the map's double-click zoom waits a moment
