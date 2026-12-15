@@ -46,6 +46,17 @@ export function pairNames(file) {
     return { then: `${stem}-Then.jpg`, now: `${stem}-Now.jpg` };
 }
 
+// A photo with a pair, where it's shown small (tooltips, cards, a history's
+// lead photo): the pair's Now with its Then fading in and out over it, on the
+// gallery's timing (markers.css .pair-fade). attrs: the <img>'s other
+// attributes (class, size, alt); thumb: the thumbnails rather than the larger copies
+export function pairFadeHtml(compare, attrs, thumb) {
+    const q = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const now = thumb ? compare.nowThumb : compare.now, then = thumb ? compare.thenThumb : compare.then;
+    return `<span class="pair-fade"><img src="${q(now)}" ${attrs || ""}>` +
+        `<img class="pair-fade-then" src="${q(then)}" alt="" draggable="false"></span>`;
+}
+
 // A gallery item's compare field for a photo (or nothing): urls(file) gives
 // { screen, width, height } as the layer's photoUrls does
 export function compareFor(file, has, urls) {
