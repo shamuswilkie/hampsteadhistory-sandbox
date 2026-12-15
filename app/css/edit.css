@@ -893,3 +893,9 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     border-top: 2px solid #c62828;
     transform: rotate(-35deg);
 }
+
+/* Picking a landmark's cameras: only cameras (and their groups) take the hand */
+.edit-picking-cameras .leaflet-interactive,
+.edit-picking-cameras .leaflet-marker-icon { cursor: default !important; }
+.edit-picking-cameras .leaflet-marker-icon.ps-icon,
+.edit-picking-cameras .leaflet-marker-icon.ps-cluster { cursor: pointer !important; }
