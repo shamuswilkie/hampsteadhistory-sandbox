@@ -154,8 +154,11 @@ function splitList(value) {
     return String(value == null ? "" : value).split(/[;,]/).map(s => s.trim()).filter(Boolean);
 }
 
+// Its photos as shown: in its order, without the ones hidden in the editor
+// (HiddenPhotos: e.g. one of its cameras' photos it doesn't show)
 export function landmarkPhotos(props) {
-    return splitList(props.Photos);
+    const hidden = new Set(splitList(props.HiddenPhotos));
+    return splitList(props.Photos).filter(f => !hidden.has(f));
 }
 
 function thumbnailOf(props) {
