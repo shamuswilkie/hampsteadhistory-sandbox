@@ -753,10 +753,10 @@ function slideTo(dir) {
     if (compare) {
         const imgs = [...incoming.querySelectorAll("img")];
         const wait = imgs.filter(i => !i.complete);
-        if (!wait.length) requestAnimationFrame(run);
+        if (!wait.length) run();
         else { let n = wait.length; wait.forEach(i => i.addEventListener("load", () => { if (--n === 0) run(); }, { once: true })); }
     } else if (ready) {
-        requestAnimationFrame(run);
+        run();
     } else {
         go = run;
     }
