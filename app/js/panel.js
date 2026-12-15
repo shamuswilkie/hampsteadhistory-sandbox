@@ -6,7 +6,7 @@
 // up directly rather than as a Leaflet control. The features it controls are in
 // lidar.js and walls.js.
 
-import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity, isMapDark } from "./lidar.js";
+import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity, isMapDark, lidarLayerFor } from "./lidar.js";
 import { map } from "./map.js";
 import { startWalls, setWalls, legendEntries } from "./walls.js";
 import { startPlans, setPlans } from "./plans.js";
@@ -16,6 +16,7 @@ import { startLandmarks, setLandmarks, landmarksAvailable } from "./landmarks.js
 import { startPhotoSpots, setPhotoSpots, photoSpotsAvailable } from "./photospots.js";
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
+import { serverDown, storedShare } from "./loading.js";
 import { presetShows } from "./presets.js";
 
 const slider = document.getElementById("slider");
@@ -222,12 +223,68 @@ function setupToolsPanel() {
     });
     if (!presetShows("walls")) legendEl.remove();
 
-    // A layer whose server isn't answering (loading.js serviceProblem)
+    // A layer whose server isn't answering (loading.js serviceProblem): off,
+    // remembering what it was, for when the server is back ("featurerestore",
+    // from the note offering to turn it on again)
+    const offBy = {};
+    const choosers = { lidar: chooseLidar, parcels: chooseParcels, nhwalls: chooseNhWalls };
+    const current = group => {
+        const b = toolsPanel.querySelector(`.control-row[data-group="${group}"] button.active`);
+        return b ? b.getAttribute("data-val") : null;
+    };
     map.on("featureoff", function (e) {
-        if (e.group === "lidar") chooseLidar("OFF");
-        if (e.group === "parcels") chooseParcels("OFF");
-        if (e.group === "nhwalls" && toolsPanel.querySelector('[data-group="nhwalls"]')) chooseNhWalls("OFF");
+        if (!choosers[e.group] || !toolsPanel.querySelector(`[data-group="${e.group}"]`)) return;
+        const was = current(e.group);
+        if (was && was !== "OFF") offBy[e.group] = was;
+        choosers[e.group]("OFF");
     });
+    map.on("featurerestore", function (e) {
+        (e.groups || []).forEach(function (group) {
+            if (offBy[group] && current(group) === "OFF") choosers[group](offBy[group]);   // Unless turned on again meanwhile
+            delete offBy[group];
+        });
+    });
+
+    // While NH GRANIT is down: its rows marked (LiDAR's choices by how much
+    // of this view is saved in this browser, as in the basemap list)
+    let marksRun = 0;
+    async function markServerRows() {
+        const run = ++marksRun;
+        const isDown = serverDown("NH GRANIT");
+        for (const val of ["NW", "NE", "MULTI"]) {
+            const b = toolsPanel.querySelector(`.control-row[data-group="lidar"] button[data-val="${val}"]`);
+            if (!b) continue;
+            let mark = "";
+            if (isDown) {
+                const share = await storedShare(lidarLayerFor(val));
+                if (run !== marksRun) return;
+                mark = share >= 0.999 ? "saved" : share > 0 ? "partly" : "down";
+            }
+            setMark(b, mark);
+        }
+        ["parcels", "nhwalls"].forEach(function (group) {
+            toolsPanel.querySelectorAll(`.control-row[data-group="${group}"] button:not([data-val="OFF"])`).forEach(b => setMark(b, isDown ? "down" : ""));
+        });
+    }
+    const MARK_TITLES = {
+        down: "NH GRANIT isn't responding: this can't load right now",
+        partly: "NH GRANIT isn't responding: only the parts of this view you've seen before (saved in this browser) will show",
+        saved: "NH GRANIT isn't responding, but this view is saved in this browser, so it still shows"
+    };
+    function setMark(b, mark) {
+        ["down", "partly", "saved"].forEach(m => b.classList.toggle("svc-" + m, m === mark));
+        if (mark) {
+            if (!b.dataset.title) b.dataset.title = b.getAttribute("title") || "";
+            b.title = MARK_TITLES[mark];
+        } else if (b.dataset.title !== undefined) {
+            b.title = b.dataset.title;
+            delete b.dataset.title;
+        }
+    }
+    let marksTimer = null;
+    const scheduleMarks = () => { clearTimeout(marksTimer); marksTimer = setTimeout(markServerRows, 300); };
+    map.on("servicestatus", scheduleMarks);
+    map.on("moveend", function () { if (serverDown("NH GRANIT")) scheduleMarks(); });
 
     toolsPanel.addEventListener("click", function (e) {
         e.stopPropagation();
