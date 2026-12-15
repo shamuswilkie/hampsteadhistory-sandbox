@@ -1179,7 +1179,7 @@ function geometryEdited() {
 // ---------- Aiming a photo location ----------
 // The one being edited has a round handle out in front of its lens: dragging
 // it round turns the camera (its Direction: degrees clockwise from north).
-const AIM_REACH = 64;   // Pixels from the camera to the handle
+const AIM_REACH = 74;   // Pixels from the camera to the handle
 let aim = null;         // { handle, line }
 
 function aimPoint() {
@@ -1785,8 +1785,28 @@ window.addEventListener("focus", function () { loadPhotoFiles(); });
 // "…": pick photos in the usual file picker, starting in the photo folder
 async function browsePhotos() {
     const folder = LAYERS[selected.key].photoFolder;
+    const found = await pickPhotoFiles(folder);
+    if (!found) return;
+    const p = data[selected.key].byId.get(selected.id).properties;
+    const have = layerPhotos(selected.key, p);
+    const added = await offerConversion(folder, found.picked.filter(f => !have.includes(f)));
+    const photos = have.concat(added.filter(f => !have.includes(f)));
+    if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
+    pickedNote(folder, found);
+}
+
+function pickedNote(folder, found) {
+    const notes = [];
+    if (found.copied.length) notes.push(`Copied into assets/images/${folder}: ${found.copied.join(", ")}.`);
+    if (found.skipped.length) notes.push(`Not added: ${found.skipped.join("; ")}.`);
+    if (notes.length) setNote(notes.join(" "), found.skipped.length > 0);
+}
+
+// The file picker, in the photo folder: { picked (paths in the folder),
+// copied, skipped }, or null if cancelled. Photos from elsewhere are copied in.
+async function pickPhotoFiles(folder) {
     let dir;
-    try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't find the photo folder assets\\images\\${folder} in ${photosDir.name} on your computer.`, true); return; }
+    try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't find the photo folder assets\\images\\${folder} in ${photosDir.name} on your computer.`, true); return null; }
     let handles;
     try {
         handles = await window.showOpenFilePicker({
@@ -1795,7 +1815,7 @@ async function browsePhotos() {
             multiple: true,
             types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
         });
-    } catch (err) { return; }   // Cancelled
+    } catch (err) { return null; }   // Cancelled
     const picked = [], copied = [], skipped = [];
     for (const handle of handles) {
         const inFolder = await dir.resolve(handle);
@@ -1817,15 +1837,7 @@ async function browsePhotos() {
         } catch (err) { skipped.push(handle.name + " (couldn't be copied)"); }
     }
     await loadPhotoFiles();
-    const p = data[selected.key].byId.get(selected.id).properties;
-    const have = layerPhotos(selected.key, p);
-    const added = await offerConversion(folder, picked.filter(f => !have.includes(f)));
-    const photos = have.concat(added.filter(f => !have.includes(f)));
-    if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
-    const notes = [];
-    if (copied.length) notes.push(`Copied into assets/images/${folder}: ${copied.join(", ")}.`);
-    if (skipped.length) notes.push(`Not added: ${skipped.join("; ")}.`);
-    if (notes.length) setNote(notes.join(" "), skipped.length > 0);
+    return { picked: picked, copied: copied, skipped: skipped };
 }
 
 // A photo not on the site yet: shown from the website folder instead
@@ -1949,7 +1961,7 @@ function photosHtml(p) {
                 <button type="button" class="edit-icon edit-photo-tn${filePair(folder, file) ? " on" : ""}" data-photo="tn" data-i="${i}" title="${filePair(folder, file) ? "Then &amp; Now: this photo has a pair (see it, replace it, make a GIF)" : "Then &amp; Now: add a pair of photos for this one"}">◐</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
-        ${photos.length > 1 ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large, and drag them into order">Arrange photos larger…</button>` : ""}
+        ${photos.length ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large: drag them into order, add or remove them">Arrange photos larger…</button>` : ""}
         ${photos.some(f => CONVERTIBLE.test(f)) && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG photo here, delete the PNGs from the website folder, and use the JPEGs instead">Convert ${photos.filter(f => CONVERTIBLE.test(f)).length} PNG photo${photos.filter(f => CONVERTIBLE.test(f)).length > 1 ? "s" : ""} to JPEG…</button>` : ""}
         <div class="edit-photo-add">
             <select data-photo="add">
@@ -2218,7 +2230,8 @@ function openThenNow(folder, file) {
                     <div class="edit-tn-pick"><span>Now</span><b data-name="now"></b><button type="button" data-tn="choose" data-which="now">Choose…</button></div>
                     <p class="edit-tn-warn" hidden></p>
                     <div class="edit-tn-row"><button type="button" class="edit-tn-primary" data-tn="save" hidden>Save the pair</button>
-                        <button type="button" data-tn="revert" hidden>Undo choices</button></div>
+                        <button type="button" data-tn="revert" hidden>Undo choices</button>
+                        <button type="button" class="edit-tn-primary" data-tn="jpeg" hidden title="Make JPEGs of the pair's other files under the pair's names, and delete those files from the website folder">Save as JPEG</button></div>
                 </section>
                 <section>
                     <h3>Timing</h3>
@@ -2267,6 +2280,11 @@ async function tnRefresh() {
     const pending = Boolean(tn.chosen.then || tn.chosen.now);
     tn.el.querySelector('[data-tn="save"]').hidden = !(pending && (tn.chosen.then || pair) && (tn.chosen.now || pair));
     tn.el.querySelector('[data-tn="revert"]').hidden = !pending;
+    // A saved pair that isn't all JPEG (a PNG put in the folder by hand, say)
+    const notJpeg = pair && !pending && photosDir ? ["then", "now"].filter(w => !/\.jpe?g$/i.test(pair[w])) : [];
+    const jpeg = tn.el.querySelector('[data-tn="jpeg"]');
+    jpeg.hidden = !notJpeg.length;
+    jpeg.textContent = notJpeg.length === 2 ? "Save both as JPEG" : `Save ${notJpeg[0] === "then" ? "Then" : "Now"} as JPEG`;
     tn.el.querySelectorAll('[data-tn="choose"]').forEach(b => { b.disabled = !photosDir; b.title = photosDir ? "" : "Choose the website's top folder first (Use folder…)"; });
 
     // The pictures: chosen files, the folder's files, or the website's copies
@@ -2357,6 +2375,7 @@ async function tnClick(e) {
     }
     if (act === "revert") { tn.chosen = {}; tnRefresh(); }
     if (act === "save") tnSave();
+    if (act === "jpeg") tnToJpeg();
     if (act === "gif") tnGif();
 }
 
@@ -2407,6 +2426,23 @@ async function tnSave() {
     }
     tn.busy = false;
     if (tn) tnRefresh();
+}
+
+// The saved pair's non-JPEG files, saved again as JPEGs under the pair's names
+// (tnSave deletes the old files)
+async function tnToJpeg() {
+    const pair = filePair(tn.folder, tn.file);
+    if (!pair) return;
+    try {
+        for (const w of ["then", "now"]) {
+            if (!/\.jpe?g$/i.test(pair[w])) tn.chosen[w] = await (await photoFileHandle(tn.folder, pair[w])).getFile();
+        }
+    } catch (err) {
+        tn.chosen = {};
+        setNote(`Couldn't read the pair's files: ${err.message}`, true);
+        return;
+    }
+    await tnSave();
 }
 
 async function toJpeg(file) {
@@ -2478,9 +2514,11 @@ async function tnGif() {
 // ---------- Photos, larger ----------
 // "Arrange photos larger…" (under a feature's photos) covers the page with its
 // photos in a grid, as large as the Size slider says, to drag into order
-// (left to right, then down). The star picks the tooltip's photo; a click on a
-// photo shows it as large as the page allows (arrow keys for the next one).
-// Done keeps the new order, Cancel or Esc leaves it as it was.
+// (left to right, then down). The star picks the tooltip's photo; ✕ takes one
+// off (the file stays); the bar adds more (from the folder's list, or Browse…,
+// which copies in photos from elsewhere); a click on a photo shows it as large
+// as the page allows (arrow keys for the next one). Done keeps the changes,
+// Cancel or Esc leaves the photos as they were.
 const SORTER_SIZE_KEY = "hampsteadHistory.edit.sorterSize";
 let sorter = null;
 
@@ -2496,22 +2534,17 @@ function openPhotoSorter() {
     el.innerHTML = `
         <div class="edit-sorter-bar">
             <b class="edit-sorter-title">${esc(p.Name || p.ID || "Photos")}</b>
-            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · click one to see it larger</span>
+            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · ✕ takes one off · click one to see it larger</span>
+            <span class="edit-sorter-add">
+                <select data-sorter-add></select>
+                ${"showOpenFilePicker" in window ? `<button type="button" data-sorter="browse"${photosDir ? "" : ` disabled title="Choose the website's top folder first (Use folder…)"`}>Browse…</button>` : ""}
+            </span>
             <label class="edit-sorter-size">Size <input type="range" min="140" max="560" step="20" value="${size}"></label>
             <button type="button" data-sorter="cancel">Cancel</button>
             <button type="button" class="edit-sorter-done" data-sorter="done">Done</button>
         </div>
-        <div class="edit-sorter-grid">
-            ${photos.map(file => `
-                <div class="edit-sorter-tile" data-file="${esc(file)}">
-                    <div class="edit-sorter-pic"><img ${photoSrc(key, file, 800, "screen")} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" draggable="false"></div>
-                    <div class="edit-sorter-foot">
-                        <span class="edit-sorter-num"></span>
-                        <span class="edit-sorter-name" title="${esc(file)}">${esc(file.split("/").pop())}</span>
-                        <button type="button" class="edit-sorter-star" data-sorter="star"></button>
-                    </div>
-                </div>`).join("")}
-        </div>
+        <div class="edit-sorter-grid">${photos.map(file => sorterTileHtml(key, folder, file)).join("")}</div>
+        <p class="edit-sorter-empty" hidden>No photos: add some from the list or Browse… above.</p>
         <div class="edit-sorter-view" hidden><img alt=""><div class="edit-sorter-view-name"></div></div>`;
     document.body.appendChild(el);
     sorter = {
@@ -2528,12 +2561,57 @@ function openPhotoSorter() {
         try { localStorage.setItem(SORTER_SIZE_KEY, String(size)); } catch (err) { /* Not kept */ }
     });
     el.addEventListener("click", sorterClick);
+    el.querySelector("[data-sorter-add]").addEventListener("change", function (e) {
+        if (e.target.value) sorterAdd([e.target.value]);
+    });
+    sorterAddList();
     sorter.grid.addEventListener("pointerdown", sorterDown);
     sorter.grid.addEventListener("pointermove", sorterMove);
     sorter.grid.addEventListener("pointerup", sorterUp);
     sorter.grid.addEventListener("pointercancel", sorterUp);
     sorterLabels();
     fillLocalPhotos(el);
+}
+
+function sorterTileHtml(key, folder, file) {
+    return `
+        <div class="edit-sorter-tile" data-file="${esc(file)}">
+            <div class="edit-sorter-pic"><img ${photoSrc(key, file, 800, "screen")} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" draggable="false"></div>
+            <div class="edit-sorter-foot">
+                <span class="edit-sorter-num"></span>
+                <span class="edit-sorter-name" title="${esc(file)}">${esc(file.split("/").pop())}</span>
+                <button type="button" class="edit-sorter-star" data-sorter="star"></button>
+                <button type="button" class="edit-sorter-remove" data-sorter="remove" title="Take this one off (the file stays in the folder)">✕</button>
+            </div>
+        </div>`;
+}
+
+// The bar's list: the folder's photos not shown here (pairs aren't photos of their own)
+function sorterAddList() {
+    const folder = LAYERS[sorter.key].photoFolder;
+    const order = sorterOrder();
+    const others = (photoFiles[folder] || []).filter(f => !order.includes(f) && !isPairPhoto(f));
+    sorter.el.querySelector("[data-sorter-add]").innerHTML =
+        `<option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>` + photoOptions(others);
+    sorter.el.querySelector(".edit-sorter-empty").hidden = order.length > 0;
+}
+
+// Photos added at the end (PNGs offered for converting first, as in the form)
+async function sorterAdd(files) {
+    const folder = LAYERS[sorter.key].photoFolder;
+    let names = files.filter(f => !sorterOrder().includes(f));
+    names = await offerConversion(folder, names);
+    if (!sorter) return;
+    const order = sorterOrder();
+    names.filter(f => !order.includes(f)).forEach(function (file) {
+        sorter.grid.insertAdjacentHTML("beforeend", sorterTileHtml(sorter.key, folder, file));
+    });
+    if (!sorter.star || !sorterOrder().includes(sorter.star)) sorter.star = sorterOrder()[0];
+    fillLocalPhotos(sorter.el);
+    sorterLabels();
+    sorterAddList();
+    const last = sorter.grid.lastElementChild;
+    if (last) last.scrollIntoView({ block: "nearest" });
 }
 
 function sorterOrder() {
@@ -2569,6 +2647,23 @@ function sorterClick(e) {
     const btn = e.target.closest("[data-sorter]");
     if (btn && btn.dataset.sorter === "done") { closePhotoSorter(true); return; }
     if (btn && btn.dataset.sorter === "cancel") { closePhotoSorter(false); return; }
+    if (btn && btn.dataset.sorter === "remove") {
+        const tile = btn.closest(".edit-sorter-tile");
+        tile.remove();
+        if (sorter.star === tile.dataset.file) sorter.star = sorterOrder()[0];
+        sorterLabels();
+        sorterAddList();
+        return;
+    }
+    if (btn && btn.dataset.sorter === "browse") {
+        const folder = LAYERS[sorter.key].photoFolder;
+        pickPhotoFiles(folder).then(function (found) {
+            if (!found || !sorter) return;
+            pickedNote(folder, found);
+            sorterAdd(found.picked);
+        });
+        return;
+    }
     if (btn && btn.dataset.sorter === "star") {
         sorter.star = btn.closest(".edit-sorter-tile").dataset.file;
         sorterLabels();

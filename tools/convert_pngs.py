@@ -23,7 +23,8 @@ Image folders (FOLDERS below), under assets/images/:
   Landmarks/             landmark photos, and their subfolders
 
 What's updated to name the JPEG:
-  app/data/TownBoundaryMarkers.geojson, app/data/Landmarks.geojson
+  app/data/TownBoundaryMarkers.geojson, app/data/Landmarks.geojson,
+  app/data/PhotoLocations.geojson
                          the features' Photos and Photo fields
   content/landmarks/*.md photo: links and pictures in the histories
   app/data/Photos.json, app/data/PlanImages.json
@@ -52,7 +53,7 @@ HISTORIES = os.path.join(ROOT, "content", "landmarks")
 FOLDERS = {
     "plans": (False, []),
     "TownBoundaryMarkers": (True, ["TownBoundaryMarkers.geojson"]),
-    "Landmarks": (True, ["Landmarks.geojson"]),
+    "Landmarks": (True, ["Landmarks.geojson", "PhotoLocations.geojson"]),   # Photo locations show the landmarks' photos
 }
 SKIP_DIRS = {"screen", "thumbs", "NHDOT", "removed", "backups"}   # Copies and such, at a folder's top
 JPEG_QUALITY = 92        # Looks the same as the PNG
