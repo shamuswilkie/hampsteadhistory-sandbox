@@ -250,6 +250,54 @@
    }
   },
   "Landmarks": {
+   "CongregationalChurch/Main-ChurchLibraryFromWest-Photo.jpg": {
+    "name": "CongregationalChurch/Main-ChurchLibraryFromWest-Photo",
+    "width": 2692,
+    "height": 2066,
+    "sha1": "c99bc1812f298be4eb452cd6b958a1bc78c3d794"
+   },
+   "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo-Now.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo-Now",
+    "width": 1037,
+    "height": 1328,
+    "sha1": "1044a597f0054bf523c87dff6073ec014cacfb82"
+   },
+   "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo-Then.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo-Then",
+    "width": 1037,
+    "height": 1328,
+    "sha1": "f1bd4411268db1a2e554702a349733c25e1bf42d"
+   },
+   "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo",
+    "width": 4148,
+    "height": 5312,
+    "sha1": "c54486e306eea4d3a0eaf12a66a7a4b08aabfc7f"
+   },
+   "CongregationalChurch/Main61-CongregationalChurch-NoyesBook1902.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurch-NoyesBook1902",
+    "width": 4902,
+    "height": 7175,
+    "sha1": "e69abbd7fb9c30b1829267d30eadeeb89814ee94"
+   },
+   "CongregationalChurch/Main61-CongregationalChurchNorth-InezWilsonPostcardCollection.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurchNorth-InezWilsonPostcardCollection",
+    "width": 2239,
+    "height": 3381,
+    "sha1": "65888a4b0b92174eda4aea3213b30de4f17aa524"
+   },
+   "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard",
+    "width": 6722,
+    "height": 4063,
+    "sha1": "bfff7d7784e23b69db471c9f091ec616e41c1d1d"
+   },
+   "CongregationalChurch/Main61-CongregationalChurchSouth-Postcard.jpg": {
+    "name": "CongregationalChurch/Main61-CongregationalChurchSouth-Postcard",
+    "width": 4435,
+    "height": 6882,
+    "sha1": "86982335a0ecaa51d8627f9470521c6016b63fc7"
+   },
    "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
     "name": "HighSchool-TownHall/HighSchool-1906-Postcard",
     "width": 4282,
