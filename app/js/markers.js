@@ -37,6 +37,7 @@ import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
+import { compareFor } from "./photopairs.js";
 import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { registerPick, pickClick, pickDouble, pickingOn } from "./pick.js";
@@ -282,7 +283,8 @@ function thumbnailOf(props) {
 function galleryFor(props) {
     const items = photosOf(props).map(function (file) {
         const u = photoUrls(file);
-        return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
+        return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
+                 compare: compareFor(file, name => name in photoSizes, photoUrls) };   // A Then & Now pair (photopairs.js)
     });
     const starts = { photos: 0 };
     const plans = planGalleryItems(splitList(props.Plans));

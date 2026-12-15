@@ -7,7 +7,10 @@
 //                 caption: "D-11220", width: 1800, height: 1200 }, ...],
 //       (also, per item: originalTitle, the "open the original" link's tooltip
 //        (e.g. "Open the NHDOT PDF at this page"); onMap, a function: a "Show
-//        on the map" button calls it for the picture showing)
+//        on the map" button calls it for the picture showing; compare:
+//        { then, now, width, height }, a Then & Now pair for this picture: in
+//        the single view, buttons over it show the pair faded one into the
+//        other or with a slider (compare.js), and its thumbnails get a badge)
 //       start: 0,             // which image to show first
 //       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
@@ -41,6 +44,8 @@
 // The big image (zoom, pan, rotate) is Viewer.js (MIT licence,
 // https://github.com/fengyuanchen/viewerjs), loaded the first time a gallery
 // opens. Its own toolbar and thumbnail strip are replaced by the gallery's.
+
+import { mountCompare, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
 
 const VIEWER_VERSION = "1.15.2";
 const VIEWER_BASE = `https://cdn.jsdelivr.net/npm/viewerjs@${VIEWER_VERSION}/dist/`;
@@ -123,7 +128,48 @@ function esc(s) {
 // Thumbnail <img>, with its true shape known before it loads
 function thumbHtml(item) {
     const size = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
-    return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">`;
+    return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
+        (item.compare ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` : "");
+}
+
+// ---------- Then & Now (compare.js) ----------
+
+let compare = null;   // The Then & Now view over the single view's picture, while it shows
+
+function startCompare(mode) {
+    const item = state && state.items[state.index];
+    if (!item || !item.compare) return;
+    const box = el.querySelector(".gallery-compare");
+    if (compare) compare.setMode(mode);
+    else {
+        box.hidden = false;
+        compare = mountCompare(box, Object.assign({ mode: mode }, item.compare));
+        el.classList.add("gallery-comparing");
+    }
+    markCompareButtons();
+    box.querySelector(".tn-frame").focus({ preventScroll: true });
+}
+
+function stopCompare() {
+    if (!compare) return;
+    compare.destroy();
+    compare = null;
+    el.querySelector(".gallery-compare").hidden = true;
+    el.classList.remove("gallery-comparing");
+    markCompareButtons();
+    if (el && state) placeOriginal();
+}
+
+// The buttons show over a picture that has a pair (the single view)
+function markCompareButtons() {
+    const item = state && state.items[state.index];
+    const bar = el.querySelector(".gallery-tn-buttons");
+    bar.hidden = !(state && state.layout === "single" && item && item.compare);
+    bar.querySelectorAll("[data-act^='tn-']").forEach(function (b) {
+        const m = b.dataset.act.slice(3);
+        if (m === "off") b.hidden = !compare;
+        else b.classList.toggle("on", Boolean(compare && compare.mode === m));
+    });
 }
 
 function build() {
@@ -162,6 +208,12 @@ function build() {
                        aria-label="Show it on the map">${icon("onMap")}</button>
                     <a class="gallery-original-link gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
                        aria-label="Open the original in a new tab">${icon("original")}</a>
+                    <div class="gallery-compare" hidden></div>
+                    <div class="gallery-tn-buttons" hidden>
+                        <span class="gallery-tn-label">Then &amp; Now</span>
+                        ${["fade", "vertical", "horizontal"].map(m => `<button type="button" data-act="tn-${m}" title="${COMPARE_TITLES[m]}" aria-label="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
+                        <button type="button" data-act="tn-off" class="gallery-tn-off" title="Back to the photo" aria-label="Back to the photo">${icon("close")}</button>
+                    </div>
                     <div class="gallery-tools">
                         ${iconButton("zoomOut", "zoomOut", "Zoom out")}
                         ${iconButton("zoomIn", "zoomIn", "Zoom in")}
@@ -187,6 +239,11 @@ function build() {
             const tile = e.target.closest("[data-map-index]");
             const item = state.items[tile ? Number(tile.dataset.mapIndex) : state.index];
             if (item && item.onMap) item.onMap();
+            return;
+        }
+        if (act && act.startsWith("tn-")) {
+            if (act === "tn-off") stopCompare();
+            else startCompare(act.slice(3));
             return;
         }
         if (act === "prev") step(-1);
@@ -250,6 +307,7 @@ function build() {
 
     document.addEventListener("keydown", function (e) {
         if (!isOpen() || e.target.closest("input, textarea, select")) return;
+        if (e.key === "Escape" && compare) { stopCompare(); return; }   // Back to the photo first
         if (e.key === "Escape" && !document.fullscreenElement) closeGallery();
         if (state.layout === "single" && e.key === "ArrowLeft") step(-1);
         if (state.layout === "single" && e.key === "ArrowRight") step(1);
@@ -403,6 +461,7 @@ function showCaption() {
     el.querySelector(".gallery-prev").hidden = state.items.length < 2;
     el.querySelector(".gallery-next").hidden = state.items.length < 2;
     placeOriginal();   // Its map button comes and goes with the item
+    markCompareButtons();
 }
 
 // "Open the original" over a picture's top-right corner, shown when the pointer
@@ -428,7 +487,7 @@ function placeOriginal() {
     const area = el.querySelector(".gallery-stage-area");
     const touch = !window.matchMedia("(hover: hover)").matches;
     const show = state && state.layout === "single" && img && !el.querySelector(".gallery-stage").classList.contains("gallery-settling") &&
-        (pointerOnImage || touch);
+        (pointerOnImage || touch) && !compare;
     const mapLink = el.querySelector(".gallery-onmap-link");
     const item = state && state.items[state.index];
     link.classList.toggle("visible", Boolean(show));
@@ -526,6 +585,7 @@ async function renderSingle() {
 }
 
 function show(index) {
+    if (index !== state.index) stopCompare();
     state.index = index;
     if (viewer) viewer.view(index);
     showCaption();
@@ -538,6 +598,7 @@ function step(delta) {
 }
 
 function setLayout(layout) {
+    stopCompare();
     state.layout = layout;
     el.dataset.layout = layout;
     if (layout === "tiles") {
@@ -585,6 +646,7 @@ function changed() {
 // An open gallery shows a title and a message instead of images (see the top)
 export function showGalleryMessage(title, message) {
     if (!isOpen()) return;
+    stopCompare();
     if (viewer) { viewer.destroy(); viewer = null; }
     state = { title: title || "", key: null, items: [], index: 0, layout: state ? state.layout : "single", empty: true };
     el.querySelector(".gallery-title").textContent = state.title;
@@ -595,6 +657,7 @@ export function showGalleryMessage(title, message) {
     el.querySelector(".gallery-ribbon-strip").innerHTML = "";
     el.dataset.layout = "empty";
     updateButtons();
+    markCompareButtons();
     el.querySelector(".gallery-tile-size").hidden = true;
     changed();
 }
@@ -602,6 +665,7 @@ export function showGalleryMessage(title, message) {
 export function closeGallery() {
     if (!isOpen()) return;
     if (document.fullscreenElement) document.exitFullscreen();
+    stopCompare();
     if (viewer) { viewer.destroy(); viewer = null; }
     el.hidden = true;
     el.querySelector(".gallery-stage").innerHTML = "";

@@ -54,6 +54,9 @@ import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./base
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
+import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
+import { mountCompare, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
+import { makeFadeGif } from "./gifmaker.js";
 
 // ---------- Rules ----------
 
@@ -1812,7 +1815,7 @@ function photosHtml(p) {
     const folder = LAYERS[selected.key].photoFolder;
     const photos = layerPhotos(selected.key, p);
     const star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
-    const others = (photoFiles[folder] || []).filter(f => !photos.includes(f));
+    const others = (photoFiles[folder] || []).filter(f => !photos.includes(f) && !isPairPhoto(f));   // A Then & Now pair isn't a photo of its own
     const id = String(p.ID || "");
     // Likely ones first: names starting with the ID
     others.sort((a, b) => (b.startsWith(id) - a.startsWith(id)) || a.localeCompare(b, undefined, { numeric: true }));
@@ -1823,6 +1826,7 @@ function photosHtml(p) {
                 <img ${photoSrc(selected.key, file, 120)} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="">
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
+                <button type="button" class="edit-icon edit-photo-tn${filePair(folder, file) ? " on" : ""}" data-photo="tn" data-i="${i}" title="${filePair(folder, file) ? "Then &amp; Now: this photo has a pair (see it, replace it, make a GIF)" : "Then &amp; Now: add a pair of photos for this one"}">◐</button>
                 <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
             </div>`).join("")}
         ${photos.length > 1 ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large, and drag them into order">Arrange photos larger…</button>` : ""}
@@ -2028,6 +2032,11 @@ form.addEventListener("click", function (e) {
     if (btn.dataset.photo === "browse") { browsePhotos(); return; }
     if (btn.dataset.photo === "convert") { convertAttached(); return; }
     if (btn.dataset.photo === "arrange") { openPhotoSorter(); return; }
+    if (btn.dataset.photo === "tn") {
+        const files = layerPhotos(selected.key, data[selected.key].byId.get(selected.id).properties);
+        openThenNow(LAYERS[selected.key].photoFolder, files[Number(btn.dataset.i)]);
+        return;
+    }
     const p = data[selected.key].byId.get(selected.id).properties;
     const photos = layerPhotos(selected.key, p);
     const i = Number(btn.dataset.i);
@@ -2036,6 +2045,314 @@ form.addEventListener("click", function (e) {
     if (btn.dataset.photo === "remove") photos.splice(i, 1);
     setPhotos(photos, star);
 });
+
+// ---------- Then & Now ----------
+// A photo's ◐ button opens its Then & Now pair (photopairs.js): two extra
+// photos of the same view, years apart, named after it with -Then and -Now,
+// in the same folder. The dialog shows the pair as the website does (fading,
+// or with a slider: assets/gallery/compare.js), adds or replaces it (each
+// photo chosen is saved as a JPEG under its pair name), and makes a GIF of the
+// fade to download (gifmaker.js), at the size and timing chosen. The pair
+// shows on the website once it's built (its copies made).
+const TN_KEY = "hampsteadHistory.edit.thenNow";   // The GIF and timing settings last used
+
+function filePair(folder, file) {
+    const names = new Set(photoFiles[folder] || []);
+    return pairFor(file, name => names.has(name));
+}
+
+let tn = null;   // The open dialog
+
+function tnSettings() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(TN_KEY)) || {}; } catch (err) { saved = {}; }
+    return Object.assign({ hold: DEFAULT_TIMING.hold, fade: DEFAULT_TIMING.fade, width: 800, fps: 5, dither: false, mode: "fade" }, saved);
+}
+function saveTnSettings() {
+    try { localStorage.setItem(TN_KEY, JSON.stringify(tn.settings)); } catch (err) { /* Not kept */ }
+}
+
+function openThenNow(folder, file) {
+    if (tn || !file) return;
+    const settings = tnSettings();
+    const el = document.createElement("div");
+    el.className = "edit-sorter edit-tn";
+    el.innerHTML = `
+        <div class="edit-sorter-bar">
+            <b class="edit-sorter-title">Then &amp; Now · ${esc(file.split("/").pop())}</b>
+            <span class="edit-tn-modes">
+                ${["fade", "vertical", "horizontal"].map(m => `<button type="button" class="edit-tn-mode" data-tn="mode" data-mode="${m}" title="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
+            </span>
+            <span class="edit-sorter-hint"></span>
+            <button type="button" class="edit-sorter-done" data-tn="close">Close</button>
+        </div>
+        <div class="edit-tn-body">
+            <div class="edit-tn-view"><p class="edit-tn-empty"></p></div>
+            <div class="edit-tn-side">
+                <section>
+                    <h3>The pair</h3>
+                    <p class="edit-tn-note">The same view years apart, the same size and lined up (as for a GIF). Saved beside the photo as
+                        <code>${esc(pairNames(file).then.split("/").pop())}</code> and <code>${esc(pairNames(file).now.split("/").pop())}</code>
+                        (as JPEGs); they don't show in the gallery themselves.</p>
+                    <div class="edit-tn-pick"><span>Then</span><b data-name="then"></b><button type="button" data-tn="choose" data-which="then">Choose…</button></div>
+                    <div class="edit-tn-pick"><span>Now</span><b data-name="now"></b><button type="button" data-tn="choose" data-which="now">Choose…</button></div>
+                    <p class="edit-tn-warn" hidden></p>
+                    <div class="edit-tn-row"><button type="button" class="edit-tn-primary" data-tn="save" hidden>Save the pair</button>
+                        <button type="button" data-tn="revert" hidden>Undo choices</button></div>
+                </section>
+                <section>
+                    <h3>Timing</h3>
+                    <label>Hold each <input type="number" name="hold" min="0.2" max="20" step="0.1" value="${settings.hold}"> seconds</label>
+                    <label>Fade over <input type="number" name="fade" min="0.2" max="20" step="0.1" value="${settings.fade}"> seconds</label>
+                    <p class="edit-tn-note">For the preview and the GIF. The website uses ${DEFAULT_TIMING.hold} and ${DEFAULT_TIMING.fade} seconds.</p>
+                </section>
+                <section>
+                    <h3>GIF</h3>
+                    <label>Width <select name="width">${[480, 640, 800, 1080, 1280, 0].map(w => `<option value="${w}"${w === settings.width ? " selected" : ""}>${w ? w + " px" : "Full size"}</option>`).join("")}</select></label>
+                    <label>Frames a second <select name="fps">${[4, 5, 8, 10].map(f => `<option value="${f}"${f === settings.fps ? " selected" : ""}>${f}</option>`).join("")}</select></label>
+                    <label class="edit-tn-check"><input type="checkbox" name="dither"${settings.dither ? " checked" : ""}> Smoother fades (bigger file)</label>
+                    <div class="edit-tn-row"><button type="button" class="edit-tn-primary" data-tn="gif">Make GIF</button></div>
+                    <p class="edit-tn-gif-status"></p>
+                </section>
+            </div>
+        </div>`;
+    document.body.appendChild(el);
+    tn = { el: el, folder: folder, file: file, settings: settings, view: null, chosen: {}, urls: [], busy: false };
+    el.addEventListener("click", tnClick);
+    el.addEventListener("change", tnChange);
+    el.addEventListener("input", tnChange);
+    el.addEventListener("keydown", function (e) {
+        e.stopPropagation();   // Not the editor's own keys (Delete, Undo...)
+        if (e.key === "Escape" && !e.defaultPrevented) closeThenNow();
+    });
+    tnRefresh();
+    el.querySelector('[data-tn="close"]').focus();
+}
+
+function closeThenNow() {
+    if (!tn) return;
+    if (tn.busy) return;   // Saving or making a GIF: wait for it
+    if (tn.view) tn.view.destroy();
+    tn.urls.forEach(u => URL.revokeObjectURL(u));
+    tn.el.remove();
+    tn = null;
+}
+
+// What to show: the chosen photos (not saved yet), else the saved pair
+async function tnRefresh() {
+    const { folder, file } = tn;
+    const pair = filePair(folder, file);
+    const names = { then: tn.chosen.then ? tn.chosen.then.name : pair ? pair.then.split("/").pop() : "", now: tn.chosen.now ? tn.chosen.now.name : pair ? pair.now.split("/").pop() : "" };
+    ["then", "now"].forEach(w => { tn.el.querySelector(`[data-name="${w}"]`).textContent = names[w] ? names[w] + (tn.chosen[w] ? " (not saved yet)" : "") : "none yet"; });
+    const pending = Boolean(tn.chosen.then || tn.chosen.now);
+    tn.el.querySelector('[data-tn="save"]').hidden = !(pending && (tn.chosen.then || pair) && (tn.chosen.now || pair));
+    tn.el.querySelector('[data-tn="revert"]').hidden = !pending;
+    tn.el.querySelectorAll('[data-tn="choose"]').forEach(b => { b.disabled = !photosDir; b.title = photosDir ? "" : "Choose the website's top folder first (Use folder…)"; });
+
+    // The pictures: chosen files, the folder's files, or the website's copies
+    const src = {};
+    for (const w of ["then", "now"]) {
+        if (tn.chosen[w]) src[w] = tnUrl(tn.chosen[w]);
+        else if (pair) src[w] = await tnPairUrl(folder, pair[w]);
+    }
+    if (!tn) return;
+    const view = tn.el.querySelector(".edit-tn-view");
+    const empty = view.querySelector(".edit-tn-empty");
+    if (tn.view) { tn.view.destroy(); tn.view = null; }
+    const ready = src.then && src.now;
+    empty.hidden = Boolean(ready);
+    empty.textContent = ready ? "" : (photosDir ? "Choose a Then photo and a Now photo for this one (right)." :
+        "This photo has no pair yet. To add one, choose the website's top folder first (Use folder… in the editor).");
+    tn.el.querySelectorAll(".edit-tn-mode").forEach(b => { b.disabled = !ready; });
+    tn.el.querySelector('[data-tn="gif"]').disabled = !ready;
+    if (!ready) return;
+    const sizes = await Promise.all([imageSize(src.then), imageSize(src.now)]);
+    if (!tn) return;
+    const warn = tn.el.querySelector(".edit-tn-warn");
+    const differ = sizes[0] && sizes[1] && Math.abs(sizes[0].w / sizes[0].h - sizes[1].w / sizes[1].h) > 0.01;
+    warn.hidden = !differ;
+    if (differ) warn.textContent = `The two aren't the same shape (Then ${sizes[0].w}×${sizes[0].h}, Now ${sizes[1].w}×${sizes[1].h}): Now is stretched to Then's shape. Crop them to the same size for a clean fade.`;
+    tn.view = mountCompare(view, { then: src.then, now: src.now, width: sizes[0] && sizes[0].w, height: sizes[0] && sizes[0].h,
+        mode: tn.settings.mode, hold: tn.settings.hold, fade: tn.settings.fade });
+    tnMarkModes();
+}
+
+function tnUrl(blob) {
+    const u = URL.createObjectURL(blob);
+    tn.urls.push(u);
+    return u;
+}
+
+// A saved pair photo: the folder's file (a good-sized copy of it), else the website's
+async function tnPairUrl(folder, name) {
+    if (photosDir) {
+        const url = await photoThumb(folder, name, 1800);
+        if (url) return url;
+    }
+    const u = layerPhotoUrlsFor(folder, name);
+    return u.screen;
+}
+
+function layerPhotoUrlsFor(folder, file) {
+    const key = Object.keys(LAYERS).find(k => LAYERS[k].photoFolder === folder);
+    return key ? layerPhotoUrls(key, file) : { screen: "", original: "" };
+}
+
+function imageSize(url) {
+    return new Promise(function (resolve) {
+        const img = new Image();
+        img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+        img.onerror = () => resolve(null);
+        img.src = url;
+    });
+}
+
+function tnMarkModes() {
+    tn.el.querySelectorAll(".edit-tn-mode").forEach(b => b.classList.toggle("on", Boolean(tn.view && tn.view.mode === b.dataset.mode)));
+    tn.el.querySelector(".edit-sorter-hint").textContent = !tn.view ? "" : tn.view.mode === "fade" ? "Click the picture to pause" :
+        "Drag across the picture to move the slider";
+}
+
+async function tnClick(e) {
+    const btn = e.target.closest("[data-tn]");
+    if (!btn || !tn || btn.disabled) return;
+    const act = btn.dataset.tn;
+    if (act === "close") closeThenNow();
+    if (act === "mode" && tn.view) {
+        tn.view.setMode(btn.dataset.mode);
+        tn.settings.mode = btn.dataset.mode;
+        saveTnSettings();
+        tnMarkModes();
+    }
+    if (act === "choose") {
+        try {
+            const [handle] = await window.showOpenFilePicker({
+                types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }],
+                startIn: photosDir ? await photoDir(tn.folder) : undefined
+            });
+            tn.chosen[btn.dataset.which] = await handle.getFile();
+            tnRefresh();
+        } catch (err) { /* Cancelled */ }
+    }
+    if (act === "revert") { tn.chosen = {}; tnRefresh(); }
+    if (act === "save") tnSave();
+    if (act === "gif") tnGif();
+}
+
+function tnChange(e) {
+    if (!tn) return;
+    const t = e.target;
+    if (t.name === "hold" || t.name === "fade") {
+        const v = Number(t.value);
+        if (!(v > 0)) return;
+        tn.settings[t.name] = v;
+        if (tn.view && e.type === "change") tn.view.setTiming({ hold: tn.settings.hold, fade: tn.settings.fade });
+    }
+    if (t.name === "width" || t.name === "fps") tn.settings[t.name] = Number(t.value);
+    if (t.name === "dither") tn.settings.dither = t.checked;
+    saveTnSettings();
+}
+
+// The chosen photos, saved beside the photo under their pair names (as JPEGs)
+async function tnSave() {
+    const { folder, file } = tn;
+    const names = pairNames(file);
+    const old = filePair(folder, file);
+    const parts = file.split("/");
+    tn.busy = true;
+    const status = tn.el.querySelector(".edit-tn-warn");
+    try {
+        let dir = await photoDir(folder);
+        for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+        for (const w of ["then", "now"]) {
+            const chosen = tn.chosen[w];
+            if (!chosen) continue;
+            const target = names[w].split("/").pop();
+            const blob = /^image\/jpeg$/i.test(chosen.type) ? chosen : await toJpeg(chosen);
+            const out = await (await dir.getFileHandle(target, { create: true })).createWritable();
+            await out.write(blob);
+            await out.close();
+            // A pair photo saved before under another name (e.g. a PNG): this one replaces it
+            if (old && old[w].split("/").pop() !== target) await dir.removeEntry(old[w].split("/").pop()).catch(() => {});
+        }
+        tn.chosen = {};
+        await loadPhotoFiles();
+        if (selected) renderForm();
+        setNote(`Saved the Then & Now pair for ${file.split("/").pop()}. It shows on the website once it's built.`);
+    } catch (err) {
+        console.error(err);
+        status.hidden = false;
+        status.textContent = `Couldn't save the pair: ${err.message}`;
+    }
+    tn.busy = false;
+    if (tn) tnRefresh();
+}
+
+async function toJpeg(file) {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
+    canvas.width = canvas.height = 0;
+    if (!blob) throw new Error("too big for the browser to convert");
+    return blob;
+}
+
+// The GIF: from the full-size photos (the folder's, or the website's originals)
+async function tnGif() {
+    const { folder, file, settings } = tn;
+    const status = tn.el.querySelector(".edit-tn-gif-status");
+    const button = tn.el.querySelector('[data-tn="gif"]');
+    const pair = filePair(folder, file);
+    tn.busy = true;
+    button.disabled = true;
+    status.textContent = "Reading the photos…";
+    try {
+        const sources = {};
+        for (const w of ["then", "now"]) {
+            if (tn.chosen[w]) sources[w] = tn.chosen[w];
+            else if (photosDir) sources[w] = await (await photoFileHandle(folder, pair[w])).getFile();
+            else sources[w] = await (await fetch(layerPhotoUrlsFor(folder, pair[w]).original)).blob();
+        }
+        const thenBitmap = await createImageBitmap(sources.then);
+        const nowBitmap = await createImageBitmap(sources.now);
+        const width = settings.width && settings.width < thenBitmap.width ? settings.width : thenBitmap.width;
+        const height = Math.round(width * thenBitmap.height / thenBitmap.width);
+        const pixels = function (bitmap) {
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(bitmap, 0, 0, width, height);
+            return ctx.getImageData(0, 0, width, height);
+        };
+        const a = pixels(thenBitmap), b = pixels(nowBitmap);
+        thenBitmap.close();
+        nowBitmap.close();
+        const blob = await makeFadeGif(a, b, {
+            width: width, height: height, hold: settings.hold, fade: settings.fade, fps: settings.fps, dither: settings.dither,
+            onProgress: f => { status.textContent = `Making the GIF… ${Math.round(f * 100)}%`; }
+        });
+        if (!tn) return;
+        const name = file.split("/").pop().replace(/\.[^.]+$/, "") + "-ThenAndNow.gif";
+        const url = tnUrl(blob);
+        status.innerHTML = `${width}×${height}, ${(blob.size / 1e6).toFixed(1)} MB. <a href="${url}" download="${esc(name)}">Download ${esc(name)}</a>` +
+            (blob.size > 8e6 ? `<br><span class="edit-tn-warn-inline">Large for Facebook: try a smaller width or fewer frames a second.</span>` : "");
+        status.querySelector("a").click();
+    } catch (err) {
+        console.error(err);
+        status.textContent = `Couldn't make the GIF: ${err.message}`;
+    }
+    tn.busy = false;
+    if (tn) button.disabled = false;
+}
 
 // ---------- Photos, larger ----------
 // "Arrange photos larger…" (under a feature's photos) covers the page with its

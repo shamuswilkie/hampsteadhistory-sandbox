@@ -472,3 +472,160 @@
     pointer-events: none;
 }
 .gallery-stage.gallery-settling .viewer-canvas { visibility: hidden; }
+
+/* ---------- Then & Now (compare.js) ---------- */
+
+/* The buttons over a picture that has a pair: top left of the single view */
+.gallery-tn-buttons {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 4px 3px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+}
+.gallery-tn-buttons[hidden] { display: none; }
+.gallery-tn-label {
+    margin-right: 4px;
+    font: 600 12px/1 system-ui, sans-serif;
+    white-space: nowrap;
+}
+.gallery-tn-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+}
+.gallery-tn-buttons button[hidden] { display: none; }
+.gallery-tn-buttons button:hover { background: rgba(255, 255, 255, 0.18); }
+.gallery-tn-buttons button.on { background: #1976d2; }
+.gallery-tn-buttons svg { width: 24px; height: 24px; fill: currentColor; }
+
+/* The pair, over the picture (the zoom buttons and the picture itself step aside) */
+.gallery-compare {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: #1b1b1b;
+}
+.gallery-compare[hidden] { display: none; }
+.gallery-comparing .gallery-tools,
+.gallery-comparing .gallery-stage { visibility: hidden; }
+
+/* Thumbnails with a pair: a badge */
+.gallery-thumb,
+.gallery-tile { position: relative; }
+.gallery-tn-badge {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(25, 118, 210, 0.9);
+    color: #fff;
+    font: 600 10px/1.5 system-ui, sans-serif;
+    pointer-events: none;
+}
+.gallery-tile .gallery-tn-badge { bottom: 30px; left: 10px; }
+.gallery-tile span.gallery-tn-badge { width: auto; min-width: 0; }
+
+/* The Then & Now view itself (compare.js; the editor's dialog uses it too) */
+.tn {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.tn-frame {
+    position: relative;
+    outline: none;
+    user-select: none;
+    touch-action: none;
+    cursor: pointer;
+}
+.tn[data-mode="vertical"] .tn-frame { cursor: ew-resize; }
+.tn[data-mode="horizontal"] .tn-frame { cursor: ns-resize; }
+.tn-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;              /* The pair is the same view at the same shape */
+    pointer-events: none;
+}
+.tn-line {
+    position: absolute;
+    display: none;
+    background: #fff;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+.tn[data-mode="vertical"] .tn-line { display: block; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.tn[data-mode="horizontal"] .tn-line { display: block; left: 0; right: 0; height: 2px; margin-top: -1px; }
+.tn-knob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+.tn-knob::before,
+.tn-knob::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 0;
+    height: 0;
+    margin-top: -5px;
+    border: 5px solid transparent;
+}
+.tn-knob::before { left: 3px; border-right-color: #fff; }
+.tn-knob::after { right: 3px; border-left-color: #fff; }
+.tn[data-mode="horizontal"] .tn-knob { transform: rotate(90deg); }
+.tn-label {
+    position: absolute;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 600 13px/1.4 system-ui, sans-serif;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+.tn[data-mode="fade"] .tn-label { left: 10px; bottom: 10px; }
+.tn[data-mode="vertical"] .tn-label-then { left: 10px; bottom: 10px; }
+.tn[data-mode="vertical"] .tn-label-now { right: 10px; bottom: 10px; }
+.tn[data-mode="horizontal"] .tn-label-then { right: 10px; top: 10px; }   /* Clear of the gallery's buttons (top left) */
+.tn[data-mode="horizontal"] .tn-label-now { left: 10px; bottom: 10px; }
+.tn-paused {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 13px/1.4 system-ui, sans-serif;
+    pointer-events: none;
+}
+.tn-paused[hidden] { display: none; }

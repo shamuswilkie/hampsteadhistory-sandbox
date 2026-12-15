@@ -98,7 +98,8 @@ NARROW.addEventListener("change", place);
 // ---------- What's shown ----------
 
 // helpers (from landmarks.js): photos(props), photoUrls(file), subtitle(props),
-// galleryKey(props), details(props) (what its card says, for one with no
+// galleryKey(props), galleryItem(file) (a photo as the gallery shows it, with
+// any Then & Now pair), details(props) (what its card says, for one with no
 // history written); noGalleryButton: true leaves out the gallery button (the
 // editor's preview)
 function imageHtml(helpers) {
@@ -205,10 +206,7 @@ function showGallery(start, list) {
     openGallery({
         title: current.props.Name || "Landmark",
         key: list === photos ? current.helpers.galleryKey(current.props) : null,
-        items: list.map(function (file) {
-            const u = current.helpers.photoUrls(file);
-            return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop() };
-        }),
+        items: list.map(file => current.helpers.galleryItem(file)),
         start: start,
         layout: start === undefined && list.length > 1 ? "tiles" : "single"
     });

@@ -694,3 +694,91 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     color: #666;
     font-size: 12px;
 }
+
+/* A photo's Then & Now button (edit.js): blue once it has a pair */
+.edit-panel .edit-photo .edit-photo-tn.on { color: #1976d2; }
+
+/* The Then & Now dialog (edit.js): the pair large on the left, its settings on the right */
+.edit-tn .edit-tn-modes { display: flex; gap: 4px; }
+.edit-tn .edit-sorter-bar .edit-tn-mode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 34px;
+    padding: 0;
+}
+.edit-tn .edit-sorter-bar .edit-tn-mode.on { background: #1976d2; border-color: #1976d2; }
+.edit-tn .edit-sorter-bar .edit-tn-mode:disabled { opacity: 0.4; cursor: default; }
+.edit-tn-mode svg { width: 22px; height: 22px; fill: currentColor; }
+.edit-tn-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+}
+.edit-tn-view {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 14px;
+}
+.edit-tn-empty {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    max-width: 420px;
+    color: #bbb;
+    text-align: center;
+    font-size: 15px;
+}
+.edit-tn-empty[hidden] { display: none; }
+.edit-tn-side {
+    flex: 0 0 300px;
+    overflow-y: auto;
+    padding: 6px 16px 16px;
+    border-left: 1px solid #444;
+    background: #222;
+}
+.edit-tn-side h3 { margin: 14px 0 8px; font-size: 14px; }
+.edit-tn-side label { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.edit-tn-side input[type="number"] { width: 64px; }
+.edit-tn-side select,
+.edit-tn-side input[type="number"] {
+    padding: 3px 5px;
+    border: 1px solid #666;
+    border-radius: 4px;
+    background: #333;
+    color: #eee;
+    font: inherit;
+}
+.edit-tn-side button {
+    padding: 5px 12px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    background: #333;
+    color: #eee;
+    font: inherit;
+    cursor: pointer;
+}
+.edit-tn-side button:disabled { opacity: 0.45; cursor: default; }
+.edit-tn-side button[hidden] { display: none; }
+.edit-tn-side .edit-tn-primary { background: #1976d2; border-color: #1976d2; color: #fff; font-weight: 600; }
+.edit-tn-note { color: #aaa; font-size: 12px; line-height: 1.45; }
+.edit-tn-note code { color: #ddd; overflow-wrap: anywhere; }
+.edit-tn-pick {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+}
+.edit-tn-pick span { color: #aaa; }
+.edit-tn-pick b { font-weight: 500; font-size: 12px; overflow-wrap: anywhere; }
+.edit-tn-row { display: flex; gap: 6px; margin-top: 8px; }
+.edit-tn-warn,
+.edit-tn-warn-inline { color: #ffb74d; font-size: 12px; line-height: 1.45; }
+.edit-tn-warn[hidden] { display: none; }
+.edit-tn-gif-status { font-size: 12px; line-height: 1.5; color: #ccc; }
+.edit-tn-gif-status a { color: #90caf9; }
+.edit-tn-check input { margin: 0; }
