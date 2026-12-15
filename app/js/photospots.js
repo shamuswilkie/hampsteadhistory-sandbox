@@ -146,6 +146,15 @@ function tooltipHtml(props) {
         `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
 }
 
+// The tooltip goes on the side away from where the camera points, clear of its cone
+function tipSide(props) {
+    const d = ((Number(props.Direction) || 0) % 360 + 360) % 360;
+    if (d >= 315 || d < 45) return { direction: "bottom", offset: [0, 16] };
+    if (d < 135) return { direction: "left", offset: [-16, 0] };
+    if (d < 225) return { direction: "top", offset: [0, -16] };
+    return { direction: "right", offset: [16, 0] };
+}
+
 function showPhotos(props) {
     const photos = photoSpotPhotos(props);
     if (!photos.length) return;
@@ -171,7 +180,7 @@ function draw(data) {
         marker.feature = f;
         const entry = { marker: marker, props: props };
         if (canHover.matches && !editing) {
-            marker.bindTooltip(() => tooltipHtml(props), { direction: "top", offset: [0, -16], className: "ps-tip" });
+            marker.bindTooltip(() => tooltipHtml(props), Object.assign({ className: "ps-tip" }, tipSide(props)));
             marker.on("tooltipopen", function (e) {
                 const img = e.tooltip.getElement().querySelector("img");
                 if (img && !img.complete) img.addEventListener("load", () => e.tooltip.update(), { once: true });
