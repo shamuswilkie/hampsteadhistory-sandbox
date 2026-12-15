@@ -629,3 +629,61 @@
     pointer-events: none;
 }
 .tn-paused[hidden] { display: none; }
+
+/* Peek, spotlight and blend (compare.js) */
+.tn[data-mode="peek"] .tn-frame { cursor: pointer; }
+.tn[data-mode="spotlight"] .tn-frame { cursor: crosshair; }
+.tn[data-mode="blend"] .tn-frame { cursor: default; }
+.tn[data-mode="peek"] .tn-label,
+.tn[data-mode="spotlight"] .tn-label,
+.tn[data-mode="blend"] .tn-label { left: 10px; bottom: 10px; }
+.tn[data-mode="blend"] .tn-label { bottom: 52px; }
+.tn[data-mode="peek"] .tn-frame img.tn-then { transition: opacity 0.15s; }
+.tn-ring {
+    position: absolute;
+    display: none;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 12px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+.tn[data-mode="spotlight"] .tn-ring { display: block; }
+.tn-hint {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 12px/1.4 system-ui, sans-serif;
+    white-space: nowrap;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+.tn-hint:empty { display: none; }
+.tn-blend {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    width: min(360px, calc(100% - 20px));
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 600 12px/1 system-ui, sans-serif;
+    cursor: default;
+}
+.tn[data-mode="blend"] .tn-blend { display: flex; }
+.tn-blend input { flex: 1; min-width: 0; margin: 0; accent-color: #4da3ff; cursor: pointer; }
+
+/* Phones: the buttons without their label, to fit */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .gallery-tn-label { display: none; }
+    .gallery-tn-buttons { padding-left: 4px; }
+}

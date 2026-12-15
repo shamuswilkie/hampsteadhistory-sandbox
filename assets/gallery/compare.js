@@ -4,7 +4,7 @@
 //   const view = mountCompare(container, {
 //       then: "then.webp", now: "now.webp",   // the two pictures (the same view, lined up)
 //       width: 1688, height: 1140,            // their shape (only the ratio counts)
-//       mode: "fade",                         // "fade", "vertical" or "horizontal"
+//       mode: "fade",                         // one of COMPARE_MODES (below)
 //       hold: 1.6, fade: 4                    // seconds, for "fade"
 //   });
 //   view.setMode("vertical");   view.destroy();
@@ -15,7 +15,11 @@
 //                 anywhere on the picture) left to see more of Now, right to
 //                 see more of Then. It starts in the middle.
 //   "horizontal": the same with the line across: Then above, Now below.
-//   The arrow keys move the slider too.
+//   "peek":       Now, and Then while the picture is pressed (or Space held).
+//   "spotlight":  Now, with Then seen through a circle that follows the
+//                 pointer (dragged, on a phone); the mouse wheel sizes it.
+//   "blend":      a slider under the picture fades it from Then to Now by hand.
+//   The arrow keys move the sliders too.
 //
 // The container must be positioned (relative or absolute); the pictures are
 // fitted inside it, centred, keeping their shape. Used by the gallery
@@ -36,6 +40,9 @@ export function mountCompare(container, options) {
             <span class="tn-label tn-label-then">Then</span>
             <span class="tn-label tn-label-now">Now</span>
             <span class="tn-paused" hidden>Paused: click to play</span>
+            <span class="tn-ring"></span>
+            <span class="tn-hint"></span>
+            <label class="tn-blend"><span>Then</span><input type="range" min="0" max="100" step="1" value="50" aria-label="Then to Now"><span>Now</span></label>
         </div>`;
     container.appendChild(root);
     const frame = root.querySelector(".tn-frame");
@@ -44,12 +51,16 @@ export function mountCompare(container, options) {
     const labelThen = root.querySelector(".tn-label-then");
     const labelNow = root.querySelector(".tn-label-now");
     const pausedNote = root.querySelector(".tn-paused");
+    const ring = root.querySelector(".tn-ring");
+    const hint = root.querySelector(".tn-hint");
+    const blendInput = root.querySelector(".tn-blend input");
     thenImg.src = opts.then;
     nowImg.src = opts.now;
 
     let ratio = opts.width && opts.height ? opts.width / opts.height : 0;
     let mode = null;
     let split = 50;          // Percent: where the slider is (from the left, or the top)
+    let spot = { x: 50, y: 50, r: 18 };   // The spotlight: its centre (percent of the frame) and radius (percent of the width)
     let raf = 0, start = 0, paused = false, pausedAt = 0;
 
     // The frame: as big as fits, keeping the pictures' shape
@@ -61,6 +72,7 @@ export function mountCompare(container, options) {
         if (fh > h) { fh = h; fw = h * ratio; }
         frame.style.width = Math.round(fw) + "px";
         frame.style.height = Math.round(fh) + "px";
+        if (mode === "spotlight") showSpot();
     }
     const sizer = new ResizeObserver(fit);
     sizer.observe(container);
@@ -119,22 +131,96 @@ export function mountCompare(container, options) {
         showSplit();
     }
 
+    // ---------- Peek, spotlight, blend ----------
+    function showPeek(on) {
+        thenImg.style.opacity = on ? 1 : 0;
+        labelThen.style.opacity = on ? 1 : 0;
+        labelNow.style.opacity = on ? 0 : 1;
+        hint.style.opacity = on ? 0 : 1;
+    }
+    function showSpot() {
+        const w = frame.clientWidth || 1, h = frame.clientHeight || 1;
+        const rpx = spot.r / 100 * w;
+        thenImg.style.opacity = 1;
+        thenImg.style.clipPath = `circle(${rpx.toFixed(1)}px at ${spot.x.toFixed(2)}% ${spot.y.toFixed(2)}%)`;
+        ring.style.width = ring.style.height = (2 * rpx).toFixed(1) + "px";
+        ring.style.left = (spot.x / 100 * w - rpx).toFixed(1) + "px";
+        ring.style.top = (spot.y / 100 * h - rpx).toFixed(1) + "px";
+    }
+    function spotAt(e) {
+        const r = frame.getBoundingClientRect();
+        spot.x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+        spot.y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
+        showSpot();
+    }
+    function showBlend() {
+        const v = Number(blendInput.value) / 100;
+        thenImg.style.opacity = 1 - v;
+        labelThen.style.opacity = v < 0.5 ? 1 : 0;
+        labelNow.style.opacity = v < 0.5 ? 0 : 1;
+    }
+    blendInput.addEventListener("input", showBlend);
+    blendInput.addEventListener("keydown", e => e.stopPropagation());   // Its own arrows, not the gallery's
+
     let dragging = false;
     frame.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || e.target.closest(".tn-blend")) return;
         if (mode === "fade") { if (paused) play(); else pause(); return; }
+        if (mode === "blend") return;
         e.preventDefault();
         dragging = true;
         frame.setPointerCapture(e.pointerId);
-        splitAt(e);
+        if (mode === "peek") showPeek(true);
+        else if (mode === "spotlight") spotAt(e);
+        else splitAt(e);
     });
-    frame.addEventListener("pointermove", function (e) { if (dragging) splitAt(e); });
-    const stopDrag = () => { dragging = false; };
+    frame.addEventListener("pointermove", function (e) {
+        if (mode === "spotlight" && (dragging || e.pointerType === "mouse")) spotAt(e);   // A mouse just hovers
+        else if (dragging && (mode === "vertical" || mode === "horizontal")) splitAt(e);
+    });
+    const stopDrag = function () {
+        dragging = false;
+        if (mode === "peek") showPeek(false);
+    };
     frame.addEventListener("pointerup", stopDrag);
     frame.addEventListener("pointercancel", stopDrag);
+    frame.addEventListener("lostpointercapture", stopDrag);
+    frame.addEventListener("wheel", function (e) {
+        if (mode !== "spotlight") return;
+        e.preventDefault();
+        spot.r = Math.max(5, Math.min(60, spot.r * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+        showSpot();
+    }, { passive: false });
+    frame.addEventListener("keyup", function (e) {
+        if (mode === "peek" && e.key === " ") { e.preventDefault(); e.stopPropagation(); showPeek(false); }
+    });
     frame.addEventListener("keydown", function (e) {
         if (mode === "fade") {
             if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (paused) play(); else pause(); }
+            return;
+        }
+        if (mode === "peek") {
+            if (e.key === " ") { e.preventDefault(); e.stopPropagation(); showPeek(true); }
+            return;
+        }
+        if (mode === "blend") {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                e.stopPropagation();
+                blendInput.value = Number(blendInput.value) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 2);
+                showBlend();
+            }
+            return;
+        }
+        if (mode === "spotlight") {
+            const moves = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] };
+            if (!moves[e.key]) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const k = e.shiftKey ? 5 : 1;
+            spot.x = Math.max(0, Math.min(100, spot.x + moves[e.key][0] * k));
+            spot.y = Math.max(0, Math.min(100, spot.y + moves[e.key][1] * k));
+            showSpot();
             return;
         }
         const back = mode === "vertical" ? "ArrowLeft" : "ArrowUp";
@@ -151,10 +237,24 @@ export function mountCompare(container, options) {
         root.dataset.mode = mode;
         cancelAnimationFrame(raf);
         pausedNote.hidden = true;
+        dragging = false;
+        thenImg.style.clipPath = "";
+        hint.textContent = mode === "peek" ? "Press and hold to see Then" :
+            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · wheel: size" : "Drag on the picture to see Then") : "";
+        hint.style.opacity = 1;
         if (mode === "fade") {
-            thenImg.style.clipPath = "";
             pausedAt = 0;
             play();
+        } else if (mode === "peek") {
+            showPeek(false);
+        } else if (mode === "spotlight") {
+            spot = { x: 50, y: 50, r: spot.r };
+            labelThen.style.opacity = 0;
+            labelNow.style.opacity = 1;
+            showSpot();
+        } else if (mode === "blend") {
+            blendInput.value = 50;
+            showBlend();
         } else {
             split = 50;
             showSplit();
@@ -177,14 +277,21 @@ export function mountCompare(container, options) {
     };
 }
 
-// Icons for the three ways (24x24 paths), for buttons that choose them
+// The ways, in the order their buttons show, with icons (24x24 paths) and titles
+export const COMPARE_MODES = ["fade", "vertical", "horizontal", "peek", "spotlight", "blend"];
 export const COMPARE_ICONS = {
     fade: "M8 5v14l11-7z",
     vertical: "M3 4h18v16H3zm2 2v12h6V6zm8 0v12h6V6z",
-    horizontal: "M3 4h18v16H3zm2 2v5h14V6zm0 7v5h14v-5z"
+    horizontal: "M3 4h18v16H3zm2 2v5h14V6zm0 7v5h14v-5z",
+    peek: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+    spotlight: "M3 4h18v16H3zm2 2v12h14V6zm7 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z",
+    blend: "M3 17h18v2H3zm0-6h18v2H3zm6-5h6v4h-6zM14 15h4v6h-4z"
 };
 export const COMPARE_TITLES = {
     fade: "Then & Now: fade between them",
     vertical: "Then & Now: side by side, with a slider",
-    horizontal: "Then & Now: one above the other, with a slider"
+    horizontal: "Then & Now: one above the other, with a slider",
+    peek: "Then & Now: Now, and Then while you press and hold",
+    spotlight: "Then & Now: a spotlight on Then that follows the pointer",
+    blend: "Then & Now: fade between them by hand, with a slider"
 };

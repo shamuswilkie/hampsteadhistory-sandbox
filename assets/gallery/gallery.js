@@ -45,7 +45,7 @@
 // https://github.com/fengyuanchen/viewerjs), loaded the first time a gallery
 // opens. Its own toolbar and thumbnail strip are replaced by the gallery's.
 
-import { mountCompare, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
+import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
 
 const VIEWER_VERSION = "1.15.2";
 const VIEWER_BASE = `https://cdn.jsdelivr.net/npm/viewerjs@${VIEWER_VERSION}/dist/`;
@@ -211,7 +211,7 @@ function build() {
                     <div class="gallery-compare" hidden></div>
                     <div class="gallery-tn-buttons" hidden>
                         <span class="gallery-tn-label">Then &amp; Now</span>
-                        ${["fade", "vertical", "horizontal"].map(m => `<button type="button" data-act="tn-${m}" title="${COMPARE_TITLES[m]}" aria-label="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
+                        ${COMPARE_MODES.map(m => `<button type="button" data-act="tn-${m}" title="${COMPARE_TITLES[m]}" aria-label="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
                         <button type="button" data-act="tn-off" class="gallery-tn-off" title="Back to the photo" aria-label="Back to the photo">${icon("close")}</button>
                     </div>
                     <div class="gallery-tools">
