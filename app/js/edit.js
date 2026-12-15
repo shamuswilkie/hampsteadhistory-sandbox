@@ -244,7 +244,7 @@ const LAYERS = {
     // Landmarks (landmarks.js): houses, schools, churches, mills, cemeteries...
     landmarks: {
         label: "Landmarks", one: "landmark", file: "Landmarks.geojson", shape: "Point",
-        photoFolder: "Landmarks", photos: landmarkPhotos, photoUrls: landmarkPhotoUrls,
+        photoFolder: "Landmarks", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,   // All of them, the hidden too (👁)
         editIcon: p => landmarkEditIcon(p),   // The one being edited looks like itself
         fields: [
             { key: "Name", label: "Name", type: "text", hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house" },
@@ -261,13 +261,15 @@ const LAYERS = {
             { key: "Summary", label: "Summary", type: "textarea", hint: "A sentence or two for its card" },
             { key: "Sources", label: "Sources", type: "textarea", hint: "Where the facts come from, separated by semicolons" },
             { key: "Seed", label: "Still to be checked", type: "checkbox", hint: "Ticked on the ones Claude entered from published sources and the 1892 atlas: untick it once you've checked its place and details" },
-            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card" }
+            { key: "Cameras", label: "Cameras", type: "cameras",
+              hint: "The photo locations whose photos it shows: they're added to its photos (and kept added as the cameras change). The likeliest first; point at one to see it on the map" },
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card. 👁 hides one on the website (and shows it again); 📷: from one of its cameras" }
         ],
-        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Photos", "Photo", "History", "Seed", "Test"],
+        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Cameras", "Photos", "Photo", "HiddenPhotos", "History", "Seed", "Test"],
         // The hover card's order (as on the map's hover and card); the photo last
         tipOrder: ["Name", "Type", "Built", "Gone", "GoneHow", "Access", "AccessNote", "Address", "Summary", "LaterUse", "Sources", "Seed", "Photos"],
         blank: { Name: "", Type: "", Built: null, Gone: null, GoneHow: null, LaterUse: null, Address: null, Access: null, AccessNote: null,
-                 Summary: null, Sources: null, Photos: null, Photo: null, Seed: false },
+                 Summary: null, Sources: null, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null, Seed: false },
         check: function (p) {
             const problems = {};
             if (!String(p.Name || "").trim()) problems.Name = "Enter its name";
@@ -384,7 +386,7 @@ function today() {
 // What counts as a meaningful change: everything but its dates, its starred
 // photo, its photos' order (or a PNG becoming a JPEG) and the kind's minor fields
 function majorSig(key, p) {
-    const skip = new Set(["Added", "Updated", "Photo"].concat(LAYERS[key].minorFields || []));
+    const skip = new Set(["Added", "Updated", "Photo", "HiddenPhotos"].concat(LAYERS[key].minorFields || []));
     const out = {};
     Object.keys(p).sort().forEach(function (k) {
         if (skip.has(k)) return;
@@ -1163,6 +1165,11 @@ function onPick(latlng, target, from) {
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
     if (pinsLocked()) return;
+    if (cameraPicking && selected && selected.key === "landmarks") {   // Picking its cameras: a click on one ticks or unticks it
+        const cam = isLayerShown("photospots") ? featureAt("photospots", latlng) : null;
+        if (cam !== null) toggleCamera(cam, !landmarkCameras(data.landmarks.byId.get(selected.id).properties).includes(cam));
+        return;
+    }
     const id = isLayerShown(active) || selected ? featureAt(active, latlng) : null;
     if (id === null && !drawing) {
         const other = otherAt(latlng, from);
@@ -1197,6 +1204,7 @@ function select(key, id, zoom, keepHistory) {
     const same = keepHistory && selected && selected.key === key && selected.id === id;
     const history = same ? selected.history : null;
     const baseline = same ? selected.baseline : null;   // The same one again: no asking about Updated yet
+    const cameraStart = same ? selected.cameraStart : null;
     finish(same ? { quiet: true } : undefined);
     const cfg = LAYERS[key];
     const f = data[key].byId.get(id);
@@ -1209,6 +1217,7 @@ function select(key, id, zoom, keepHistory) {
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
     if (cfg.dated) selected.baseline = baseline || makeBaseline(key, id);
+    if (key === "photospots") selected.cameraStart = cameraStart || photoSpotPhotos(f.properties).slice();   // For its landmarks (syncCamera)
     clearHover();
     layer.addTo(map);
     layer.pm.enable(editOptions(key));
@@ -1330,8 +1339,12 @@ map.on("zoomend", placeAimHandle);   // The handle keeps its distance on screen
 // Stop editing (keeping the changes); options.quiet: without asking about Updated
 function finish(options) {
     closeWriter();
+    endCameraPick();
     if (!selected) return;
     if (!(options && options.quiet)) askUpdated();
+    const offer = !(options && options.quiet) && selected.key === "photospots" ? syncCamera(selected.id, selected.cameraStart) : null;
+    if (offer) setTimeout(offer, 0);   // Once it's let go: offer to go to its landmark
+    clearCameraLinks();
     clearTimeout(recordTimer);
     const { key, layer } = selected;
     pickVertex(null);
@@ -1665,6 +1678,8 @@ function renderForm() {
             input = `<textarea name="${field.key}" rows="3">${esc(value)}</textarea>`;
         } else if (field.type === "photos") {
             input = photosHtml(p);
+        } else if (field.type === "cameras") {
+            input = camerasHtml(p);
         } else if (field.type === "date") {
             input = `<span class="edit-date"><input type="date" name="${field.key}" value="${esc(value || "")}">` +
                 (field.today ? `<button type="button" class="edit-icon edit-today" data-today="${field.key}" title="Set to today">📅</button>` : "") + `</span>`;
@@ -1675,7 +1690,7 @@ function renderForm() {
         }
         const checkbox = field.type === "checkbox";
         html += `<div class="edit-field${checkbox ? " edit-checkbox" : ""}" data-field="${field.key}">
-            ${checkbox ? `<label>${input} ${esc(field.label)}</label>` : `<label>${esc(field.label)}${input}</label>`}
+            ${checkbox ? `<label>${input} ${esc(field.label)}</label>` : field.type === "cameras" ? `<div class="edit-field-title">${esc(field.label)}</div>${input}` : `<label>${esc(field.label)}${input}</label>`}
             ${field.hint ? `<div class="edit-field-hint">${esc(field.hint)}</div>` : ""}
             <div class="edit-problem"></div>
         </div>`;
@@ -1685,6 +1700,7 @@ function renderForm() {
     form.innerHTML = html;
     fillLocalPhotos(form);
     showProblems();
+    drawCameraLinks();
 }
 
 // Plans and NHDOT sheets with images: buttons to lay each on the map
@@ -2036,6 +2052,8 @@ function layerPhotoUrls(key, file) {
 
 function photosHtml(p) {
     const folder = LAYERS[selected.key].photoFolder;
+    const camPhotos = selected.key === "landmarks" ? fromCameras(p) : new Set();
+    const hiddenSet = selected.key === "landmarks" ? new Set(hiddenOf(p)) : new Set();
     const photos = layerPhotos(selected.key, p);
     const star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     const others = (photoFiles[folder] || []).filter(f => !photos.includes(f) && !isPairPhoto(f));   // A Then & Now pair isn't a photo of its own
@@ -2044,13 +2062,15 @@ function photosHtml(p) {
     others.sort((a, b) => (b.startsWith(id) - a.startsWith(id)) || a.localeCompare(b, undefined, { numeric: true }));
     return `<div class="edit-photos">
         ${photos.map((file, i) => `
-            <div class="edit-photo" data-file="${esc(file)}" title="Drag up or down to change the gallery's order">
+            <div class="edit-photo${hiddenSet.has(file) ? " edit-photo-hidden" : ""}" data-file="${esc(file)}" title="Drag up or down to change the gallery's order">
                 <span class="edit-photo-grip" aria-hidden="true">⠿</span>
                 <img ${photoSrc(selected.key, file, 120)} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="">
+                ${camPhotos.has(file) ? `<span class="edit-photo-cam" title="From one of its cameras (kept as the camera changes)">📷</span>` : ""}
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon edit-photo-tn${filePair(folder, file) ? " on" : ""}" data-photo="tn" data-i="${i}" title="${filePair(folder, file) ? "Then &amp; Now: this photo has a pair (see it, replace it, make a GIF)" : "Then &amp; Now: add a pair of photos for this one"}">◐</button>
-                <button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>
+                ${selected.key === "landmarks" ? `<button type="button" class="edit-icon edit-photo-eye${hiddenSet.has(file) ? " off" : ""}" data-photo="eye" data-i="${i}" title="${hiddenSet.has(file) ? "Hidden on the website: show it again" : "Hide it on the website (it stays here, to show again)"}">👁</button>` : ""}
+                ${camPhotos.has(file) ? "" : `<button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>`}
             </div>`).join("")}
         ${photos.length ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large: drag them into order, add or remove them">Arrange photos larger…</button>` : ""}
         ${pngsOf(folder, photos).length && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead">${convertLabel(pngsOf(folder, photos).length)}</button>` : ""}
@@ -2181,9 +2201,10 @@ function renamePhotoEverywhere(folder, map) {
         data[key].features.forEach(function (f) {
             const p = f.properties;
             const photos = layerPhotos(key, p);
-            if (!photos.some(x => map[x]) && !map[p.Photo]) return;
+            if (!photos.some(x => map[x]) && !map[p.Photo] && !hiddenOf(p).some(x => map[x])) return;
             const renamed = photos.map(x => map[x] || x);
             p.Photos = renamed.length ? renamed.join(",") : null;
+            if (p.HiddenPhotos) p.HiddenPhotos = hiddenOf(p).map(x => map[x] || x).join(",");
             if (p.Photo) p.Photo = map[p.Photo] || p.Photo;
             touched = true;
             if (selected && selected.key === key && selected.id === p.id) record(true);
@@ -2281,6 +2302,7 @@ function photoOptions(files) {
 
 function setPhotos(photos, star) {
     const p = data[selected.key].byId.get(selected.id).properties;
+    if (selected.key === "landmarks") setHidden(p, hiddenOf(p).filter(f => photos.includes(f)));   // Only ones it still has
     p.Photos = photos.length ? photos.join(",") : null;
     p.Photo = star && photos.includes(star) ? star : (photos[0] || null);
     changed(selected.key);
@@ -2305,9 +2327,230 @@ form.addEventListener("click", function (e) {
     const i = Number(btn.dataset.i);
     let star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     if (btn.dataset.photo === "star") star = photos[i];
+    if (btn.dataset.photo === "eye") {   // Hidden on the website, or shown again (a landmark's)
+        const hidden = hiddenOf(p), file = photos[i];
+        setHidden(p, hidden.includes(file) ? hidden.filter(x => x !== file) : hidden.concat(file));
+    }
     if (btn.dataset.photo === "remove") photos.splice(i, 1);
     setPhotos(photos, star);
 });
+
+// ---------- A landmark's cameras ----------
+// A landmark lists the photo locations (cameras) whose photos it shows
+// (Cameras: their ids). Their photos are put in its own photo list, which
+// stays the one the website shows, in the order you give it: ticking a camera
+// adds its photos at the end; a camera's new photos are added to its
+// landmarks when you finish with the camera (which then offers to go to the
+// landmark to put them in order); photos taken off a camera are offered for
+// taking off its landmarks. In a landmark's list, 📷 marks a camera's photo
+// (no ✕: it comes with the camera), and 👁 on any photo hides it on the
+// website and shows it again (HiddenPhotos: it keeps its place in the list).
+// The Cameras list: the likeliest first (sharing its photos, a name like
+// its, close by and pointing at it); pointing at one shows it on the map;
+// "Pick on map" lets a click on a camera tick or untick it.
+
+function listOf(v) {
+    return String(v == null ? "" : v).split(",").map(s => s.trim()).filter(Boolean);
+}
+function landmarkCameras(p) {
+    return listOf(p.Cameras).map(Number).filter(id => data.photospots && data.photospots.byId.has(id) && !data.photospots.removed.has(id));
+}
+function cameraPhotos(id) {
+    const f = data.photospots && data.photospots.byId.get(id);
+    return f && !data.photospots.removed.has(id) ? photoSpotPhotos(f.properties) : [];
+}
+function fromCameras(p) {
+    return new Set(landmarkCameras(p).flatMap(cameraPhotos));
+}
+function hiddenOf(p) {
+    return listOf(p.HiddenPhotos);
+}
+function setHidden(p, list) {
+    p.HiddenPhotos = list.length ? list.join(",") : null;
+}
+function pointLatLng(f) {
+    const c = f.geometry.coordinates[0];
+    return L.latLng(c[1], c[0]);
+}
+function setLandmarkPhotos(p, photos) {
+    p.Photos = photos.length ? photos.join(",") : null;
+    if (!p.Photo || !photos.includes(p.Photo)) p.Photo = photos[0] || null;
+}
+
+// The candidates for a landmark, likeliest first
+const STOP_WORDS = new Set(["from", "the", "with", "hampstead", "north", "south", "east", "west", "view", "front", "back", "side", "and", "now", "the"]);
+const words = t => new Set(String(t || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w)));
+function cameraCandidates(f) {
+    const p = f.properties, here = pointLatLng(f);
+    const mine = new Set(layerPhotos("landmarks", p)), name = words(p.Name);
+    return data.photospots.features.filter(c => !data.photospots.removed.has(c.properties.id)).map(function (c) {
+        const q = c.properties, at = pointLatLng(c);
+        const dist = map.distance(here, at);
+        // Which way the landmark is from the camera, against which way it points
+        const dx = (here.lng - at.lng) * Math.cos(at.lat * Math.PI / 180), dy = here.lat - at.lat;
+        const bearing = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+        const off = Math.abs(((Number(q.Direction) || 0) - bearing + 540) % 360 - 180);
+        const shares = photoSpotPhotos(q).filter(x => mine.has(x)).length;
+        const named = [...words(q.Description)].filter(w => name.has(w)).length;
+        const score = shares * 10 + named * 4 + (dist < 100 ? 4 : dist < 250 ? 2 : dist < 600 ? 1 : 0) + (dist < 600 ? (off < 30 ? 3 : off < 60 ? 1 : 0) : 0);
+        return { id: q.id, label: q.Description || `Photo location ${q.id}`, dist: dist, off: off, shares: shares, score: score, at: at };
+    }).sort((a, b) => b.score - a.score || a.dist - b.dist);
+}
+
+let camerasShowAll = false;
+function camerasHtml(p) {
+    if (!data.photospots) return "";
+    const f = data.landmarks.byId.get(selected.id);
+    const linked = new Set(landmarkCameras(p));
+    const all = cameraCandidates(f);
+    const list = all.filter(c => linked.has(c.id)).concat(all.filter(c => !linked.has(c.id)));
+    const shown = camerasShowAll ? list : list.filter((c, i) => linked.has(c.id) || i < linked.size + 6);
+    const distText = d => d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km";
+    const rows = shown.map(function (c) {
+        const meta = [distText(c.dist), c.shares ? `shares ${c.shares} photo${c.shares > 1 ? "s" : ""}` : "", c.dist < 600 && c.off < 30 ? "points at it" : ""].filter(Boolean).join(" · ");
+        return `<label class="edit-cam${linked.has(c.id) ? " on" : ""}" data-cam="${c.id}"><input type="checkbox" data-camera="${c.id}"${linked.has(c.id) ? " checked" : ""}>` +
+            `<span class="edit-cam-name">${esc(c.label)}</span><span class="edit-cam-meta">${esc(meta)}</span></label>`;
+    }).join("");
+    const missing = [...fromCameras(p)].filter(x => !layerPhotos("landmarks", p).includes(x));
+    return `<div class="edit-cams">${rows || `<div class="edit-field-hint">No photo locations yet.</div>`}
+        <div class="edit-cams-buttons">
+            ${list.length > shown.length || camerasShowAll ? `<button type="button" data-cams="all">${camerasShowAll ? "Fewer" : `Show all ${list.length}`}</button>` : ""}
+            <button type="button" data-cams="pick" class="${cameraPicking ? "on" : ""}" title="Click cameras on the map to tick or untick them (Esc to stop)">${cameraPicking ? "Done picking" : "Pick on map"}</button>
+        </div>
+        ${missing.length ? `<div class="edit-cams-note">${missing.length} photo${missing.length > 1 ? "s" : ""} on its cameras ${missing.length > 1 ? "aren't" : "isn't"} in its photos: <button type="button" data-cams="add">Add ${missing.length > 1 ? "them" : "it"}</button></div>` : ""}
+    </div>`;
+}
+
+// Ticking or unticking a camera (or clicking one while picking)
+function toggleCamera(id, on) {
+    if (!selected || selected.key !== "landmarks") return;
+    const p = data.landmarks.byId.get(selected.id).properties;
+    let cams = listOf(p.Cameras).map(Number).filter(c => c !== id);
+    let photos = layerPhotos("landmarks", p);
+    if (on) {
+        cams.push(id);
+        photos = photos.concat(cameraPhotos(id).filter(x => !photos.includes(x)));
+    } else {
+        const others = new Set(cams.flatMap(cameraPhotos));
+        const only = cameraPhotos(id).filter(x => !others.has(x));
+        const onIt = only.filter(x => photos.includes(x));
+        if (onIt.length && confirm(`Also take this camera's ${onIt.length} photo${onIt.length > 1 ? "s" : ""} off ${LAYERS.landmarks.name(p)}?\n\nOK: take ${onIt.length > 1 ? "them" : "it"} off. Cancel: keep ${onIt.length > 1 ? "them" : "it"} as photos of its own.`)) {
+            photos = photos.filter(x => !onIt.includes(x));
+        }
+        setHidden(p, hiddenOf(p).filter(x => photos.includes(x)));
+    }
+    p.Cameras = cams.length ? cams.join(",") : null;
+    setLandmarkPhotos(p, photos);
+    changed("landmarks");
+    record(true);
+    renderForm();
+    refreshPanel();
+}
+
+form.addEventListener("change", function (e) {
+    if (e.target.dataset && e.target.dataset.camera) toggleCamera(Number(e.target.dataset.camera), e.target.checked);
+});
+form.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-cams]");
+    if (!b || !selected || selected.key !== "landmarks") return;
+    e.preventDefault();
+    const p = data.landmarks.byId.get(selected.id).properties;
+    const act = b.dataset.cams;
+    if (act === "all") { camerasShowAll = !camerasShowAll; renderForm(); return; }
+    if (act === "pick") {
+        if (cameraPicking) endCameraPick();
+        else {
+            cameraPicking = true;
+            setNote(isLayerShown("photospots") ? "Click cameras on the map to tick or untick them for this landmark. Done picking (or Esc) when finished."
+                : "Turn on Photos in the settings panel to see the cameras, then click them to tick or untick them.");
+        }
+        renderForm();
+        return;
+    }
+    const photos = layerPhotos("landmarks", p);
+    const missing = [...fromCameras(p)].filter(x => !photos.includes(x));
+    if (act === "add") setLandmarkPhotos(p, photos.concat(missing));
+    changed("landmarks");
+    record(true);
+    renderForm();
+    refreshPanel();
+});
+
+// Picking cameras on the map
+let cameraPicking = false;
+function endCameraPick() {
+    if (!cameraPicking) return;
+    cameraPicking = false;
+    setNote("");
+}
+
+// The links on the map while a landmark is being edited: a line to each of
+// its cameras; pointing at one in the list: it ringed, with a line to it
+const cameraLinks = L.layerGroup().addTo(map);
+const cameraHint = L.layerGroup().addTo(map);
+function clearCameraLinks() {
+    cameraLinks.clearLayers();
+    cameraHint.clearLayers();
+}
+function drawCameraLinks() {
+    cameraLinks.clearLayers();
+    if (!selected || selected.key !== "landmarks" || !data.photospots) return;
+    const f = data.landmarks.byId.get(selected.id);
+    landmarkCameras(f.properties).forEach(function (id) {
+        L.polyline([pointLatLng(f), pointLatLng(data.photospots.byId.get(id))], { color: "#00E25B", weight: 2, dashArray: "4 6", interactive: false }).addTo(cameraLinks);
+    });
+}
+form.addEventListener("mouseover", function (e) {
+    const row = e.target.closest("[data-cam]");
+    cameraHint.clearLayers();
+    if (!row || !selected || selected.key !== "landmarks") return;
+    const cam = data.photospots.byId.get(Number(row.dataset.cam));
+    if (!cam) return;
+    const here = pointLatLng(data.landmarks.byId.get(selected.id)), at = pointLatLng(cam);
+    L.polyline([here, at], { color: "#FF8F00", weight: 3, dashArray: "6 6", interactive: false }).addTo(cameraHint);
+    L.circleMarker(at, { radius: 22, color: "#FF8F00", weight: 3, fill: false, interactive: false, className: "edit-cam-ring" }).addTo(cameraHint);
+});
+form.addEventListener("mouseleave", () => cameraHint.clearLayers());
+
+// A camera let go: its landmarks get its new photos (at the end), and are
+// offered to lose the ones taken off it. Returns the offer to go to its
+// landmark to put the new ones in order (to run once it's let go), or null.
+function syncCamera(id, before) {
+    if (!data.landmarks || !before) return null;
+    const after = cameraPhotos(id);
+    const added = after.filter(x => !before.includes(x)), removed = before.filter(x => !after.includes(x));
+    if (!added.length && !removed.length) return null;
+    const linked = data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && landmarkCameras(f.properties).includes(id));
+    if (!linked.length) return null;
+    const gotNew = [], loseOld = [];
+    linked.forEach(function (f) {
+        const p = f.properties, photos = layerPhotos("landmarks", p);
+        const add = added.filter(x => !photos.includes(x));
+        if (add.length) { setLandmarkPhotos(p, photos.concat(add)); gotNew.push(f); }
+        const others = new Set(landmarkCameras(p).filter(c => c !== id).flatMap(cameraPhotos));
+        const lose = removed.filter(x => photos.includes(x) && !others.has(x));
+        if (lose.length) loseOld.push({ f: f, lose: lose });
+    });
+    const names = list => list.map(f => LAYERS.landmarks.name(f.properties)).join(", ");
+    if (loseOld.length) {
+        const n = new Set(loseOld.flatMap(x => x.lose)).size;
+        if (confirm(`You took ${n} photo${n > 1 ? "s" : ""} off this camera. Take ${n > 1 ? "them" : "it"} off ${names(loseOld.map(x => x.f))} too?\n\nOK: yes. Cancel: keep ${n > 1 ? "them" : "it"} there.`)) {
+            loseOld.forEach(function (x) {
+                const p = x.f.properties;
+                setLandmarkPhotos(p, layerPhotos("landmarks", p).filter(y => !x.lose.includes(y)));
+                setHidden(p, hiddenOf(p).filter(y => !x.lose.includes(y)));
+            });
+        }
+    }
+    if (gotNew.length || loseOld.length) { changed("landmarks"); redraw("landmarks"); }
+    if (!gotNew.length) return null;
+    return function () {
+        if (!confirm(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS.landmarks.name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
+        setActive("landmarks");
+        select("landmarks", gotNew[0].properties.id, true);
+        openPhotoSorter();
+    };
+}
 
 // ---------- Then & Now ----------
 // A photo's ◐ button opens its Then & Now pair (photopairs.js): two extra
@@ -4401,6 +4644,7 @@ panel.addEventListener("click", function (e) {
 
 document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !menu.hidden) { closeMenu(); return; }
+    if (e.key === "Escape" && cameraPicking) { endCameraPick(); renderForm(); return; }
     if (e.target.closest("input, select, textarea")) return;
     if (e.key === "Escape") {
         if (drawing) stopDrawing();

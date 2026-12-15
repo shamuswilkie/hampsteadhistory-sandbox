@@ -850,3 +850,46 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-date input[type="date"] { flex: 1 1 auto; min-width: 0; }
 .edit-panel .edit-today { width: 28px; height: 24px; font-size: 14px; }
 .edit-field input[type="date"] { font-weight: normal; font: inherit; font-weight: normal; }
+
+/* A landmark's cameras (edit.js camerasHtml) */
+.edit-field-title { font-weight: 600; font-size: 12px; }
+.edit-cams { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.edit-cam {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: normal !important;
+    font-size: 12.5px !important;
+    cursor: pointer;
+}
+.edit-cam:hover { background: #fff3e0; }
+.edit-cam.on .edit-cam-name { font-weight: 600; }
+.edit-cam input { flex: 0 0 auto; margin: 0; }
+.edit-cam-name { flex: 1 1 calc(100% - 24px); min-width: 0; overflow-wrap: anywhere; }
+.edit-cam { flex-wrap: wrap; row-gap: 0; }
+.edit-cam-meta { flex: 0 0 100%; padding-left: 19px; color: #888; font-size: 11px; }
+.edit-cams-buttons { display: flex; gap: 6px; margin-top: 4px; }
+.edit-cams-buttons button { padding: 2px 8px; font-size: 12px; }
+.edit-cams-buttons button.on { background: #ff8f00; border-color: #ff8f00; color: #fff; }
+.edit-cams-note { margin-top: 4px; padding: 4px 6px; border-radius: 3px; background: #fff8e1; font-size: 12px; }
+.edit-cams-note button { padding: 1px 8px; font-size: 12px; }
+
+/* A landmark's photos: 📷 from its cameras; 👁 hidden on the website (dimmed, eye struck through) */
+.edit-photo-cam { flex: 0 0 auto; font-size: 12px; }
+.edit-photo.edit-photo-hidden img,
+.edit-photo.edit-photo-hidden .edit-photo-name { opacity: 0.4; }
+.edit-photo.edit-photo-hidden .edit-photo-name { text-decoration: line-through; }
+.edit-panel .edit-photo-eye { position: relative; }
+.edit-panel .edit-photo-eye.off { opacity: 0.55; }
+.edit-panel .edit-photo-eye.off::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 50%;
+    border-top: 2px solid #c62828;
+    transform: rotate(-35deg);
+}
