@@ -194,19 +194,21 @@ export function mountCompare(container, options) {
     blendInput.addEventListener("input", showBlend);
     blendInput.addEventListener("keydown", e => e.stopPropagation());   // Its own arrows, not the gallery's
 
+    // Presses, drags and pinches count anywhere in the view, not only on the
+    // picture (a pinch's fingers can start or end beside it)
     let dragging = false;
-    frame.addEventListener("pointerdown", function (e) {
+    root.addEventListener("pointerdown", function (e) {
         if (e.button !== 0 || e.target.closest(".tn-blend")) return;
         if (mode === "fade") { if (paused) play(); else pause(); return; }
         if (mode === "blend") return;
         e.preventDefault();
         dragging = true;
-        try { frame.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
+        try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         if (mode === "peek") showPeek(true);
         else if (mode === "spotlight") { if (e.pointerType === "mouse") spotAt(e); else spotTouchDown(e); }
         else splitAt(e);
     });
-    frame.addEventListener("pointermove", function (e) {
+    root.addEventListener("pointermove", function (e) {
         if (mode === "spotlight") {
             if (e.pointerType === "mouse") spotAt(e);   // A mouse just hovers
             else spotTouchMove(e);
@@ -218,10 +220,10 @@ export function mountCompare(container, options) {
         dragging = false;
         if (mode === "peek") showPeek(false);
     };
-    frame.addEventListener("pointerup", stopDrag);
-    frame.addEventListener("pointercancel", stopDrag);
-    frame.addEventListener("lostpointercapture", stopDrag);
-    frame.addEventListener("wheel", function (e) {
+    root.addEventListener("pointerup", stopDrag);
+    root.addEventListener("pointercancel", stopDrag);
+    root.addEventListener("lostpointercapture", stopDrag);
+    root.addEventListener("wheel", function (e) {
         if (mode !== "spotlight") return;
         e.preventDefault();
         spot.r = Math.max(5, Math.min(60, spot.r * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));

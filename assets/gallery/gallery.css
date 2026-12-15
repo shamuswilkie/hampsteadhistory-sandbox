@@ -545,6 +545,8 @@
 .tn {
     position: absolute;
     inset: 0;
+    touch-action: none;            /* Its own drags and pinches (compare.js) */
+    user-select: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -709,3 +711,25 @@
     .gallery.gallery-comparing .gallery-compare { left: 52px; }
     .gallery.gallery-comparing .tn-hint { top: 6px; }
 }
+
+/* Over Then & Now: a full screen button, top right (gallery.js) */
+.gallery-tn-fs {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    z-index: 11;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    cursor: pointer;
+}
+.gallery-tn-fs:hover { background: rgba(0, 0, 0, 0.8); }
+.gallery-tn-fs svg { width: 28px; height: 28px; }
+.gallery-comparing .gallery-tn-fs:not([hidden]) { display: flex; }
