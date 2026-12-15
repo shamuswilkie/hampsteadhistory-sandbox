@@ -55,7 +55,7 @@ import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmark
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
-import { mountCompare, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
+import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
 
 // ---------- Rules ----------
@@ -2081,7 +2081,7 @@ function openThenNow(folder, file) {
         <div class="edit-sorter-bar">
             <b class="edit-sorter-title">Then &amp; Now · ${esc(file.split("/").pop())}</b>
             <span class="edit-tn-modes">
-                ${["fade", "vertical", "horizontal"].map(m => `<button type="button" class="edit-tn-mode" data-tn="mode" data-mode="${m}" title="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
+                ${COMPARE_MODES.map(m => `<button type="button" class="edit-tn-mode" data-tn="mode" data-mode="${m}" title="${COMPARE_TITLES[m]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${COMPARE_ICONS[m]}"/></svg></button>`).join("")}
             </span>
             <span class="edit-sorter-hint"></span>
             <button type="button" class="edit-sorter-done" data-tn="close">Close</button>
@@ -2209,8 +2209,9 @@ function imageSize(url) {
 
 function tnMarkModes() {
     tn.el.querySelectorAll(".edit-tn-mode").forEach(b => b.classList.toggle("on", Boolean(tn.view && tn.view.mode === b.dataset.mode)));
-    tn.el.querySelector(".edit-sorter-hint").textContent = !tn.view ? "" : tn.view.mode === "fade" ? "Click the picture to pause" :
-        "Drag across the picture to move the slider";
+    const m = tn.view && tn.view.mode;
+    tn.el.querySelector(".edit-sorter-hint").textContent = m === "fade" ? "Click the picture to pause (the GIF is this one)" :
+        m === "vertical" || m === "horizontal" ? "Drag across the picture to move the slider" : "";
 }
 
 async function tnClick(e) {
