@@ -31,8 +31,9 @@
 // its card in the bottom-left corner, like the plans' and markers' (the same
 // details, then a row of buttons: Read History, Open N photos, and Open Both
 // beside the page on wide screens; each shows only while there's one to open
-// that isn't open already). Double-clicking one opens its history and its
-// photos together. Search (search.js) finds them by name, type, address
+// that isn't open already). Double-clicking one opens its history (or its
+// details, where none is written) and its photos together, and the map moves
+// if the panels would hide it. Search (search.js) finds them by name, type, address
 // and access. A private one has a small badge on its pin (an eye: view from
 // the road; a lock: no public access), and says so on its card and hover.
 //
@@ -368,6 +369,7 @@ function draw(data) {
             lastClick = double ? {} : { entry: entry, time: now };
             holdDoubleClickZoom();
             choose(entry);
+            if (!double) passClicksThroughCard();
             if (double) openBoth(entry.props);
             else followChoice(entry.props);
         });
@@ -388,6 +390,15 @@ function draw(data) {
 let choiceOverride = null;
 const DOUBLE_CLICK_MS = 450;
 let lastClick = {};
+
+// The card opens on the first click of a double-click and may cover the pin
+// (bottom left): the second click goes through it, to the pin, meanwhile
+let cardPass = null;
+function passClicksThroughCard() {
+    card.classList.add("lm-card-passing");
+    clearTimeout(cardPass);
+    cardPass = setTimeout(() => card.classList.remove("lm-card-passing"), DOUBLE_CLICK_MS);
+}
 
 // The browser sends a double-click on a landmark to the map (its icon is
 // redrawn by the first click): the map's double-click zoom waits a moment
@@ -492,19 +503,33 @@ SMALL_SCREEN.addEventListener("change", refreshButtons);
 // Its history and photos together: the history first, then the gallery over it
 // (beside each other on wide screens)
 function openBoth(props) {
-    if (props.History && historyOpenId() !== props.id) readHistory(props);
+    if (historyOpenId() !== props.id) readHistory(props);   // Its details there, if no history is written
     if (landmarkPhotos(props).length && galleryKey() !== landmarkGalleryKey(props)) showPhotos(props);
+    keepInView(props);
+}
+
+// After a panel opens beside the map (which narrows to make room), the
+// landmark may be under it or off the edge: the map moves to show it.
+// Not on phones, where the panels cover the map anyway.
+function keepInView(props) {
+    const entry = all.find(x => x.props.id === props.id);
+    if (!entry || window.matchMedia("(max-width: 768px)").matches) return;
+    setTimeout(function () {
+        map.invalidateSize({ pan: false });   // The map's new width (the panels' docking)
+        map.panInside(entry.marker.getLatLng(), { padding: [70, 70] });
+    }, 350);
 }
 
 card.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) { e.preventDefault(); unchoose(); return; }
-    if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); return; }
+    if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); keepInView(chosen.props); return; }
     if (e.target.closest("[data-lm-both]") && chosen) { openBoth(chosen.props); return; }
     const photos = e.target.closest("[data-lm-photos]");
     if (photos && chosen) {
         e.preventDefault();
         const at = photos.dataset.lmPhotos;
         showPhotos(chosen.props, at === "" ? undefined : Number(at));
+        keepInView(chosen.props);
     }
 });
 

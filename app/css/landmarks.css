@@ -158,6 +158,9 @@
 
 .leaflet-tooltip.lm-tip { opacity: 1 !important; }
 
+/* Just opened by a click: a second click (a double-click) goes through to the pin (landmarks.js) */
+.plan-info.landmark-card.lm-card-passing { pointer-events: none; }
+
 /* While the history panel is open, it shows what the card would (history.js) */
 body.history-open .plan-info.landmark-card { display: none; }
 
