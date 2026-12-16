@@ -250,6 +250,55 @@
    }
   },
   "Landmarks": {
+   "Central/Central118-RandallBook1999-Now.jpg": {
+    "name": "Central/Central118-RandallBook1999-Now",
+    "width": 1238,
+    "height": 981,
+    "sha1": "352224442354a1c53f2e75696a9b48fd3acf4102",
+    "added": "2026-12-16"
+   },
+   "Central/Central118-RandallBook1999-Then.jpg": {
+    "name": "Central/Central118-RandallBook1999-Then",
+    "width": 1238,
+    "height": 981,
+    "sha1": "6bb01891d2f2c5113eac5ad6e7267aa3db5f8960",
+    "added": "2026-12-16"
+   },
+   "Central/Central118-RandallBook1999.jpg": {
+    "name": "Central/Central118-RandallBook1999",
+    "width": 6191,
+    "height": 4905,
+    "sha1": "171ea0c7eb7927719c317271a6753c7a72094ff0",
+    "added": "2026-12-16"
+   },
+   "Central/Central156-200thBooklet1949.jpg": {
+    "name": "Central/Central156-200thBooklet1949",
+    "width": 5492,
+    "height": 4477,
+    "sha1": "098ccf0f4eb0f9647641ab648443942cab2b8a85",
+    "added": "2026-12-16"
+   },
+   "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
+    "name": "Central/Central182-SarahMaryClark-NoyesBook1899",
+    "width": 6932,
+    "height": 5190,
+    "sha1": "fa5299aac5ca0da13783af7cd891b4b4a69b51b4",
+    "added": "2026-12-16"
+   },
+   "Central/Central68-MyraChaseFarm-1908-Facebook.jpg": {
+    "name": "Central/Central68-MyraChaseFarm-1908-Facebook",
+    "width": 750,
+    "height": 1334,
+    "sha1": "d069eb51577a7ed6786e12da239d480085938d9b",
+    "added": "2026-12-16"
+   },
+   "Central/Central68-Photo.jpg": {
+    "name": "Central/Central68-Photo",
+    "width": 3379,
+    "height": 2140,
+    "sha1": "e0f323e82c4559953f28d528f1a721bb9e1b4d32",
+    "added": "2026-12-16"
+   },
    "CongregationalChurch/Main-ChurchLibraryFromWest-Photo.jpg": {
     "name": "CongregationalChurch/Main-ChurchLibraryFromWest-Photo",
     "width": 2692,
@@ -297,6 +346,363 @@
     "width": 4435,
     "height": 6882,
     "sha1": "86982335a0ecaa51d8627f9470521c6016b63fc7"
+   },
+   "EastMain/EastHampstead-MillPond-Postcard.jpg": {
+    "name": "EastMain/EastHampstead-MillPond-Postcard",
+    "width": 6751,
+    "height": 4408,
+    "sha1": "4331d2e2a08ee59d9d1162cb61725d108fb9acaf",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-1906-Postcard-Now.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-1906-Postcard-Now",
+    "width": 1338,
+    "height": 860,
+    "sha1": "a8d8aa8e9063f4434f0294b6cead52893da50f6a",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-1906-Postcard-Then.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-1906-Postcard-Then",
+    "width": 1338,
+    "height": 860,
+    "sha1": "15f3d22481a8d69fb6a662a02bd6c6c2d1a64d8d",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-1906-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-1906-Postcard",
+    "width": 3322,
+    "height": 2100,
+    "sha1": "49be2c82f8aa1449602e76a5225fb6624664cec2",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-Color-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-Color-Postcard",
+    "width": 3372,
+    "height": 2232,
+    "sha1": "8316001320b473f591f74c9fb3a54dde3d608f1b",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica199-Now.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica199-Now",
+    "width": 1290,
+    "height": 701,
+    "sha1": "2badaa94bd3685b9750c3221c0cb26b2c6d18bbb",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica199-Then.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica199-Then",
+    "width": 1290,
+    "height": 701,
+    "sha1": "2a2fe9cdd5e59629c82b4d54ec46f851624dd104",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica199",
+    "width": 8598,
+    "height": 4670,
+    "sha1": "ab770190ee42a7bb107405ab1d17fe8abfa5caf2",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica303-Now.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica303-Now",
+    "width": 1068,
+    "height": 640,
+    "sha1": "0887e9518d998e344b2ef94341ff45b5b21de5c7",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica303-Then.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica303-Then",
+    "width": 1068,
+    "height": 640,
+    "sha1": "15bb818bdb4231854c07200a947cb79a8ced9f69",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-ImagesOfAmerica303",
+    "width": 4272,
+    "height": 2558,
+    "sha1": "886ba3e5a13892bb12af972b6f1abc81cede5260",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-Photo.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-Photo",
+    "width": 3982,
+    "height": 3380,
+    "sha1": "7fda9995f7af8312cf65b3097623577539dbcc24",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromEast-Postcard",
+    "width": 3388,
+    "height": 2149,
+    "sha1": "ae9e0f1c4a76cf3d3b4981ec9ee84fa675db8d77",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromWest-1924-Color-Postcard",
+    "width": 3365,
+    "height": 2265,
+    "sha1": "63118b66be012edec3ceb7a73793088245dfbb1c",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromWest-1924-Postcard-Now.jpg": {
+    "name": "EastMain/EastHampsteadFromWest-1924-Postcard-Now",
+    "width": 1339,
+    "height": 888,
+    "sha1": "72f443069aacc4cc18bfec3b7923d17cb1524e97",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromWest-1924-Postcard-Then.jpg": {
+    "name": "EastMain/EastHampsteadFromWest-1924-Postcard-Then",
+    "width": 1339,
+    "height": 888,
+    "sha1": "4419919e809d7106e936ba61cd3d6c6250babb4e",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromWest-1924-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromWest-1924-Postcard",
+    "width": 6695,
+    "height": 4438,
+    "sha1": "ba4d3acf425c870aec3cf34a2078d253aec74585",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
+    "name": "EastMain/EastHampsteadPostOffice-1917-RandallBook1999",
+    "width": 6191,
+    "height": 4372,
+    "sha1": "94de08ffe732ac3581264ff23c6e23afe8d43f5c",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain187-CooksStore-PostCard.jpg": {
+    "name": "EastMain/EastMain187-CooksStore-PostCard",
+    "width": 3384,
+    "height": 2151,
+    "sha1": "f45628713c6c524e6167f5af39f6e441aec3a5eb",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now.jpg": {
+    "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now",
+    "width": 1556,
+    "height": 1021,
+    "sha1": "c26268b3180a23155fdd6d28ab1e156953c2ca28",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Then.jpg": {
+    "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Then",
+    "width": 1556,
+    "height": 1021,
+    "sha1": "f399e8f88cba1c7d2e3acfb3b555c31dc9fc389f",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
+    "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999",
+    "width": 6222,
+    "height": 4083,
+    "sha1": "ccb30e9d1c930a68efaff7e4d55f25c72540b08f",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain196-BlacksmithShop-Photo.jpg": {
+    "name": "EastMain/EastMain196-BlacksmithShop-Photo",
+    "width": 1339,
+    "height": 1904,
+    "sha1": "4347577ada34a9049ea6d56807169b715f9476d7",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-CBMorseShop-Postcard.jpg": {
+    "name": "EastMain/EastMain203-CBMorseShop-Postcard",
+    "width": 3366,
+    "height": 2125,
+    "sha1": "108aaf941ea55acdf012d5712274881a2a21e140",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseF1-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseF1-Photo",
+    "width": 3316,
+    "height": 2122,
+    "sha1": "de046a6c59b788d0e2d5a7bf0969040b51e63f55",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseF2-GunstockLane-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseF2-GunstockLane-Photo",
+    "width": 4951,
+    "height": 3145,
+    "sha1": "5fee2c1897e7525c8f6f2b626c4032c524dd1362",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN1-GeorgeEMorseHoldingHorse-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN1-GeorgeEMorseHoldingHorse-Photo",
+    "width": 6237,
+    "height": 4889,
+    "sha1": "df913dec8b240f8ea9e313c9f26922d01401cd55",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN2-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN2-Photo",
+    "width": 4083,
+    "height": 3452,
+    "sha1": "2afd1c158845489a6e11b56d74933875c122652d",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN3-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN3-Photo",
+    "width": 4021,
+    "height": 2833,
+    "sha1": "ed897bd5a3bb942efbb4ec4c0262328be86c460c",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN4-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN4-Photo",
+    "width": 4350,
+    "height": 3166,
+    "sha1": "9d530751e4fb6cbee4c36cfd19faca15315b1455",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN5-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN5-Photo",
+    "width": 3058,
+    "height": 1831,
+    "sha1": "23272c2bcc1c4b6bc64d76fda22d235c3615a446",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN6-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN6-Photo",
+    "width": 3171,
+    "height": 2052,
+    "sha1": "2707da720c626f3174de882e189e983961f088e5",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN7-UncleBrainardsWatchRepairShop-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN7-UncleBrainardsWatchRepairShop-Photo",
+    "width": 3349,
+    "height": 2110,
+    "sha1": "12b51af3ec986a9209c278d749c12ed591bf252c",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseN8-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseN8-Photo",
+    "width": 4327,
+    "height": 3166,
+    "sha1": "d0423c2e916452d375f048160973124703bf4978",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseS1-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseS1-Photo",
+    "width": 3072,
+    "height": 2396,
+    "sha1": "f9afeca6a5f4358438547638e5329cff62601cb5",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain203-MorseHouseS2-Photo.jpg": {
+    "name": "EastMain/EastMain203-MorseHouseS2-Photo",
+    "width": 3048,
+    "height": 2389,
+    "sha1": "aa5b7eb807ce75188e3d8ab655d3e75fc766dbae",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8.jpg": {
+    "name": "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8",
+    "width": 6309,
+    "height": 4102,
+    "sha1": "18a8757d67aeb789bcc1945fc02d9592b2ff730a",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
+    "name": "EastMain/EastMain220-WinthropInn-Postcard",
+    "width": 3388,
+    "height": 2143,
+    "sha1": "918daed34b3204e3722f1f5372500f2dde4b21e0",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain220-WinthropInn1935-RandallBook1999.jpg": {
+    "name": "EastMain/EastMain220-WinthropInn1935-RandallBook1999",
+    "width": 6128,
+    "height": 3838,
+    "sha1": "8b16a04630faf6993cb30fb91df7aa0883eb693d",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
+    "name": "EastMain/EastMain225-UnionChurch1-PostCard",
+    "width": 2153,
+    "height": 3313,
+    "sha1": "bf639162a460c5d3dc97e01d9b3566bb09dba7f8",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionChurch2-PostCard.jpg": {
+    "name": "EastMain/EastMain225-UnionChurch2-PostCard",
+    "width": 2193,
+    "height": 3353,
+    "sha1": "04acab7781cc44689d44fa2f79f7f161dc9fb0a3",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionEvangelicalChurch-Photo.jpg": {
+    "name": "EastMain/EastMain225-UnionEvangelicalChurch-Photo",
+    "width": 2283,
+    "height": 2715,
+    "sha1": "e8c8fd07e307b23620afe41b858a95c8405325ca",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999-Now.jpg": {
+    "name": "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999-Now",
+    "width": 1048,
+    "height": 1100,
+    "sha1": "1a7acaf29244cf0348d9418ec234fc0d45f0c77d",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999-Then.jpg": {
+    "name": "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999-Then",
+    "width": 1048,
+    "height": 1100,
+    "sha1": "ba063eead28569941fa4c506d44fa2a74088800b",
+    "added": "2026-12-16"
+   },
+   "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999.jpg": {
+    "name": "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999",
+    "width": 4193,
+    "height": 4398,
+    "sha1": "9ca8a94e2d0ade7c4c69e0748afb69dd19af050f",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica306-Now.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica306-Now",
+    "width": 1122,
+    "height": 647,
+    "sha1": "841db3302494aeaa2375e4aad36cbb94236d0cd3",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica306-Then.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica306-Then",
+    "width": 1122,
+    "height": 647,
+    "sha1": "5358fa18ce5298a1a2a96a8068198fb58601cdf8",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica306",
+    "width": 7480,
+    "height": 4431,
+    "sha1": "b856e58a5398a816db3264787f94057ed9eb20c4",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica308-Now.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica308-Now",
+    "width": 1037,
+    "height": 644,
+    "sha1": "ec2ebd7aecce712901f35dda78826d034df4fb50",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica308-Then.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica308-Then",
+    "width": 1037,
+    "height": 644,
+    "sha1": "c47e11cb92ad0e04b878f2d1aec54c51ffa88672",
+    "added": "2026-12-16"
+   },
+   "EastMain/UnionChurchFromWest-ImagesOfAmerica308.jpg": {
+    "name": "EastMain/UnionChurchFromWest-ImagesOfAmerica308",
+    "width": 4387,
+    "height": 2574,
+    "sha1": "b1044948aae32e4d61b33d0bbcb8513e5e354534",
+    "added": "2026-12-16"
    },
    "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
     "name": "HighSchool-TownHall/HighSchool-1906-Postcard",
@@ -585,6 +991,13 @@
     "width": 4008,
     "height": 5124,
     "sha1": "9355e31c4b9a9e4012dc967342f61c314af1c30c"
+   },
+   "Portraits/CharlesHenryGrover.jpg": {
+    "name": "Portraits/CharlesHenryGrover",
+    "width": 4080,
+    "height": 5496,
+    "sha1": "36155e1d98e6ac8ce4ecabb0e5d112591dff6c12",
+    "added": "2026-12-16"
    },
    "ShoeShops/225thBooklet1974-EmersonShoeFactory.jpg": {
     "name": "ShoeShops/225thBooklet1974-EmersonShoeFactory",
