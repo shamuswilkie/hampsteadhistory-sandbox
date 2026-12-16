@@ -1,6 +1,6 @@
 # Plan images report
 
-Made by `tools/build_plan_images.py` each time the plan images or the plans data change; do not edit by hand. Fix a problem by renaming the image file in `assets/images/deeds/` or correcting the plan number in the plans data.
+Made by `tools/build_plan_images.py` each time the plan images or the plans data change; do not edit by hand. Fix a problem by renaming the image file in `assets/images/plans/deeds/` or correcting the plan number in the plans data.
 
 - **319** image files, making up **274** plans (multi-page plans count once)
 - **221** of those plans match a plan number in the data
