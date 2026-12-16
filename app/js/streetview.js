@@ -15,7 +15,7 @@
 // Maps Embed API. A key restricted like that is safe to have in the page, where
 // anyone can read it (as with the map tiles' keys).
 
-export const STREET_VIEW_KEY = "";
+export const STREET_VIEW_KEY = "AIzaSyC7UTbo20u3NSa8ekcOB0-H_JTJ2PPc7QU";
 
 export const streetViewOn = Boolean(STREET_VIEW_KEY);
 
