@@ -129,7 +129,7 @@ let choice = "OFF";
 
 // ---------- Photos (as for the boundary markers) ----------
 
-const PHOTO_FOLDER = "Photos";
+const PHOTO_FOLDER = "photos";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
 let photoSizes = {};
 fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {

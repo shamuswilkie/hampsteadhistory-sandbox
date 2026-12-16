@@ -322,7 +322,7 @@ function buttonsHtml(number, full) {
     if (!full) return "";
     const entry = imagesFor(number);
     const onMap = !!entry && !!pinned && entry.pages.some(p => p.name === planOnMapKey());
-    const doc = registryNumber(number);
+    const doc = SHOW_REGISTRY ? registryNumber(number) : "";
     return `<span class="plan-info-buttons">` +
         (entry ?
             `<a href="#" class="plan-info-onmap" data-plan="${esc(number)}" title="Open it in the gallery">${GALLERY_ICON}Gallery</a>` +
@@ -334,6 +334,9 @@ function buttonsHtml(number, full) {
 
 // The Rockingham County Registry of Deeds' search. It can't be handed a
 // document number in its address, so the button copies the number to paste in.
+// Off for now (pasting the number in by hand isn't good enough); kept for later:
+// set SHOW_REGISTRY to true to bring the "Reg. of Deeds" button back.
+const SHOW_REGISTRY = false;
 const REGISTRY_URL = "https://ava.fidlar.com/NHRockingham/AvaWeb/#/search";
 
 // A plan number as the registry's Document Number: "(D-)41432" is just
