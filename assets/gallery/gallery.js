@@ -15,7 +15,8 @@
 //        get a badge; embed: { url, title }, a page to show in place of the
 //        picture (Google Street View: an <iframe>, single view only; the
 //        picture in src is its stand-in, and its tile); badge, a word on its
-//        thumbnail, e.g. "Street View")
+//        thumbnail, e.g. "Street View"; thumbFallback, a picture for the
+//        thumbnail if its own fails to load)
 //       start: 0,             // which image to show first
 //       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
@@ -172,9 +173,15 @@ function thumbHtml(item) {
             `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>`;
     }
     const size = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
-    return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
+    return `<img src="${esc(item.thumb || item.src)}"${size}${fallbackAttr(item)} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
         (c ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` :
          item.badge ? `<span class="gallery-tn-badge">${esc(item.badge)}</span>` : "");
+}
+
+// A thumbnail that fails to load shows item.thumbFallback instead
+function fallbackAttr(item) {
+    if (!item.thumbFallback) return "";
+    return ` onerror="this.onerror=null;this.src='${esc(item.thumbFallback).replace(/'/g, "%27")}'"`;
 }
 
 // ---------- A page in place of the picture (item.embed: Street View) ----------
@@ -627,7 +634,7 @@ async function renderSingle() {
     if (viewer) { viewer.destroy(); viewer = null; }
     renderRibbon();
     stage.innerHTML = `<ul class="gallery-list">${state.items.map(item =>
-        `<li><img src="${esc(item.thumb || item.src)}" data-src="${esc(item.src)}" alt="${esc(item.alt || item.caption || "")}"></li>`).join("")}</ul>`;
+        `<li><img src="${esc(item.thumb || item.src)}" data-src="${esc(item.src)}"${fallbackAttr(item)} alt="${esc(item.alt || item.caption || "")}"></li>`).join("")}</ul>`;
     const list = stage.querySelector(".gallery-list");
 
     let Viewer;

@@ -28,6 +28,16 @@ export function streetViewEmbedUrl(lat, lng, heading) {
         `&location=${round(lat)},${round(lng)}&heading=${h}&pitch=0&fov=80`;
 }
 
+// A still picture of the same view, for the gallery's tile: Google's Street
+// View Static API (turned on for the key separately; 10,000 a month free, then
+// charged). With return_error_code, a spot with no imagery fails to load, and
+// the tile falls back to the stand-in picture (as it does until that API is on).
+export function streetViewStaticUrl(lat, lng, heading) {
+    const h = ((Math.round(Number(heading) || 0) % 360) + 360) % 360;
+    return `https://maps.googleapis.com/maps/api/streetview?size=640x480&location=${round(lat)},${round(lng)}` +
+        `&heading=${h}&pitch=0&fov=80&source=outdoor&return_error_code=true&key=` + encodeURIComponent(STREET_VIEW_KEY);
+}
+
 // The same in Google Maps itself (a new tab; needs no key)
 export function streetViewMapsUrl(lat, lng, heading) {
     const h = ((Math.round(Number(heading) || 0) % 360) + 360) % 360;
@@ -39,7 +49,7 @@ const PICTURE = new URL("../../assets/gallery/streetview.svg", import.meta.url).
 // The gallery's item for it (gallery.js shows item.embed in place of a picture)
 export function streetViewGalleryItem(lat, lng, heading) {
     return {
-        src: PICTURE, thumb: PICTURE, width: 4, height: 3,
+        src: PICTURE, thumb: streetViewStaticUrl(lat, lng, heading), thumbFallback: PICTURE, width: 4, height: 3,
         caption: "Street View today (Google)",
         original: streetViewMapsUrl(lat, lng, heading),
         originalTitle: "Open it in Google Maps, in a new tab",
