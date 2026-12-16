@@ -58,6 +58,7 @@ import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhoto
 import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
+import { streetViewOn, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 
 // ---------- Rules ----------
 
@@ -973,6 +974,7 @@ function nextId(key) {
 }
 
 function changed(key) {
+    if (key === "photospots") queueStreetView();
     storeEdits(key);
     bboxCache.delete(key);
     refreshPanel();
@@ -1322,6 +1324,7 @@ function showAimHandle() {
 }
 
 function placeAimHandle() {
+    queueStreetView();
     if (!aim || !selected || selected.key !== "photospots") return;
     const at = aimPoint();
     aim.handle.setLatLng(at);
@@ -1329,12 +1332,82 @@ function placeAimHandle() {
 }
 
 function hideAimHandle() {
+    queueStreetView();
     if (!aim) return;
     map.removeLayer(aim.handle);
     map.removeLayer(aim.line);
     aim = null;
 }
 map.on("zoomend", placeAimHandle);   // The handle keeps its distance on screen
+
+// ---------- Street View while placing a camera (streetview.js) ----------
+// In the map's lower right corner while a photo location is being edited: the
+// Street View panorama nearest the camera, facing its Direction, following it
+// (a moment after it's moved or turned). Looking around in it doesn't move the
+// camera. It can be made bigger, or folded down to its title bar (remembered).
+const SV_STORE = "hampsteadHistory.edit.streetview";
+const svPrefs = (function () { try { return JSON.parse(localStorage.getItem(SV_STORE)) || {}; } catch (err) { return {}; } })();
+const svBox = document.createElement("div");
+svBox.className = "edit-streetview";
+svBox.hidden = true;
+svBox.innerHTML = `<div class="edit-sv-bar">
+        <button type="button" class="edit-sv-title" data-sv="fold" title="Fold it down, or open it again">Street View</button>
+        <a class="edit-sv-maps" target="_blank" rel="noopener" title="Open it in Google Maps, in a new tab">Google Maps ↗</a>
+        <button type="button" data-sv="size" title="Bigger or smaller">⤢</button>
+        <button type="button" data-sv="fold" class="edit-sv-fold" title="Fold it down, or open it again">▾</button>
+    </div>
+    <div class="edit-sv-body"></div>`;
+map.getContainer().appendChild(svBox);
+L.DomEvent.disableClickPropagation(svBox);
+L.DomEvent.disableScrollPropagation(svBox);
+let svTimer = 0, svUrl = null;
+
+function svMark() {
+    svBox.classList.toggle("folded", Boolean(svPrefs.folded));
+    svBox.classList.toggle("big", Boolean(svPrefs.big));
+    svBox.querySelector(".edit-sv-fold").textContent = svPrefs.folded ? "▴" : "▾";
+}
+svMark();
+
+svBox.addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-sv]");
+    if (!btn) return;
+    if (btn.dataset.sv === "fold") svPrefs.folded = !svPrefs.folded;
+    if (btn.dataset.sv === "size") { svPrefs.big = !svPrefs.big; svPrefs.folded = false; }
+    try { localStorage.setItem(SV_STORE, JSON.stringify(svPrefs)); } catch (err) { /* Just for now */ }
+    svMark();
+    updateStreetView();
+});
+
+function queueStreetView() {
+    clearTimeout(svTimer);
+    svTimer = setTimeout(updateStreetView, 500);
+}
+
+function updateStreetView() {
+    clearTimeout(svTimer);
+    const props = selected && selected.key === "photospots" && data.photospots && data.photospots.byId.get(selected.id);
+    if (!props || !selected.layer.getLatLng) {
+        svBox.hidden = true;
+        return;
+    }
+    const p = props.properties;
+    const ll = selected.layer.getLatLng();
+    svBox.hidden = false;
+    svBox.querySelector(".edit-sv-maps").href = streetViewMapsUrl(ll.lat, ll.lng, p.Direction);
+    const body = svBox.querySelector(".edit-sv-body");
+    if (svPrefs.folded) return;
+    if (!streetViewOn) {
+        if (svUrl !== "none") body.innerHTML = `<p class="edit-sv-note">Street View needs a Google API key: see the top of app/js/streetview.js. ` +
+            `Meanwhile, Google Maps (above) opens it in a new tab.</p>`;
+        svUrl = "none";
+        return;
+    }
+    const url = streetViewEmbedUrl(ll.lat, ll.lng, p.Direction);
+    if (url === svUrl && body.querySelector("iframe")) return;
+    svUrl = url;
+    body.innerHTML = `<iframe src="${esc(url)}" title="Google Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+}
 
 // Stop editing (keeping the changes); options.quiet: without asking about Updated
 function finish(options) {
