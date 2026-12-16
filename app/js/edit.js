@@ -2264,7 +2264,7 @@ async function leftoverPngs() {
         });
         for (const [name, handle] of subdirs) await look(handle, path + name + "/", deep, false);
     };
-    for (const [folder, deep] of [["plans", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
+    for (const [folder, deep] of [["deeds", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
         try { await look(await photoDir(folder), folder + "/", deep, true); } catch (err) { /* No such folder */ }
     }
     return found;
