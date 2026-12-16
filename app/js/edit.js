@@ -1916,20 +1916,64 @@ function pickedNote(folder, found) {
     if (notes.length) setNote(notes.join(" "), found.skipped.length > 0);
 }
 
+// Where the photo pickers open: in the folder the last photo was chosen from
+// (kept in this browser, so it lasts after a reload), or else the photo folder
+const PICKER_DB = "hampsteadHistoryEditorPicker";
+let lastPickedPhoto = null;   // A file handle: a picker given it opens in its folder
+
+function pickerStore(mode, fn) {
+    return new Promise(function (resolve, reject) {
+        const open = indexedDB.open(PICKER_DB, 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("last");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = function () {
+            const tx = open.result.transaction("last", mode);
+            const req = fn(tx.objectStore("last"));
+            tx.oncomplete = () => { resolve(req && req.result); open.result.close(); };
+            tx.onerror = () => reject(tx.error);
+        };
+    });
+}
+pickerStore("readonly", st => st.get("photo")).then(h => { if (h && !lastPickedPhoto) lastPickedPhoto = h; }).catch(() => { /* Fine: the photo folder */ });
+
+function rememberPicked(handle) {
+    if (!handle) return;
+    lastPickedPhoto = handle;
+    pickerStore("readwrite", st => st.put(handle, "photo")).catch(() => { /* Fine: remembered until a reload */ });
+}
+
+// A photo picker (showOpenFilePicker's options, without startIn), opening where
+// the last photo came from, or else in `fallback`; the files, or null if cancelled
+async function openPhotoPicker(options, fallback) {
+    const tries = [lastPickedPhoto, fallback].filter(Boolean);
+    for (const start of tries) {
+        try {
+            const handles = await window.showOpenFilePicker(Object.assign({ startIn: start }, options));
+            rememberPicked(handles[handles.length - 1]);
+            return handles;
+        } catch (err) {
+            if (err && err.name === "AbortError") return null;   // Cancelled
+            if (start === lastPickedPhoto) { lastPickedPhoto = null; continue; }   // That folder has gone: the photo folder
+        }
+    }
+    try {
+        const handles = await window.showOpenFilePicker(options);
+        rememberPicked(handles[handles.length - 1]);
+        return handles;
+    } catch (err) { return null; }
+}
+
 // The file picker, in the photo folder: { picked (paths in the folder),
 // copied, skipped }, or null if cancelled. Photos from elsewhere are copied in.
 async function pickPhotoFiles(folder) {
     let dir;
     try { dir = await photoDir(folder); } catch (err) { setNote(`Couldn't find the photo folder assets\\images\\${folder} in ${photosDir.name} on your computer.`, true); return null; }
-    let handles;
-    try {
-        handles = await window.showOpenFilePicker({
-            id: "hampsteadHistoryPhotos",
-            startIn: dir,
-            multiple: true,
-            types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
-        });
-    } catch (err) { return null; }   // Cancelled
+    const handles = await openPhotoPicker({
+        id: "hampsteadHistoryPhotos",
+        multiple: true,
+        types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
+    }, dir);
+    if (!handles) return null;   // Cancelled
     const picked = [], copied = [], skipped = [];
     for (const handle of handles) {
         const inFolder = await dir.resolve(handle);
@@ -2086,7 +2130,7 @@ function photosHtml(p) {
                 <option value="">${others.length ? "Add a photo…" : "No other photos in the folder"}</option>
                 ${photoOptions(others)}
             </select>
-            ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${photosDir ? `Browse for photos (opens in assets\\images\\${esc(folder)} in your website folder; photos from elsewhere are copied there)` : "Choose the website's top folder (e.g. C:\\HampsteadHistoryWebsite) to browse for photos"}"${photosDir ? "" : " disabled"}>…</button>` : ""}
+            ${"showOpenFilePicker" in window ? `<button type="button" class="edit-icon" data-photo="browse" title="${photosDir ? `Browse for photos (opens where you last chose one, at first assets\\images\\${esc(folder)} in your website folder; photos from elsewhere are copied there)` : "Choose the website's top folder (e.g. C:\\HampsteadHistoryWebsite) to browse for photos"}"${photosDir ? "" : " disabled"}>…</button>` : ""}
         </div>
     </div>`;
 }
@@ -2751,13 +2795,17 @@ async function tnClick(e) {
     }
     if (act === "choose") {
         try {
-            const [handle] = await window.showOpenFilePicker({
-                types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }],
-                startIn: photosDir ? await photoDir(tn.folder) : undefined
-            });
-            tn.chosen[btn.dataset.which] = await handle.getFile();
-            tnRefresh();
-        } catch (err) { /* Cancelled */ }
+            let dir;
+            try { dir = photosDir ? await photoDir(tn.folder) : undefined; } catch (err) { dir = undefined; }
+            const handles = await openPhotoPicker({
+                id: "hampsteadHistoryPhotos",
+                types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
+            }, dir);
+            if (handles) {
+                tn.chosen[btn.dataset.which] = await handles[0].getFile();
+                tnRefresh();
+            }
+        } catch (err) { /* Couldn't read it */ }
     }
     if (act === "revert") { tn.chosen = {}; tnRefresh(); }
     if (act === "save") tnSave();
