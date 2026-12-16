@@ -31,6 +31,7 @@ import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
 import { landmarkPhotoUrls, landmarkGalleryItem, TYPES, clusterSearchClass } from "./landmarks.js";
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 import { pairFor, pairFadeHtml } from "./photopairs.js";
+import { streetViewOn, streetViewGalleryItem } from "./streetview.js";
 
 const available = preset.defaults.photos !== undefined;
 const editing = presetName === "edit";
@@ -183,7 +184,8 @@ function tooltipHtml(props) {
     return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
         (typeLabel(props) ? `<div class="ps-tip-year">${esc(typeLabel(props))}</div>` : "") +
         photo +
-        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
+        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}${streetViewOn ? " and Street View" : ""}: click to view` :
+            streetViewOn ? "Street View: click to view" : "No photos yet"}</div>`;
 }
 
 // The tooltip goes on the side away from where the camera points, clear of its cone
@@ -195,17 +197,20 @@ function tipSide(props) {
     return { direction: "right", offset: [24, 0] };
 }
 
-function showPhotos(props) {
+// Its photos, then Street View from where it stands, facing its way (streetview.js)
+function showPhotos(props, latlng) {
     const photos = photoSpotPhotos(props);
-    if (!photos.length) return;
+    const items = photos.map(landmarkGalleryItem);
+    if (streetViewOn && latlng) items.push(streetViewGalleryItem(latlng.lat, latlng.lng, props.Direction));
+    if (!items.length) return;
     if (galleryKey() === keyOf(props)) return;   // Showing already
     const main = mainPhoto(props);
     openGallery({
         title: props.Description || "Photos",
         key: keyOf(props),
-        items: photos.map(landmarkGalleryItem),
+        items: items,
         start: Math.max(0, photos.indexOf(main)),
-        layout: photos.length > 1 ? "tiles" : "single"
+        layout: items.length > 1 ? "tiles" : "single"
     });
 }
 
@@ -233,7 +238,7 @@ function draw(data) {
         }
         marker.on("click", function (e) {
             if (choiceOverride) { choiceOverride(e); return; }
-            showPhotos(props);
+            showPhotos(props, marker.getLatLng());
         });
         marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);

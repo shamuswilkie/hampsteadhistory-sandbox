@@ -12,7 +12,10 @@
 //        for this picture: in the single view it starts fading from one to
 //        the other (compare.js), with buttons for the other ways and ✕ for
 //        the photo itself; its thumbnails fade between the pair's too, and
-//        get a badge)
+//        get a badge; embed: { url, title }, a page to show in place of the
+//        picture (Google Street View: an <iframe>, single view only; the
+//        picture in src is its stand-in, and its tile); badge, a word on its
+//        thumbnail, e.g. "Street View")
 //       start: 0,             // which image to show first
 //       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
@@ -170,7 +173,34 @@ function thumbHtml(item) {
     }
     const size = item.width && item.height ? ` width="${item.width}" height="${item.height}"` : "";
     return `<img src="${esc(item.thumb || item.src)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
-        (c ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` : "");
+        (c ? `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>` :
+         item.badge ? `<span class="gallery-tn-badge">${esc(item.badge)}</span>` : "");
+}
+
+// ---------- A page in place of the picture (item.embed: Street View) ----------
+
+let embedding = null;   // The url showing, while it shows
+
+function autoEmbed() {
+    const item = state && state.items[state.index];
+    if (!item || !item.embed || state.layout !== "single") { stopEmbed(); return; }
+    const box = el.querySelector(".gallery-embed");
+    if (embedding !== item.embed.url) {
+        box.innerHTML = `<iframe src="${esc(item.embed.url)}" title="${esc(item.embed.title || "")}" loading="lazy" allowfullscreen ` +
+            `referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+        embedding = item.embed.url;
+    }
+    box.hidden = false;
+    el.classList.add("gallery-embedding");
+    placeOriginal();
+}
+
+function stopEmbed() {
+    if (!el) return;
+    const box = el.querySelector(".gallery-embed");
+    if (embedding) { box.innerHTML = ""; embedding = null; }
+    box.hidden = true;
+    el.classList.remove("gallery-embedding");
 }
 
 // ---------- Then & Now (compare.js) ----------
@@ -258,6 +288,7 @@ function build() {
                     <a class="gallery-original-link gallery-original" data-act="original" target="_blank" rel="noopener" title="Open the original in a new tab"
                        aria-label="Open the original in a new tab">${icon("original")}</a>
                     <div class="gallery-compare" hidden></div>
+                    <div class="gallery-embed" hidden></div>
                     <button type="button" class="gallery-tn-fs" data-act="fullscreen"></button>
                     <div class="gallery-tn-buttons" hidden>
                         <span class="gallery-tn-label">Then &amp; Now</span>
@@ -539,7 +570,7 @@ function placeOriginal() {
     const area = el.querySelector(".gallery-stage-area");
     const touch = !window.matchMedia("(hover: hover)").matches;
     const show = state && state.layout === "single" && img && !el.querySelector(".gallery-stage").classList.contains("gallery-settling") &&
-        (pointerOnImage || touch) && !compare;
+        (pointerOnImage || touch) && !compare && !embedding;
     const mapLink = el.querySelector(".gallery-onmap-link");
     const item = state && state.items[state.index];
     link.classList.toggle("visible", Boolean(show));
@@ -646,6 +677,7 @@ function show(index) {
     showCaption();
     markRibbon();
     autoCompare();
+    autoEmbed();
     preloadAround();
 }
 
@@ -781,6 +813,7 @@ function setLayout(layout) {
     showCaption();
     updateButtons();
     autoCompare();
+    autoEmbed();
 }
 
 // ---------- Opening and closing ----------
@@ -820,6 +853,7 @@ function changed() {
 export function showGalleryMessage(title, message) {
     if (!isOpen()) return;
     stopCompare();
+    stopEmbed();
     if (viewer) { viewer.destroy(); viewer = null; }
     state = { title: title || "", key: null, items: [], index: 0, layout: state ? state.layout : "single", empty: true };
     el.querySelector(".gallery-title").textContent = state.title;
@@ -840,6 +874,7 @@ export function closeGallery() {
     if (!isOpen()) return;
     if (document.fullscreenElement) document.exitFullscreen();
     stopCompare();
+    stopEmbed();
     if (viewer) { viewer.destroy(); viewer = null; }
     el.hidden = true;
     el.querySelector(".gallery-stage").innerHTML = "";
