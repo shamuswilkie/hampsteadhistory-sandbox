@@ -9,7 +9,7 @@
 //     plan listed, docks in the bottom-left corner and stays while you point
 //     at other plans. The x on the card, a tap on empty map, or turning
 //     Plans off closes it.
-//   - Plan numbers with scanned images (assets/images/deeds/, indexed in
+//   - Plan numbers with scanned images (assets/images/plans/deeds/, indexed in
 //     app/data/PlanImages.json by tools/build_plan_images.py) are links in the
 //     full card: one opens the gallery (assets/gallery/) at that plan, with the
 //     area's other plans a step away; "View all" opens them all as tiles.
@@ -260,7 +260,7 @@ function esc(s) {
 
 // ---------- Plan images ----------
 
-const IMAGES_DIR = new URL("../../assets/images/deeds/", import.meta.url);
+const IMAGES_DIR = new URL("../../assets/images/plans/deeds/", import.meta.url);
 let planImages = {};   // Match key -> { label, pages: [{ name, file, page, of }] }
 
 // Only on pages whose preset has deedImages (the full map and the editor): on

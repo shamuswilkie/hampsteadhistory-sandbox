@@ -1843,8 +1843,10 @@ function fieldValue(field, el) {
 
 const photoFiles = {};    // Folder -> file names
 
-async function photoDir(folder) {
-    return (await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images")).getDirectoryHandle(folder);
+async function photoDir(folder) {   // A folder under assets/images/, e.g. "Landmarks" or "plans/deeds"
+    let dir = await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images");
+    for (const part of folder.split("/")) dir = await dir.getDirectoryHandle(part);
+    return dir;
 }
 
 // Photos can be sorted into subfolders of the photo folder: they're named by
@@ -2264,7 +2266,7 @@ async function leftoverPngs() {
         });
         for (const [name, handle] of subdirs) await look(handle, path + name + "/", deep, false);
     };
-    for (const [folder, deep] of [["deeds", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
+    for (const [folder, deep] of [["plans/deeds", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
         try { await look(await photoDir(folder), folder + "/", deep, true); } catch (err) { /* No such folder */ }
     }
     return found;

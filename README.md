@@ -44,7 +44,7 @@ The site's main page is a landing page (history content and big buttons into the
 | `app/css/` | Styles, split the same way |
 | `app/data/` | GeoJSON data |
 | `assets/gallery/` | The site's image gallery (`gallery.js`, `gallery.css`): tiles, one image at a time with a thumbnail ribbon, docked beside the page or floating over it, full screen. Uses Viewer.js (MIT) for zoom and pan |
-| `assets/images/deeds/` | Scanned Registry of Deeds survey plans (the originals), with `screen/` and `thumbs/` copies made by the script below. Their pictures show only on `/map/` and in the editor |
+| `assets/images/plans/deeds/` | Scanned Registry of Deeds survey plans (the originals), with `screen/` and `thumbs/` copies made by the script below. Their pictures show only on `/map/` and in the editor |
 | `assets/images/plans/NHDOT/` | NHDOT road plan sheets, made from NHDOT's PDFs |
 | `tools/build_plan_images.py` | Matches plan images to plan numbers, makes the copies, writes `app/data/PlanImages.json` and the report |
 | `PLAN-IMAGES-REPORT.md`, `plans-without-images.csv` | Images that match no plan, page problems, and plans with no image yet (made by the script; don't edit) |
@@ -81,7 +81,7 @@ Unsaved changes are kept in the browser, so closing the page loses nothing; **Di
 
 ## Adding plan images
 
-1. Put the scan in `assets/images/deeds/`, named by its plan number as it appears in the plans data (`D-12345.png`). Case, spaces, dashes and brackets don't matter. A multi-page plan gets one file per page: `D-12345-pg1of3.png`, `D-12345-pg2of3.png`, …
+1. Put the scan in `assets/images/plans/deeds/`, named by its plan number as it appears in the plans data (`D-12345.png`). Case, spaces, dashes and brackets don't matter. A multi-page plan gets one file per page: `D-12345-pg1of3.png`, `D-12345-pg2of3.png`, …
 2. Push it to GitHub. The "Plan images" action makes the screen copy and thumbnail, updates the index and the report, and commits them (a minute or two). The plan's number then becomes a link in its card on the map.
 3. Check `PLAN-IMAGES-REPORT.md` for any image that didn't match a plan.
 

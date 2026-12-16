@@ -17,7 +17,7 @@ change.
 Needs Python 3 and Pillow (pip install Pillow).
 
 Image folders (FOLDERS below), under assets/images/:
-  deeds/                 the Registry of Deeds plan scans (only the folder
+  plans/deeds/           the Registry of Deeds plan scans (only the folder
                          itself: not its screen/ or thumbs/ folders)
   TownBoundaryMarkers/   boundary marker photos, and their subfolders
   Landmarks/             landmark photos, and their subfolders
@@ -51,7 +51,7 @@ HISTORIES = os.path.join(ROOT, "content", "landmarks")
 
 # Folder -> (look in subfolders?, the data files whose Photos/Photo name its photos)
 FOLDERS = {
-    "deeds": (False, []),   # The Registry of Deeds plan scans
+    "plans/deeds": (False, []),   # The Registry of Deeds plan scans
     "TownBoundaryMarkers": (True, ["TownBoundaryMarkers.geojson"]),
     "Landmarks": (True, ["Landmarks.geojson", "PhotoLocations.geojson"]),   # Photo locations show the landmarks' photos
 }
@@ -181,15 +181,15 @@ def update_indexes(done):
                 json.dump(index, f, indent=1, ensure_ascii=False)
                 f.write("\n")
     plans_file = os.path.join(DATA, "PlanImages.json")
-    if done.get("deeds") and os.path.exists(plans_file):
+    if done.get("plans/deeds") and os.path.exists(plans_file):
         with open(plans_file, encoding="utf-8") as f:
             text = f.read()
         index = json.loads(text)
         touched = False
         for plan in index.get("images", {}).values():
             for page in plan.get("pages", []):
-                if page.get("file") in done["deeds"]:
-                    page["file"], page["sha1"] = done["deeds"][page["file"]]
+                if page.get("file") in done["plans/deeds"]:
+                    page["file"], page["sha1"] = done["plans/deeds"][page["file"]]
                     touched = True
         if touched and not DRY:
             # In the layout build_plan_images.py writes (see its end)
