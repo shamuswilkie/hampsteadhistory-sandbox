@@ -15,6 +15,10 @@
 //   landmarks: "ALL", "STANDING" or "OFF"; photos: photo locations, "ALL",
 //            "THENNOW" or "OFF" (a page without these has no such layer)
 //
+// "deedImages" (optional): the Registry of Deeds plans' pictures (Gallery, On
+// map, and plan numbers that open them) are on this page. Without it, the
+// deed plans show without pictures. NHDOT's sheets show either way.
+//
 // "only" (optional) lists the panel rows a page has: the rest are left out and
 // their features stay off (presetShows below). Rows: "lidar" (with Blend and
 // the opacity slider), "landmarks", "photos", "markers", "walls", "plans",
@@ -23,7 +27,8 @@
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
     full: {
-        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" }
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" },
+        deedImages: true
     },
 
     // /lidar/: set up for looking at the LiDAR hillshade
@@ -50,7 +55,8 @@ export const PRESETS = {
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
     edit: {
-        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" }
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" },
+        deedImages: true
     }
 };
 

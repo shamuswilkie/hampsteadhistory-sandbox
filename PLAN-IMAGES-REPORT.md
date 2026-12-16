@@ -1,10 +1,10 @@
 # Plan images report
 
-Made by `tools/build_plan_images.py` each time the plan images or the plans data change; do not edit by hand. Fix a problem by renaming the image file in `assets/images/plans/` or correcting the plan number in the plans data.
+Made by `tools/build_plan_images.py` each time the plan images or the plans data change; do not edit by hand. Fix a problem by renaming the image file in `assets/images/deeds/` or correcting the plan number in the plans data.
 
-- **329** image files, making up **275** plans (multi-page plans count once)
+- **319** image files, making up **274** plans (multi-page plans count once)
 - **221** of those plans match a plan number in the data
-- **54** match no plan number in the data (first list below)
+- **53** match no plan number in the data (first list below)
 - **2** with page problems (second list)
 - **1271** of the **1492** plan numbers in the data have no image yet (third list, and `plans-without-images.csv` for a spreadsheet)
 
@@ -55,7 +55,6 @@ Made by `tools/build_plan_images.py` each time the plan images or the plans data
 | (D-)42644 | No similar plan number | – | (D-)42644.jpg |
 | (D-)44890 | No similar plan number | – | (D-)44890-pg1of3.jpg, (D-)44890-pg2of3.jpg, (D-)44890-pg3of3.jpg |
 | (D)-45684 | No similar plan number | – | (D)-45684.jpg |
-| S-28(4)S-3187 | No similar plan number | – | S-28(4)S-3187-pg01of10.jpg, S-28(4)S-3187-pg02of10.jpg, S-28(4)S-3187-pg03of10.jpg, S-28(4)S-3187-pg04of10.jpg, S-28(4)S-3187-pg05of10.jpg, S-28(4)S-3187-pg06of10.jpg, S-28(4)S-3187-pg07of10.jpg, S-28(4)S-3187-pg08of10.jpg, S-28(4)S-3187-pg09of10.jpg, S-28(4)S-3187-pg10of10.jpg |
 | 183 | No similar plan number | – | 183pg1-2of4.jpg, 183pg3-4of4.jpg |
 | 0287 | No similar plan number | – | 0287.jpg |
 | 0766 | No similar plan number | – | 0766.jpg |
