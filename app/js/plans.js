@@ -316,21 +316,40 @@ function numberHtml(number, full) {
     return `${esc(number)} <span class="plan-info-pages">${entry.pages.length} pages</span>`;
 }
 
-// A plan number's buttons, when it has images (full card only): open it in
-// the gallery, or on the map
+// A plan number's buttons (full card only): open it in the gallery, or on the
+// map, when it has images here; and look it up at the Registry of Deeds
 function buttonsHtml(number, full) {
+    if (!full) return "";
     const entry = imagesFor(number);
-    if (!entry || !full) return "";
-    const onMap = !!pinned && entry.pages.some(p => p.name === planOnMapKey());
+    const onMap = !!entry && !!pinned && entry.pages.some(p => p.name === planOnMapKey());
+    const doc = registryNumber(number);
     return `<span class="plan-info-buttons">` +
-        `<a href="#" class="plan-info-onmap" data-plan="${esc(number)}" title="Open it in the gallery">${GALLERY_ICON}Gallery</a>` +
-        `<a href="#" class="plan-info-onmap${onMap ? " on" : ""}" data-onmap="${esc(number)}" title="${onMap ? "Take it off the map" : "Show it on the map, lined up with the outline"}">${MAP_ICON}On map</a>` +
+        (entry ?
+            `<a href="#" class="plan-info-onmap" data-plan="${esc(number)}" title="Open it in the gallery">${GALLERY_ICON}Gallery</a>` +
+            `<a href="#" class="plan-info-onmap${onMap ? " on" : ""}" data-onmap="${esc(number)}" title="${onMap ? "Take it off the map" : "Show it on the map, lined up with the outline"}">${MAP_ICON}On map</a>` : "") +
+        (doc ? `<a href="${REGISTRY_URL}" target="_blank" rel="noopener" class="plan-info-onmap" data-registry="${esc(doc)}" ` +
+            `title="Look it up at the Rockingham County Registry of Deeds: opens its search in a new tab, with the document number ${esc(doc)} copied to paste into Document Number">${LINK_ICON}Reg. of Deeds</a>` : "") +
         `</span>`;
+}
+
+// The Rockingham County Registry of Deeds' search. It can't be handed a
+// document number in its address, so the button copies the number to paste in.
+const REGISTRY_URL = "https://ava.fidlar.com/NHRockingham/AvaWeb/#/search";
+
+// A plan number as the registry's Document Number: "(D-)41432" is just
+// 41432; "D-8245/6" (two plans) looks up the first. Others as they are.
+function registryNumber(number) {
+    let n = String(number || "").trim();
+    n = n.replace(/^\([A-Za-z]+-?\)\s*/, "");
+    n = n.replace(/\/.*$/, "").trim();
+    return n;
 }
 
 const GALLERY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
 
 const PDF_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h3v1.5H8V10z"/></svg>';
+
+const LINK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>';
 
 const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11z"/></svg>';
 
@@ -828,6 +847,11 @@ const canHover = window.matchMedia("(hover: hover)");
 dockedCard.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) unpin();
     if (!pinned) return;
+    const registry = e.target.closest("[data-registry]");
+    if (registry) {   // Opens the registry's search (its own link); the number goes on the clipboard
+        copyRegistryNumber(registry);
+        return;
+    }
     const props = pinned.feature.properties;
     const onMap = e.target.closest("[data-onmap]");
     if (onMap) {
@@ -852,6 +876,18 @@ dockedCard.addEventListener("click", function (e) {
         openPlanImages(link.dataset.plan || null);
     }
 });
+
+function copyRegistryNumber(btn) {
+    const doc = btn.dataset.registry;
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(doc).then(function () {
+        const label = btn.lastChild;
+        if (!label || label.nodeType !== 3) return;
+        label.textContent = doc + " copied";
+        btn.classList.add("on");
+        setTimeout(function () { label.textContent = "Reg. of Deeds"; btn.classList.remove("on"); }, 4000);
+    }).catch(() => { /* Not copied: they can type it */ });
+}
 
 // A tap or click on empty map closes the docked card, except a tap that
 // just closes the open basemap list (the list closes as the tap starts, so
