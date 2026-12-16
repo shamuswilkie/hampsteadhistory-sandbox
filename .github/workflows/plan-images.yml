@@ -1,5 +1,5 @@
 # Plan images and photos: whenever the deed scans in assets/images/plans/deeds/, the plans
-# data or the photos (assets/images/TownBoundaryMarkers/, assets/images/Landmarks/) change on main,
+# data or the photos (assets/images/TownBoundaryMarkers/, assets/images/Photos/) change on main,
 # first convert any PNGs among them to JPEG (tools/convert_pngs.py: the PNG is
 # deleted and everything naming it names the JPEG), then rerun
 # tools/build_plan_images.py and tools/build_photo_copies.py and commit
@@ -19,7 +19,7 @@ on:
       - "app/data/HampsteadPlans.geojson"
       - "tools/build_plan_images.py"
       - "assets/images/TownBoundaryMarkers/**"
-      - "assets/images/Landmarks/**"
+      - "assets/images/Photos/**"
       - "tools/build_photo_copies.py"
   workflow_dispatch:
 
@@ -58,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets/images/plans/deeds assets/images/TownBoundaryMarkers assets/images/Landmarks \
+          git add -A assets/images/plans/deeds assets/images/TownBoundaryMarkers assets/images/Photos \
                      app/data/PlanImages.json PLAN-IMAGES-REPORT.md plans-without-images.csv \
                      app/data/Photos.json app/data/TownBoundaryMarkers.geojson app/data/Landmarks.geojson \
                      content/landmarks

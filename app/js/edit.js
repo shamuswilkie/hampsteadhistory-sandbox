@@ -244,7 +244,7 @@ const LAYERS = {
     // Landmarks (landmarks.js): houses, schools, churches, mills, cemeteries...
     landmarks: {
         label: "Landmarks", one: "landmark", file: "Landmarks.geojson", shape: "Point",
-        photoFolder: "Landmarks", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,   // All of them, the hidden too (👁)
+        photoFolder: "Photos", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,   // All of them, the hidden too (👁)
         editIcon: p => landmarkEditIcon(p),   // The one being edited looks like itself
         fields: [
             { key: "Name", label: "Name", type: "text", hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house" },
@@ -290,7 +290,7 @@ const LAYERS = {
     // which way the camera pointed (the round handle turns it: aimHandle)
     photospots: {
         label: "Photo locations", one: "photo location", file: "PhotoLocations.geojson", shape: "Point",
-        photoFolder: "Landmarks", photos: photoSpotPhotos, photoUrls: landmarkPhotoUrls,
+        photoFolder: "Photos", photos: photoSpotPhotos, photoUrls: landmarkPhotoUrls,
         editIcon: p => photoSpotEditIcon(p),
         fields: [
             { key: "Description", label: "Description", type: "textarea", hint: "Shown on hover with its main photo, e.g. The Meetinghouse from Emerson Avenue" },
@@ -1843,7 +1843,7 @@ function fieldValue(field, el) {
 
 const photoFiles = {};    // Folder -> file names
 
-async function photoDir(folder) {   // A folder under assets/images/, e.g. "Landmarks" or "plans/deeds"
+async function photoDir(folder) {   // A folder under assets/images/, e.g. "Photos" or "plans/deeds"
     let dir = await (await photosDir.getDirectoryHandle("assets")).getDirectoryHandle("images");
     for (const part of folder.split("/")) dir = await dir.getDirectoryHandle(part);
     return dir;
@@ -2310,7 +2310,7 @@ async function leftoverPngs() {
         });
         for (const [name, handle] of subdirs) await look(handle, path + name + "/", deep, false);
     };
-    for (const [folder, deep] of [["plans/deeds", false], ["TownBoundaryMarkers", true], ["Landmarks", true]]) {
+    for (const [folder, deep] of [["plans/deeds", false], ["TownBoundaryMarkers", true], ["Photos", true]]) {
         try { await look(await photoDir(folder), folder + "/", deep, true); } catch (err) { /* No such folder */ }
     }
     return found;
@@ -3584,7 +3584,7 @@ writer.innerHTML = `
         <button type="button" data-wtool="quote" title="Quotation">“ ”</button>
         <button type="button" data-wtool="footnote" title="Footnote: a number here, and its note at the end">Note¹</button>
         <button type="button" data-wtool="link" title="Link to another website">Web link</button>
-        <button type="button" data-wtool="photo" title="Put a photo in the text, or link to one: choose it in the Landmarks photo folder">Photo…</button>
+        <button type="button" data-wtool="photo" title="Put a photo in the text, or link to one: choose it in the Photos folder">Photo…</button>
         <select data-wtool="landmark" title="Link to another landmark"></select>
         <button type="button" data-wtool="plan" title="Link to a survey plan (shows it on the map)">Plan link</button>
         <button type="button" data-wtool="basemap" title="Link that switches the map to a basemap">Basemap link</button>
@@ -3680,7 +3680,7 @@ function closeWriter() {
 }
 
 // ---------- A photo for the history (the Photo… button) ----------
-// The usual file picker, opening in the Landmarks photo folder (photos from
+// The usual file picker, opening in the Photos folder (photos from
 // elsewhere are copied in, PNGs offered for converting, as for a landmark's
 // photos); without the website folder chosen, a list of the website's photos
 // instead. Then a small form: the photo in the text or a link to it, and for
@@ -3784,7 +3784,7 @@ function renderPreview() {
     if (!f) return;
     writerPreview.innerHTML = historyHtml(f.properties, writerText.value, WRITER_HELPERS);
     writerPreview.querySelectorAll("img[data-file]").forEach(function (img) {
-        img.dataset.folder = "Landmarks";
+        img.dataset.folder = "Photos";
         if (!img.getAttribute("src")) { img.removeAttribute("src"); img.dataset.local = "1200"; }   // No website copy yet
     });
     fillLocalPhotos(writerPreview);
@@ -3795,7 +3795,7 @@ writerPreview.addEventListener("error", function (e) {
     const img = e.target;
     if (img.tagName !== "IMG" || !img.dataset.file || img.dataset.tried || img.dataset.local) return;
     img.dataset.tried = "1";
-    img.dataset.folder = "Landmarks";
+    img.dataset.folder = "Photos";
     showLocalPhoto(img).then(function () {
         if (!img.src.startsWith("blob:")) img.closest(".md-figure, .history-lead")?.classList.add("md-missing");
     });

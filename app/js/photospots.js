@@ -44,7 +44,7 @@ let choice = "OFF";
 
 // ---------- Photos (the landmarks' folder) ----------
 
-const PHOTO_FOLDER = "Landmarks";
+const PHOTO_FOLDER = "Photos";
 let photoSizes = null;   // Photos.json's entries for the folder, once read
 
 function splitList(value) {
