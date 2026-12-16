@@ -20,7 +20,7 @@ Image folders (FOLDERS below), under assets/images/:
   plans/deeds/           the Registry of Deeds plan scans (only the folder
                          itself: not its screen/ or thumbs/ folders)
   TownBoundaryMarkers/   boundary marker photos, and their subfolders
-  Photos/                the photos (landmarks and photo locations), and their subfolders
+  photos/                the photos (landmarks and photo locations), and their subfolders
 
 What's updated to name the JPEG:
   app/data/TownBoundaryMarkers.geojson, app/data/Landmarks.geojson,
@@ -53,7 +53,7 @@ HISTORIES = os.path.join(ROOT, "content", "landmarks")
 FOLDERS = {
     "plans/deeds": (False, []),   # The Registry of Deeds plan scans
     "TownBoundaryMarkers": (True, ["TownBoundaryMarkers.geojson"]),
-    "Photos": (True, ["Landmarks.geojson", "PhotoLocations.geojson"]),   # Photo locations show the landmarks' photos
+    "photos": (True, ["Landmarks.geojson", "PhotoLocations.geojson"]),   # Photo locations show the landmarks' photos
 }
 SKIP_DIRS = {"screen", "thumbs", "NHDOT", "removed", "backups"}   # Copies and such, at a folder's top
 JPEG_QUALITY = 92        # Looks the same as the PNG
@@ -243,7 +243,7 @@ def main():
                 n = update_geojson(os.path.join(DATA, data_file), names)
                 if n:
                     print(f"  {data_file}: {n} field{'s' if n != 1 else ''} updated")
-            if folder == "Photos":
+            if folder == "photos":
                 n = update_histories(names)
                 if n:
                     print(f"  content/landmarks: {n} histor{'ies' if n != 1 else 'y'} updated")
