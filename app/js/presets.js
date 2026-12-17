@@ -24,6 +24,9 @@
 // the opacity slider), "landmarks", "photos", "markers", "walls", "plans",
 // "parcels". Without it, a page has them all.
 //
+// "settingsVersion" (optional): a number; raising it starts this page's saved
+// choices afresh in every browser (settings.js), e.g. after a row is added.
+//
 // "omit" (optional) lists buttons a page leaves out of its rows, as
 // "row:VALUE", e.g. "markers:ALL" (Bounds without Markers: presetOmits below).
 
@@ -55,7 +58,8 @@ export const PRESETS = {
     photos: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", photos: "ALL" },
         only: ["photos", "markers"],
-        omit: ["markers:ALL"]
+        omit: ["markers:ALL"],
+        settingsVersion: 2   // Saved choices from before it had Bounds (saved as Off) left behind
     },
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
