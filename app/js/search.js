@@ -44,7 +44,7 @@ const TYPE_DELAY_MS = 250;
 
 const kinds = [];                 // Signed up with registerSearch()
 let query = "";
-let mode = "highlight";
+let mode = "ghost";   // The others faded, to start
 let words = [];                   // query, split up and lowered
 let version = 0;                  // Goes up with each change, for the layers' caches
 

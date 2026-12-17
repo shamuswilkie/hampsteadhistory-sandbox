@@ -21,11 +21,44 @@ export const streetViewOn = Boolean(STREET_VIEW_KEY);
 
 const round = n => Math.round(n * 1e6) / 1e6;
 
-// The panorama nearest the spot, facing `heading` (degrees clockwise from north)
-export function streetViewEmbedUrl(lat, lng, heading) {
+// The panorama nearest the spot (or the one named by `pano`), facing `heading`
+// (degrees clockwise from north)
+export function streetViewEmbedUrl(lat, lng, heading, pano) {
     const h = ((Math.round(Number(heading) || 0) % 360) + 360) % 360;
     return "https://www.google.com/maps/embed/v1/streetview?key=" + encodeURIComponent(STREET_VIEW_KEY) +
-        `&location=${round(lat)},${round(lng)}&heading=${h}&pitch=0&fov=80`;
+        (pano ? "&pano=" + encodeURIComponent(pano) : `&location=${round(lat)},${round(lng)}`) +
+        `&heading=${h}&pitch=0&fov=80`;
+}
+
+// Whether Google has Street View near a spot (within 50 m): its metadata
+// service, which is free. A promise of { ok: true, pano, date ("2026-09") }, or
+// { ok: false } where there's none; if Google can't be asked, { ok: true }
+// (show it, as before). Remembered per spot while the page is open.
+const lookups = new Map();
+export function streetViewAt(lat, lng) {
+    if (!streetViewOn) return Promise.resolve({ ok: false });
+    const at = `${round(lat)},${round(lng)}`;
+    if (!lookups.has(at)) {
+        const url = `https://maps.googleapis.com/maps/api/streetview/metadata?location=${at}&key=` + encodeURIComponent(STREET_VIEW_KEY);
+        const asked = Promise.race([
+            fetch(url).then(r => r.json()).then(function (d) {
+                if (d.status === "OK") return { ok: true, pano: d.pano_id, date: d.date };
+                if (d.status === "ZERO_RESULTS" || d.status === "NOT_FOUND") return { ok: false };
+                return { ok: true };   // Over a limit, or refused: as before
+            }),
+            new Promise(resolve => setTimeout(() => resolve({ ok: true, unsure: true }), 2500))
+        ]).catch(() => ({ ok: true }));
+        lookups.set(at, asked);
+        asked.then(r => { if (r.unsure) lookups.delete(at); });   // Slow this time: ask again next time
+    }
+    return lookups.get(at);
+}
+
+// "2026-09" as "September 2026"
+export function streetViewDate(date) {
+    const m = /^(\d{4})-(\d{2})/.exec(date || "");
+    if (!m) return "";
+    return new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
 // A still picture of the same view, for the gallery's tile: Google's Street
@@ -46,14 +79,16 @@ export function streetViewMapsUrl(lat, lng, heading) {
 
 const PICTURE = new URL("../../assets/gallery/streetview.svg", import.meta.url).href;
 
-// The gallery's item for it (gallery.js shows item.embed in place of a picture)
-export function streetViewGalleryItem(lat, lng, heading) {
+// The gallery's item for it (gallery.js shows item.embed in place of a picture);
+// `found` is what streetViewAt found there (its panorama and date)
+export function streetViewGalleryItem(lat, lng, heading, found) {
+    const when = found && streetViewDate(found.date);
     return {
         src: PICTURE, thumb: streetViewStaticUrl(lat, lng, heading), thumbFallback: PICTURE, width: 4, height: 3,
-        caption: "Street View today (Google)",
+        caption: when ? `Street View, ${when} (Google)` : "Street View today (Google)",
         original: streetViewMapsUrl(lat, lng, heading),
         originalTitle: "Open it in Google Maps, in a new tab",
-        embed: { url: streetViewEmbedUrl(lat, lng, heading), title: "Google Street View" },
+        embed: { url: streetViewEmbedUrl(lat, lng, heading, found && found.pano), title: "Google Street View" },
         badge: "Street View"
     };
 }

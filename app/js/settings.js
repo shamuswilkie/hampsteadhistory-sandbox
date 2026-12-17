@@ -6,10 +6,19 @@
 // while the map position and zoom are shared, so moving between pages keeps
 // you looking at the same place.
 
-import { presetName } from "./presets.js";
+import { preset, presetName, presetShows } from "./presets.js";
 
-// The full map keeps the key it has always used, so its saved choices carry over
-const SETTINGS_KEY = presetName === "full" ? "hampsteadHistory.settings" : "hampsteadHistory.settings." + presetName;
+// The full map keeps the key it has always used, so its saved choices carry over.
+// A page whose rows change can start its saved choices afresh: presets.js
+// "settingsVersion" (a new key, so the old choices are left behind).
+const SETTINGS_KEY = (presetName === "full" ? "hampsteadHistory.settings" : "hampsteadHistory.settings." + presetName) +
+    (preset.settingsVersion ? ".v" + preset.settingsVersion : "");
+
+// The panel row each setting belongs to: a page without that row doesn't save
+// it (its feature is just off there), so the row's default still counts if the
+// page gets the row later
+const ROW_OF = { lidar: "lidar", blend: "lidar", opacity: "lidar", walls: "walls", plans: "plans", markers: "markers",
+    parcels: "parcels", landmarks: "landmarks", photos: "photos" };
 const VIEW_KEY = "hampsteadHistory.view";
 const VIEW_FIELDS = ["center", "zoom"];
 
@@ -43,6 +52,7 @@ export function loadSettings() {
 export function saveSettings(changes) {
     const page = {}, view = {};
     Object.keys(changes).forEach(function (k) {
+        if (ROW_OF[k] && !presetShows(ROW_OF[k])) return;   // Not a row of this page
         (VIEW_FIELDS.includes(k) ? view : page)[k] = changes[k];
     });
     if (Object.keys(page).length) write(SETTINGS_KEY, page);

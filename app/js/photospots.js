@@ -31,7 +31,7 @@ import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
 import { landmarkPhotoUrls, landmarkGalleryItem, TYPES, clusterSearchClass } from "./landmarks.js";
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 import { pairFor, pairFadeHtml } from "./photopairs.js";
-import { streetViewOn, streetViewGalleryItem } from "./streetview.js";
+import { streetViewOn, streetViewAt, streetViewGalleryItem } from "./streetview.js";
 
 const available = preset.defaults.photos !== undefined;
 const editing = presetName === "edit";
@@ -184,8 +184,7 @@ function tooltipHtml(props) {
     return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
         (typeLabel(props) ? `<div class="ps-tip-year">${esc(typeLabel(props))}</div>` : "") +
         photo +
-        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}${streetViewOn ? " and Street View" : ""}: click to view` :
-            streetViewOn ? "Street View: click to view" : "No photos yet"}</div>`;
+        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
 }
 
 // The tooltip goes on the side away from where the camera points, clear of its cone
@@ -197,13 +196,18 @@ function tipSide(props) {
     return { direction: "right", offset: [24, 0] };
 }
 
-// Its photos, then Street View from where it stands, facing its way (streetview.js)
-function showPhotos(props, latlng) {
+// Its photos, then Street View from where it stands, facing its way, if
+// Google has any there (streetview.js)
+async function showPhotos(props, latlng) {
+    if (galleryKey() === keyOf(props)) return;   // Showing already
     const photos = photoSpotPhotos(props);
     const items = photos.map(landmarkGalleryItem);
-    if (streetViewOn && latlng) items.push(streetViewGalleryItem(latlng.lat, latlng.lng, props.Direction));
+    if (streetViewOn && latlng) {
+        const found = await streetViewAt(latlng.lat, latlng.lng);
+        if (found.ok) items.push(streetViewGalleryItem(latlng.lat, latlng.lng, props.Direction, found));
+    }
     if (!items.length) return;
-    if (galleryKey() === keyOf(props)) return;   // Showing already
+    if (galleryKey() === keyOf(props)) return;   // Opened while Google was asked
     const main = mainPhoto(props);
     openGallery({
         title: props.Description || "Photos",
@@ -231,6 +235,9 @@ function draw(data) {
         const entry = { marker: marker, props: props, search: search, look: "" };
         if (canHover.matches && !editing) {
             marker.bindTooltip(() => tooltipHtml(props), Object.assign({ className: "ps-tip" }, tipSide(props)));
+            marker.on("tooltipopen", function () {   // Ask Google about Street View ahead of a click
+                if (streetViewOn) streetViewAt(marker.getLatLng().lat, marker.getLatLng().lng);
+            });
             marker.on("tooltipopen", function (e) {
                 const img = e.tooltip.getElement().querySelector("img");
                 if (img && !img.complete) img.addEventListener("load", () => e.tooltip.update(), { once: true });

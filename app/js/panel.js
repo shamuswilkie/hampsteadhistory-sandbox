@@ -17,7 +17,7 @@ import { startPhotoSpots, setPhotoSpots, photoSpotsAvailable } from "./photospot
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
 import { serverDown, storedShare } from "./loading.js";
-import { presetShows } from "./presets.js";
+import { preset, presetShows, presetOmits } from "./presets.js";
 
 const slider = document.getElementById("slider");
 const toolsPanel = document.getElementById("map-tools");
@@ -220,6 +220,9 @@ function setupToolsPanel() {
     toolsPanel.querySelectorAll(".control-row").forEach(function (row) {
         const group = row.getAttribute("data-group") === "blend" ? "lidar" : row.getAttribute("data-group");
         if (!presetShows(group)) row.remove();
+        else row.querySelectorAll("button[data-val]").forEach(function (btn) {   // presets.js "omit"
+            if (presetOmits(group, btn.getAttribute("data-val"))) btn.remove();
+        });
     });
     if (!presetShows("walls")) legendEl.remove();
 
@@ -384,7 +387,9 @@ export function setupPanel() {
     chooseLidar(start("lidar", startLidar));
     chooseWalls(start("walls", startWalls));
     choosePlans(start("plans", startPlans));
-    chooseMarkers(start("markers", startMarkers));
+    let markers = start("markers", startMarkers);
+    if (presetOmits("markers", markers === "ON" ? "ALL" : markers)) markers = preset.defaults.markers;   // A choice this page hasn't
+    chooseMarkers(markers);
     chooseParcels(start("parcels", startParcels));
     if (landmarksAvailable) chooseLandmarks(startLandmarks);
     if (photoSpotsAvailable) choosePhotoSpots(startPhotoSpots);
