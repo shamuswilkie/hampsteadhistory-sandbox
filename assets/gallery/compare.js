@@ -16,7 +16,7 @@
 //                 anywhere on the picture) left to see more of Now, right to
 //                 see more of Then. It starts in the middle.
 //   "horizontal": the same with the line across: Then above, Now below.
-//   "peek":       Now, and Then while the picture is pressed (or Space held).
+//   "peek":       Then, and Now while the picture is pressed (or Space held).
 //   "spotlight":  Now, with Then seen through a circle that follows the
 //                 mouse (the wheel sizes it). On a touch screen a finger
 //                 anywhere on the picture moves it along as the finger moves,
@@ -139,6 +139,14 @@ export function mountCompare(container, options) {
         labelThen.style.opacity = split > 12 ? 1 : 0;
         labelNow.style.opacity = split < 88 ? 1 : 0;
     }
+    // A press on (or near) the slider's line, in over/under: that drags the
+    // line, never a swipe to the next picture
+    function onSplitter(e) {
+        if (mode !== "horizontal") return false;
+        const r = frame.getBoundingClientRect();
+        return Math.abs(e.clientY - (r.top + split / 100 * r.height)) < 44;
+    }
+
     function splitAt(e) {
         const r = frame.getBoundingClientRect();
         const v = mode === "vertical" ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
@@ -147,10 +155,10 @@ export function mountCompare(container, options) {
     }
 
     // ---------- Peek, spotlight, blend ----------
-    function showPeek(on) {
-        thenImg.style.opacity = on ? 1 : 0;
-        labelThen.style.opacity = on ? 1 : 0;
-        labelNow.style.opacity = on ? 0 : 1;
+    function showPeek(on) {   // on: pressed, showing Now (Then otherwise)
+        thenImg.style.opacity = on ? 0 : 1;
+        labelThen.style.opacity = on ? 0 : 1;
+        labelNow.style.opacity = on ? 1 : 0;
         hint.style.opacity = on ? 0 : 1;
     }
     function showSpot() {
@@ -214,7 +222,7 @@ export function mountCompare(container, options) {
     root.addEventListener("pointerdown", function (e) {
         if (e.button !== 0 || e.target.closest(".tn-blend")) return;
         const touch = e.pointerType !== "mouse";
-        if (touch && opts.onSwipe && SWIPE_MODES.includes(mode) && !swipe) {
+        if (touch && opts.onSwipe && SWIPE_MODES.includes(mode) && !swipe && !onSplitter(e)) {
             swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false };
             root.style.transition = "";
             try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
@@ -340,7 +348,7 @@ export function mountCompare(container, options) {
         touches.clear();
         pinch = null;
         thenImg.style.clipPath = "";
-        hint.textContent = mode === "peek" ? "Press and hold to see Then" :
+        hint.textContent = mode === "peek" ? "Press and hold to see Now" :
             mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · Mouse wheel changes size" :
                 "Drag anywhere to move the circle · Pinch to change its size") : "";
         hint.style.opacity = 1;
@@ -380,7 +388,7 @@ export function mountCompare(container, options) {
 }
 
 // The ways, in the order their buttons show, with icons (24x24 paths) and titles
-export const COMPARE_MODES = ["fade", "vertical", "horizontal", "peek", "spotlight", "blend"];
+export const COMPARE_MODES = ["fade", "blend", "vertical", "horizontal", "spotlight", "peek"];
 export const COMPARE_ICONS = {
     fade: "M8 5v14l11-7z",
     vertical: "M3 4h18v16H3zm2 2v12h6V6zm8 0v12h6V6z",
@@ -390,10 +398,10 @@ export const COMPARE_ICONS = {
     blend: "M3 17h18v2H3zm0-6h18v2H3zm6-5h6v4h-6zM14 15h4v6h-4z"
 };
 export const COMPARE_TITLES = {
-    fade: "Then & Now: fade between them",
-    vertical: "Then & Now: side by side, with a slider",
-    horizontal: "Then & Now: one above the other, with a slider",
-    peek: "Then & Now: Now, and Then while you press and hold",
-    spotlight: "Then & Now: a spotlight on Then that follows the pointer",
-    blend: "Then & Now: fade between them by hand, with a slider"
+    fade: "Animated fade",
+    blend: "Fade with slider",
+    vertical: "Side by side",
+    horizontal: "Over/under",
+    spotlight: "Spotlight",
+    peek: "Press to switch"
 };

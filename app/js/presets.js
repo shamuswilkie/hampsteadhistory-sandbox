@@ -23,6 +23,9 @@
 // their features stay off (presetShows below). Rows: "lidar" (with Blend and
 // the opacity slider), "landmarks", "photos", "markers", "walls", "plans",
 // "parcels". Without it, a page has them all.
+//
+// "omit" (optional) lists buttons a page leaves out of its rows, as
+// "row:VALUE", e.g. "markers:ALL" (Bounds without Markers: presetOmits below).
 
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
@@ -47,10 +50,12 @@ export const PRESETS = {
         only: ["landmarks"]
     },
 
-    // /photos/: the basemaps and the photo locations, nothing else
+    // /photos/: the basemaps, the photo locations and the town line (on to start;
+    // no boundary markers), nothing else
     photos: {
-        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", photos: "ALL" },
-        only: ["photos"]
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", photos: "ALL" },
+        only: ["photos", "markers"],
+        omit: ["markers:ALL"]
     },
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
@@ -68,4 +73,9 @@ export const preset = PRESETS[presetName];
 // Whether this page has a panel row (and its feature): see "only" above
 export function presetShows(group) {
     return !preset.only || preset.only.includes(group);
+}
+
+// Whether this page leaves a row's button out: see "omit" above
+export function presetOmits(group, value) {
+    return Boolean(preset.omit) && preset.omit.includes(group + ":" + value);
 }

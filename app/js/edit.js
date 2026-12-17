@@ -58,7 +58,7 @@ import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhoto
 import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
-import { streetViewOn, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
+import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 
 // ---------- Rules ----------
 
@@ -1403,11 +1403,25 @@ function updateStreetView() {
         svUrl = "none";
         return;
     }
-    const url = streetViewEmbedUrl(ll.lat, ll.lng, p.Direction);
-    if (url === svUrl && body.querySelector("iframe")) return;
-    svUrl = url;
-    body.innerHTML = `<iframe src="${esc(url)}" title="Google Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    const asked = svAsked = {};
+    streetViewAt(ll.lat, ll.lng).then(function (found) {
+        if (asked !== svAsked || svPrefs.folded) return;   // Moved on since
+        const title = svBox.querySelector(".edit-sv-title");
+        const when = found.ok && streetViewDate(found.date);
+        title.textContent = when ? "Street View · " + when : "Street View";
+        if (!found.ok) {
+            if (svUrl !== "nothing") body.innerHTML = `<p class="edit-sv-note">No Street View within 50 m of here, so this camera's gallery won't have one. ` +
+                `Move the camera near a road with Street View and it shows here.</p>`;
+            svUrl = "nothing";
+            return;
+        }
+        const url = streetViewEmbedUrl(ll.lat, ll.lng, p.Direction, found.pano);
+        if (url === svUrl && body.querySelector("iframe")) return;
+        svUrl = url;
+        body.innerHTML = `<iframe src="${esc(url)}" title="Google Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    });
 }
+let svAsked = null;
 
 // Stop editing (keeping the changes); options.quiet: without asking about Updated
 function finish(options) {

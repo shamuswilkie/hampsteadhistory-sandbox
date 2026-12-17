@@ -93,7 +93,7 @@
 .lm-ghost .lm-pin,
 .lm-ghost .lm-badge,
 .lm-ghost .lm-label {
-    opacity: .3;
+    opacity: .5;
 }
 
 /* A numbered circle with a match in it: ringed the same; one whose every
@@ -102,7 +102,7 @@
     box-shadow: 0 0 0 4px rgba(0, 226, 91, .85), 0 1px 5px rgba(0, 0, 0, .5);
 }
 .lm-cluster.cl-ghost div {
-    opacity: .3;
+    opacity: .5;
 }
 
 /* Names under the icons, zoomed in (the map gets lm-labels) */
