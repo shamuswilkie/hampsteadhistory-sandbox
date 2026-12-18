@@ -391,8 +391,8 @@ export function mountCompare(container, options) {
         pinch = null;
         thenImg.style.clipPath = "";
         hint.textContent = mode === "peek" ? "Press and hold to see Now" :
-            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Now · Hold the button to swap · Mouse wheel changes size" :
-                "Drag the circle to move it · Tap it to swap Then and Now · Pinch to change its size") : "";
+            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move to see Now · Hold the button to swap · Wheel: size" :
+                "Drag the circle · Tap it to swap · Pinch: size") : "";
         hint.style.opacity = 1;
         if (mode === "fade") {
             pausedAt = 0;
