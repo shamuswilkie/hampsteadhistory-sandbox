@@ -6,13 +6,15 @@
 //   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Now.jpg     ...and the same view today
 //
 // The pair sits in the same folder as its photo, and both should be the same
-// size and lined up (as for a GIF). Nothing else needs setting: a photo with
+// size and lined up (as for a GIF). More old views of the same scene can go
+// between them, oldest first: -Then2, -Then3... (Then & Now then shows them
+// all: compare.js). Nothing else needs setting: a photo with
 // a pair gets Then & Now buttons in the gallery (assets/gallery/compare.js).
 // The pair itself isn't listed among the feature's photos, and the editor
 // leaves such files out of its photo lists. The editor's Then & Now dialog
 // (a photo's ◐ button) adds or replaces a pair, as JPEGs, and makes GIFs.
 
-const PAIR = /-(then|now)\.(jpe?g|png|webp|tiff?)$/i;
+const PAIR = /-(then\d*|now)\.(jpe?g|png|webp|tiff?)$/i;
 const EXTENSIONS = ["jpg", "jpeg", "png", "webp", "tif", "tiff"];
 
 // Is this file one half of a pair (rather than a photo of its own)?
@@ -37,7 +39,15 @@ export function pairFor(file, has) {
         return null;
     };
     const then = find("Then"), now = find("Now");
-    return then && now ? { then: then, now: now } : null;
+    if (!then || !now) return null;
+    // Any more old views between them: -Then2, -Then3...
+    const more = [];
+    for (let k = 2; k < 10; k++) {
+        const name = find("Then" + k);
+        if (!name) break;
+        more.push({ tag: "Then" + k, file: name });
+    }
+    return { then: then, now: now, more: more };
 }
 
 // The names a new pair gets (always JPEG)
@@ -58,10 +68,19 @@ export function pairFadeHtml(compare, attrs, thumb) {
 }
 
 // A gallery item's compare field for a photo (or nothing): urls(file) gives
-// { screen, width, height } as the layer's photoUrls does
-export function compareFor(file, has, urls) {
+// { screen, width, height } as the layer's photoUrls does; label(tag), what
+// each picture is called when there are more than two ("Then", "Then2",
+// "Now" -> 1906, 1950, Now: photocatalog.js pairLabel)
+export function compareFor(file, has, urls, label) {
     const pair = pairFor(file, has);
     if (!pair) return undefined;
     const t = urls(pair.then), n = urls(pair.now);
-    return { then: t.screen, now: n.screen, thenThumb: t.thumb, nowThumb: n.thumb, width: t.width || n.width, height: t.height || n.height };
+    const out = { then: t.screen, now: n.screen, thenThumb: t.thumb, nowThumb: n.thumb, width: t.width || n.width, height: t.height || n.height };
+    if (pair.more.length) {
+        const name = tag => (label && label(tag)) || tag.replace(/^Then(\d)/, "Then $1");
+        out.frames = [{ src: t.screen, label: name("Then") }]
+            .concat(pair.more.map(m => ({ src: urls(m.file).screen, label: name(m.tag) })))
+            .concat([{ src: n.screen, label: name("Now") }]);
+    }
+    return out;
 }

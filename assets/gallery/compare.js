@@ -23,6 +23,11 @@
 //                 screen a finger on the circle drags it; two fingers pinch to
 //                 size it; a tap on the circle swaps the two (and back).
 //   "blend":      a slider under the picture fades it from Then to Now by hand.
+//   With three or more pictures (opts.frames: Then, Then2..., Now, oldest
+//   first): fade goes through them all in turn; blend's slider runs through
+//   them; side by side and over/under have a strip each, with a line between
+//   each two; press to switch shows the next one at each press; spotlight
+//   has buttons along the top to choose what's in the circle.
 //   The arrow keys move the sliders too.
 //   With onSwipe, a finger dragged sideways moves the picture along with it
 //   and, let go far or fast enough (swipeGoes), swipes to the next or previous
@@ -46,36 +51,58 @@ const SWIPE_MODES = ["fade", "vertical", "horizontal", "spotlight", "peek", "ble
 
 export function mountCompare(container, options) {
     const opts = Object.assign({ mode: "fade" }, DEFAULT_TIMING, options);
+    // The pictures, oldest first: Then (Then2, Then3...) and Now (opts.frames:
+    // [{ src, label }], or else opts.then and opts.now)
+    const pics = Array.isArray(opts.frames) && opts.frames.length >= 2 ? opts.frames
+        : [{ src: opts.then, label: "Then" }, { src: opts.now, label: "Now" }];
+    const n = pics.length, many = n > 2;
+    const q = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const labelClass = i => i === 0 ? "tn-label-then" : i === n - 1 ? "tn-label-now" : "tn-label-mid";
     const root = document.createElement("div");
-    root.className = "tn";
+    root.className = "tn" + (many ? " tn-many" : "");
     root.innerHTML = `
         <div class="tn-frame" tabindex="0">
-            <img class="tn-now" alt="Now" draggable="false">
-            <img class="tn-then" alt="Then" draggable="false">
-            <div class="tn-line"><span class="tn-knob"></span></div>
-            <span class="tn-label tn-label-then">Then</span>
-            <span class="tn-label tn-label-now">Now</span>
+            ${pics.map((p, i) => `<img class="tn-pic${i === 0 ? " tn-then" : ""}${i === n - 1 ? " tn-now" : ""}" alt="${q(p.label)}" draggable="false">`).join("")}
+            ${pics.slice(1).map(() => `<div class="tn-line"><span class="tn-knob"></span></div>`).join("")}
+            ${pics.map((p, i) => `<span class="tn-label ${labelClass(i)}">${q(p.label)}</span>`).join("")}
             <span class="tn-paused" hidden>Paused: click to play</span>
             <span class="tn-ring"></span>
             <span class="tn-hint"></span>
-            <label class="tn-blend"><span>Then</span><input type="range" min="0" max="100" step="1" value="50" aria-label="Then to Now"><span>Now</span></label>
+            <div class="tn-chips" role="group" aria-label="In the circle">${pics.map((p, i) => `<button type="button" data-pic="${i}">${q(p.label)}</button>`).join("")}</div>
+            <label class="tn-blend"><span>${q(pics[0].label)}</span><input type="range" min="0" max="100" step="1" value="50" aria-label="${q(pics[0].label)} to ${q(pics[n - 1].label)}"><span>${q(pics[n - 1].label)}</span></label>
         </div>`;
     container.appendChild(root);
     const frame = root.querySelector(".tn-frame");
-    const thenImg = root.querySelector(".tn-then");
-    const nowImg = root.querySelector(".tn-now");
-    const labelThen = root.querySelector(".tn-label-then");
-    const labelNow = root.querySelector(".tn-label-now");
+    const imgs = [...root.querySelectorAll(".tn-pic")];
+    const thenImg = imgs[0];
+    const labels = [...root.querySelectorAll(".tn-label")];
+    const lines = [...root.querySelectorAll(".tn-line")];
+    const chips = [...root.querySelectorAll(".tn-chips button")];
     const pausedNote = root.querySelector(".tn-paused");
     const ring = root.querySelector(".tn-ring");
     const hint = root.querySelector(".tn-hint");
     const blendInput = root.querySelector(".tn-blend input");
-    thenImg.src = opts.then;
-    nowImg.src = opts.now;
+    imgs.forEach((im, i) => { im.src = pics[i].src; });
+
+    // What each picture shows: states[i] = { op, clip, z } (left out: hidden)
+    function show(states) {
+        imgs.forEach(function (im, i) {
+            const st = states[i] || {};
+            im.style.opacity = st.op == null ? 0 : st.op;
+            im.style.clipPath = st.clip || "";
+            im.style.zIndex = st.z || 0;
+        });
+    }
+    function showLabel(k) {
+        labels.forEach((l, i) => { l.style.opacity = i === k ? 1 : 0; });
+    }
 
     let ratio = opts.width && opts.height ? opts.width / opts.height : 0;
     let mode = null;
-    let split = 50;          // Percent: where the slider is (from the left, or the top)
+    let splits = [];         // Percent: where each slider line is (from the left, or the top), one fewer than the pictures
+    let activeLine = 0;      // The line being dragged
+    let peekAt = 0, peekNext = null;   // Press to switch, three or more: the picture showing, and the one a press shows
+    let spotBase = 0, spotCircle = n - 1;   // Spotlight: the picture all round, and the one in the circle
     let spot = { x: 50, y: 50, r: 18 };   // The spotlight: its centre (percent of the frame) and radius (percent of the width)
     let spotSwap = false;   // Swapped: Now, with Then in the circle (else Then, with Now in it)
     let spotTap = null;     // A finger down on the circle that may be a tap (swaps): { id, x, y, t }
@@ -98,21 +125,17 @@ export function mountCompare(container, options) {
     fit();
 
     // ---------- Fade ----------
-    function opacityAt(t) {
-        const { hold, fade } = opts;
-        const period = 2 * (hold + fade);
-        const s = t % period;
-        if (s < hold) return 1;
-        if (s < hold + fade) return 1 - (s - hold) / fade;
-        if (s < 2 * hold + fade) return 0;
-        return (s - 2 * hold - fade) / fade;
-    }
+    // Each picture held, then faded into the next (after Now, back to Then)
     function tick(now) {
         if (!start) start = now;
-        const o = opacityAt((now - start) / 1000);
-        thenImg.style.opacity = o;
-        labelThen.style.opacity = o > 0.5 ? 1 : 0;
-        labelNow.style.opacity = o > 0.5 ? 0 : 1;
+        const { hold, fade } = opts;
+        const seg = hold + fade;
+        const t = ((now - start) / 1000) % (n * seg);
+        const k = Math.floor(t / seg), next = (k + 1) % n;
+        const u = t - k * seg;
+        const o = u < hold ? 0 : (u - hold) / fade;
+        show({ [k]: { op: 1, z: 1 }, [next]: { op: o, z: 2 } });
+        showLabel(o > 0.5 ? next : k);
         raf = requestAnimationFrame(tick);
     }
     function play() {
@@ -130,24 +153,46 @@ export function mountCompare(container, options) {
     }
 
     // ---------- Sliders ----------
+    // Each picture in its own strip, between the lines (Then first: left, or top)
     function showSplit() {
-        const p = split.toFixed(2) + "%";
-        const rest = (100 - split).toFixed(2) + "%";
-        thenImg.style.opacity = 1;
-        thenImg.style.clipPath = mode === "vertical" ? `inset(0 ${rest} 0 0)` : `inset(0 0 ${rest} 0)`;
-        const line = root.querySelector(".tn-line");
-        line.style.left = mode === "vertical" ? p : "";
-        line.style.top = mode === "horizontal" ? p : "";
-        // A label shows while there's room for it on its side
-        labelThen.style.opacity = split > 12 ? 1 : 0;
-        labelNow.style.opacity = split < 88 ? 1 : 0;
+        const v = mode === "vertical";
+        const states = {};
+        for (let i = 0; i < n; i++) {
+            const a = i ? splits[i - 1] : 0, b = i < n - 1 ? splits[i] : 100;
+            states[i] = { op: 1, z: 1, clip: v ? `inset(0 ${(100 - b).toFixed(2)}% 0 ${a.toFixed(2)}%)` : `inset(${a.toFixed(2)}% 0 ${(100 - b).toFixed(2)}% 0)` };
+            // A label shows while there's room for it in its strip
+            labels[i].style.opacity = b - a > 12 ? 1 : 0;
+            if (many) {   // Each at the start of its strip (two: the stylesheet places them)
+                const l = labels[i].style;
+                l.left = l.right = l.top = l.bottom = "";
+                if (v) { l.left = `calc(${a.toFixed(2)}% + 10px)`; l.bottom = "10px"; }
+                else if (i === 0) { l.right = "10px"; l.top = "10px"; }   // Clear of the gallery's buttons (top left)
+                else { l.left = "10px"; l.top = `calc(${a.toFixed(2)}% + 10px)`; }
+            }
+        }
+        show(states);
+        lines.forEach(function (line, i) {
+            line.style.left = v ? splits[i].toFixed(2) + "%" : "";
+            line.style.top = v ? "" : splits[i].toFixed(2) + "%";
+        });
+    }
+    // The line nearest a point (percent along), and how far off it is (px)
+    function nearestLine(e) {
+        const r = frame.getBoundingClientRect();
+        const v = mode === "vertical";
+        const at = v ? e.clientX - r.left : e.clientY - r.top, size = v ? r.width : r.height;
+        let best = 0, dist = Infinity;
+        splits.forEach(function (sp, i) {
+            const d = Math.abs(at - sp / 100 * size);
+            if (d < dist) { dist = d; best = i; }
+        });
+        return { index: best, dist: dist };
     }
     // A press on (or near) the slider's line, in over/under or side by side:
     // that drags the line, never a swipe to the next picture
     function onSplitter(e) {
         const r = frame.getBoundingClientRect();
-        if (mode === "horizontal") return Math.abs(e.clientY - (r.top + split / 100 * r.height)) < 44;
-        if (mode === "vertical") return Math.abs(e.clientX - (r.left + split / 100 * r.width)) < 44;
+        if (mode === "horizontal" || mode === "vertical") return nearestLine(e).dist < 44;
         if (mode === "spotlight") {   // On or near the circle: that drags it
             const cx = r.left + spot.x / 100 * r.width, cy = r.top + spot.y / 100 * r.height;
             return Math.hypot(e.clientX - cx, e.clientY - cy) < spot.r / 100 * r.width + 30;
@@ -155,31 +200,48 @@ export function mountCompare(container, options) {
         return false;
     }
 
-    function splitAt(e) {
+    // pick: the line nearest the pointer moves (a press, a tap); else the one being dragged
+    function splitAt(e, pick) {
         const r = frame.getBoundingClientRect();
+        if (pick) activeLine = nearestLine(e).index;
         const v = mode === "vertical" ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
-        split = Math.max(0, Math.min(100, v * 100));
+        moveLine(activeLine, v * 100);
+    }
+    function moveLine(i, to) {
+        const lo = i ? splits[i - 1] + 1 : 0, hi = i < splits.length - 1 ? splits[i + 1] - 1 : 100;
+        splits[i] = Math.max(lo, Math.min(hi, to));
         showSplit();
     }
 
     // ---------- Peek, spotlight, blend ----------
-    function showPeek(on) {   // on: pressed, showing Now (Then otherwise)
-        thenImg.style.opacity = on ? 0 : 1;
-        labelThen.style.opacity = on ? 0 : 1;
-        labelNow.style.opacity = on ? 1 : 0;
+    function showOne(i) {
+        show({ [i]: { op: 1, z: 1 } });
+        showLabel(i);
+    }
+    // on: pressed. Two pictures: Now while pressed, Then otherwise. More: a
+    // press shows the next one, which stays (after Now, back to Then);
+    // cancel: a press that turned into a swipe
+    function showPeek(on, cancel) {
+        if (!many) {
+            showOne(on ? 1 : 0);
+        } else if (on) {
+            peekNext = (peekAt + 1) % n;
+            showOne(peekNext);
+        } else {
+            if (peekNext != null && !cancel) peekAt = peekNext;
+            peekNext = null;
+            showOne(peekAt);
+        }
         hint.style.opacity = on ? 0 : 1;
     }
     function showSpot() {
         const w = frame.clientWidth || 1, h = frame.clientHeight || 1;
         const rpx = spot.r / 100 * w;
-        const cx = spot.x / 100 * w, cy = spot.y / 100 * h;
-        thenImg.style.opacity = 1;
-        // Then (on top) inside the circle only (swapped), or everywhere but the circle, Now showing through it
-        thenImg.style.clipPath = spotSwap
-            ? `circle(${rpx.toFixed(1)}px at ${spot.x.toFixed(2)}% ${spot.y.toFixed(2)}%)`
-            : `path(evenodd, "M0 0H${w}V${h}H0Z M${(cx - rpx).toFixed(1)} ${cy.toFixed(1)}a${rpx.toFixed(1)} ${rpx.toFixed(1)} 0 1 0 ${(2 * rpx).toFixed(1)} 0a${rpx.toFixed(1)} ${rpx.toFixed(1)} 0 1 0 ${(-2 * rpx).toFixed(1)} 0Z")`;
-        labelThen.style.opacity = spotSwap ? 0 : 1;
-        labelNow.style.opacity = spotSwap ? 1 : 0;
+        // One picture all round, another (on top) in the circle; swapped while held (or after a tap)
+        const base = spotSwap ? spotCircle : spotBase, inner = spotSwap ? spotBase : spotCircle;
+        show({ [base]: { op: 1, z: 1 }, [inner]: { op: 1, z: 2, clip: `circle(${rpx.toFixed(1)}px at ${spot.x.toFixed(2)}% ${spot.y.toFixed(2)}%)` } });
+        showLabel(base);
+        chips.forEach((c, i) => c.classList.toggle("on", i === inner));
         ring.style.width = ring.style.height = (2 * rpx).toFixed(1) + "px";
         ring.style.left = (spot.x / 100 * w - rpx).toFixed(1) + "px";
         ring.style.top = (spot.y / 100 * h - rpx).toFixed(1) + "px";
@@ -221,12 +283,24 @@ export function mountCompare(container, options) {
         spot.y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
         showSpot();
     }
+    // The slider runs through the pictures in turn, fading each into the next
     function showBlend() {
-        const v = Number(blendInput.value) / 100;
-        thenImg.style.opacity = 1 - v;
-        labelThen.style.opacity = v < 0.5 ? 1 : 0;
-        labelNow.style.opacity = v < 0.5 ? 0 : 1;
+        const p = Number(blendInput.value) / 100 * (n - 1);
+        const k = Math.min(Math.floor(p), n - 2), f = p - k;
+        show({ [k]: { op: 1, z: 1 }, [k + 1]: { op: f, z: 2 } });
+        showLabel(f < 0.5 ? k : k + 1);
     }
+    // Spotlight, three or more: the buttons along the top choose what's in the circle
+    root.querySelector(".tn-chips").addEventListener("click", function (e) {
+        const b = e.target.closest("[data-pic]");
+        if (!b) return;
+        const i = Number(b.dataset.pic);
+        if (i === spotBase) spotBase = spotCircle;   // The other way round
+        spotCircle = i;
+        spotSwap = false;
+        setHint();
+        showSpot();
+    });
     blendInput.addEventListener("input", showBlend);
     blendInput.addEventListener("keydown", e => e.stopPropagation());   // Its own arrows, not the gallery's
 
@@ -235,7 +309,7 @@ export function mountCompare(container, options) {
     let dragging = false;
     let swipe = null;   // A finger that may be swiping: { id, x, y, t, dx, on }
     root.addEventListener("pointerdown", function (e) {
-        if (e.button !== 0 || e.target.closest(".tn-blend")) return;
+        if (e.button !== 0 || e.target.closest(".tn-blend, .tn-chips")) return;
         const touch = e.pointerType !== "mouse";
         if (touch && opts.onSwipe && SWIPE_MODES.includes(mode) && !swipe && !onSplitter(e)) {
             swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, on: false };
@@ -267,7 +341,7 @@ export function mountCompare(container, options) {
                 spotTouchDown(e);
             }
         }
-        else splitAt(e);
+        else splitAt(e, true);
     });
     root.addEventListener("pointermove", function (e) {
         if (swipe && e.pointerId === swipe.id) {
@@ -276,13 +350,13 @@ export function mountCompare(container, options) {
                 swipe = null;   // Up or down, in over/under: it moves the line after all
                 root.style.transform = "";
                 dragging = true;
-                splitAt(e);
+                splitAt(e, true);
                 return;
             }
             if (!swipe.on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
                 swipe.on = true;
                 dragging = false;
-                if (mode === "peek") showPeek(false);
+                if (mode === "peek") showPeek(false, true);
             }
             if (swipe.on) {
                 swipe.dx = dx;
@@ -302,7 +376,7 @@ export function mountCompare(container, options) {
         swipe = null;
         if (!s.on) {
             if (mode === "fade" && e.type === "pointerup") { if (paused) play(); else pause(); }   // A tap
-            if (s.split) { if (mode === "spotlight") spotAt(e); else splitAt(e); }   // A tap off the line (circle): it comes there
+            if (s.split) { if (mode === "spotlight") spotAt(e); else splitAt(e, true); }   // A tap off the line (circle): it (the nearest) comes there
             return;
         }
         if (swipeGoes(s.dx, performance.now() - s.t, root.clientWidth)) {
@@ -328,8 +402,9 @@ export function mountCompare(container, options) {
         if (e && e.pointerId === (spotTap && spotTap.id)) spotTap = null;
         if (e && e.pointerType !== "mouse") spotTouchUp(e);
         if (mode === "spotlight" && touches.size) return;   // A finger still down
+        const wasDragging = dragging;
         dragging = false;
-        if (mode === "peek") showPeek(false);
+        if (mode === "peek" && (wasDragging || !many)) showPeek(false, e && e.type === "pointercancel");
     };
     root.addEventListener("pointerup", stopDrag);
     root.addEventListener("pointercancel", stopDrag);
@@ -377,8 +452,7 @@ export function mountCompare(container, options) {
         if (e.key !== back && e.key !== fwd) return;
         e.preventDefault();
         e.stopPropagation();   // Not the gallery's next/previous
-        split = Math.max(0, Math.min(100, split + (e.key === fwd ? 1 : -1) * (e.shiftKey ? 10 : 2)));
-        showSplit();
+        moveLine(activeLine, splits[activeLine] + (e.key === fwd ? 1 : -1) * (e.shiftKey ? 10 : 2));
     });
 
     function setMode(next) {
@@ -389,28 +463,40 @@ export function mountCompare(container, options) {
         dragging = false;
         touches.clear();
         pinch = null;
-        thenImg.style.clipPath = "";
-        hint.textContent = mode === "peek" ? "Press and hold to see Now" :
-            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move to see Now · Hold the button to swap · Wheel: size" :
-                "Drag the circle · Tap it to swap · Pinch: size") : "";
+        show({});
+        labels.forEach(function (l) { l.style.left = l.right = l.top = l.bottom = ""; });
+        setHint();
         hint.style.opacity = 1;
         if (mode === "fade") {
             pausedAt = 0;
             play();
         } else if (mode === "peek") {
+            peekAt = 0;
+            peekNext = null;
             showPeek(false);
         } else if (mode === "spotlight") {
             spot = { x: 50, y: 50, r: spot.r };
             spotSwap = false;
             spotTap = null;
+            spotBase = 0;
+            spotCircle = n - 1;
+            setHint();
             showSpot();
         } else if (mode === "blend") {
             blendInput.value = 50;
             showBlend();
         } else {
-            split = 50;
+            splits = pics.slice(1).map((p, i) => (i + 1) * 100 / n);   // Evenly spaced: 50; 33, 67...
+            activeLine = 0;
             showSplit();
         }
+    }
+    function setHint() {
+        const hover = window.matchMedia("(hover: hover)").matches;
+        const inner = pics[spotCircle].label;
+        hint.textContent = mode === "peek" ? (many ? "Press to see the next picture" : "Press and hold to see Now") :
+            mode === "spotlight" ? (hover ? `Move to see ${inner} · Hold the button to swap · Wheel: size` :
+                "Drag the circle · Tap it to swap · Pinch: size") : "";
     }
     setMode(opts.mode);
 

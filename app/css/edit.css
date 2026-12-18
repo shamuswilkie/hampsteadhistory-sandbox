@@ -1134,3 +1134,8 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 body.gallery-docked .edit-writer {
     right: calc(10px + var(--gallery-dock, 0px));
 }
+
+.cat-thens { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-end; }
+.cat-thens > span { width: 100%; color: #ccc; }
+.cat-thens label { flex-direction: row; align-items: center; gap: 6px; }
+.cat-thens input { width: 90px; }

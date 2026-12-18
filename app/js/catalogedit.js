@@ -11,6 +11,7 @@
 // Changes are kept in this browser until the editor's Save, which writes
 // app/data/PhotoCatalog.json (the old one kept in backups/), like the rest.
 
+import { pairFor } from "./photopairs.js";
 import { CATALOG_FILE, normalize, catalogText, setCatalog, photoDetails, guessDetails, folderOf, fileOf, folderInfo,
          guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText } from "./photocatalog.js";
 
@@ -253,6 +254,7 @@ function renderForm() {
         <label>Title <input name="title" value="${esc(d.title)}"></label>
         <label>Year <input name="year" value="${esc(d.year)}" placeholder="1906, c. 1906, 1920s, 1909-1910, before 1899">
             <small class="cat-hint${span ? "" : " warn"}">${span ? "As exact as is known: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906" : "Not a year the browser understands (try 1906, c. 1906, 1920s, 1909-1910, before 1899)"}</small></label>
+        ${moreThensHtml(path, d)}
         <label>Type <select name="type">${optionsHtml(working.types, d.type, "—")}</select></label>
         <div class="cat-row">
             <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
@@ -271,6 +273,18 @@ function renderForm() {
             <button type="button" data-cat="guess" title="Fill in the details again from the file name (replaces what's here)">From file name</button>
         </div>`;
     api.fillImages(form);
+}
+
+// A Then & Now set with more old views (-Then2, -Then3...): their years, for
+// the labels the Then & Now view shows (the first Then's is the photo's Year)
+function moreThensHtml(path, d) {
+    const files = new Set(api.files());
+    const pair = pairFor(path, name => files.has(name));
+    if (!pair || !pair.more.length) return "";
+    const years = d.thenYears || {};
+    return `<div class="cat-thens"><span>Years of its other Then pictures (shown on Then &amp; Now)</span>` +
+        pair.more.map(m => `<label>${esc(m.tag)} <input name="then:${esc(m.tag)}" value="${esc(years[m.tag] || "")}" placeholder="e.g. 1950"></label>`).join("") +
+        `</div>`;
 }
 
 function foldersFormHtml() {
@@ -314,6 +328,7 @@ function folderEntry(f) {
 function setField(name, value) {
     const e = entry(view.photo);
     if (name === "tags") e.tags = value.split(",").map(s => s.trim()).filter(Boolean);
+    else if (name.startsWith("then:")) e.thenYears = Object.assign({}, e.thenYears, { [name.slice(5)]: value });
     else e[name] = value;
     delete e.guessed;   // Looked at
     store();

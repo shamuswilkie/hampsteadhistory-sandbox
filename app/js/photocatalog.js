@@ -15,6 +15,8 @@
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (No. 225)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
+//     thenYears    years of the extra old views of a Then & Now set, by tag:
+//                  { "Then2": "1950" } (the photo's own year is the first Then's)
 //     guessed      filled in from the file name and not checked yet
 //
 // A photo that isn't listed (a new one) gets what its file name suggests
@@ -78,6 +80,10 @@ export function catalogText(data) {
         const p = data.photos[k], out = {};
         ["title", "year", "type", "source", "page", "contributor", "description"].forEach(f => { if (p[f]) out[f] = p[f]; });
         if (p.tags && p.tags.length) out.tags = p.tags;
+        if (p.thenYears && Object.keys(p.thenYears).some(k => p.thenYears[k])) {
+            out.thenYears = {};
+            Object.keys(p.thenYears).sort().forEach(k => { if (p.thenYears[k]) out.thenYears[k] = p.thenYears[k]; });
+        }
         if (p.guessed) out.guessed = true;
         photos[k] = out;
     });
@@ -106,6 +112,16 @@ export function photoDetails(path) {
     const listed = catalog && catalog.photos[path];
     if (listed) return Object.assign({ title: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] }, listed);
     return Object.assign(guessDetails(path), { guessed: true, unlisted: true });
+}
+
+// What a picture of a Then & Now set with more than two is called: its year,
+// when known (the photo's own for the first Then; thenYears for Then2...),
+// else Then, Then 2...; Now is Now
+export function pairLabel(path, tag) {
+    if (tag === "Now") return "Now";
+    const d = photoDetails(path);
+    const year = tag === "Then" ? d.year : (d.thenYears || {})[tag];
+    return year || tag.replace(/^Then(\d)/, "Then $1");
 }
 
 export function photoTitle(path) {
