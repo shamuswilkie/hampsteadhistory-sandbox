@@ -347,13 +347,6 @@
     "height": 6882,
     "sha1": "86982335a0ecaa51d8627f9470521c6016b63fc7"
    },
-   "East276-HerbertMills-Photo.jpg": {
-    "name": "East276-HerbertMills-Photo",
-    "width": 6159,
-    "height": 4469,
-    "sha1": "b48ff11e566ea7610ee81e72a5c737ae4cfb9159",
-    "added": "2026-12-17"
-   },
    "EastMain/EastHampstead-MillPond-Postcard.jpg": {
     "name": "EastMain/EastHampstead-MillPond-Postcard",
     "width": 6751,
@@ -760,6 +753,13 @@
     "sha1": "752726ceac85fe4e86e2473204b5fda17d2f34bd",
     "added": "2026-12-17"
    },
+   "EastRoad/East276-HerbertMills-Photo.jpg": {
+    "name": "EastRoad/East276-HerbertMills-Photo",
+    "width": 6159,
+    "height": 4469,
+    "sha1": "b48ff11e566ea7610ee81e72a5c737ae4cfb9159",
+    "added": "2026-12-18"
+   },
    "EastRoad/EastRoad-InezWilsonPostcardCollection.jpg": {
     "name": "EastRoad/EastRoad-InezWilsonPostcardCollection",
     "width": 3319,
@@ -1135,6 +1135,90 @@
     "height": 4313,
     "sha1": "d68a47f6de706237258374d033aebb2072d201e3",
     "added": "2026-12-17"
+   },
+   "Library-Museum/Library-c1900-Front-BlueTint-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1900-Front-BlueTint-Postcard",
+    "width": 6689,
+    "height": 4387,
+    "sha1": "230e2615f187525b0f9ab7f9aecc93a0221243e1",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1900-Front-Colorized-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1900-Front-Colorized-Postcard",
+    "width": 6680,
+    "height": 4386,
+    "sha1": "cd17a341141321dcac673fbc7cf0d004b1d85124",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1900-Front-Postcard-Now.jpg": {
+    "name": "Library-Museum/Library-c1900-Front-Postcard-Now",
+    "width": 1318,
+    "height": 848,
+    "sha1": "fa288e63a46c808e73cf4d73f8fe7af9c42e16a9",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1900-Front-Postcard-Then.jpg": {
+    "name": "Library-Museum/Library-c1900-Front-Postcard-Then",
+    "width": 1318,
+    "height": 848,
+    "sha1": "30f4a5566c95be297082aab5301e86ba1abd4d72",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1900-Front-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1900-Front-Postcard",
+    "width": 6589,
+    "height": 4240,
+    "sha1": "1a85b05031a08a094e12495a12993d2a5ea48329",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1930-3qtView-Photo-Now.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtView-Photo-Now",
+    "width": 1090,
+    "height": 857,
+    "sha1": "b7df030df67c43e642d2ebebaec15b3c98a45e99",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1930-3qtView-Photo-Then.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtView-Photo-Then",
+    "width": 1090,
+    "height": 857,
+    "sha1": "c1339d1255eb46afc2d3b0483a124995102e4b0f",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1930-3qtView-Photo.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtView-Photo",
+    "width": 5449,
+    "height": 4284,
+    "sha1": "e23fa7bfc308c49829a69be00db0d583efb41dc5",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1935-3qtView-Colorized-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtView-Colorized-Postcard",
+    "width": 6825,
+    "height": 4514,
+    "sha1": "23b8e897e62f9597fc7ee5aabba64381fe7a21e4",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1935-3qtView-Postcard-Now.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtView-Postcard-Now",
+    "width": 1335,
+    "height": 902,
+    "sha1": "0aad9dc7993439ecd5f8a7facccd86d53ed0d473",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1935-3qtView-Postcard-Then.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtView-Postcard-Then",
+    "width": 1335,
+    "height": 902,
+    "sha1": "f7cb6b4183ad91b6ee3b2ff001f01d365b3dd53a",
+    "added": "2026-12-18"
+   },
+   "Library-Museum/Library-c1935-3qtView-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtView-Postcard",
+    "width": 6674,
+    "height": 4509,
+    "sha1": "673c070cd492e96cf7291fd48a926160659a88b5",
+    "added": "2026-12-18"
    },
    "Library-Museum/LibraryInterior-RandallBook1999-Now.jpg": {
     "name": "Library-Museum/LibraryInterior-RandallBook1999-Now",
