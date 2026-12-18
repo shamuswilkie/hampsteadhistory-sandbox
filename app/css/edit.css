@@ -989,10 +989,15 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-photo-dock .edit-sorter-add select { min-width: 0; max-width: 100%; flex: 1 1 auto; }
 /* Over the whole page instead (its dock/float button; edit.js placePhotoDock) */
 .edit-photo-float .edit-dock-resize { display: none; }
-.edit-sorter-bar .edit-dock-toggle {
+.edit-photo-dock .edit-sorter-bar,
+.edit-photo-float .edit-sorter-bar { position: relative; padding-right: 54px; }
+.edit-sorter-bar .edit-dock-toggle {   /* Always in the panel's top right corner */
+    position: absolute;
+    top: 8px;
+    right: 10px;
     display: inline-flex;
     align-items: center;
     padding: 4px 6px;
 }
 .edit-dock-toggle svg { width: 18px; height: 18px; display: block; }
-.edit-photo-dock .edit-sorter-title { flex: 1 1 calc(100% - 50px); }
+.edit-photo-dock .edit-sorter-title { flex: 1 1 100%; }
