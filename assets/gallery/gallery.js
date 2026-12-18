@@ -258,6 +258,7 @@ function clearTopLabels() {
         const f = frame.getBoundingClientRect();
         const clear = b && b.width && b.left < f.left + 200 ? Math.max(0, Math.round(b.bottom + 4 - f.top - 10)) : 0;
         box.style.setProperty("--tn-top-clear", clear + "px");
+        placeOriginal();   // Over the picture's top right
     };
     if (clearWatch) clearWatch.disconnect();
     clearWatch = new ResizeObserver(fit);
@@ -405,7 +406,7 @@ function build() {
     // The single view's "open the original" link: shown with the pointer on the image
     const area = el.querySelector(".gallery-stage-area");
     area.addEventListener("mousemove", function (e) {
-        const img = el.querySelector(".gallery-stage .viewer-canvas img");
+        const img = shownPicture();
         const r = img && img.getBoundingClientRect();
         const on = Boolean(r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) ||
             Boolean(e.target.closest(".gallery-original, .gallery-onmap-link"));
@@ -625,13 +626,17 @@ function onMapButton(item, i, className) {
 // Single view: the link sits at the big image's top-right corner (kept inside
 // the window), shown while the pointer is over the image or the link
 let pointerOnImage = false;
+// The picture showing: the photo, or Then & Now's (the original is the photo's)
+function shownPicture() {
+    return compare ? el.querySelector(".gallery-compare .tn-frame") : el.querySelector(".gallery-stage .viewer-canvas img");
+}
 function placeOriginal() {
     const link = el.querySelector(".gallery-original");
-    const img = el.querySelector(".gallery-stage .viewer-canvas img");
+    const img = shownPicture();
     const area = el.querySelector(".gallery-stage-area");
     const touch = !window.matchMedia("(hover: hover)").matches;
-    const show = state && state.layout === "single" && img && !el.querySelector(".gallery-stage").classList.contains("gallery-settling") &&
-        (pointerOnImage || touch) && !compare && !embedding;
+    const show = state && state.layout === "single" && img && (compare || !el.querySelector(".gallery-stage").classList.contains("gallery-settling")) &&
+        (pointerOnImage || touch) && !embedding;
     const mapLink = el.querySelector(".gallery-onmap-link");
     const item = state && state.items[state.index];
     link.classList.toggle("visible", Boolean(show));
