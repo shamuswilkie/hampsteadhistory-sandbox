@@ -1108,7 +1108,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .cat-form textarea { resize: vertical; }
 .cat-row { display: flex; gap: 10px; }
 .cat-grow { flex: 1 1 auto; }
-.cat-page { width: 90px; }
+.cat-page { width: 110px; }
 .cat-preview img { display: block; width: 100%; max-height: 300px; object-fit: contain; background: #111; border-radius: 4px; }
 .cat-file { font-size: 11px; color: #999; word-break: break-all; }
 .cat-guessed { padding: 8px 10px; border-radius: 5px; background: #4a3c12; color: #f6e3a8; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

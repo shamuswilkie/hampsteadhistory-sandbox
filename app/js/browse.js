@@ -20,7 +20,8 @@
 //
 // The search box at the top of the panel narrows the list and marks the
 // matches on the map (search.js setSearchText), in place of the map's own
-// search button. "Only in the map view" lists just what's on the map now.
+// search button. "Show only Then & Now images" lists just the photos with a
+// pair; their thumbnails carry a half-filled circle.
 
 import { map } from "./map.js";
 import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
@@ -55,7 +56,8 @@ const ICONS = {
     browse: ICON('<path d="M4 6h16M4 12h16M4 18h10"/>'),
     close: ICON('<path d="M18 6L6 18"/><path d="M6 6l12 12"/>'),
     chevron: ICON('<path d="M9 6l6 6-6 6"/>'),
-    search: ICON('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')
+    search: ICON('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
+    pair: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'
 };
 
 let kind = null;          // "photos" or "landmarks"
@@ -65,7 +67,7 @@ let photoSizes = {};      // Photos.json's photos folder
 let groups = [];          // [{ key, name, items: [path or props], note }]
 let current = null;       // { group, index } of the photo or landmark showing
 let query = "";
-let mapOnly = false;      // "Only in the map view"
+let pairsOnly = false;    // "Show only Then & Now images"
 
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -96,12 +98,10 @@ export function setupBrowse(which) {
             regroup();
         });
         onCatalogChange(regroup);
-        map.on("photospotschange", () => { if (mapOnly) regroup(); });
     } else {
         map.on("landmarkschange", regroup);
         map.on("landmarkchosen", function () { markCurrent(); });
     }
-    map.on("moveend", () => { if (mapOnly && prefs.view === "both") regroup(); });
     window.addEventListener("galleryitem", onGalleryItem);
     window.addEventListener("gallerychange", placeStage);
     map.on("historychange", placeStage);
@@ -133,7 +133,7 @@ function build() {
                 ${GROUPS[kind].map(g => `<button type="button" data-group="${g.key}">${g.label}</button>`).join("")}
             </div>
         </div>
-        <label class="browse-inview"><input type="checkbox"> Only what's in the map view</label>
+        <label class="browse-pairs"><input type="checkbox"> Show only Then &amp; Now images</label>
         <div class="browse-list"></div>
         <div class="browse-foot"></div>`;
     document.body.appendChild(panel);
@@ -175,8 +175,8 @@ function build() {
     query = currentSearch() || "";
     input.value = query;
 
-    panel.querySelector(".browse-inview input").addEventListener("change", function (e) {
-        mapOnly = e.target.checked;
+    panel.querySelector(".browse-pairs input").addEventListener("change", function (e) {
+        pairsOnly = e.target.checked;
         regroup();
     });
 
@@ -189,7 +189,8 @@ function build() {
             savePrefs();
             regroup();
             // The gallery follows: the first group's first photo (else it shows a group no longer listed)
-            if (kind === "photos" && groups.length && (prefs.view !== "map")) openItem(0, 0);
+            // (Not on phones, where the gallery would cover the browser)
+            if (kind === "photos" && groups.length && prefs.view !== "map" && !smallScreen.matches && galleryKey()) openItem(0, 0);
             panel.querySelector(".browse-list").scrollTop = 0;
             return;
         }
@@ -216,8 +217,7 @@ function setView(view, quiet) {
     document.documentElement.style.setProperty("--browse-dock", open && !smallScreen.matches ? panel.offsetWidth + "px" : "0px");
     panel.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
     panel.querySelector('[data-view="both"]').hidden = smallScreen.matches;
-    panel.querySelector(".browse-inview").hidden = view !== "both" || kind !== "photos";
-    if (view !== "both" && mapOnly) { mapOnly = false; panel.querySelector(".browse-inview input").checked = false; }
+    panel.querySelector(".browse-pairs").hidden = kind !== "photos";
     mapButton.getContainer().style.display = open && !smallScreen.matches ? "none" : "";
     // The browser's search box stands in for the map's search while it's beside the map
     const search = document.querySelector(".search-control");
@@ -241,20 +241,13 @@ function placeStage() {
 
 // ---------- Groups ----------
 
-function inView() {
-    if (!mapOnly) return null;
-    const b = map.getBounds();
-    if (kind === "photos") {
-        const files = new Set();
-        photoSpotsWithPhotos().forEach(s => { if (b.contains(s.latlng)) s.photos.forEach(f => files.add(f)); });
-        return files;
-    }
-    return null;
+// Whether a photo has a Then & Now pair (photopairs.js)
+function hasPair(p) {
+    return Boolean(landmarkGalleryItem(p).compare);
 }
 
 function photoGroups() {
-    const visible = inView();
-    const photos = catalogPhotos(Object.keys(photoSizes)).filter(p => photoMatches(p, query) && (!visible || visible.has(p)));
+    const photos = catalogPhotos(Object.keys(photoSizes)).filter(p => photoMatches(p, query) && (!pairsOnly || hasPair(p)));
     const by = {};
     const add = (k, p) => (by[k] = by[k] || []).push(p);
     photos.forEach(function (p) {
@@ -335,8 +328,10 @@ function groupBody(g) {
         return note + `<div class="browse-thumbs">${g.items.map((p, i) => {
             const d = photoDetails(p);
             const label = [photoTitle(p), d.year].filter(Boolean).join(", ");
-            return `<button type="button" class="browse-thumb" data-item="${i}" data-file="${esc(p)}" title="${esc(label)}" aria-label="${esc(label)}">` +
-                `<img src="${esc(landmarkPhotoUrls(p).thumb)}" alt="" loading="lazy"></button>`;
+            const pair = hasPair(p);
+            return `<button type="button" class="browse-thumb" data-item="${i}" data-file="${esc(p)}" title="${esc(label + (pair ? " (Then & Now)" : ""))}" aria-label="${esc(label + (pair ? ", Then and Now" : ""))}">` +
+                `<img src="${esc(landmarkPhotoUrls(p).thumb)}" alt="" loading="lazy">` +
+                (pair ? `<span class="browse-pair-mark" aria-hidden="true">${ICONS.pair}</span>` : "") + `</button>`;
         }).join("")}</div>`;
     }
     return note + `<div class="browse-rows">${g.items.map((p, i) => {
