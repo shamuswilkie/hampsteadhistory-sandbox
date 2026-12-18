@@ -239,13 +239,35 @@ function startCompare(mode, quietly) {
         box.hidden = false;
         compare = mountCompare(box, Object.assign({ mode: mode, onSwipe: dir => slideTo(dir) }, item.compare));
         el.classList.add("gallery-comparing");
+        clearTopLabels();
     }
     markCompareButtons();
     if (!quietly) box.querySelector(".tn-frame").focus({ preventScroll: true });
 }
 
+// A label at the picture's top left goes below the Then & Now buttons when
+// the picture reaches up under them (compare.js --tn-top-clear)
+let clearWatch = null;
+function clearTopLabels() {
+    const box = el.querySelector(".gallery-compare");
+    const frame = box.querySelector(".tn-frame");
+    if (!frame) return;
+    const fit = function () {
+        const buttons = el.querySelector(".gallery-tn-buttons");
+        const b = buttons && !buttons.hidden ? buttons.getBoundingClientRect() : null;
+        const f = frame.getBoundingClientRect();
+        const clear = b && b.width && b.left < f.left + 200 ? Math.max(0, Math.round(b.bottom + 4 - f.top - 10)) : 0;
+        box.style.setProperty("--tn-top-clear", clear + "px");
+    };
+    if (clearWatch) clearWatch.disconnect();
+    clearWatch = new ResizeObserver(fit);
+    clearWatch.observe(frame);
+    fit();
+}
+
 function stopCompare() {
     if (!compare) return;
+    if (clearWatch) { clearWatch.disconnect(); clearWatch = null; }
     compare.destroy();
     compare = null;
     el.querySelector(".gallery-compare").hidden = true;

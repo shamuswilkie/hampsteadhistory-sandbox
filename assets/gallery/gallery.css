@@ -638,8 +638,8 @@
 .tn[data-mode="vertical"] .tn-label-then { left: 10px; bottom: 10px; }
 .tn[data-mode="vertical"] .tn-label-now { right: 10px; bottom: 10px; }
 .tn[data-mode="horizontal"] .tn-label-then { left: 10px; top: calc(10px + var(--tn-top-clear, 0px)); }
-/* In the gallery, the top label goes below its Then & Now buttons (top left) */
-.gallery-compare .tn { --tn-top-clear: 54px; }
+/* In the gallery, the top label goes below its Then & Now buttons (top left)
+   when the picture reaches up under them: gallery.js sets --tn-top-clear */
 .tn[data-mode="horizontal"] .tn-label-now { left: 10px; bottom: 10px; }
 .tn-paused {
     position: absolute;
@@ -742,7 +742,6 @@
     .gallery.gallery-comparing .gallery-tn-label { display: none; }
     .gallery.gallery-comparing .gallery-tn-buttons button { width: 40px; height: 40px; }
     .gallery.gallery-comparing .gallery-compare { left: 52px; }
-    .gallery.gallery-comparing .gallery-compare .tn { --tn-top-clear: 0px; }   /* Its buttons are beside it */
     .gallery.gallery-comparing .tn-hint { top: 6px; }
 }
 
