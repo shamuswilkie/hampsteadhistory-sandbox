@@ -1129,3 +1129,8 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .cat-folder-move { display: flex; flex-direction: column; gap: 4px; }
 .cat-folder-move button { padding: 3px 8px; }
 .edit-sorter-info { border: 0; background: none; color: #ccc; cursor: pointer; font-size: 14px; padding: 0 3px; }
+
+/* The history writer stops short of a docked photos panel or gallery on the right */
+body.gallery-docked .edit-writer {
+    right: calc(10px + var(--gallery-dock, 0px));
+}

@@ -108,7 +108,14 @@ NARROW.addEventListener("change", place);
 // Then and Now fade into each other (photopairs.js); photo:Name.jpg#then or
 // #now shows just that one, still. A click opens it in the gallery.
 function imageHtml(helpers) {
-    return function (target, caption) {
+    return function (target, caption, kind) {
+        if (kind === "article") {
+            // An article (assets/images/articles/): no Then & Now; a click opens it in the gallery
+            const u = helpers.articleUrls ? helpers.articleUrls(target) : { screen: "" };
+            return `<span class="md-figure md-article"><a href="#" data-link="article" data-target="${esc(target)}" title="See it bigger">` +
+                `<img src="${esc(u.screen)}" data-file="${esc(target)}" alt="${esc(caption || target)}" loading="lazy"></a>` +
+                (caption ? `<span class="md-caption">${esc(caption)}</span>` : "") + `</span>`;
+        }
         const m = /^(.*?)(?:#(then|now))?$/i.exec(target);
         const file = m[1], only = m[2] ? m[2].toLowerCase() : null;
         const pair = helpers.galleryItem ? helpers.galleryItem(file).compare : null;
@@ -266,6 +273,11 @@ panel.addEventListener("click", function (e) {
         const photos = current.helpers.photos(current.props);
         const list = photos.includes(target) ? photos : [target];
         showGallery(Math.max(0, list.indexOf(target)), list);
+    } else if (link.dataset.link === "article") {
+        if (!current.props || !current.helpers.articleItem) return;
+        const img = link.querySelector("img");
+        openGallery({ title: current.props.Name || "Landmark", key: null, layout: "single", start: 0,
+                      items: [current.helpers.articleItem(target, img && img.alt !== target ? img.alt : "")] });
     } else if (link.dataset.link === "landmark") {
         leaveFull();
         map.fire("historylandmark", { id: Number(target) });   // landmarks.js goes there
