@@ -215,11 +215,13 @@ function stopEmbed() {
 let compare = null;   // The Then & Now view over the single view's picture, while it shows
 let compareOff = -1;  // The picture whose Then & Now was closed (✕, Esc): it stays the photo until another is chosen
 
-// A picture with a pair starts on its fade, in the single view
+// A picture with a pair starts on the way last chosen (remembered in this
+// browser), else its fade, in the single view
 function autoCompare() {
     const item = state && state.items[state.index];
     if (!item || !item.compare || compare || state.layout !== "single" || state.index === compareOff) return;
-    startCompare("fade", true);
+    const last = loadPrefs().compareMode;
+    startCompare(COMPARE_MODES.includes(last) ? last : "fade", true);
 }
 
 function startCompare(mode, quietly) {
@@ -331,7 +333,10 @@ function build() {
         }
         if (act && act.startsWith("tn-")) {
             if (act === "tn-off") { compareOff = state.index; stopCompare(); }
-            else startCompare(act.slice(3));
+            else {
+                savePrefs({ compareMode: act.slice(3) });   // The way the next ones start too
+                startCompare(act.slice(3));
+            }
             return;
         }
         if (act === "prev") step(-1);
