@@ -163,8 +163,10 @@ export function mountCompare(container, options) {
             // A label shows while there's room for it in its strip
             labels[i].style.opacity = b - a > 12 ? 1 : 0;
             if (many) {   // Each at the start of its strip (two: the stylesheet places them)
+                // All four set (auto: not used), so the stylesheet's places for Then
+                // and Now don't add a second edge and stretch the label's box
                 const l = labels[i].style;
-                l.left = l.right = l.top = l.bottom = "";
+                l.left = l.right = l.top = l.bottom = "auto";
                 if (v) { l.left = `calc(${a.toFixed(2)}% + 10px)`; l.bottom = "10px"; }
                 else if (i === 0) { l.right = "10px"; l.top = "10px"; }   // Clear of the gallery's buttons (top left)
                 else { l.left = "10px"; l.top = `calc(${a.toFixed(2)}% + 10px)`; }
