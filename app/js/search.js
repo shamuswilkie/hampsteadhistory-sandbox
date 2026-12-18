@@ -465,6 +465,6 @@ export function setSearchText(q) {
     setSearch(q);
 }
 
-export function searchText() {
+export function currentSearch() {
     return query;
 }

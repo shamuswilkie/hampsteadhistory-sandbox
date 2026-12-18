@@ -29,7 +29,7 @@ import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, 
 import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
          chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
-import { setSearchText, searchText } from "./search.js";
+import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
 
@@ -170,7 +170,7 @@ function build() {
             regroup();
         }, 200);
     });
-    query = searchText() || "";
+    query = currentSearch() || "";
     input.value = query;
 
     panel.querySelector(".browse-inview input").addEventListener("change", function (e) {
