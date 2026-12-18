@@ -41,7 +41,7 @@ export function swipeGoes(dx, ms, width) {
     const a = Math.abs(dx);
     return a > Math.min(90, width * 0.18) || (a > 25 && a / Math.max(ms, 1) > 0.35);
 }
-const SWIPE_MODES = ["fade", "horizontal", "peek", "blend"];
+const SWIPE_MODES = ["fade", "vertical", "horizontal", "peek", "blend"];
 
 export function mountCompare(container, options) {
     const opts = Object.assign({ mode: "fade" }, DEFAULT_TIMING, options);
@@ -139,12 +139,13 @@ export function mountCompare(container, options) {
         labelThen.style.opacity = split > 12 ? 1 : 0;
         labelNow.style.opacity = split < 88 ? 1 : 0;
     }
-    // A press on (or near) the slider's line, in over/under: that drags the
-    // line, never a swipe to the next picture
+    // A press on (or near) the slider's line, in over/under or side by side:
+    // that drags the line, never a swipe to the next picture
     function onSplitter(e) {
-        if (mode !== "horizontal") return false;
         const r = frame.getBoundingClientRect();
-        return Math.abs(e.clientY - (r.top + split / 100 * r.height)) < 44;
+        if (mode === "horizontal") return Math.abs(e.clientY - (r.top + split / 100 * r.height)) < 44;
+        if (mode === "vertical") return Math.abs(e.clientX - (r.left + split / 100 * r.width)) < 44;
+        return false;
     }
 
     function splitAt(e) {
@@ -236,7 +237,7 @@ export function mountCompare(container, options) {
         }
         if (mode === "blend") return;
         e.preventDefault();
-        if (mode === "horizontal" && swipe) {   // Off the line: which way the finger goes decides (pointermove)
+        if ((mode === "horizontal" || mode === "vertical") && swipe) {   // Off the line: which way the finger goes decides (pointermove)
             swipe.split = true;
             return;
         }
@@ -249,7 +250,7 @@ export function mountCompare(container, options) {
     root.addEventListener("pointermove", function (e) {
         if (swipe && e.pointerId === swipe.id) {
             const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-            if (!swipe.on && swipe.split && Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+            if (!swipe.on && swipe.split && mode === "horizontal" && Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
                 swipe = null;   // Up or down, in over/under: it moves the line after all
                 root.style.transform = "";
                 dragging = true;
@@ -279,7 +280,7 @@ export function mountCompare(container, options) {
         swipe = null;
         if (!s.on) {
             if (mode === "fade" && e.type === "pointerup") { if (paused) play(); else pause(); }   // A tap
-            if (s.split) splitAt(e);   // A tap in over/under: the line comes there
+            if (s.split) splitAt(e);   // A tap off the line: the line comes there
             return;
         }
         if (swipeGoes(s.dx, performance.now() - s.t, root.clientWidth)) {

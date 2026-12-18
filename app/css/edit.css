@@ -941,3 +941,49 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-streetview.folded .edit-sv-body { display: none; }
 .edit-sv-body iframe { width: 100%; height: 100%; border: 0; display: block; }
 .edit-sv-note { margin: 0; padding: 14px; color: #ddd; }
+
+/* The photos panel: docked down the right while a feature with photos is
+   edited (edit.js syncPhotoDock); the map makes room (base.css, gallery-docked) */
+.edit-sorter.edit-photo-dock {
+    inset: 0 0 0 auto;
+    width: var(--gallery-dock, 440px);
+    z-index: 1500;                    /* Over the map's controls, under dialogs */
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.35);
+}
+.edit-photo-dock .edit-sorter-bar { gap: 6px 8px; }
+.edit-photo-dock .edit-sorter-title {
+    flex: 1 1 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.edit-photo-dock .edit-sorter-hint { flex: 1 1 100%; font-size: 11px; opacity: 0.75; }
+.edit-photo-dock .edit-sorter-view {      /* A photo large: over the whole page */
+    position: fixed;
+    z-index: 3100;
+    background: rgba(18, 18, 18, 0.97);
+}
+.edit-dock-resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    width: 9px;
+    cursor: ew-resize;
+    z-index: 5;
+    touch-action: none;
+}
+.edit-sorter-tile.hidden-photo .edit-sorter-pic { opacity: 0.35; }
+.edit-sorter-eye.off { opacity: 0.45; text-decoration: line-through; }
+.edit-sorter-eye {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    color: #ccc;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 3px;
+}
+.edit-sorter-remove[hidden] { display: none; }
+.edit-photo-dock .edit-sorter-add { flex: 1 1 auto; min-width: 0; }
+.edit-photo-dock .edit-sorter-add select { min-width: 0; max-width: 100%; flex: 1 1 auto; }

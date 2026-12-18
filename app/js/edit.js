@@ -1442,6 +1442,7 @@ function finish(options) {
     endHandles.clearLayers();
     clearGhosts();
     form.innerHTML = "";
+    closePhotoDock();
     redraw(key);
     refreshPanel();
 }
@@ -1751,7 +1752,7 @@ function esc(s) {
 }
 
 function renderForm() {
-    if (!selected) { form.innerHTML = ""; return; }
+    if (!selected) { form.innerHTML = ""; syncPhotoDock(); return; }
     const cfg = LAYERS[selected.key];
     const p = data[selected.key].byId.get(selected.id).properties;
     let html = "";
@@ -1793,6 +1794,7 @@ function renderForm() {
     fillLocalPhotos(form);
     showProblems();
     drawCameraLinks();
+    syncPhotoDock();   // The photos panel down the right
 }
 
 // Plans and NHDOT sheets with images: buttons to lay each on the map
@@ -2210,7 +2212,6 @@ function photosHtml(p) {
                 ${selected.key === "landmarks" ? `<button type="button" class="edit-icon edit-photo-eye${hiddenSet.has(file) ? " off" : ""}" data-photo="eye" data-i="${i}" title="${hiddenSet.has(file) ? "Hidden on the website: show it again" : "Hide it on the website (it stays here, to show again)"}">👁</button>` : ""}
                 ${camPhotos.has(file) ? "" : `<button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>`}
             </div>`).join("")}
-        ${photos.length ? `<button type="button" class="edit-photo-arrange" data-photo="arrange" title="See the photos large: drag them into order, add or remove them">Arrange photos larger…</button>` : ""}
         ${pngsOf(folder, photos).length && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead">${convertLabel(pngsOf(folder, photos).length)}</button>` : ""}
         <div class="edit-photo-add">
             <select data-photo="add">
@@ -2454,7 +2455,6 @@ form.addEventListener("click", function (e) {
     if (!btn || !selected) return;
     if (btn.dataset.photo === "browse") { browsePhotos(); return; }
     if (btn.dataset.photo === "convert") { convertAttached(); return; }
-    if (btn.dataset.photo === "arrange") { openPhotoSorter(); return; }
     if (btn.dataset.photo === "tn") {
         const files = layerPhotos(selected.key, data[selected.key].byId.get(selected.id).properties);
         openThenNow(LAYERS[selected.key].photoFolder, files[Number(btn.dataset.i)]);
@@ -2689,8 +2689,7 @@ function syncCamera(id, before) {
     return function () {
         if (!confirm(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS.landmarks.name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
         setActive("landmarks");
-        select("landmarks", gotNew[0].properties.id, true);
-        openPhotoSorter();
+        select("landmarks", gotNew[0].properties.id, true);   // Its photos panel opens with it
     };
 }
 
@@ -3032,45 +3031,72 @@ async function tnGif() {
     if (tn) button.disabled = false;
 }
 
-// ---------- Photos, larger ----------
-// "Arrange photos larger…" (under a feature's photos) covers the page with its
-// photos in a grid, as large as the Size slider says, to drag into order
-// (left to right, then down). The star picks the tooltip's photo; ✕ takes one
-// off (the file stays); the bar adds more (from the folder's list, or Browse…,
-// which copies in photos from elsewhere); a click on a photo shows it as large
-// as the page allows (arrow keys for the next one). Done keeps the changes,
-// Cancel or Esc leaves the photos as they were.
+// ---------- Photos panel ----------
+// While a feature with photos is being edited, its photos sit in a panel down
+// the right-hand side of the map (as the gallery docks there), in a grid as
+// large as the Size slider says, to drag into order (left to right, then
+// down). The star picks the tooltip's photo; ◐ its Then & Now; ✕ takes one off
+// (the file stays) or, on a landmark, 👁 hides a camera's photo; the bar adds
+// more (from the folder's list, or Browse…, which copies in photos from
+// elsewhere); a click on a photo shows it as large as the page allows (arrow
+// keys for the next one, Esc back). Every change counts at once, as in the
+// form's photo list (they follow each other); Undo takes it back. Its left edge
+// drags to make it wider or narrower (remembered).
 const SORTER_SIZE_KEY = "hampsteadHistory.edit.sorterSize";
+const DOCK_WIDTH_KEY = "hampsteadHistory.edit.photoDockWidth";
 let sorter = null;
 
-function openPhotoSorter() {
-    if (!selected || sorter) return;
+function dockWidth(px) {
+    const w = Math.round(Math.max(260, Math.min(px, window.innerWidth - 480)));
+    document.documentElement.style.setProperty("--gallery-dock", w + "px");
+    return w;
+}
+
+// Opened, refreshed or closed to suit what's being edited (after the form is drawn)
+function syncPhotoDock() {
+    const key = selected && selected.key;
+    if (!key || !LAYERS[key].photoFolder || !data[key] || !data[key].byId.get(selected.id)) { closePhotoDock(); return; }
+    const p = data[key].byId.get(selected.id).properties;
+    if (sorter && (sorter.key !== key || sorter.id !== selected.id)) closePhotoDock();
+    if (!sorter) { openPhotoDock(); return; }
+    if (sorter.drag) return;
+    sorter.el.querySelector(".edit-sorter-title").textContent = LAYERS[key].name(p) || "Photos";
+    const photos = layerPhotos(key, p);
+    sorter.star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
+    if (sorterOrder().join("\n") !== photos.join("\n")) {   // Changed in the form (or Undo): its tiles again
+        sorter.grid.innerHTML = photos.map(file => sorterTileHtml(key, LAYERS[key].photoFolder, file)).join("");
+        fillLocalPhotos(sorter.el);
+    }
+    sorterLabels();
+    sorterAddList();
+}
+
+function openPhotoDock() {
     const { key, id } = selected;
     const folder = LAYERS[key].photoFolder;
     const p = data[key].byId.get(id).properties;
     const photos = layerPhotos(key, p);
-    let size = Number(localStorage.getItem(SORTER_SIZE_KEY)) || 280;
+    let size = Number(localStorage.getItem(SORTER_SIZE_KEY)) || 200;
     const el = document.createElement("div");
-    el.className = "edit-sorter";
+    el.className = "edit-sorter edit-photo-dock";
     el.innerHTML = `
+        <div class="edit-dock-resize" title="Drag to make the panel wider or narrower"></div>
         <div class="edit-sorter-bar">
-            <b class="edit-sorter-title">${esc(p.Name || p.ID || "Photos")}</b>
-            <span class="edit-sorter-hint">Drag the photos into order · ☆ picks the tooltip's photo · ◐ its Then &amp; Now · ✕ takes one off · click one to see it larger</span>
+            <b class="edit-sorter-title">${esc(LAYERS[key].name(p) || "Photos")}</b>
+            <label class="edit-sorter-size" title="Photo size">Size <input type="range" min="120" max="560" step="20" value="${size}"></label>
             <span class="edit-sorter-add">
                 <select data-sorter-add></select>
                 ${"showOpenFilePicker" in window ? `<button type="button" data-sorter="browse"${photosDir ? "" : ` disabled title="Choose the website's top folder first (Use folder…)"`}>Browse…</button>` : ""}
             </span>
             <button type="button" data-sorter="convert" hidden title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead"></button>
-            <label class="edit-sorter-size">Size <input type="range" min="140" max="560" step="20" value="${size}"></label>
-            <button type="button" data-sorter="cancel">Cancel</button>
-            <button type="button" class="edit-sorter-done" data-sorter="done">Done</button>
+            <span class="edit-sorter-hint">Drag to reorder · ☆ tooltip photo · ◐ Then &amp; Now · ✕ take off · click to see larger</span>
         </div>
         <div class="edit-sorter-grid">${photos.map(file => sorterTileHtml(key, folder, file)).join("")}</div>
-        <p class="edit-sorter-empty" hidden>No photos: add some from the list or Browse… above.</p>
+        <p class="edit-sorter-empty" hidden>No photos yet: add some from the list or Browse… above.</p>
         <div class="edit-sorter-view" hidden><img alt=""><div class="edit-sorter-view-name"></div></div>`;
     document.body.appendChild(el);
     sorter = {
-        el: el, key: key, id: id, before: photos.slice(),
+        el: el, key: key, id: id,
         star: p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0],
         grid: el.querySelector(".edit-sorter-grid"),
         view: el.querySelector(".edit-sorter-view"),
@@ -3086,13 +3112,51 @@ function openPhotoSorter() {
     el.querySelector("[data-sorter-add]").addEventListener("change", function (e) {
         if (e.target.value) sorterAdd([e.target.value]);
     });
-    sorterAddList();
+    // Its width: dragged by its left edge
+    dockWidth(Number(localStorage.getItem(DOCK_WIDTH_KEY)) || 440);
+    const handle = el.querySelector(".edit-dock-resize");
+    handle.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        handle.setPointerCapture(e.pointerId);
+        const move = ev => { dockWidth(window.innerWidth - ev.clientX); map.invalidateSize(); };
+        const up = function () {
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", up);
+            const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--gallery-dock"), 10);
+            try { localStorage.setItem(DOCK_WIDTH_KEY, String(w)); } catch (err) { /* Not kept */ }
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", up);
+    });
+    document.body.classList.add("gallery-docked", "edit-photos-docked");
+    map.invalidateSize();
     sorter.grid.addEventListener("pointerdown", sorterDown);
     sorter.grid.addEventListener("pointermove", sorterMove);
     sorter.grid.addEventListener("pointerup", sorterUp);
     sorter.grid.addEventListener("pointercancel", sorterUp);
     sorterLabels();
+    sorterAddList();
     fillLocalPhotos(el);
+}
+
+function closePhotoDock() {
+    if (!sorter) return;
+    sorter.el.remove();
+    sorter = null;
+    document.body.classList.remove("gallery-docked", "edit-photos-docked");
+    document.documentElement.style.setProperty("--gallery-dock", "0px");
+    map.invalidateSize();
+}
+
+// The panel's order and star, for the feature (the form follows)
+function sorterCommit() {
+    if (!sorter || !selected || selected.key !== sorter.key || selected.id !== sorter.id) return;
+    const p = data[sorter.key].byId.get(sorter.id).properties;
+    const before = layerPhotos(sorter.key, p);
+    const oldStar = p.Photo && before.includes(p.Photo) ? p.Photo : before[0];
+    const after = sorterOrder();
+    if (after.join("\n") === before.join("\n") && sorter.star === oldStar) return;
+    setPhotos(after, sorter.star);
 }
 
 function sorterTileHtml(key, folder, file) {
@@ -3119,26 +3183,16 @@ function sorterAddList() {
     sorter.el.querySelector(".edit-sorter-empty").hidden = order.length > 0;
 }
 
-// Convert: the PNGs here (and in their pairs) to JPEG; the tiles take the new names
+// Convert: the PNGs here (and in their pairs) to JPEG (convertPngs renames them
+// in the features too, this one included)
 async function sorterConvert() {
     const folder = LAYERS[sorter.key].photoFolder;
     const pngs = pngsOf(folder, sorterOrder());
     if (!pngs.length || !confirm(`Convert ${pngs.length} PNG${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
         `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
-    const map = await convertPngs(folder, pngs);
+    await convertPngs(folder, pngs);
     if (!sorter) return;
-    sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile) {
-        const now = map[tile.dataset.file];
-        if (!now) return;
-        tile.dataset.file = now;
-        tile.querySelector(".edit-sorter-name").textContent = now.split("/").pop();
-        tile.querySelector(".edit-sorter-name").title = now;
-        tile.querySelector("img").dataset.file = now;
-    });
-    sorter.before = sorter.before.map(f => map[f] || f);   // The feature itself was renamed too (convertPngs)
-    if (map[sorter.star]) sorter.star = map[sorter.star];
-    sorterLabels();
-    sorterAddList();
+    renderForm();   // The panel follows (syncPhotoDock)
 }
 
 // Photos added at the end (PNGs offered for converting first, as in the form)
@@ -3148,14 +3202,15 @@ async function sorterAdd(files) {
     names = await offerConversion(folder, names);
     if (!sorter) return;
     const order = sorterOrder();
-    names.filter(f => !order.includes(f)).forEach(function (file) {
-        sorter.grid.insertAdjacentHTML("beforeend", sorterTileHtml(sorter.key, folder, file));
+    names = names.filter(f => !order.includes(f));
+    if (!names.length) { sorterAddList(); return; }
+    if (!sorter.star) sorter.star = names[0];
+    const grid = sorter.grid;
+    names.forEach(function (file) {
+        grid.insertAdjacentHTML("beforeend", sorterTileHtml(sorter.key, folder, file));
     });
-    if (!sorter.star || !sorterOrder().includes(sorter.star)) sorter.star = sorterOrder()[0];
-    fillLocalPhotos(sorter.el);
-    sorterLabels();
-    sorterAddList();
-    const last = sorter.grid.lastElementChild;
+    sorterCommit();
+    const last = grid.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest" });
 }
 
@@ -3163,45 +3218,51 @@ function sorterOrder() {
     return [...sorter.grid.querySelectorAll(".edit-sorter-tile")].map(t => t.dataset.file);
 }
 
-// Their numbers, stars and Then & Now buttons, and the Convert button
+// Their numbers, stars, Then & Now buttons and (a landmark's camera photos) eyes,
+// and the Convert button
 function sorterLabels() {
     const folder = LAYERS[sorter.key].photoFolder;
     const convert = sorter.el.querySelector('[data-sorter="convert"]');
     const pngs = photosDir ? pngsOf(folder, sorterOrder()) : [];
     convert.hidden = !pngs.length;
     convert.textContent = convertLabel(pngs.length);
+    const p = data[sorter.key].byId.get(sorter.id).properties;
+    const landmark = sorter.key === "landmarks";
+    const cams = landmark ? fromCameras(p) : new Set();
+    const hidden = landmark ? hiddenOf(p) : [];
     sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile, i) {
-        const pair = filePair(folder, tile.dataset.file);
+        const file = tile.dataset.file;
+        const pair = filePair(folder, file);
         const tnButton = tile.querySelector(".edit-sorter-tn");
         tnButton.textContent = "◐";
         tnButton.classList.toggle("on", Boolean(pair));
         tnButton.title = pair ? "Then & Now: this photo has a pair (see it, replace it, make a GIF)" : "Then & Now: add a pair of photos for this one";
-        const on = tile.dataset.file === sorter.star;
-        tile.querySelector(".edit-sorter-num").textContent = i + 1;
+        const on = file === sorter.star;
+        tile.querySelector(".edit-sorter-num").textContent = (cams.has(file) ? "📷 " : "") + (i + 1);
         const star = tile.querySelector(".edit-sorter-star");
         star.textContent = on ? "★" : "☆";
         star.classList.toggle("on", on);
         star.title = on ? "Shown in the tooltip" : "Show this one in the tooltip";
+        // A landmark: every photo can be hidden on the site; a camera's can't be taken off
+        const remove = tile.querySelector(".edit-sorter-remove");
+        let eye = tile.querySelector(".edit-sorter-eye");
+        if (landmark && !eye) {
+            remove.insertAdjacentHTML("beforebegin", `<button type="button" class="edit-sorter-eye" data-sorter="eye"></button>`);
+            eye = tile.querySelector(".edit-sorter-eye");
+        }
+        if (eye) {
+            const off = hidden.includes(file);
+            eye.textContent = "👁";
+            eye.classList.toggle("off", off);
+            eye.title = off ? "Hidden on the website: show it" : "Hide it on the website (it stays here)";
+            tile.classList.toggle("hidden-photo", off);
+        }
+        remove.hidden = cams.has(file);
     });
-}
-
-function closePhotoSorter(keep) {
-    if (!sorter) return;
-    const { el, key, id, before, star } = sorter;
-    const after = sorterOrder();
-    sorter = null;
-    el.remove();
-    if (!keep || !selected || selected.key !== key || selected.id !== id) return;
-    const p = data[key].byId.get(id).properties;
-    const oldStar = p.Photo && before.includes(p.Photo) ? p.Photo : before[0];
-    if (after.join("\n") === before.join("\n") && star === oldStar) return;
-    setPhotos(after, star);
 }
 
 function sorterClick(e) {
     const btn = e.target.closest("[data-sorter]");
-    if (btn && btn.dataset.sorter === "done") { closePhotoSorter(true); return; }
-    if (btn && btn.dataset.sorter === "cancel") { closePhotoSorter(false); return; }
     if (btn && btn.dataset.sorter === "tn") {
         openThenNow(LAYERS[sorter.key].photoFolder, btn.closest(".edit-sorter-tile").dataset.file);
         return;
@@ -3211,8 +3272,18 @@ function sorterClick(e) {
         const tile = btn.closest(".edit-sorter-tile");
         tile.remove();
         if (sorter.star === tile.dataset.file) sorter.star = sorterOrder()[0];
-        sorterLabels();
-        sorterAddList();
+        sorterCommit();
+        return;
+    }
+    if (btn && btn.dataset.sorter === "eye") {
+        const file = btn.closest(".edit-sorter-tile").dataset.file;
+        const p = data[sorter.key].byId.get(sorter.id).properties;
+        const hidden = hiddenOf(p);
+        setHidden(p, hidden.includes(file) ? hidden.filter(f => f !== file) : hidden.concat(file));
+        changed(sorter.key);
+        record(true);
+        renderForm();
+        refreshPanel();
         return;
     }
     if (btn && btn.dataset.sorter === "browse") {
@@ -3226,7 +3297,7 @@ function sorterClick(e) {
     }
     if (btn && btn.dataset.sorter === "star") {
         sorter.star = btn.closest(".edit-sorter-tile").dataset.file;
-        sorterLabels();
+        sorterCommit();
         return;
     }
     if (e.target.closest(".edit-sorter-view")) showSorterPhoto(-1);
@@ -3275,6 +3346,7 @@ function sorterUp() {
     sorter.drag = null;
     drag.tile.classList.remove("dragging");
     if (!drag.moved) showSorterPhoto(sorterOrder().indexOf(drag.tile.dataset.file));
+    else sorterCommit();
 }
 
 // One photo as large as the page allows (i: its place in the order; -1 closes)
@@ -3298,17 +3370,15 @@ function showSorterPhoto(i) {
     }
 }
 
-// Its keys go nowhere else (not the editor's Delete or Undo)
+// A photo shown large: Esc back, arrows to the next (the editor's own keys otherwise)
 window.addEventListener("keydown", function (e) {
-    if (!sorter || tn) return;   // The Then & Now dialog over it has its own
+    if (!sorter || tn || sorter.viewing < 0) return;   // The Then & Now dialog has its own
     e.stopPropagation();
-    if (e.target.closest("input")) return;   // The size slider's arrows
     const n = sorterOrder().length;
     if (e.key === "Escape") {
         e.preventDefault();
-        if (sorter.viewing >= 0) showSorterPhoto(-1);
-        else closePhotoSorter(false);
-    } else if (sorter.viewing >= 0 && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        showSorterPhoto(-1);
+    } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         showSorterPhoto((sorter.viewing + (e.key === "ArrowRight" ? 1 : n - 1)) % n);
     }
