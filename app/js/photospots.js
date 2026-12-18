@@ -304,6 +304,7 @@ function refresh() {
 // The one whose photos are open shows its cone (or the one that took the
 // photo showing in the photo browser: setBrowsedPhoto)
 let browsedFile = null;
+let panTimer = null;
 function markOpen() {
     const key = galleryKey();
     all.forEach(function (e) {
@@ -326,10 +327,15 @@ export function setBrowsedPhoto(file, pan) {
     if (!pan || !file) return;
     const e = all.find(x => photoSpotPhotos(x.props).includes(file));
     if (!e) return;
+    // To the middle of the map, once the panels beside it have settled (as a click on a camera does)
     const ll = e.marker.getLatLng();
-    if (map.getZoom() < 16) map.setView(ll, 17);
-    else map.panInside(ll, { padding: [60, 60] });
-    setTimeout(markOpen, 400);   // Out of a numbered circle by then
+    clearTimeout(panTimer);
+    panTimer = setTimeout(function () {
+        map.invalidateSize({ pan: false });
+        if (map.getZoom() < 16) map.setView(ll, 17);
+        else map.panTo(ll);
+        setTimeout(markOpen, 400);   // Out of a numbered circle by then
+    }, 350);
 }
 window.addEventListener("gallerychange", markOpen);
 map.on("yearschange searchchange", refresh);

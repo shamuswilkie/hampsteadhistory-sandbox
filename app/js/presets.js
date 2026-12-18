@@ -67,6 +67,15 @@ export const PRESETS = {
         browse: "photos"      // The browser down the left (browse.js)
     },
 
+    // /catalog/: the photos page, opening in the browser (Browse view, no map)
+    catalog: {
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", photos: "ALL" },
+        only: ["photos", "markers"],
+        omit: ["markers:ALL"],
+        browse: "photos",
+        browseView: "browse"  // Where it starts (browse.js): "browse", "both" or "map"
+    },
+
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)
     edit: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "COLOR", plans: "ALL", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" },

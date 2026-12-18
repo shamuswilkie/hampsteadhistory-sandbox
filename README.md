@@ -14,6 +14,8 @@ The site's main page is a landing page (history content and big buttons into the
 | `map/index.html` | `/map/` | The full map, every feature (preset `full`) |
 | `lidar/index.html` | `/lidar/` | Preset `lidar`: ArcGIS Navigation, LiDAR NW, Normal blend, walls off |
 | `plans/index.html` | `/plans/` | Preset `plans`: ArcGIS Imagery, survey plans on, LiDAR and walls off |
+| `photos/index.html` | `/photos/` | Preset `photos`: the photo locations (cameras), with the browser (Map view to start) |
+| `catalog/index.html` | `/catalog/` | Preset `catalog`: the same, opening in the photo browser without the map |
 | `edit/index.html` | `/edit/` | The editor for walls and plans (preset `edit`; not linked from the site). See "Editing the walls and plans" below |
 
 | File | What it holds |

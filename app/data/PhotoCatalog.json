@@ -25,67 +25,67 @@
     {
       "folder": "Central",
       "name": "Central Street",
-      "description": "",
+      "description": "Photographs on Central Street, Hampstead",
       "cover": ""
     },
     {
       "folder": "CongregationalChurch",
       "name": "Congregational Church",
-      "description": "",
+      "description": "Photos of the Hampstead Congregational Church",
       "cover": ""
     },
     {
       "folder": "EastMain",
-      "name": "East Hampstead",
-      "description": "",
+      "name": "East Main Street",
+      "description": "Photos in East Hampstead",
       "cover": ""
     },
     {
       "folder": "EastRoad",
       "name": "East Road",
-      "description": "",
+      "description": "Photos on East Road, Hampstead",
       "cover": ""
     },
     {
       "folder": "Emerson",
       "name": "Emerson Avenue",
-      "description": "",
+      "description": "Photos on Emerson Avenue, Hampstead",
       "cover": ""
     },
     {
       "folder": "HighSchool-TownHall",
       "name": "High School & Town Hall",
-      "description": "",
+      "description": "Photos of the Hampstead High School, today's Hampstead Town Hall",
       "cover": ""
     },
     {
       "folder": "Library-Museum",
       "name": "Library & Museum",
-      "description": "",
+      "description": "Photos of the Hampstead Public Library, today's Hampstead Historical Museum",
       "cover": ""
     },
     {
       "folder": "Monuments",
       "name": "Monuments",
-      "description": "",
+      "description": "Photos of Monuments in Hampstead",
       "cover": ""
     },
     {
       "folder": "OldMeetingHouse",
       "name": "Old Meetinghouse",
-      "description": "",
+      "description": "Photos of Hampstead's Old Meetinghouse",
       "cover": ""
     },
     {
       "folder": "Portraits",
       "name": "Portraits",
-      "description": "",
+      "description": "Portraits of Hampstead's Historic Citizens",
       "cover": ""
     },
     {
       "folder": "ShoeShops",
       "name": "Shoe Shops",
-      "description": "",
+      "description": "Photos of Shoe Shops and Factories in Hampstead",
       "cover": ""
     }
   ],
@@ -97,8 +97,8 @@
     },
     "Central/Central156-200thBooklet1949.jpg": {
       "title": "156 Central Street",
-      "source": "200th Anniversary Booklet (1949)",
-      "guessed": true
+      "year": "c. 1949",
+      "source": "200th Anniversary Booklet (1949)"
     },
     "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
       "title": "Sarah Mary Clark, 182 Central Street",
@@ -210,7 +210,7 @@
       "source": "Randall book (1999)",
       "guessed": true
     },
-    "EastMain/EastMain187-CooksStore-PostCard.jpg": {
+    "EastMain/EastMain187-CooksStore-Postcard.jpg": {
       "title": "Cooks Store, 187 East Main Street",
       "type": "Postcard",
       "guessed": true
@@ -290,22 +290,22 @@
       "type": "Photograph",
       "guessed": true
     },
-    "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8.jpg": {
+    "EastMain/EastMain220-HotelWinthrop-1935-ImagesOfAmerica8.jpg": {
       "title": "Hotel Winthrop, 220 East Main Street",
       "year": "1935",
       "source": "Images of America",
       "page": "p. 8",
       "guessed": true
     },
-    "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
-      "title": "Winthrop Inn, 220 East Main Street",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "EastMain/EastMain220-WinthropInn1935-RandallBook1999.jpg": {
+    "EastMain/EastMain220-WinthropInn-1935-RandallBook1999.jpg": {
       "title": "Winthrop Inn, 220 East Main Street",
       "year": "1935",
       "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
+      "title": "Winthrop Inn, 220 East Main Street",
+      "type": "Postcard",
       "guessed": true
     },
     "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
@@ -403,15 +403,15 @@
       "type": "Postcard",
       "guessed": true
     },
-    "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
-      "title": "Old Fire Station, Emerson Avenue",
-      "source": "225th Anniversary Booklet (1974)",
-      "guessed": true
-    },
-    "Emerson/Emerson-OldFireStation1948-RandallBook1999.jpg": {
+    "Emerson/Emerson-OldFireStation-1948-RandallBook1999.jpg": {
       "title": "Old Fire Station, Emerson Avenue",
       "year": "1948",
       "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
+      "title": "Old Fire Station, Emerson Avenue",
+      "source": "225th Anniversary Booklet (1974)",
       "guessed": true
     },
     "Emerson/Emerson-OldPoliceStation-RandallBook1999.jpg": {
@@ -469,6 +469,18 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225.jpg": {
+      "title": "High School – 175th Hampstead Anniversary",
+      "year": "1924",
+      "source": "Images of America",
+      "page": "p. 225"
+    },
+    "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999.jpg": {
+      "title": "High School – Students",
+      "year": "1880",
+      "source": "Randall book (1999)",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
@@ -531,12 +543,6 @@
     "HighSchool-TownHall/HighSchool-Students-NoyesBook1899.jpg": {
       "title": "High School – Students",
       "source": "Noyes book (1899)",
-      "guessed": true
-    },
-    "HighSchool-TownHall/HighSchool1880-Students-RandallBook1999.jpg": {
-      "title": "High School – Students",
-      "year": "1880",
-      "source": "Randall book (1999)",
       "guessed": true
     },
     "HighSchool-TownHall/TownHall-1981-Postcard.jpg": {
@@ -613,13 +619,13 @@
       "type": "Postcard",
       "guessed": true
     },
-    "Library-Museum/Library-c1930-3qtView-Photo.jpg": {
+    "Library-Museum/Library-c1930-3qtrView-Photo.jpg": {
       "title": "Library – Three-Quarter View",
       "year": "c. 1930",
       "type": "Photograph",
       "guessed": true
     },
-    "Library-Museum/Library-c1935-3qtView-Colorized-Postcard.jpg": {
+    "Library-Museum/Library-c1935-3qtrView-Colorized-Postcard.jpg": {
       "title": "Library – Three-Quarter View",
       "year": "c. 1935",
       "type": "Postcard",
@@ -628,7 +634,7 @@
       ],
       "guessed": true
     },
-    "Library-Museum/Library-c1935-3qtView-Postcard.jpg": {
+    "Library-Museum/Library-c1935-3qtrView-Postcard.jpg": {
       "title": "Library – Three-Quarter View",
       "year": "c. 1935",
       "type": "Postcard",
@@ -649,11 +655,16 @@
     },
     "Monuments/CivilWarMonument-BackDedicationDate.jpg": {
       "title": "Civil War Monument – Back Dedication Date",
-      "guessed": true
+      "year": "2025",
+      "type": "Photograph",
+      "contributor": "Jim Wilkinson"
     },
     "Monuments/CivilWarMonument-Plaque.jpg": {
       "title": "Civil War Monument – Plaque",
-      "guessed": true
+      "year": "2025",
+      "type": "Photograph",
+      "contributor": "Jim Wilkinson",
+      "description": "Plaque on the front of the Civil War Soldiers Monument"
     },
     "Monuments/CivilWarMonument-Postcard.jpg": {
       "title": "Civil War Monument",
@@ -749,7 +760,7 @@
       "type": "Portrait",
       "guessed": true
     },
-    "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
+    "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
       "title": "Smith & Brickett Shoe Factory, 66 Main Street",
       "source": "Randall book (1999)",
       "guessed": true
