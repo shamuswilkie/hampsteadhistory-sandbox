@@ -41,7 +41,7 @@ export function swipeGoes(dx, ms, width) {
     const a = Math.abs(dx);
     return a > Math.min(90, width * 0.18) || (a > 25 && a / Math.max(ms, 1) > 0.35);
 }
-const SWIPE_MODES = ["fade", "vertical", "horizontal", "peek", "blend"];
+const SWIPE_MODES = ["fade", "vertical", "horizontal", "spotlight", "peek", "blend"];
 
 export function mountCompare(container, options) {
     const opts = Object.assign({ mode: "fade" }, DEFAULT_TIMING, options);
@@ -145,6 +145,10 @@ export function mountCompare(container, options) {
         const r = frame.getBoundingClientRect();
         if (mode === "horizontal") return Math.abs(e.clientY - (r.top + split / 100 * r.height)) < 44;
         if (mode === "vertical") return Math.abs(e.clientX - (r.left + split / 100 * r.width)) < 44;
+        if (mode === "spotlight") {   // On or near the circle: that drags it
+            const cx = r.left + spot.x / 100 * r.width, cy = r.top + spot.y / 100 * r.height;
+            return Math.hypot(e.clientX - cx, e.clientY - cy) < spot.r / 100 * r.width + 30;
+        }
         return false;
     }
 
@@ -228,7 +232,9 @@ export function mountCompare(container, options) {
             root.style.transition = "";
             try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         } else if (swipe) {
-            swipe = null;   // A second finger: not a swipe
+            // A second finger: not a swipe (a spotlight's pinch: the first finger counts too)
+            if (mode === "spotlight") touches.set(swipe.id, { x: swipe.x + swipe.dx, y: swipe.y });
+            swipe = null;
             root.style.transform = "";
         }
         if (mode === "fade") {
@@ -237,7 +243,7 @@ export function mountCompare(container, options) {
         }
         if (mode === "blend") return;
         e.preventDefault();
-        if ((mode === "horizontal" || mode === "vertical") && swipe) {   // Off the line: which way the finger goes decides (pointermove)
+        if ((mode === "horizontal" || mode === "vertical" || mode === "spotlight") && swipe) {   // Off the line (circle): which way the finger goes decides (pointermove)
             swipe.split = true;
             return;
         }
@@ -280,7 +286,7 @@ export function mountCompare(container, options) {
         swipe = null;
         if (!s.on) {
             if (mode === "fade" && e.type === "pointerup") { if (paused) play(); else pause(); }   // A tap
-            if (s.split) splitAt(e);   // A tap off the line: the line comes there
+            if (s.split) { if (mode === "spotlight") spotAt(e); else splitAt(e); }   // A tap off the line (circle): it comes there
             return;
         }
         if (swipeGoes(s.dx, performance.now() - s.t, root.clientWidth)) {

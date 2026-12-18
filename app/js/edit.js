@@ -3044,6 +3044,11 @@ async function tnGif() {
 // drags to make it wider or narrower (remembered).
 const SORTER_SIZE_KEY = "hampsteadHistory.edit.sorterSize";
 const DOCK_WIDTH_KEY = "hampsteadHistory.edit.photoDockWidth";
+const DOCK_FLOAT_KEY = "hampsteadHistory.edit.photoDockFloat";   // "1": over the whole page instead
+const DOCK_ICONS = {   // As the gallery's (assets/gallery/gallery.js)
+    dock: "M3 4h18v16H3zm2 2v12h8V6zm10 0v12h4V6z",
+    float: "M19 7h-8v6h8zm2-4H3a2 2 0 0 0-2 2v14c0 1.1.9 1.98 2 1.98h18c1.1 0 2-.88 2-1.98V5a2 2 0 0 0-2-2zm0 16.01H3V4.98h18z"
+};
 let sorter = null;
 
 function dockWidth(px) {
@@ -3083,6 +3088,7 @@ function openPhotoDock() {
         <div class="edit-dock-resize" title="Drag to make the panel wider or narrower"></div>
         <div class="edit-sorter-bar">
             <b class="edit-sorter-title">${esc(LAYERS[key].name(p) || "Photos")}</b>
+            <button type="button" class="edit-dock-toggle" data-sorter="place"></button>
             <label class="edit-sorter-size" title="Photo size">Size <input type="range" min="120" max="560" step="20" value="${size}"></label>
             <span class="edit-sorter-add">
                 <select data-sorter-add></select>
@@ -3128,8 +3134,7 @@ function openPhotoDock() {
         handle.addEventListener("pointermove", move);
         handle.addEventListener("pointerup", up);
     });
-    document.body.classList.add("gallery-docked", "edit-photos-docked");
-    map.invalidateSize();
+    placePhotoDock();
     sorter.grid.addEventListener("pointerdown", sorterDown);
     sorter.grid.addEventListener("pointermove", sorterMove);
     sorter.grid.addEventListener("pointerup", sorterUp);
@@ -3137,6 +3142,23 @@ function openPhotoDock() {
     sorterLabels();
     sorterAddList();
     fillLocalPhotos(el);
+}
+
+// Docked beside the map, or over the whole page (its button; remembered)
+function placePhotoDock() {
+    let float = false;
+    try { float = localStorage.getItem(DOCK_FLOAT_KEY) === "1"; } catch (err) { /* Docked */ }
+    sorter.el.classList.toggle("edit-photo-dock", !float);
+    sorter.el.classList.toggle("edit-photo-float", float);
+    document.body.classList.toggle("gallery-docked", !float);
+    document.body.classList.toggle("edit-photos-docked", !float);
+    if (float) document.documentElement.style.setProperty("--gallery-dock", "0px");
+    else dockWidth(Number(localStorage.getItem(DOCK_WIDTH_KEY)) || 440);
+    const btn = sorter.el.querySelector(".edit-dock-toggle");
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${float ? DOCK_ICONS.dock : DOCK_ICONS.float}"/></svg>`;
+    btn.title = float ? "Dock beside the map" : "Float over the page";
+    btn.setAttribute("aria-label", btn.title);
+    map.invalidateSize();
 }
 
 function closePhotoDock() {
@@ -3263,6 +3285,12 @@ function sorterLabels() {
 
 function sorterClick(e) {
     const btn = e.target.closest("[data-sorter]");
+    if (btn && btn.dataset.sorter === "place") {
+        const float = !sorter.el.classList.contains("edit-photo-float");
+        try { localStorage.setItem(DOCK_FLOAT_KEY, float ? "1" : "0"); } catch (err) { /* Just for now */ }
+        placePhotoDock();
+        return;
+    }
     if (btn && btn.dataset.sorter === "tn") {
         openThenNow(LAYERS[sorter.key].photoFolder, btn.closest(".edit-sorter-tile").dataset.file);
         return;
