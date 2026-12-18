@@ -54,6 +54,7 @@ FOLDERS = {
     "plans/deeds": (False, []),   # The Registry of Deeds plan scans
     "TownBoundaryMarkers": (True, ["TownBoundaryMarkers.geojson"]),
     "photos": (True, ["Landmarks.geojson", "PhotoLocations.geojson"]),   # Photo locations show the landmarks' photos
+    "articles": (True, []),       # Newspaper articles (named in histories: article:Name.jpg)
 }
 SKIP_DIRS = {"screen", "thumbs", "NHDOT", "removed", "backups"}   # Copies and such, at a folder's top
 JPEG_QUALITY = 92        # Looks the same as the PNG
@@ -148,7 +149,7 @@ def update_histories(renames):
         new = text
         for old, to in renames.items():
             # Also with #then or #now after it (just that one of its Then & Now pair)
-            new = re.sub(r"\(\s*photo:" + re.escape(old) + r"(#[A-Za-z]+)?\s*\)", lambda m: "(photo:" + to + (m.group(1) or "") + ")", new)
+            new = re.sub(r"\(\s*(photo|article):" + re.escape(old) + r"(#[A-Za-z]+)?\s*\)", lambda m: "(" + m.group(1) + ":" + to + (m.group(2) or "") + ")", new)
         if new != text:
             changed += 1
             if not DRY:

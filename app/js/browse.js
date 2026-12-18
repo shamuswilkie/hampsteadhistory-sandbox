@@ -32,8 +32,9 @@ import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
 import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
+import { preset, presetName } from "./presets.js";
 
-const VIEW_KEY = "hampsteadHistory.browse.";   // + kind: { view, group, open: [...] }
+const VIEW_KEY = "hampsteadHistory.browse.";   // + page (preset): { view, group, open: [...] }
 
 const GROUPS = {
     photos: [
@@ -70,14 +71,15 @@ function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// Each page its own (/photos/ starts on the map, /catalog/ in the browser: preset browseView)
 function readPrefs() {
     let p = null;
-    try { p = JSON.parse(localStorage.getItem(VIEW_KEY + kind)); } catch (err) { p = null; }
-    return Object.assign({ view: "map", group: GROUPS[kind][0].key, open: [] }, p || {});
+    try { p = JSON.parse(localStorage.getItem(VIEW_KEY + presetName)); } catch (err) { p = null; }
+    return Object.assign({ view: preset.browseView || "map", group: GROUPS[kind][0].key, open: [] }, p || {});
 }
 
 function savePrefs() {
-    try { localStorage.setItem(VIEW_KEY + kind, JSON.stringify(prefs)); } catch (err) { /* Just for now */ }
+    try { localStorage.setItem(VIEW_KEY + presetName, JSON.stringify(prefs)); } catch (err) { /* Just for now */ }
 }
 
 export function setupBrowse(which) {
@@ -182,7 +184,15 @@ function build() {
         const view = e.target.closest("[data-view]");
         if (view) { setView(view.dataset.view); return; }
         const g = e.target.closest("[data-group]");
-        if (g) { prefs.group = g.dataset.group; savePrefs(); regroup(); return; }
+        if (g) {
+            prefs.group = g.dataset.group;
+            savePrefs();
+            regroup();
+            // The gallery follows: the first group's first photo (else it shows a group no longer listed)
+            if (kind === "photos" && groups.length && (prefs.view !== "map")) openItem(0, 0);
+            panel.querySelector(".browse-list").scrollTop = 0;
+            return;
+        }
         const head = e.target.closest(".browse-cat-head");
         if (head) { toggleGroup(head.dataset.cat); return; }
         const item = e.target.closest("[data-item]");
