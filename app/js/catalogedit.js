@@ -1,0 +1,433 @@
+// The editor's "Photo details" window: every photo in the photos folder, with
+// its title, year, type, source, contributor, description and tags
+// (photocatalog.js), and the folders' names, order, covers and descriptions.
+//
+// Opened from the editor panel's "Photo details…" button, or a photo's ⓘ in
+// the photos panel. Photos on the left (grouped by folder; a dot marks one
+// whose details were guessed from its file name and not checked yet), the
+// chosen photo's details on the right. "Show" narrows the list to the ones
+// still to check, or missing a year, type or source.
+//
+// Changes are kept in this browser until the editor's Save, which writes
+// app/data/PhotoCatalog.json (the old one kept in backups/), like the rest.
+
+import { CATALOG_FILE, normalize, catalogText, setCatalog, photoDetails, guessDetails, folderOf, fileOf, folderInfo,
+         guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText } from "./photocatalog.js";
+
+const STORE_KEY = "hampsteadHistory.edit.catalog";   // Unsaved: { base, data }
+
+let api = null;          // From edit.js: see setupCatalogEditor
+let original = "";       // PhotoCatalog.json as read (its text)
+let working = null;      // The catalog with unsaved changes
+let el = null;           // The window, while open
+let view = { folder: "", show: "all", q: "", photo: null, folderForm: false };
+
+function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// api: { readData(name) -> text or null, saveDataFile(name, text) -> what it did,
+//        files() -> the photo folder's paths, imgAttrs(path, longest, which),
+//        fillImages(root), usedBy(path) -> ["Old Meetinghouse (landmark)", ...],
+//        changed() (the panel's counts) }
+export async function setupCatalogEditor(theApi) {
+    api = theApi;
+    await reloadCatalog();
+}
+
+// From the folder (or the website), with any unsaved changes kept from before
+export async function reloadCatalog() {
+    original = (await api.readData(CATALOG_FILE)) || "{}";
+    let base;
+    try { base = normalize(JSON.parse(original)); } catch (err) { base = normalize({}); }
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (err) { stored = null; }
+    working = stored && stored.data ? normalize(stored.data) : base;
+    if (stored && stored.base !== original) {
+        // The file changed under the unsaved edits (saved elsewhere): keep the edits, but say so
+        console.warn("PhotoCatalog.json changed since these unsaved photo details were made");
+    }
+    original = catalogText(base);
+    setCatalog(working);
+}
+
+function store() {
+    const unsaved = catalogUnsaved();
+    try {
+        if (unsaved) localStorage.setItem(STORE_KEY, JSON.stringify({ base: original, data: working }));
+        else localStorage.removeItem(STORE_KEY);
+    } catch (err) { /* Kept for now only */ }
+    setCatalog(working);
+    api.changed();
+}
+
+// How many photos and folders have unsaved changes (0: none)
+export function catalogUnsaved() {
+    if (!working) return 0;
+    const text = catalogText(working);
+    if (text === original) return 0;
+    let base;
+    try { base = JSON.parse(original); } catch (err) { return 1; }
+    const now = JSON.parse(text);
+    let n = 0;
+    new Set(Object.keys(base.photos || {}).concat(Object.keys(now.photos))).forEach(function (k) {
+        if (JSON.stringify((base.photos || {})[k]) !== JSON.stringify(now.photos[k])) n++;
+    });
+    if (JSON.stringify(base.folders) !== JSON.stringify(now.folders)) n++;
+    if (JSON.stringify(base.types) !== JSON.stringify(now.types) || JSON.stringify(base.sources) !== JSON.stringify(now.sources)) n++;
+    return Math.max(n, 1);
+}
+
+export async function saveCatalog() {
+    const text = catalogText(working);
+    const done = await api.saveDataFile(CATALOG_FILE, text);
+    original = text;
+    try { localStorage.removeItem(STORE_KEY); } catch (err) { /* Fine */ }
+    return done;
+}
+
+export function discardCatalog() {
+    try { localStorage.removeItem(STORE_KEY); } catch (err) { /* Fine */ }
+    working = normalize(JSON.parse(original));
+    setCatalog(working);
+    if (el) render();
+}
+
+// ---------- The photos ----------
+
+function allPhotos() {
+    return catalogPhotos(api.files());
+}
+
+// A photo's entry in the working copy, made from its guess the first time it's changed
+function entry(path) {
+    if (!working.photos[path]) working.photos[path] = Object.assign(guessDetails(path), { guessed: true });
+    return working.photos[path];
+}
+
+function folders() {
+    const names = new Set(allPhotos().map(folderOf));
+    working.folders.forEach(f => names.add(f.folder));
+    return orderedFolders([...names]);
+}
+
+function problemOf(d, show) {
+    if (show === "check") return d.guessed;
+    if (show === "year") return !d.year;
+    if (show === "type") return !d.type;
+    if (show === "source") return !d.source && !d.contributor;
+    return true;
+}
+
+function listed() {
+    const q = view.q.toLowerCase().split(/\s+/).filter(Boolean);
+    return allPhotos().filter(function (p) {
+        if (view.folder && folderOf(p) !== view.folder) return false;
+        if (!problemOf(photoDetails(p), view.show)) return false;
+        if (q.length) { const t = searchText(p); if (!q.every(w => t.includes(w))) return false; }
+        return true;
+    });
+}
+
+// ---------- The window ----------
+
+export function openCatalogEditor(path) {
+    if (!working) return;
+    if (!el) build();
+    el.hidden = false;
+    document.body.classList.add("cat-open");
+    if (path) { view.photo = path; view.folderForm = false; if (view.folder && folderOf(path) !== view.folder) view.folder = ""; }
+    render();
+    if (path) scrollToCurrent();
+}
+
+export function closeCatalogEditor() {
+    if (!el) return;
+    el.hidden = true;
+    document.body.classList.remove("cat-open");
+}
+
+function build() {
+    el = document.createElement("div");
+    el.className = "cat-window";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Photo details");
+    el.innerHTML = `
+        <div class="cat-bar">
+            <b class="cat-heading">Photo details</b>
+            <label>Folder <select data-cat="folder"></select></label>
+            <label>Show <select data-cat="show">
+                <option value="all">All photos</option>
+                <option value="check">Not checked yet</option>
+                <option value="year">No year</option>
+                <option value="type">No type</option>
+                <option value="source">No source or contributor</option>
+            </select></label>
+            <label class="cat-search"><span class="cat-sr">Search</span><input type="search" data-cat="q" placeholder="Search titles, years, sources…"></label>
+            <span class="cat-count"></span>
+            <button type="button" data-cat="folders">Folders…</button>
+            <button type="button" data-cat="close" class="cat-close" title="Close (Esc)" aria-label="Close">✕</button>
+        </div>
+        <div class="cat-body">
+            <div class="cat-grid"></div>
+            <form class="cat-form" autocomplete="off"></form>
+        </div>`;
+    document.body.appendChild(el);
+    el.addEventListener("click", onClick);
+    el.addEventListener("input", onInput);
+    el.addEventListener("change", onChange);
+    document.addEventListener("keydown", function (e) {
+        if (!el || el.hidden) return;
+        if (e.key === "Escape") { closeCatalogEditor(); e.stopPropagation(); }
+        if (e.target.closest("input, textarea, select")) return;
+        if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
+        if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
+    }, true);
+}
+
+function render() {
+    const fs = folders();
+    const folderSel = el.querySelector('[data-cat="folder"]');
+    folderSel.innerHTML = `<option value="">All folders</option>` + fs.map(f => `<option value="${esc(f)}">${esc(folderInfo(f).name)}</option>`).join("");
+    folderSel.value = view.folder;
+    el.querySelector('[data-cat="show"]').value = view.show;
+    el.querySelector('[data-cat="q"]').value = view.q;
+    renderGrid();
+    renderForm();
+}
+
+function renderGrid() {
+    const list = listed();
+    const all = allPhotos();
+    const toCheck = all.filter(p => photoDetails(p).guessed).length;
+    el.querySelector(".cat-count").textContent = `${list.length} of ${all.length} photos` + (toCheck ? ` · ${toCheck} not checked yet` : " · all checked");
+    const groups = {};
+    list.forEach(p => (groups[folderOf(p)] = groups[folderOf(p)] || []).push(p));
+    const order = folders().filter(f => groups[f]);
+    el.querySelector(".cat-grid").innerHTML = order.map(f => `
+        <div class="cat-group">
+            <button type="button" class="cat-group-head" data-folder="${esc(f)}" title="This folder's name, cover and description">
+                ${esc(folderInfo(f).name)} <span>${groups[f].length} · ${esc(f || "(top folder)")}</span>
+            </button>
+            <div class="cat-tiles">${groups[f].sort(byYear).map(tileHtml).join("")}</div>
+        </div>`).join("") || `<p class="cat-none">No photos here.</p>`;
+    api.fillImages(el.querySelector(".cat-grid"));
+}
+
+function byYear(a, b) {
+    const da = photoDetails(a), db = photoDetails(b);
+    return yearSortKey(da.year) - yearSortKey(db.year) || (da.title || "").localeCompare(db.title || "");
+}
+
+function tileHtml(path) {
+    const d = photoDetails(path);
+    return `<button type="button" class="cat-tile${path === view.photo && !view.folderForm ? " current" : ""}" data-photo="${esc(path)}" title="${esc(fileOf(path))}">
+        <img ${api.imgAttrs(path, 300, "thumb")} alt="">
+        <span class="cat-tile-title">${d.guessed ? `<i class="cat-dot" title="Guessed from the file name: not checked yet"></i>` : ""}${esc(d.title || fileOf(path))}</span>
+        <span class="cat-tile-line">${esc([d.year, d.type, d.source].filter(Boolean).join(" · ") || "—")}</span>
+    </button>`;
+}
+
+function optionsHtml(list, value, blank) {
+    const all = list.slice();
+    if (value && !all.includes(value)) all.push(value);
+    return (blank ? `<option value="">${esc(blank)}</option>` : "") +
+        all.map(v => `<option${v === value ? " selected" : ""}>${esc(v)}</option>`).join("") +
+        `<option value="+">Add…</option>`;
+}
+
+function renderForm() {
+    const form = el.querySelector(".cat-form");
+    if (view.folderForm) { form.innerHTML = foldersFormHtml(); api.fillImages(form); return; }
+    const path = view.photo && allPhotos().includes(view.photo) ? view.photo : null;
+    if (!path) { form.innerHTML = `<p class="cat-none">Choose a photo on the left to see and change its details.</p>`; return; }
+    const d = photoDetails(path);
+    const used = api.usedBy(path);
+    const contributors = [...new Set(Object.values(working.photos).map(p => p.contributor).filter(Boolean))].sort();
+    const span = d.year ? yearSpan(d.year) : true;
+    form.innerHTML = `
+        <div class="cat-preview"><img ${api.imgAttrs(path, 900, "screen")} alt=""></div>
+        <div class="cat-file">${esc(path)}</div>
+        ${d.guessed ? `<div class="cat-guessed">Guessed from the file name. Check it, then
+            <button type="button" data-cat="checked">It's right</button></div>` : ""}
+        <label>Title <input name="title" value="${esc(d.title)}"></label>
+        <label>Year <input name="year" value="${esc(d.year)}" placeholder="1906, c. 1906, 1920s, 1909-1910, before 1899">
+            <small class="cat-hint${span ? "" : " warn"}">${span ? "As exact as is known: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906" : "Not a year the browser understands (try 1906, c. 1906, 1920s, 1909-1910, before 1899)"}</small></label>
+        <label>Type <select name="type">${optionsHtml(working.types, d.type, "—")}</select></label>
+        <div class="cat-row">
+            <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
+            <label class="cat-page">Page <input name="page" value="${esc(d.page)}" placeholder="p. 42"></label>
+        </div>
+        <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">
+            <datalist id="cat-contributors">${contributors.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+        <label>Description <textarea name="description" rows="4">${esc(d.description)}</textarea></label>
+        <label>Tags <input name="tags" value="${esc((d.tags || []).join(", "))}" placeholder="Colorized, Winter… (separate with commas)"></label>
+        <div class="cat-used">${used.length ? `<b>Shown with:</b> ${used.map(esc).join(", ")}` : "Not shown with any landmark or camera yet."}</div>
+        <div class="cat-buttons">
+            <button type="button" data-cat="prev">‹ Previous</button>
+            <button type="button" data-cat="next">Next ›</button>
+            <span class="cat-grow"></span>
+            <button type="button" data-cat="cover" title="Show this photo for its folder in the browser">${folderInfo(folderOf(path)).cover === path ? "Folder's cover ✓" : "Use as folder cover"}</button>
+            <button type="button" data-cat="guess" title="Fill in the details again from the file name (replaces what's here)">From file name</button>
+        </div>`;
+    api.fillImages(form);
+}
+
+function foldersFormHtml() {
+    const fs = folders();
+    return `<h3 class="cat-folders-head">Folders <small>in the order the photo browser lists them</small></h3>` + fs.map((f, i) => {
+        const info = folderInfo(f);
+        return `<div class="cat-folder" data-folder="${esc(f)}">
+            <div class="cat-folder-cover">${info.cover ? `<img ${api.imgAttrs(info.cover, 200, "thumb")} alt="">` : `<span>No cover: the first photo shows</span>`}</div>
+            <div class="cat-folder-fields">
+                <label>Name <input name="fname" value="${esc(info.name)}" placeholder="${esc(guessFolderName(f))}"></label>
+                <label>Description <textarea name="fdesc" rows="2">${esc(info.description)}</textarea></label>
+                <small>Folder: ${esc(f || "(top folder)")}</small>
+            </div>
+            <div class="cat-folder-move">
+                <button type="button" data-cat="up" ${i ? "" : "disabled"} title="Earlier in the list" aria-label="Move up">▲</button>
+                <button type="button" data-cat="down" ${i < fs.length - 1 ? "" : "disabled"} title="Later in the list" aria-label="Move down">▼</button>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+function scrollToCurrent() {
+    const cur = el.querySelector(".cat-tile.current");
+    if (cur) cur.scrollIntoView({ block: "nearest" });
+}
+
+// ---------- Changes ----------
+
+function folderEntry(f) {
+    let e = working.folders.find(x => x.folder === f);
+    if (!e) {
+        // Every folder listed, in today's order, the first time one is changed
+        folders().forEach(function (name) {
+            if (!working.folders.find(x => x.folder === name)) working.folders.push({ folder: name, name: guessFolderName(name), description: "", cover: "" });
+        });
+        e = working.folders.find(x => x.folder === f);
+    }
+    return e;
+}
+
+function setField(name, value) {
+    const e = entry(view.photo);
+    if (name === "tags") e.tags = value.split(",").map(s => s.trim()).filter(Boolean);
+    else e[name] = value;
+    delete e.guessed;   // Looked at
+    store();
+}
+
+function onInput(e) {
+    const t = e.target;
+    if (t.dataset.cat === "q") { view.q = t.value; renderGrid(); return; }
+    if (!t.name || !el.querySelector(".cat-form").contains(t)) return;
+    if (t.name === "fname" || t.name === "fdesc") {
+        const f = folderEntry(t.closest("[data-folder]").dataset.folder);
+        if (t.name === "fname") f.name = t.value; else f.description = t.value;
+        store();
+        return;
+    }
+    if (t.tagName === "SELECT") return;   // onChange
+    setField(t.name, t.value);
+    // The tile follows (title, year...) without redrawing the form being typed in
+    const tile = el.querySelector(`.cat-tile[data-photo="${CSS.escape(view.photo)}"]`);
+    if (tile) {
+        const d = photoDetails(view.photo);
+        tile.querySelector(".cat-tile-title").textContent = d.title || fileOf(view.photo);
+        tile.querySelector(".cat-tile-line").textContent = [d.year, d.type, d.source].filter(Boolean).join(" · ") || "—";
+    }
+    if (t.name === "year") {
+        const hint = el.querySelector(".cat-hint");
+        const ok = !t.value || yearSpan(t.value);
+        hint.classList.toggle("warn", !ok);
+        hint.textContent = ok ? "As exact as is known: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906" : "Not a year the browser understands (try 1906, c. 1906, 1920s, 1909-1910, before 1899)";
+    }
+}
+
+function onChange(e) {
+    const t = e.target;
+    if (t.dataset.cat === "folder") { view.folder = t.value; renderGrid(); return; }
+    if (t.dataset.cat === "show") { view.show = t.value; renderGrid(); return; }
+    if (t.tagName !== "SELECT" || !t.name) return;
+    if (t.value === "+") {
+        const listName = t.name === "type" ? "types" : "sources";
+        const added = (prompt(t.name === "type" ? "New type (e.g. Glass negative):" : "New source (a book, a collection, the museum…):") || "").trim();
+        if (added && !working[listName].includes(added)) working[listName].push(added);
+        if (added) setField(t.name, added);
+        renderForm();
+        renderGrid();
+        return;
+    }
+    setField(t.name, t.value);
+    renderGrid();
+}
+
+function move(step) {
+    const list = [];
+    el.querySelectorAll(".cat-tile").forEach(b => list.push(b.dataset.photo));
+    if (!list.length) return;
+    const i = list.indexOf(view.photo);
+    view.photo = list[(i + step + list.length) % list.length];
+    view.folderForm = false;
+    el.querySelectorAll(".cat-tile").forEach(b => b.classList.toggle("current", b.dataset.photo === view.photo));
+    renderForm();
+    scrollToCurrent();
+}
+
+function onClick(e) {
+    const tile = e.target.closest(".cat-tile");
+    if (tile) {
+        view.photo = tile.dataset.photo;
+        view.folderForm = false;
+        el.querySelectorAll(".cat-tile").forEach(b => b.classList.toggle("current", b === tile));
+        renderForm();
+        return;
+    }
+    const head = e.target.closest(".cat-group-head");
+    if (head) {
+        view.folderForm = true;
+        renderForm();
+        const box = el.querySelector(`.cat-folder[data-folder="${CSS.escape(head.dataset.folder)}"]`);
+        if (box) { box.scrollIntoView({ block: "nearest" }); box.classList.add("flash"); setTimeout(() => box.classList.remove("flash"), 1200); }
+        return;
+    }
+    const act = e.target.closest("[data-cat]")?.dataset.cat;
+    if (!act) return;
+    if (act === "close") closeCatalogEditor();
+    if (act === "folders") { view.folderForm = !view.folderForm; renderForm(); renderGrid(); }
+    if (act === "prev") move(-1);
+    if (act === "next") move(1);
+    if (act === "checked") {
+        // On to the next one (which, showing only the ones to check, takes this one's place)
+        const list = [...el.querySelectorAll(".cat-tile")].map(b => b.dataset.photo);
+        const next = list[list.indexOf(view.photo) + 1] || null;
+        delete entry(view.photo).guessed;
+        store();
+        if (view.show === "check" && next) view.photo = next;
+        renderGrid();
+        renderForm();
+        scrollToCurrent();
+    }
+    if (act === "guess") {
+        if (!confirm("Fill this photo's details in again from its file name? What's here now is replaced.")) return;
+        working.photos[view.photo] = Object.assign(guessDetails(view.photo), { guessed: true });
+        store(); renderForm(); renderGrid();
+    }
+    if (act === "cover") {
+        const f = folderEntry(folderOf(view.photo));
+        f.cover = f.cover === view.photo ? "" : view.photo;
+        store(); renderForm();
+    }
+    if (act === "up" || act === "down") {
+        const f = e.target.closest("[data-folder]").dataset.folder;
+        folderEntry(f);
+        const order = folders();
+        working.folders.sort((a, b) => order.indexOf(a.folder) - order.indexOf(b.folder));
+        const i = working.folders.findIndex(x => x.folder === f), j = i + (act === "up" ? -1 : 1);
+        if (j < 0 || j >= working.folders.length) return;
+        [working.folders[i], working.folders[j]] = [working.folders[j], working.folders[i]];
+        store(); renderForm(); renderGrid();
+    }
+}

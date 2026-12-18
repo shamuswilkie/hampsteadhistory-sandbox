@@ -49,6 +49,7 @@ import { compareFor, pairFadeHtml } from "./photopairs.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
+import { loadCatalog, photoDetails, photoTitle, detailsLine } from "./photocatalog.js";
 
 // ---------- Types ----------
 
@@ -166,12 +167,16 @@ function thumbnailOf(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
-// A photo's gallery item, with its Then & Now pair if it has one (photopairs.js)
+// A photo's gallery item, with its Then & Now pair if it has one (photopairs.js),
+// and its title and details (photocatalog.js) under it
 export function landmarkGalleryItem(file) {
     const u = landmarkPhotoUrls(file);
-    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
+    const d = photoDetails(file), title = photoTitle(file);
+    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: title,
+             info: { title: title, line: detailsLine(d) }, file: file,
              compare: compareFor(file, name => name in photoSizes, landmarkPhotoUrls) };
 }
+loadCatalog();
 
 // The gallery's key for a landmark's photos (history.js opens them the same way)
 export function landmarkGalleryKey(props) {

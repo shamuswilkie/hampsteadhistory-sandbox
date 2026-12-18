@@ -1,0 +1,810 @@
+{
+  "note": "Photo details (app/js/photocatalog.js says what each field is). Edit them in the editor: Photo details.",
+  "types": [
+    "Photograph",
+    "Postcard",
+    "Newspaper clipping",
+    "Portrait",
+    "Drawing",
+    "Map",
+    "Document"
+  ],
+  "sources": [
+    "Hampstead Historical Museum",
+    "200th Anniversary Booklet (1949)",
+    "225th Anniversary Booklet (1974)",
+    "Derry News",
+    "Facebook",
+    "Images of America",
+    "Noyes book (1889)",
+    "Noyes book (1899)",
+    "Noyes book (1902)",
+    "Randall book (1999)",
+    "Town Report (1967)"
+  ],
+  "folders": [
+    {
+      "folder": "Central",
+      "name": "Central Street",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "CongregationalChurch",
+      "name": "Congregational Church",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "EastMain",
+      "name": "East Hampstead",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "EastRoad",
+      "name": "East Road",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Emerson",
+      "name": "Emerson Avenue",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "HighSchool-TownHall",
+      "name": "High School & Town Hall",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Library-Museum",
+      "name": "Library & Museum",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Monuments",
+      "name": "Monuments",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "OldMeetingHouse",
+      "name": "Old Meetinghouse",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Portraits",
+      "name": "Portraits",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "ShoeShops",
+      "name": "Shoe Shops",
+      "description": "",
+      "cover": ""
+    }
+  ],
+  "photos": {
+    "Central/Central118-RandallBook1999.jpg": {
+      "title": "118 Central Street",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Central/Central156-200thBooklet1949.jpg": {
+      "title": "156 Central Street",
+      "source": "200th Anniversary Booklet (1949)",
+      "guessed": true
+    },
+    "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
+      "title": "Sarah Mary Clark, 182 Central Street",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "Central/Central68-MyraChaseFarm-1908-Facebook.jpg": {
+      "title": "Myra Chase Farm, 68 Central Street",
+      "year": "1908",
+      "source": "Facebook",
+      "guessed": true
+    },
+    "Central/Central68-Photo.jpg": {
+      "title": "68 Central Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "CongregationalChurch/Main-ChurchLibraryFromWest-Photo.jpg": {
+      "title": "Church Library from the west, Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo.jpg": {
+      "title": "Congregational Church – Nellie Phillips Wagon, 61 Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "CongregationalChurch/Main61-CongregationalChurch-NoyesBook1902.jpg": {
+      "title": "Congregational Church, 61 Main Street",
+      "source": "Noyes book (1902)",
+      "guessed": true
+    },
+    "CongregationalChurch/Main61-CongregationalChurchNorth-InezWilsonPostcardCollection.jpg": {
+      "title": "Congregational Church North, 61 Main Street",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard.jpg": {
+      "title": "Congregational Church North, 61 Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "CongregationalChurch/Main61-CongregationalChurchSouth-Postcard.jpg": {
+      "title": "Congregational Church South, 61 Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampstead-MillPond-Postcard.jpg": {
+      "title": "East Hampstead – Mill Pond",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-1906-Postcard.jpg": {
+      "title": "East Hampstead from the east",
+      "year": "1906",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-Color-Postcard.jpg": {
+      "title": "East Hampstead from the east",
+      "type": "Postcard",
+      "tags": [
+        "Color"
+      ],
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
+      "title": "East Hampstead from the east",
+      "source": "Images of America",
+      "page": "p. 199",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
+      "title": "East Hampstead from the east",
+      "source": "Images of America",
+      "page": "p. 303",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-Photo.jpg": {
+      "title": "East Hampstead from the east",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast-Postcard.jpg": {
+      "title": "East Hampstead from the east",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
+      "title": "East Hampstead from the west",
+      "year": "1924",
+      "type": "Postcard",
+      "tags": [
+        "Color"
+      ],
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromWest-1924-Postcard.jpg": {
+      "title": "East Hampstead from the west",
+      "year": "1924",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
+      "title": "East Hampstead Post Office",
+      "year": "1917",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "EastMain/EastMain187-CooksStore-PostCard.jpg": {
+      "title": "Cooks Store, 187 East Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
+      "title": "East Hampstead Store Post Office, 187 East Main Street",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "EastMain/EastMain196-BlacksmithShop-Photo.jpg": {
+      "title": "Blacksmith Shop, 196 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-CBMorseShop-Postcard.jpg": {
+      "title": "CB Morse Shop, 203 East Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseF1-Photo.jpg": {
+      "title": "Morse House F1, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseF2-GunstockLane-Photo.jpg": {
+      "title": "Morse House F2 – Gunstock Lane, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN1-GeorgeEMorseHoldingHorse-Photo.jpg": {
+      "title": "Morse House N1 – George E. Morse Holding Horse, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN2-Photo.jpg": {
+      "title": "Morse House N2, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN3-Photo.jpg": {
+      "title": "Morse House N3, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN4-Photo.jpg": {
+      "title": "Morse House N4, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN5-Photo.jpg": {
+      "title": "Morse House N5, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN6-Photo.jpg": {
+      "title": "Morse House N6, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN7-UncleBrainardsWatchRepairShop-Photo.jpg": {
+      "title": "Morse House N7 – Uncle Brainards Watch Repair Shop, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseN8-Photo.jpg": {
+      "title": "Morse House N8, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseS1-Photo.jpg": {
+      "title": "Morse House S1, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain203-MorseHouseS2-Photo.jpg": {
+      "title": "Morse House S2, 203 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8.jpg": {
+      "title": "Hotel Winthrop, 220 East Main Street",
+      "year": "1935",
+      "source": "Images of America",
+      "page": "p. 8",
+      "guessed": true
+    },
+    "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
+      "title": "Winthrop Inn, 220 East Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastMain220-WinthropInn1935-RandallBook1999.jpg": {
+      "title": "Winthrop Inn, 220 East Main Street",
+      "year": "1935",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
+      "title": "Union Church, 225 East Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastMain225-UnionChurch2-PostCard.jpg": {
+      "title": "Union Church, 225 East Main Street",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastMain/EastMain225-UnionEvangelicalChurch-Photo.jpg": {
+      "title": "Union Evangelical Church, 225 East Main Street",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999.jpg": {
+      "title": "Union Evangelical Church, 225 East Main Street",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
+      "title": "Union Church from the west",
+      "source": "Images of America",
+      "page": "p. 306",
+      "guessed": true
+    },
+    "EastMain/UnionChurchFromWest-ImagesOfAmerica308.jpg": {
+      "title": "Union Church from the west",
+      "source": "Images of America",
+      "page": "p. 308",
+      "guessed": true
+    },
+    "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
+      "title": "Garlands Corner, East Road",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "EastRoad/East-GarlandSquare-Postcard.jpg": {
+      "title": "Garland Square, East Road",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "EastRoad/East180-TristramLittleHouse-NoyesBook1889.jpg": {
+      "title": "Tristram Little House, 180 East Road",
+      "source": "Noyes book (1889)",
+      "guessed": true
+    },
+    "EastRoad/East213-HillStockFarm-200thBooklet1949.jpg": {
+      "title": "Hill Stock Farm, 213 East Road",
+      "source": "200th Anniversary Booklet (1949)",
+      "guessed": true
+    },
+    "EastRoad/East213-Photo.jpg": {
+      "title": "213 East Road",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastRoad/East213-Winter-Photo.jpg": {
+      "title": "Winter, 213 East Road",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastRoad/East250-EdwardNoyes-EzekiahHutchens-NoyesBook1899.jpg": {
+      "title": "Edward Noyes – Ezekiah Hutchens, 250 East Road",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "EastRoad/East276-HerbertMills-Photo.jpg": {
+      "title": "Herbert Mills, 276 East Road",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "EastRoad/EastRoad-InezWilsonPostcardCollection.jpg": {
+      "title": "East Road",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "Emerson/Emerson-FireStation-200thCelebration-ImagesOfAmerica246.jpg": {
+      "title": "Fire Station – 200th Celebration, Emerson Avenue",
+      "source": "Images of America",
+      "page": "p. 246",
+      "guessed": true
+    },
+    "Emerson/Emerson-FireStation-TownReport1967.jpg": {
+      "title": "Fire Station, Emerson Avenue",
+      "source": "Town Report (1967)",
+      "guessed": true
+    },
+    "Emerson/Emerson-LookingEast-Postcard.jpg": {
+      "title": "Looking east, Emerson Avenue",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
+      "title": "Old Fire Station, Emerson Avenue",
+      "source": "225th Anniversary Booklet (1974)",
+      "guessed": true
+    },
+    "Emerson/Emerson-OldFireStation1948-RandallBook1999.jpg": {
+      "title": "Old Fire Station, Emerson Avenue",
+      "year": "1948",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Emerson/Emerson-OldPoliceStation-RandallBook1999.jpg": {
+      "title": "Old Police Station, Emerson Avenue",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Emerson/Emerson1-Postcard.jpg": {
+      "title": "1 Emerson Avenue",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Emerson/Emerson106-1910-RandallBook1999.jpg": {
+      "title": "106 Emerson Avenue",
+      "year": "1910",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Emerson/Emerson106-1910-RobMorrisPhoto.jpg": {
+      "title": "106 Emerson Avenue",
+      "year": "1910",
+      "type": "Photograph",
+      "contributor": "Rob Morris",
+      "guessed": true
+    },
+    "Emerson/Emerson106-BaileyFarm-Photo-Facebook.jpg": {
+      "title": "Bailey Farm, 106 Emerson Avenue",
+      "type": "Photograph",
+      "source": "Facebook",
+      "guessed": true
+    },
+    "Emerson/Emerson111-AlfredPEmerson-NoyesBook1899.jpg": {
+      "title": "Alfred P. Emerson, 111 Emerson Avenue",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "Emerson/Emerson111-PineGroveFarm-AFEmerson-ImagesOfAmerica222.jpg": {
+      "title": "Pine Grove Farm – AF Emerson, 111 Emerson Avenue",
+      "source": "Images of America",
+      "page": "p. 222",
+      "guessed": true
+    },
+    "Emerson/Emerson9-JamesHEmerson1-Photo.jpg": {
+      "title": "James H. Emerson, 9 Emerson Avenue",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Emerson/Emerson9-JamesHEmerson2-Photo.jpg": {
+      "title": "James H. Emerson, 9 Emerson Avenue",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Emerson/Emerson94-InezWilsonPostcardCollection.jpg": {
+      "title": "94 Emerson Avenue",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
+      "title": "High School",
+      "year": "1906",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-1920s-Colorized-Postcard.jpg": {
+      "title": "High School",
+      "year": "1920s",
+      "type": "Postcard",
+      "tags": [
+        "Colorized"
+      ],
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-1920s-Postcard.jpg": {
+      "title": "High School",
+      "year": "1920s",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-Birdseye-1906-InezWilsonPostcardCollection.jpg": {
+      "title": "High School – Birdseye",
+      "year": "1906",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-MeetingHouse-BlueTint-Photo.jpg": {
+      "title": "High School – Meetinghouse",
+      "type": "Photograph",
+      "tags": [
+        "Blue tint"
+      ],
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-MeetingHouse-Photo.jpg": {
+      "title": "High School – Meetinghouse",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard.jpg": {
+      "title": "High School – Meetinghouse",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-NoyesBook1899.jpg": {
+      "title": "High School",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-Photo.jpg": {
+      "title": "High School",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool-Students-NoyesBook1899.jpg": {
+      "title": "High School – Students",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "HighSchool-TownHall/HighSchool1880-Students-RandallBook1999.jpg": {
+      "title": "High School – Students",
+      "year": "1880",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "HighSchool-TownHall/TownHall-1981-Postcard.jpg": {
+      "title": "Town Hall",
+      "year": "1981",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "HighSchool-TownHall/TownHall-Postcard.jpg": {
+      "title": "Town Hall",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-175th-1924-ImagesOfAmerica226.jpg": {
+      "title": "Library – 175th",
+      "year": "1924",
+      "source": "Images of America",
+      "page": "p. 226",
+      "guessed": true
+    },
+    "Library-Museum/Library-BoyScouts-ImagesOfAmerica141.jpg": {
+      "title": "Library – Boy Scouts",
+      "source": "Images of America",
+      "page": "p. 141",
+      "guessed": true
+    },
+    "Library-Museum/Library-c1900-Front-BlueTint-Postcard.jpg": {
+      "title": "Library – Front",
+      "year": "c. 1900",
+      "type": "Postcard",
+      "tags": [
+        "Blue tint"
+      ],
+      "guessed": true
+    },
+    "Library-Museum/Library-c1900-Front-Colorized-Postcard.jpg": {
+      "title": "Library – Front",
+      "year": "c. 1900",
+      "type": "Postcard",
+      "tags": [
+        "Colorized"
+      ],
+      "guessed": true
+    },
+    "Library-Museum/Library-c1900-Front-Postcard.jpg": {
+      "title": "Library – Front",
+      "year": "c. 1900",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-c1930-3qtView-Photo.jpg": {
+      "title": "Library – Three-Quarter View",
+      "year": "c. 1930",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Library-Museum/Library-c1935-3qtView-Colorized-Postcard.jpg": {
+      "title": "Library – Three-Quarter View",
+      "year": "c. 1935",
+      "type": "Postcard",
+      "tags": [
+        "Colorized"
+      ],
+      "guessed": true
+    },
+    "Library-Museum/Library-c1935-3qtView-Postcard.jpg": {
+      "title": "Library – Three-Quarter View",
+      "year": "c. 1935",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
+      "title": "Library – Congregational Church",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Library-Museum/Library-Front-Postcard.jpg": {
+      "title": "Library – Front",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
+      "title": "Library – Memorial Day",
+      "source": "Images of America",
+      "page": "p. 142",
+      "guessed": true
+    },
+    "Library-Museum/Library-NoyesBook1899.jpg": {
+      "title": "Library",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "Library-Museum/Library-Postcard.jpg": {
+      "title": "Library",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/LibraryInterior-RandallBook1999.jpg": {
+      "title": "Library Interior",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Monuments/1906-06-08-DerryNews-CivilWarMonumentDedication.jpg": {
+      "title": "Civil War Monument Dedication",
+      "year": "6/8/1906",
+      "type": "Newspaper clipping",
+      "source": "Derry News",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection.jpg": {
+      "title": "Civil War Monument",
+      "year": "1919",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonument-BackDedicationDate.jpg": {
+      "title": "Civil War Monument – Back Dedication Date",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonument-Plaque.jpg": {
+      "title": "Civil War Monument – Plaque",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonument-Postcard.jpg": {
+      "title": "Civil War Monument",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonumentBoulderMove-RandallBook1999.jpg": {
+      "title": "Civil War Monument Boulder Move",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonumentBoulderSetting-RandallBook1999.jpg": {
+      "title": "Civil War Monument Boulder Setting",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Monuments/CivilWarMonumentDedication-RandallBook1999.jpg": {
+      "title": "Civil War Monument Dedication",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-1906-Postcard.jpg": {
+      "title": "Old Meetinghouse",
+      "year": "1906",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999.jpg": {
+      "title": "Old Meetinghouse",
+      "year": "1917",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-1924-Postcard.jpg": {
+      "title": "Old Meetinghouse",
+      "year": "1924",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-3qtrView-1909-10-Photo.jpg": {
+      "title": "Old Meetinghouse – Three-Quarter View",
+      "year": "1909-1910",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-3qtrView-1930s-Postcard.jpg": {
+      "title": "Old Meetinghouse – Three-Quarter View",
+      "year": "1930s",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-3qtrView-1960s-Postcard.jpg": {
+      "title": "Old Meetinghouse – Three-Quarter View",
+      "year": "1960s",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-3qtrView-Postcard.jpg": {
+      "title": "Old Meetinghouse – Three-Quarter View",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-3qtrViewZoomed-1960s-Postcard.jpg": {
+      "title": "Old Meetinghouse – Three-Quarter View Zoomed",
+      "year": "1960s",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-Bell-InezWilsonPostcardCollection.jpg": {
+      "title": "Old Meetinghouse – Bell",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg": {
+      "title": "Old Meetinghouse – Front",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-FrontColorized-Postcard.jpg": {
+      "title": "Old Meetinghouse – Front Colorized",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999.jpg": {
+      "title": "Old Meetinghouse – Sandown Pulpit",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "Portraits/CharlesHenryGrover.jpg": {
+      "title": "Charles Henry Grover",
+      "type": "Portrait",
+      "guessed": true
+    },
+    "ShoeShops/225thBooklet1974-EmersonShoeFactory.jpg": {
+      "title": "Emerson Shoe Factory",
+      "source": "225th Anniversary Booklet (1974)",
+      "guessed": true
+    },
+    "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
+      "title": "Smith & Brickett Shoe Factory, 66 Main Street",
+      "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "ShoeShops/EmersonShoeFactory-Fishing.jpg": {
+      "title": "Emerson Shoe Factory – Fishing",
+      "guessed": true
+    },
+    "ShoeShops/Photo-EmersonShoeFactory.jpg": {
+      "title": "Emerson Shoe Factory",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "ShoeShops/Photo-ShoeFactory-Fire.jpg": {
+      "title": "Shoe Factory – Fire",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "ShoeShops/Photos-CobblerShopMove.jpg": {
+      "title": "Cobbler Shop Move",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1.jpg": {
+      "title": "Shoe Factory – Mill Shore Road",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2.jpg": {
+      "title": "Shoe Factory – Mill Shore Road",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "ShoeShops/Postcard-ShoeFactory-ShopPond.jpg": {
+      "title": "Shoe Factory – Shop Pond",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "ShoeShops/Postcard-ShoeFactory.jpg": {
+      "title": "Shoe Factory",
+      "type": "Postcard",
+      "guessed": true
+    }
+  }
+}

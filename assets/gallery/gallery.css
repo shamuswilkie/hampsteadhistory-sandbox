@@ -780,3 +780,58 @@
 @media (prefers-reduced-motion: reduce) {
     .gallery-tn-thumb img.gallery-tn-then { animation: none; }
 }
+
+/* ---------- A photo's title and details, under it (item.info) ---------- */
+
+.gallery-info {
+    padding: 6px 14px 8px;
+    border-top: 1px solid #333;
+    background: #1d1d1d;
+}
+
+.gallery-info[hidden] {
+    display: none;
+}
+
+.gallery-info-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.gallery-info-line {
+    font-size: 13px;
+    color: #c4c4c4;
+}
+
+.gallery-info-line:empty {
+    display: none;
+}
+
+/* ---------- The set before or after (options.prev / options.next), at the ribbon's ends ---------- */
+
+.gallery-set {
+    flex: 0 0 auto;
+    align-self: stretch;
+    max-width: 180px;
+    padding: 4px 12px;
+    border: 1px dashed #777;
+    border-radius: 6px;
+    background: none;
+    color: #eee;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.gallery-set:hover {
+    border-color: #bbb;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.gallery-set-label {
+    display: block;
+    font-size: 11px;
+    color: #b5b5b5;
+}

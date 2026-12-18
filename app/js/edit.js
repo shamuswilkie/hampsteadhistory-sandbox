@@ -59,6 +59,8 @@ import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
+import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor } from "./catalogedit.js";
+import { photoTitle } from "./photocatalog.js";
 
 // ---------- Rules ----------
 
@@ -557,6 +559,9 @@ panel.innerHTML = `
         </div>
         <form class="edit-form" autocomplete="off"></form>
     </div>
+    <div class="edit-row edit-catalog">
+        <button type="button" data-act="catalog" title="Every photo's title, year, type, source and contributor, and the folders' names and order">Photo details…</button>
+    </div>
     <div class="edit-row edit-folder">
         <span class="edit-folder-name"></span>
         <button type="button" data-act="folder"></button>
@@ -804,7 +809,7 @@ $(".edit-sheets-remove").addEventListener("change", function () {
 
 // Unsaved sheet removals and image fits (besides the layers' changes)
 function unsavedExtras() {
-    return Object.keys(sheetRemovals).length + unsavedPlanFits() + unsavedHistories().length;
+    return Object.keys(sheetRemovals).length + unsavedPlanFits() + unsavedHistories().length + catalogUnsaved();
 }
 map.on("planfitchange", refreshPanel);
 
@@ -3187,7 +3192,8 @@ function sorterTileHtml(key, folder, file) {
             <div class="edit-sorter-pic"><img ${photoSrc(key, file, 800, "screen")} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" draggable="false"></div>
             <div class="edit-sorter-foot">
                 <span class="edit-sorter-num"></span>
-                <span class="edit-sorter-name" title="${esc(file)}">${esc(file.split("/").pop())}</span>
+                <span class="edit-sorter-name" title="${esc(file)}">${esc(folder === "photos" ? photoTitle(file) : file.split("/").pop())}</span>
+                ${folder === "photos" ? `<button type="button" class="edit-sorter-info" data-sorter="info" title="Its title, year, source…">ⓘ</button>` : ""}
                 <button type="button" class="edit-sorter-tn" data-sorter="tn"></button>
                 <button type="button" class="edit-sorter-star" data-sorter="star"></button>
                 <button type="button" class="edit-sorter-remove" data-sorter="remove" title="Take this one off (the file stays in the folder)">✕</button>
@@ -3260,6 +3266,7 @@ function sorterLabels() {
         tnButton.classList.toggle("on", Boolean(pair));
         tnButton.title = pair ? "Then & Now: this photo has a pair (see it, replace it, make a GIF)" : "Then & Now: add a pair of photos for this one";
         const on = file === sorter.star;
+        if (folder === "photos") tile.querySelector(".edit-sorter-name").textContent = photoTitle(file);
         tile.querySelector(".edit-sorter-num").textContent = (cams.has(file) ? "📷 " : "") + (i + 1);
         const star = tile.querySelector(".edit-sorter-star");
         star.textContent = on ? "★" : "☆";
@@ -3296,6 +3303,7 @@ function sorterClick(e) {
         return;
     }
     if (btn && btn.dataset.sorter === "convert") { sorterConvert(); return; }
+    if (btn && btn.dataset.sorter === "info") { openCatalogEditor(btn.closest(".edit-sorter-tile").dataset.file); return; }
     if (btn && btn.dataset.sorter === "remove") {
         const tile = btn.closest(".edit-sorter-tile");
         tile.remove();
@@ -3683,6 +3691,7 @@ function discardAll() {
     discardPlanFits();
     historyEdits = {};
     writeLocal(HISTORY_KEY, null);
+    discardCatalog();
     Object.keys(LAYERS).forEach(function (key) {
         changedIds(key).forEach(id => revertOne(key, id));
         changed(key);
@@ -3690,6 +3699,37 @@ function discardAll() {
     });
     setNote("All unsaved changes undone.");
 }
+
+// ---------- Photo details (catalogedit.js) ----------
+
+const CATALOG_API = {
+    readData: async function (name) {
+        if (dataDir) {
+            try { return await (await (await dataDir.getFileHandle(name)).getFile()).text(); } catch (err) { /* None there yet */ }
+        }
+        const r = await fetch(new URL(name, SITE_DATA), { cache: "no-store" }).catch(() => null);
+        return r && r.ok ? r.text() : null;
+    },
+    saveDataFile: saveDataFile,
+    files: () => photoFiles.photos || [],
+    imgAttrs: (file, longest, which) => `${photoSrc("landmarks", file, longest, which)} data-folder="photos" data-file="${esc(file)}"`,
+    fillImages: root => fillLocalPhotos(root),
+    usedBy: function (file) {
+        const out = [];
+        ["landmarks", "photospots"].forEach(function (key) {
+            if (!data[key]) return;
+            data[key].features.forEach(function (f) {
+                if (data[key].removed.has(f.properties.id)) return;
+                if (layerPhotos(key, f.properties).includes(file)) out.push(`${LAYERS[key].name(f.properties)} (${key === "landmarks" ? "landmark" : "camera"})`);
+            });
+        });
+        return out;
+    },
+    changed: function () {
+        refreshPanel();
+        if (sorter) sorterLabels();
+    }
+};
 
 // ---------- Landmark histories (history.js) ----------
 // A landmark's written history is a Markdown file, content/landmarks/<id>.md
@@ -4603,6 +4643,14 @@ async function saveAll() {
         return;
     }
     try {
+        if (catalogUnsaved()) saved.push(await saveCatalog());
+    } catch (err) {
+        console.error(err);
+        setNote((saved.length ? "Saved " + saved.join("; ") + ", but " : "") + `couldn't save the photo details: ${err.message}`, true);
+        refreshPanel();
+        return;
+    }
+    try {
         if (unsavedPlanFits()) saved.push(await saveFits());
     } catch (err) {
         console.error(err);
@@ -4779,7 +4827,8 @@ async function reload() {
 // the removed NHDOT sheets (and their moved pictures) and the plan image fits
 let localImageUrls = [];
 async function loadFolderExtras() {
-    await loadHistoryOriginals();   // Histories with unsaved changes: their saved text, from the folder now
+    await loadHistoryOriginals();
+    await reloadCatalog().catch(err => console.error(err));   // Histories with unsaved changes: their saved text, from the folder now
     checkLeftoverPngs();
     if (!dataDir) return;
     const readJSON = async function (name) {
@@ -4877,6 +4926,7 @@ panel.addEventListener("click", function (e) {
     if (act.startsWith("sheet-")) return;   // The sheet chooser's (above)
     setNote("");
     if (act === "folder") (dataDir || !savedHandle ? chooseFolder() : reconnect());
+    if (act === "catalog") openCatalogEditor();
     if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
     if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();
@@ -4935,6 +4985,7 @@ setHint("Loading…");
         restored += changedIds(key).length;
         redraw(key);
     }
+    await setupCatalogEditor(CATALOG_API).catch(err => console.error(err));
     await loadFolderExtras();   // Removed sheets and image fits, from the folder too
     refreshPanel();
     loadPhotoFiles();

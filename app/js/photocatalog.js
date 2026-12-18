@@ -1,0 +1,305 @@
+// Photo details: what each photo in the photos folder is (title, year, type,
+// source, contributor...) and how its folders are named and ordered, from
+// app/data/PhotoCatalog.json. The gallery shows them under each photo, the
+// photo browser (browse.js) groups and searches by them, and the editor
+// (catalogedit.js) fills them in.
+//
+// PhotoCatalog.json:
+//   types, sources   the choices offered in the editor (more can be added there)
+//   folders          [{ folder, name, description, cover }], in the order the
+//                    browser lists them; folder is the subfolder of
+//                    assets/images/photos/, name what it's called on the site
+//   photos           { "Folder/File.jpg": { title, year, type, source, page,
+//                    contributor, description, tags: [...], guessed } }
+//     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
+//     source       where it comes from: a book, the museum, Facebook...
+//     page         where in the source (p. 199)
+//     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
+//     guessed      filled in from the file name and not checked yet
+//
+// A photo that isn't listed (a new one) gets what its file name suggests
+// (guessDetails), marked as guessed. A Then & Now pair's two halves
+// (-Then/-Now, photopairs.js) aren't photos of their own: they go with their photo.
+
+import { isPairPhoto } from "./photopairs.js";
+
+export const CATALOG_FILE = "PhotoCatalog.json";
+
+export const DEFAULT_TYPES = ["Photograph", "Postcard", "Newspaper clipping", "Portrait", "Drawing", "Map", "Document"];
+
+let catalog = null;
+let loading = null;
+const listeners = [];
+
+// The catalog, once read (with what's missing filled in empty)
+export function loadCatalog() {
+    if (!loading) {
+        loading = fetch(new URL("../data/" + CATALOG_FILE, import.meta.url), { cache: "no-cache" })
+            .then(r => r.ok ? r.json() : {})
+            .catch(() => ({}))
+            .then(function (data) {
+                if (!catalog) catalog = normalize(data);
+                return catalog;
+            });
+    }
+    return loading;
+}
+
+export function normalize(data) {
+    data = data || {};
+    return {
+        note: data.note || "",
+        types: Array.isArray(data.types) && data.types.length ? data.types.slice() : DEFAULT_TYPES.slice(),
+        sources: Array.isArray(data.sources) ? data.sources.slice() : [],
+        folders: Array.isArray(data.folders) ? data.folders.map(f => Object.assign({ folder: "", name: "", description: "", cover: "" }, f)) : [],
+        photos: Object.assign({}, data.photos || {})
+    };
+}
+
+export function catalogNow() {
+    return catalog;
+}
+
+// The editor's copy, with its unsaved changes, in place of the file's
+export function setCatalog(data) {
+    catalog = normalize(data);
+    loading = Promise.resolve(catalog);
+    listeners.forEach(fn => fn(catalog));
+}
+
+export function onCatalogChange(fn) {
+    listeners.push(fn);
+}
+
+// The text saved as PhotoCatalog.json
+export function catalogText(data) {
+    const photos = {};
+    Object.keys(data.photos).sort((a, b) => a.localeCompare(b)).forEach(function (k) {
+        const p = data.photos[k], out = {};
+        ["title", "year", "type", "source", "page", "contributor", "description"].forEach(f => { if (p[f]) out[f] = p[f]; });
+        if (p.tags && p.tags.length) out.tags = p.tags;
+        if (p.guessed) out.guessed = true;
+        photos[k] = out;
+    });
+    return JSON.stringify({
+        note: "Photo details (app/js/photocatalog.js says what each field is). Edit them in the editor: Photo details.",
+        types: data.types,
+        sources: data.sources,
+        folders: data.folders.map(f => ({ folder: f.folder, name: f.name || "", description: f.description || "", cover: f.cover || "" })),
+        photos: photos
+    }, null, 2) + "\n";
+}
+
+// ---------- One photo ----------
+
+export function folderOf(path) {
+    const i = String(path).lastIndexOf("/");
+    return i < 0 ? "" : path.slice(0, i);
+}
+
+export function fileOf(path) {
+    return String(path).split("/").pop();
+}
+
+// Its details: the catalog's, or else what its name suggests (guessed)
+export function photoDetails(path) {
+    const listed = catalog && catalog.photos[path];
+    if (listed) return Object.assign({ title: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] }, listed);
+    return Object.assign(guessDetails(path), { guessed: true, unlisted: true });
+}
+
+export function photoTitle(path) {
+    return photoDetails(path).title || fileOf(path).replace(/\.[^.]+$/, "");
+}
+
+// "Randall book (1999), p. 42" / "Hampstead Historical Museum, courtesy of Jane Smith"
+export function creditLine(d) {
+    const source = [d.source, d.page].filter(Boolean).join(", ");
+    if (source && d.contributor) return `${source}, courtesy of ${d.contributor}`;
+    if (d.contributor) return `Courtesy of ${d.contributor}`;
+    return source;
+}
+
+// The line under a photo's title: year · type · credit
+export function detailsLine(d) {
+    return [d.year, d.type, creditLine(d)].filter(Boolean).join(" · ");
+}
+
+// The photos a set of files holds (without Then & Now halves)
+export function catalogPhotos(paths) {
+    return paths.filter(p => !isPairPhoto(p));
+}
+
+// ---------- Folders ----------
+
+const FOLDER_NAMES = { EastMain: "East Hampstead", Central: "Central Street", Emerson: "Emerson Avenue", OldMeetingHouse: "Old Meetinghouse" };
+
+export function folderInfo(folder) {
+    const listed = catalog && catalog.folders.find(f => f.folder === folder);
+    return Object.assign({ folder: folder, name: "", description: "", cover: "" }, listed || {}, { name: (listed && listed.name) || guessFolderName(folder) });
+}
+
+export function guessFolderName(folder) {
+    if (!folder) return "Other photos";
+    if (FOLDER_NAMES[folder]) return FOLDER_NAMES[folder];
+    return words(folder.replace(/-/g, " & "));
+}
+
+// Folders in their order: the catalog's first, then any others by name
+export function orderedFolders(folders) {
+    const order = catalog ? catalog.folders.map(f => f.folder) : [];
+    return folders.slice().sort(function (a, b) {
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        if (ia >= 0 || ib >= 0) return (ia < 0 ? 1e6 : ia) - (ib < 0 ? 1e6 : ib);
+        return guessFolderName(a).localeCompare(guessFolderName(b));
+    });
+}
+
+// ---------- Years ----------
+
+// { from, to } for a year's text, or null: 1906, c. 1906, 1920s, 1909-1910,
+// 1909-10, before 1899, after 1950, 6/8/1906, 1906-06-08
+export function yearSpan(text) {
+    const t = String(text == null ? "" : text).trim().toLowerCase();
+    if (!t) return null;
+    let m;
+    if ((m = /^(?:c\.?|ca\.?|circa|about)\s*(\d{4})s?$/.exec(t))) { const y = +m[1]; return { from: y - 5, to: y + 5, about: y }; }
+    if ((m = /^(\d{3})0s$/.exec(t))) { const y = +m[1] * 10; return { from: y, to: y + 9 }; }
+    if ((m = /^(\d{4})\s*[-–]\s*(\d{2,4})$/.exec(t)) && !/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+        const a = +m[1];
+        let b = +m[2];
+        if (m[2].length === 2) b = Math.floor(a / 100) * 100 + b;
+        return b >= a ? { from: a, to: b } : null;
+    }
+    if ((m = /^(?:before|by)\s*(\d{4})$/.exec(t))) return { from: null, to: +m[1], before: true };
+    if ((m = /^after\s*(\d{4})$/.exec(t))) return { from: +m[1], to: null, after: true };
+    if ((m = /^(?:\d{1,2}\/(?:\d{1,2}\/)?)?(\d{4})$/.exec(t))) return { from: +m[1], to: +m[1] };
+    if ((m = /^(\d{4})-\d{2}(?:-\d{2})?$/.exec(t))) return { from: +m[1], to: +m[1] };
+    return null;
+}
+
+// The decade a photo goes under in the browser: "1900s", or "" (undated)
+export function decadeOf(text) {
+    const s = yearSpan(text);
+    if (!s) return "";
+    const y = s.about != null ? s.about : s.from != null && s.to != null ? Math.round((s.from + s.to) / 2) : s.to != null ? s.to : s.from;
+    return y == null ? "" : Math.floor(y / 10) * 10 + "s";
+}
+
+// A number to sort by (undated last)
+export function yearSortKey(text) {
+    const s = yearSpan(text);
+    if (!s) return 99999;
+    return s.about != null ? s.about : s.from != null ? s.from : s.to - 0.5;
+}
+
+// ---------- Guessing from the file name ----------
+//   EastMain203-MorseHouseN1-GeorgeEMorseHoldingHorse-Photo.jpg
+//   OldMeetingHouse-1917-RandallBook1999.jpg
+//   Library-c1935-3qtView-Colorized-Postcard.jpg
+
+const STREETS = { EastMain: "East Main Street", Main: "Main Street", Central: "Central Street", East: "East Road", Emerson: "Emerson Avenue" };
+const SMALL_WORDS = new Set(["a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "the", "to", "with"]);
+
+export function words(s) {
+    return String(s)
+        .replace(/&/g, " & ")
+        .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
+        .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+        .replace(/([0-9])(?!(?:st|nd|rd|th)\b)([A-Za-z]{2,})/g, "$1 $2")
+        .replace(/\b([A-Z]) (?=[A-Z][a-z])/g, "$1. ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function titleCase(s) {
+    return s.split(" ").map((w, i) => i && SMALL_WORDS.has(w.toLowerCase()) ? w.toLowerCase() : w).join(" ")
+        .replace(/\b[Ff]rom (East|West|North|South)\b/g, (m, d) => "from the " + d.toLowerCase())
+        .replace(/\bLooking (East|West|North|South)\b/g, (m, d) => "looking " + d.toLowerCase())
+        .replace(/\bMeeting House\b/g, "Meetinghouse");
+}
+
+export function guessDetails(path) {
+    const folder = folderOf(path);
+    const stem = fileOf(path).replace(/\.[^.]+$/, "");
+    const d = { title: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] };
+    const tokens = stem.split("-");
+    const parts = [];
+    let address = "";
+    let m;
+
+    for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (!t) continue;
+        // A whole date: 1906-06-08
+        if (/^(1[6-9]|20)\d\d$/.test(t) && /^\d\d$/.test(tokens[i + 1] || "") && /^\d\d$/.test(tokens[i + 2] || "")) {
+            d.year = `${+tokens[i + 1]}/${+tokens[i + 2]}/${t}`;
+            i += 2;
+            continue;
+        }
+        // A range: 1909-10
+        if (/^(1[6-9]|20)\d\d$/.test(t) && /^\d\d$/.test(tokens[i + 1] || "")) {
+            d.year = `${t}-${t.slice(0, 2)}${tokens[i + 1]}`;
+            i += 1;
+            continue;
+        }
+        if (/^(1[6-9]\d\d|20[0-2]\d)$/.test(t)) { d.year = t; continue; }
+        if ((m = /^(1[6-9]\d)0s$/.exec(t))) { d.year = t; continue; }
+        if ((m = /^c(\d{4})$/i.exec(t))) { d.year = "c. " + m[1]; continue; }
+        if (/^post-?cards?$/i.test(t)) { d.type = "Postcard"; continue; }
+        if (/^photos?$/i.test(t)) { d.type = "Photograph"; continue; }
+        if (/^colou?rized$/i.test(t)) { d.tags.push("Colorized"); continue; }
+        if (/^color$/i.test(t)) { d.tags.push("Color"); continue; }
+        if (/^bluetint$/i.test(t)) { d.tags.push("Blue tint"); continue; }
+        if (/^facebook$/i.test(t)) { d.source = "Facebook"; continue; }
+        if (/^derrynews$/i.test(t)) { d.source = "Derry News"; d.type = "Newspaper clipping"; continue; }
+        if (/^InezWilsonPostcardCollection$/i.test(t)) {
+            d.source = "Hampstead Historical Museum"; d.contributor = "Inez Wilson collection"; d.type = d.type || "Postcard"; continue;
+        }
+        if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; continue; }
+        if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; continue; }
+        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "p. " + m[1]; continue; }
+        if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) { d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; continue; }
+        if ((m = /^TownReport(\d{4})$/i.exec(t))) { d.source = `Town Report (${m[1]})`; continue; }
+        if ((m = /^([A-Z][a-z]+[A-Z][a-z]+)Photo$/.exec(t))) { d.contributor = words(m[1]); d.type = "Photograph"; continue; }
+        // The first part can be an address: EastMain203, Central118, 66Main
+        if (!parts.length && !address) {
+            if ((m = /^([A-Za-z]+?)(\d{1,3})$/.exec(t)) && STREETS[m[1]]) { address = `${m[2]} ${STREETS[m[1]]}`; continue; }
+            if ((m = /^(\d{1,3})([A-Za-z]+)$/.exec(t)) && STREETS[m[2]]) { address = `${m[1]} ${STREETS[m[2]]}`; continue; }
+            if (STREETS[t] && tokens.length > 1) { address = STREETS[t]; continue; }
+        }
+        // A year on the end of a name: HotelWinthrop1935, HighSchool1880
+        let text = t;
+        if ((m = /^(.*[a-z])((?:1[6-9]|20)\d\d)$/.exec(text))) { text = m[1]; if (!d.year) d.year = m[2]; }
+        text = text.replace(/^3qtr?View/i, "ThreeQuarterView");
+        text = text.replace(/ThreeQuarterView/, "Three-QuarterView");
+        // A number told apart from its twin: UnionChurch1
+        text = text.replace(/([a-z])\d$/, "$1");
+        const w = titleCase(words(text));
+        if (w) parts.push(w);
+    }
+
+    if (folder === "Portraits" && !d.type) d.type = "Portrait";
+    let title = parts.join(" – ");
+    if (address) title = title ? `${title}, ${address}` : address;
+    if (!title) title = guessFolderName(folder);
+    d.title = title.charAt(0).toUpperCase() + title.slice(1);
+    return d;
+}
+
+// ---------- Searching ----------
+
+// The text a photo is found by
+export function searchText(path) {
+    const d = photoDetails(path);
+    return [d.title, d.year, d.type, d.source, d.page, d.contributor, d.description, (d.tags || []).join(" "),
+            folderInfo(folderOf(path)).name, fileOf(path)].join(" ").toLowerCase();
+}
+
+// Whether a photo matches the words typed (all of them, anywhere)
+export function photoMatches(path, query) {
+    const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const text = searchText(path);
+    return words.every(w => text.includes(w));
+}

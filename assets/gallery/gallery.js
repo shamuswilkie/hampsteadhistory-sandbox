@@ -17,6 +17,11 @@
 //        picture in src is its stand-in, and its tile); badge, a word on its
 //        thumbnail, e.g. "Street View"; thumbFallback, a picture for the
 //        thumbnail if its own fails to load)
+//       (also, per item: info: { title, line }, its title and a line of
+//        details, shown under the picture in the single view; onMapTitle,
+//        the map button's tooltip)
+//       next: { label: "Next folder", name: "East Road", go: fn },   // optional: past the
+//       prev: { ... },        // last (first) picture, the arrows go on to another set (go opens it)
 //       start: 0,             // which image to show first
 //       key: "landmark:12",   // optional: what's showing (galleryKey(), below)
 //       layout: "single"      // "single": one big image with arrows, zoom buttons and a thumbnail ribbon
@@ -313,6 +318,10 @@ function build() {
                         ${iconButton("rotateRight", "rotateRight", "Rotate right")}
                     </div>
                 </div>
+                <div class="gallery-info" hidden>
+                    <div class="gallery-info-title"></div>
+                    <div class="gallery-info-line"></div>
+                </div>
                 <div class="gallery-ribbon">
                     <div class="gallery-ribbon-resize" title="Drag to resize the thumbnails"></div>
                     <div class="gallery-ribbon-strip"></div>
@@ -341,6 +350,8 @@ function build() {
         }
         if (act === "prev") step(-1);
         if (act === "next") step(1);
+        if (act === "next-set" && state.next) state.next.go();
+        if (act === "prev-set" && state.prev) state.prev.go();
         if (act === "layout") setLayout(state.layout === "tiles" ? "single" : "tiles");
         if (act === "dock") setDocked(!isDocked());
         if (act === "fullscreen") toggleFullscreen();
@@ -549,12 +560,24 @@ function showCaption() {
     const count = state.items.length > 1 && !(item.caption || "").endsWith(position) ? ` · ${position}` : "";
     el.querySelector(".gallery-caption").textContent = state.layout === "tiles"
         ? `${state.items.length} images`
-        : (item.caption || "") + count;
+        : item.info ? (state.items.length > 1 ? position : "") : (item.caption || "") + count;
+    // Its title and details under the picture (item.info: { title, line })
+    const info = el.querySelector(".gallery-info");
+    info.hidden = !(item.info && state.layout === "single");
+    if (item.info) {
+        info.querySelector(".gallery-info-title").textContent = item.info.title || "";
+        info.querySelector(".gallery-info-line").textContent = item.info.line || "";
+    }
     const original = el.querySelector('[data-act="original"]');
     original.href = item.original || item.src;
     original.title = item.originalTitle || "Open the original in a new tab";
-    el.querySelector(".gallery-prev").hidden = state.items.length < 2;
-    el.querySelector(".gallery-next").hidden = state.items.length < 2;
+    // Past either end: the set before or after it (options.prev, options.next), where there is one
+    const prevSet = beyond(-1), nextSet = beyond(1);
+    el.querySelector(".gallery-prev").hidden = state.items.length < 2 && !state.prev;
+    el.querySelector(".gallery-next").hidden = state.items.length < 2 && !state.next;
+    el.querySelector(".gallery-prev").title = prevSet ? `${prevSet.label}: ${prevSet.name} (←)` : "Previous (←)";
+    el.querySelector(".gallery-next").title = nextSet ? `${nextSet.label}: ${nextSet.name} (→)` : "Next (→)";
+    window.dispatchEvent(new CustomEvent("galleryitem", { detail: { key: state.key, index: state.index } }));
     placeOriginal();   // Its map button comes and goes with the item
     markCompareButtons();
 }
@@ -587,6 +610,10 @@ function placeOriginal() {
     const item = state && state.items[state.index];
     link.classList.toggle("visible", Boolean(show));
     mapLink.classList.toggle("visible", Boolean(show && item && item.onMap));
+    if (item && item.onMap) {
+        mapLink.title = item.onMapTitle || "Show it on the map, lined up with its outline";
+        mapLink.setAttribute("aria-label", mapLink.title);
+    }
     if (!show) return;
     const r = img.getBoundingClientRect(), a = area.getBoundingClientRect();
     const size = link.offsetWidth || 40, GAP = 6;
@@ -614,9 +641,12 @@ function renderTiles() {
 
 function renderRibbon() {
     const ribbon = el.querySelector(".gallery-ribbon");
-    ribbon.hidden = state.items.length < 2;
-    el.querySelector(".gallery-ribbon-strip").innerHTML = state.items.map((item, i) => `
-        <button type="button" class="gallery-thumb" data-index="${i}" title="${esc(item.caption || "")}">${thumbHtml(item)}</button>`).join("");
+    ribbon.hidden = state.items.length < 2 && !state.next && !state.prev;
+    const set = (s, act) => s ? `<button type="button" class="gallery-set" data-act="${act}" title="${esc(s.label + ": " + s.name)}">` +
+        `<span class="gallery-set-label">${esc(s.label)}</span>${act === "prev-set" ? "‹ " : ""}${esc(s.name)}${act === "next-set" ? " ›" : ""}</button>` : "";
+    el.querySelector(".gallery-ribbon-strip").innerHTML = set(state.prev, "prev-set") + state.items.map((item, i) => `
+        <button type="button" class="gallery-thumb" data-index="${i}" title="${esc(item.caption || "")}">${thumbHtml(item)}</button>`).join("") +
+        set(state.next, "next-set");
     markRibbon();
 }
 
@@ -707,7 +737,17 @@ function preloadAround() {
     });
 }
 
+// The set to go to past the first or last picture (options.prev / options.next), or null
+function beyond(dir) {
+    if (!state || state.layout !== "single") return null;
+    if (dir > 0 && state.next && state.index === state.items.length - 1) return state.next;
+    if (dir < 0 && state.prev && state.index === 0) return state.prev;
+    return null;
+}
+
 function step(delta) {
+    const set = beyond(delta);
+    if (set) { set.go(); return; }
     if (!state || state.items.length < 2) return;
     if (state.layout === "single") slideTo(delta);
     else show((state.index + delta + state.items.length) % state.items.length);
@@ -736,6 +776,8 @@ function endSlide() {
 
 // dir: 1 the next picture (the old one leaves to the left), -1 the previous one
 function slideTo(dir) {
+    const set = beyond(dir);
+    if (set) { endSlide(); set.go(); return; }
     if (!state || state.items.length < 2) return;
     const index = (state.index + dir + state.items.length) % state.items.length;
     const area = el.querySelector(".gallery-stage-area");
@@ -842,7 +884,9 @@ export function openGallery(options) {
         key: options.key || null,
         items: items,
         index: Math.max(0, Math.min(options.start || 0, items.length - 1)),
-        layout: layout === "tiles" && items.length > 1 ? "tiles" : "single"
+        layout: layout === "tiles" && items.length > 1 ? "tiles" : "single",
+        next: options.next || null,
+        prev: options.prev || null
     };
     el.querySelector(".gallery-title").textContent = state.title;
     el.hidden = false;
