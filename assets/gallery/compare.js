@@ -17,10 +17,11 @@
 //                 see more of Then. It starts in the middle.
 //   "horizontal": the same with the line across: Then above, Now below.
 //   "peek":       Then, and Now while the picture is pressed (or Space held).
-//   "spotlight":  Now, with Then seen through a circle that follows the
-//                 mouse (the wheel sizes it). On a touch screen a finger
-//                 anywhere on the picture moves it along as the finger moves,
-//                 so the finger needn't cover it; two fingers pinch to size it.
+//   "spotlight":  Then, with Now seen through a circle that follows the
+//                 mouse (the wheel sizes it); while the mouse button is held
+//                 the two swap (Now, with Then in the circle). On a touch
+//                 screen a finger on the circle drags it; two fingers pinch to
+//                 size it; a tap on the circle swaps the two (and back).
 //   "blend":      a slider under the picture fades it from Then to Now by hand.
 //   The arrow keys move the sliders too.
 //   With onSwipe, a finger dragged sideways moves the picture along with it
@@ -76,6 +77,8 @@ export function mountCompare(container, options) {
     let mode = null;
     let split = 50;          // Percent: where the slider is (from the left, or the top)
     let spot = { x: 50, y: 50, r: 18 };   // The spotlight: its centre (percent of the frame) and radius (percent of the width)
+    let spotSwap = false;   // Swapped: Now, with Then in the circle (else Then, with Now in it)
+    let spotTap = null;     // A finger down on the circle that may be a tap (swaps): { id, x, y, t }
     let raf = 0, start = 0, paused = false, pausedAt = 0;
 
     // The frame: as big as fits, keeping the pictures' shape
@@ -169,8 +172,14 @@ export function mountCompare(container, options) {
     function showSpot() {
         const w = frame.clientWidth || 1, h = frame.clientHeight || 1;
         const rpx = spot.r / 100 * w;
+        const cx = spot.x / 100 * w, cy = spot.y / 100 * h;
         thenImg.style.opacity = 1;
-        thenImg.style.clipPath = `circle(${rpx.toFixed(1)}px at ${spot.x.toFixed(2)}% ${spot.y.toFixed(2)}%)`;
+        // Then (on top) inside the circle only (swapped), or everywhere but the circle, Now showing through it
+        thenImg.style.clipPath = spotSwap
+            ? `circle(${rpx.toFixed(1)}px at ${spot.x.toFixed(2)}% ${spot.y.toFixed(2)}%)`
+            : `path(evenodd, "M0 0H${w}V${h}H0Z M${(cx - rpx).toFixed(1)} ${cy.toFixed(1)}a${rpx.toFixed(1)} ${rpx.toFixed(1)} 0 1 0 ${(2 * rpx).toFixed(1)} 0a${rpx.toFixed(1)} ${rpx.toFixed(1)} 0 1 0 ${(-2 * rpx).toFixed(1)} 0Z")`;
+        labelThen.style.opacity = spotSwap ? 0 : 1;
+        labelNow.style.opacity = spotSwap ? 1 : 0;
         ring.style.width = ring.style.height = (2 * rpx).toFixed(1) + "px";
         ring.style.left = (spot.x / 100 * w - rpx).toFixed(1) + "px";
         ring.style.top = (spot.y / 100 * h - rpx).toFixed(1) + "px";
@@ -188,6 +197,7 @@ export function mountCompare(container, options) {
     function spotTouchMove(e) {
         const was = touches.get(e.pointerId);
         if (!was) return;
+        if (spotTap && (e.pointerId !== spotTap.id || Math.hypot(e.clientX - spotTap.x, e.clientY - spotTap.y) > 8)) spotTap = null;
         const now = { x: e.clientX, y: e.clientY };
         touches.set(e.pointerId, now);
         if (touches.size >= 2 && pinch) {
@@ -250,7 +260,13 @@ export function mountCompare(container, options) {
         dragging = true;
         try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         if (mode === "peek") showPeek(true);
-        else if (mode === "spotlight") { if (e.pointerType === "mouse") spotAt(e); else spotTouchDown(e); }
+        else if (mode === "spotlight") {
+            if (e.pointerType === "mouse") { spotSwap = true; spotAt(e); }   // Held: Now, with Then in the circle
+            else {
+                spotTap = touches.size ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+                spotTouchDown(e);
+            }
+        }
         else splitAt(e);
     });
     root.addEventListener("pointermove", function (e) {
@@ -303,6 +319,13 @@ export function mountCompare(container, options) {
         root.style.transform = "";
     }, true);
     const stopDrag = function (e) {
+        if (mode === "spotlight" && e && e.pointerType === "mouse" && spotSwap) { spotSwap = false; showSpot(); }   // Let go: back
+        if (mode === "spotlight" && e && e.pointerType !== "mouse" && e.type === "pointerup" && spotTap && spotTap.id === e.pointerId &&
+            performance.now() - spotTap.t < 400 && touches.size <= 1) {
+            spotSwap = !spotSwap;   // A tap on the circle: the two swap
+            showSpot();
+        }
+        if (e && e.pointerId === (spotTap && spotTap.id)) spotTap = null;
         if (e && e.pointerType !== "mouse") spotTouchUp(e);
         if (mode === "spotlight" && touches.size) return;   // A finger still down
         dragging = false;
@@ -368,8 +391,8 @@ export function mountCompare(container, options) {
         pinch = null;
         thenImg.style.clipPath = "";
         hint.textContent = mode === "peek" ? "Press and hold to see Now" :
-            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move over the picture to see Then · Mouse wheel changes size" :
-                "Drag anywhere to move the circle · Pinch to change its size") : "";
+            mode === "spotlight" ? (window.matchMedia("(hover: hover)").matches ? "Move to see Now · Hold the button to swap · Wheel: size" :
+                "Drag the circle · Tap it to swap · Pinch: size") : "";
         hint.style.opacity = 1;
         if (mode === "fade") {
             pausedAt = 0;
@@ -378,8 +401,8 @@ export function mountCompare(container, options) {
             showPeek(false);
         } else if (mode === "spotlight") {
             spot = { x: 50, y: 50, r: spot.r };
-            labelThen.style.opacity = 0;
-            labelNow.style.opacity = 1;
+            spotSwap = false;
+            spotTap = null;
             showSpot();
         } else if (mode === "blend") {
             blendInput.value = 50;
