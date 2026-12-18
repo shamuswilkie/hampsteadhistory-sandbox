@@ -69,7 +69,7 @@ export function mountCompare(container, options) {
             <span class="tn-ring"></span>
             <span class="tn-hint"></span>
             <div class="tn-chips" role="group" aria-label="In the circle">${pics.map((p, i) => `<button type="button" data-pic="${i}">${q(p.label)}</button>`).join("")}</div>
-            <label class="tn-blend"><span>${q(pics[0].label)}</span><input type="range" min="0" max="100" step="1" value="50" aria-label="${q(pics[0].label)} to ${q(pics[n - 1].label)}"><span>${q(pics[n - 1].label)}</span></label>
+            <label class="tn-blend"><span>${q(pics[0].label)}</span><span class="tn-blend-track"><input type="range" min="0" max="100" step="1" value="50" aria-label="${q(pics[0].label)} to ${q(pics[n - 1].label)}">${pics.slice(1, -1).map((p, i) => `<span class="tn-blend-mid" style="left:${((i + 1) * 100 / (n - 1)).toFixed(2)}%">${q(p.label)}</span>`).join("")}</span><span>${q(pics[n - 1].label)}</span></label>
         </div>`;
     container.appendChild(root);
     const frame = root.querySelector(".tn-frame");
@@ -168,8 +168,7 @@ export function mountCompare(container, options) {
                 const l = labels[i].style;
                 l.left = l.right = l.top = l.bottom = "auto";
                 if (v) { l.left = `calc(${a.toFixed(2)}% + 10px)`; l.bottom = "10px"; }
-                else if (i === 0) { l.right = "10px"; l.top = "10px"; }   // Clear of the gallery's buttons (top left)
-                else { l.left = "10px"; l.top = `calc(${a.toFixed(2)}% + 10px)`; }
+                else { l.left = "10px"; l.top = `calc(${a.toFixed(2)}% + 10px${i ? "" : " + var(--tn-top-clear, 0px)"})`; }
             }
         }
         show(states);
