@@ -250,7 +250,10 @@ function draw(data) {
             // To the middle of the map, and again once the gallery beside it has opened (the map narrower)
             const ll = marker.getLatLng();
             map.panTo(ll);
-            Promise.resolve(showPhotos(props, ll)).then(() => setTimeout(() => map.panTo(ll), 60));
+            Promise.resolve(showPhotos(props, ll)).then(() => setTimeout(function () {
+                map.invalidateSize({ pan: false });   // The map's new width, the gallery docked beside it
+                map.panTo(ll);
+            }, 350));
         });
         marker.on("dblclick", e => L.DomEvent.stopPropagation(e));   // Not the map's zoom
         all.push(entry);
