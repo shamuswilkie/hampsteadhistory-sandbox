@@ -38,7 +38,11 @@
     stroke-width: 2.2;
 }
 .ps-icon.ps-on .ps-cam {
-    filter: drop-shadow(0 0 2px #ffd54f) drop-shadow(0 0 4px #ffc107) drop-shadow(0 0 7px #ffb300);
+    filter: drop-shadow(0 0 3px #ffd54f) drop-shadow(0 0 6px #ffc107) drop-shadow(0 0 10px #ffb300);
+}
+.ps-icon.ps-on .ps-body {
+    stroke: #ffd54f;
+    stroke-width: 2.6;
 }
 
 /* Its tooltip: the description, the year, the main photo */
