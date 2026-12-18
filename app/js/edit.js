@@ -59,8 +59,8 @@ import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
-import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor } from "./catalogedit.js";
-import { photoTitle } from "./photocatalog.js";
+import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
+import { photoTitle, photoDetails, pairLabelOf, PAIR_TAGS } from "./photocatalog.js";
 
 // ---------- Rules ----------
 
@@ -2706,7 +2706,9 @@ function syncCamera(id, before) {
 // ---------- Then & Now ----------
 // A photo's ◐ button opens its Then & Now pair (photopairs.js): two extra
 // photos of the same view, years apart, named after it with -Then and -Now,
-// in the same folder. The dialog shows the pair as the website does (fading,
+// in the same folder, and optionally a third between them (-Then2). Each
+// picture's year is its label (catalog pairYears: Photo details' Save keeps
+// them); Now's is this year when the pair is first saved. The dialog shows the pair as the website does (fading,
 // or with a slider: assets/gallery/compare.js), adds or replaces it (each
 // photo chosen is saved as a JPEG under its pair name), and makes a GIF of the
 // fade to download (gifmaker.js), at the size and timing chosen. The pair
@@ -2715,8 +2717,12 @@ const TN_KEY = "hampsteadHistory.edit.thenNow";   // The GIF and timing settings
 
 function filePair(folder, file) {
     const names = new Set(photoFiles[folder] || []);
-    return pairFor(file, name => names.has(name));
+    const pair = pairFor(file, name => names.has(name));
+    if (pair) pair.then2 = pair.more.length ? pair.more[0].file : null;
+    return pair;
 }
+const TN_WHICH = ["then", "then2", "now"];
+const TN_TAG = { then: "Then", then2: "Then2", now: "Now" };
 
 let tn = null;   // The open dialog
 
@@ -2750,13 +2756,24 @@ function openThenNow(folder, file) {
                     <h3>The pair</h3>
                     <p class="edit-tn-note">The same view years apart, the same size and lined up (as for a GIF). Saved beside the photo as
                         <code>${esc(pairNames(file).then.split("/").pop())}</code> and <code>${esc(pairNames(file).now.split("/").pop())}</code>
-                        (as JPEGs); they don't show in the gallery themselves.</p>
+                        (as JPEGs), with an optional middle one, <code>${esc(pairNames(file).then2.split("/").pop())}</code>; they don't show in the gallery themselves.</p>
                     <div class="edit-tn-pick"><span>Then</span><b data-name="then"></b><button type="button" data-tn="choose" data-which="then">Choose…</button></div>
+                    <div class="edit-tn-pick"><span>Then2</span><b data-name="then2"></b><button type="button" data-tn="choose" data-which="then2">Choose…</button>
+                        <button type="button" data-tn="drop2" title="No Then2: takes it out of this Then &amp; Now (deletes its file)">Remove</button></div>
                     <div class="edit-tn-pick"><span>Now</span><b data-name="now"></b><button type="button" data-tn="choose" data-which="now">Choose…</button></div>
                     <p class="edit-tn-warn" hidden></p>
                     <div class="edit-tn-row"><button type="button" class="edit-tn-primary" data-tn="save" hidden>Save the pair</button>
                         <button type="button" data-tn="revert" hidden>Undo choices</button>
                         <button type="button" class="edit-tn-primary" data-tn="jpeg" hidden title="Make JPEGs of the pair's other files under the pair's names, and delete those files from the website folder">Save as JPEG</button></div>
+                </section>
+                <section>
+                    <h3>Years</h3>
+                    <div class="edit-tn-years">
+                        <label>Then <input name="year-Then" maxlength="20"></label>
+                        <label class="edit-tn-year2">Then2 <input name="year-Then2" maxlength="20"></label>
+                        <label>Now <input name="year-Now" maxlength="20"></label>
+                    </div>
+                    <p class="edit-tn-note edit-tn-years-note"></p>
                 </section>
                 <section>
                     <h3>Timing</h3>
@@ -2775,7 +2792,10 @@ function openThenNow(folder, file) {
             </div>
         </div>`;
     document.body.appendChild(el);
-    tn = { el: el, folder: folder, file: file, settings: settings, view: null, chosen: {}, urls: [], busy: false };
+    tn = { el: el, folder: folder, file: file, settings: settings, view: null, chosen: {}, urls: [], busy: false, years: catalogPairYears(file) };
+    // A new Then & Now: Now is this year (stored when the pair is saved)
+    if (!filePair(folder, file) && !PAIR_TAGS.some(k => tn.years[k])) tn.years.Now = String(new Date().getFullYear());
+    PAIR_TAGS.forEach(k => { el.querySelector(`[name="year-${k}"]`).value = tn.years[k] || ""; });
     el.addEventListener("click", tnClick);
     el.addEventListener("change", tnChange);
     el.addEventListener("input", tnChange);
@@ -2801,23 +2821,34 @@ function closeThenNow() {
 async function tnRefresh() {
     const { folder, file } = tn;
     const pair = filePair(folder, file);
-    const names = { then: tn.chosen.then ? tn.chosen.then.name : pair ? pair.then.split("/").pop() : "", now: tn.chosen.now ? tn.chosen.now.name : pair ? pair.now.split("/").pop() : "" };
-    ["then", "now"].forEach(w => { tn.el.querySelector(`[data-name="${w}"]`).textContent = names[w] ? names[w] + (tn.chosen[w] ? " (not saved yet)" : "") : "none yet"; });
-    const pending = Boolean(tn.chosen.then || tn.chosen.now);
+    const names = {};
+    TN_WHICH.forEach(w => { names[w] = tn.chosen[w] ? tn.chosen[w].name : pair && pair[w] ? pair[w].split("/").pop() : ""; });
+    TN_WHICH.forEach(w => { tn.el.querySelector(`[data-name="${w}"]`).textContent = names[w] ? names[w] + (tn.chosen[w] ? " (not saved yet)" : "") : (w === "then2" ? "none (optional)" : "none yet"); });
+    tn.el.querySelector('[data-tn="drop2"]').hidden = !names.then2;
+    const pending = Boolean(tn.chosen.then || tn.chosen.then2 || tn.chosen.now);
     tn.el.querySelector('[data-tn="save"]').hidden = !(pending && (tn.chosen.then || pair) && (tn.chosen.now || pair));
     tn.el.querySelector('[data-tn="revert"]').hidden = !pending;
     // A saved pair that isn't all JPEG (a PNG put in the folder by hand, say)
-    const notJpeg = pair && !pending && photosDir ? ["then", "now"].filter(w => !/\.jpe?g$/i.test(pair[w])) : [];
+    const notJpeg = pair && !pending && photosDir ? TN_WHICH.filter(w => pair[w] && !/\.jpe?g$/i.test(pair[w])) : [];
     const jpeg = tn.el.querySelector('[data-tn="jpeg"]');
     jpeg.hidden = !notJpeg.length;
-    jpeg.textContent = notJpeg.length === 2 ? "Save both as JPEG" : `Save ${notJpeg[0] === "then" ? "Then" : "Now"} as JPEG`;
+    jpeg.textContent = notJpeg.length > 1 ? "Save them as JPEG" : `Save ${TN_TAG[notJpeg[0]] || ""} as JPEG`;
+    // The years: what each label will say
+    const photoYear = photoDetails(file).year;
+    tn.el.querySelector('[name="year-Then"]').placeholder = photoYear || "Then";
+    tn.el.querySelector('[name="year-Then2"]').placeholder = "Then2";
+    tn.el.querySelector('[name="year-Now"]').placeholder = "Now";
+    tn.el.querySelector(".edit-tn-year2").hidden = !names.then2;
+    tn.el.querySelector(".edit-tn-years-note").textContent = "The pictures' labels. " +
+        (photoYear ? `A blank Then uses the photo's own year (${photoYear}). ` : "A blank Then uses the photo's own year (it has none yet). ") +
+        "With none set, they're Then, Then2 and Now. Kept with the photo details (the editor's Save).";
     tn.el.querySelectorAll('[data-tn="choose"]').forEach(b => { b.disabled = !photosDir; b.title = photosDir ? "" : "Choose the website's top folder first (Use folder…)"; });
 
     // The pictures: chosen files, the folder's files, or the website's copies
     const src = {};
-    for (const w of ["then", "now"]) {
+    for (const w of TN_WHICH) {
         if (tn.chosen[w]) src[w] = tnUrl(tn.chosen[w]);
-        else if (pair) src[w] = await tnPairUrl(folder, pair[w]);
+        else if (pair && pair[w]) src[w] = await tnPairUrl(folder, pair[w]);
     }
     if (!tn) return;
     const view = tn.el.querySelector(".edit-tn-view");
@@ -2830,13 +2861,17 @@ async function tnRefresh() {
     tn.el.querySelectorAll(".edit-tn-mode").forEach(b => { b.disabled = !ready; });
     tn.el.querySelector('[data-tn="gif"]').disabled = !ready;
     if (!ready) return;
-    const sizes = await Promise.all([imageSize(src.then), imageSize(src.now)]);
+    const which = TN_WHICH.filter(w => src[w]);
+    const sizes = await Promise.all(which.map(w => imageSize(src[w])));
     if (!tn) return;
     const warn = tn.el.querySelector(".edit-tn-warn");
-    const differ = sizes[0] && sizes[1] && Math.abs(sizes[0].w / sizes[0].h - sizes[1].w / sizes[1].h) > 0.01;
+    const shape = s => s ? s.w / s.h : 0;
+    const differ = sizes[0] && sizes.some(s => s && Math.abs(shape(s) - shape(sizes[0])) > 0.01);
     warn.hidden = !differ;
-    if (differ) warn.textContent = `The two aren't the same shape (Then ${sizes[0].w}×${sizes[0].h}, Now ${sizes[1].w}×${sizes[1].h}): Now is stretched to Then's shape. Crop them to the same size for a clean fade.`;
-    tn.view = mountCompare(view, { then: src.then, now: src.now, width: sizes[0] && sizes[0].w, height: sizes[0] && sizes[0].h,
+    if (differ) warn.textContent = `They aren't all the same shape (${which.map((w, i) => `${TN_TAG[w]} ${sizes[i] ? sizes[i].w + "×" + sizes[i].h : "?"}`).join(", ")}): ` +
+        "the others are stretched to Then's shape. Crop them to the same size for a clean fade.";
+    const frames = which.map(w => ({ src: src[w], label: pairLabelOf(tn.years, photoYear, TN_TAG[w]) }));
+    tn.view = mountCompare(view, { frames: frames, then: src.then, now: src.now, width: sizes[0] && sizes[0].w, height: sizes[0] && sizes[0].h,
         mode: tn.settings.mode, hold: tn.settings.hold, fade: tn.settings.fade });
     tnMarkModes();
 }
@@ -2904,6 +2939,7 @@ async function tnClick(e) {
         } catch (err) { /* Couldn't read it */ }
     }
     if (act === "revert") { tn.chosen = {}; tnRefresh(); }
+    if (act === "drop2") tnDropThen2();
     if (act === "save") tnSave();
     if (act === "jpeg") tnToJpeg();
     if (act === "gif") tnGif();
@@ -2917,6 +2953,15 @@ function tnChange(e) {
         if (!(v > 0)) return;
         tn.settings[t.name] = v;
         if (tn.view && e.type === "change") tn.view.setTiming({ hold: tn.settings.hold, fade: tn.settings.fade });
+    }
+    if (t.name && t.name.startsWith("year-")) {
+        tn.years[t.name.slice(5)] = t.value.trim();
+        if (e.type === "change") {
+            // Stored once there's a pair (a new one's are stored when it's saved)
+            if (filePair(tn.folder, tn.file)) setCatalogPairYears(tn.file, tn.years);
+            tnRefresh();
+        }
+        return;
     }
     if (t.name === "width" || t.name === "fps") tn.settings[t.name] = Number(t.value);
     if (t.name === "dither") tn.settings.dither = t.checked;
@@ -2934,7 +2979,7 @@ async function tnSave() {
     try {
         let dir = await photoDir(folder);
         for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
-        for (const w of ["then", "now"]) {
+        for (const w of TN_WHICH) {
             const chosen = tn.chosen[w];
             if (!chosen) continue;
             const target = names[w].split("/").pop();
@@ -2943,9 +2988,15 @@ async function tnSave() {
             await out.write(blob);
             await out.close();
             // A pair photo saved before under another name (e.g. a PNG): this one replaces it
-            if (old && old[w].split("/").pop() !== target) await dir.removeEntry(old[w].split("/").pop()).catch(() => {});
+            if (old && old[w] && old[w].split("/").pop() !== target) await dir.removeEntry(old[w].split("/").pop()).catch(() => {});
         }
         tn.chosen = {};
+        // A new pair: Now's year is this year (unless set), and the years are kept
+        if (!old) {
+            if (!tn.years.Now) tn.years.Now = String(new Date().getFullYear());
+            setCatalogPairYears(file, tn.years);
+            tn.el.querySelector('[name="year-Now"]').value = tn.years.Now;
+        }
         await loadPhotoFiles();
         if (selected) renderForm();
         setNote(`Saved the Then & Now pair for ${file.split("/").pop()}. It shows on the website once it's built.`);
@@ -2958,14 +3009,34 @@ async function tnSave() {
     if (tn) tnRefresh();
 }
 
+// No Then2: a chosen one forgotten, a saved one's file deleted (after asking)
+async function tnDropThen2() {
+    if (tn.chosen.then2) { delete tn.chosen.then2; tnRefresh(); return; }
+    const pair = filePair(tn.folder, tn.file);
+    if (!pair || !pair.then2) return;
+    const name = pair.then2.split("/").pop();
+    if (!confirm(`Take Then2 out of this Then & Now?\n\nThis deletes ${name} from the website folder.`)) return;
+    try {
+        let dir = await photoDir(tn.folder);
+        for (const part of pair.then2.split("/").slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+        await dir.removeEntry(name);
+        if (tn.years.Then2) { delete tn.years.Then2; tn.el.querySelector('[name="year-Then2"]').value = ""; setCatalogPairYears(tn.file, tn.years); }
+        await loadPhotoFiles();
+        setNote(`Deleted ${name}.`);
+    } catch (err) {
+        setNote(`Couldn't delete ${name}: ${err.message}`, true);
+    }
+    if (tn) tnRefresh();
+}
+
 // The saved pair's non-JPEG files, saved again as JPEGs under the pair's names
 // (tnSave deletes the old files)
 async function tnToJpeg() {
     const pair = filePair(tn.folder, tn.file);
     if (!pair) return;
     try {
-        for (const w of ["then", "now"]) {
-            if (!/\.jpe?g$/i.test(pair[w])) tn.chosen[w] = await (await photoFileHandle(tn.folder, pair[w])).getFile();
+        for (const w of TN_WHICH) {
+            if (pair[w] && !/\.jpe?g$/i.test(pair[w])) tn.chosen[w] = await (await photoFileHandle(tn.folder, pair[w])).getFile();
         }
     } catch (err) {
         tn.chosen = {};
@@ -3002,13 +3073,15 @@ async function tnGif() {
     status.textContent = "Reading the photos…";
     try {
         const sources = {};
-        for (const w of ["then", "now"]) {
+        for (const w of TN_WHICH) {
             if (tn.chosen[w]) sources[w] = tn.chosen[w];
+            else if (!pair || !pair[w]) continue;   // No Then2
             else if (photosDir) sources[w] = await (await photoFileHandle(folder, pair[w])).getFile();
             else sources[w] = await (await fetch(layerPhotoUrlsFor(folder, pair[w]).original)).blob();
         }
-        const thenBitmap = await createImageBitmap(sources.then);
-        const nowBitmap = await createImageBitmap(sources.now);
+        const bitmaps = [];
+        for (const w of TN_WHICH) if (sources[w]) bitmaps.push(await createImageBitmap(sources[w]));
+        const thenBitmap = bitmaps[0];
         const width = settings.width && settings.width < thenBitmap.width ? settings.width : thenBitmap.width;
         const height = Math.round(width * thenBitmap.height / thenBitmap.width);
         const pixels = function (bitmap) {
@@ -3020,10 +3093,9 @@ async function tnGif() {
             ctx.drawImage(bitmap, 0, 0, width, height);
             return ctx.getImageData(0, 0, width, height);
         };
-        const a = pixels(thenBitmap), b = pixels(nowBitmap);
-        thenBitmap.close();
-        nowBitmap.close();
-        const blob = await makeFadeGif(a, b, {
+        const images = bitmaps.map(pixels);
+        bitmaps.forEach(b => b.close());
+        const blob = await makeFadeGif(images, {
             width: width, height: height, hold: settings.hold, fade: settings.fade, fps: settings.fps, dither: settings.dither,
             onProgress: f => { status.textContent = `Making the GIF… ${Math.round(f * 100)}%`; }
         });

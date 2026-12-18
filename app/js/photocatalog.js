@@ -15,8 +15,9 @@
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (No. 225)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
-//     thenYears    years of the extra old views of a Then & Now set, by tag:
-//                  { "Then2": "1950" } (the photo's own year is the first Then's)
+//     pairYears    the years of its Then & Now pictures, as their labels:
+//                  { "Then": "1950", "Then2": "1952", "Now": "2025" } (set in
+//                  the editor's Then & Now window; none set: Then, Then2, Now)
 //     guessed      filled in from the file name and not checked yet
 //
 // A photo that isn't listed (a new one) gets what its file name suggests
@@ -80,9 +81,10 @@ export function catalogText(data) {
         const p = data.photos[k], out = {};
         ["title", "year", "type", "source", "page", "contributor", "description"].forEach(f => { if (p[f]) out[f] = p[f]; });
         if (p.tags && p.tags.length) out.tags = p.tags;
-        if (p.thenYears && Object.keys(p.thenYears).some(k => p.thenYears[k])) {
-            out.thenYears = {};
-            Object.keys(p.thenYears).sort().forEach(k => { if (p.thenYears[k]) out.thenYears[k] = p.thenYears[k]; });
+        const py = p.pairYears || {};
+        if (PAIR_TAGS.some(k => py[k])) {
+            out.pairYears = {};
+            PAIR_TAGS.forEach(k => { if (py[k]) out.pairYears[k] = String(py[k]).trim(); });
         }
         if (p.guessed) out.guessed = true;
         photos[k] = out;
@@ -114,14 +116,18 @@ export function photoDetails(path) {
     return Object.assign(guessDetails(path), { guessed: true, unlisted: true });
 }
 
-// What a picture of a Then & Now set with more than two is called: its year,
-// when known (the photo's own for the first Then; thenYears for Then2...),
-// else Then, Then 2...; Now is Now
+// What a picture of a photo's Then & Now is called: its year (pairYears; a
+// Then without one has the photo's own year), else Then, Then2, Now. With no
+// pair year set at all, all three are Then, Then2, Now.
+export const PAIR_TAGS = ["Then", "Then2", "Now"];
 export function pairLabel(path, tag) {
-    if (tag === "Now") return "Now";
     const d = photoDetails(path);
-    const year = tag === "Then" ? d.year : (d.thenYears || {})[tag];
-    return year || tag.replace(/^Then(\d)/, "Then $1");
+    return pairLabelOf(d.pairYears, d.year, tag);
+}
+export function pairLabelOf(years, photoYear, tag) {
+    const y = years || {};
+    if (!PAIR_TAGS.some(k => y[k])) return tag;
+    return y[tag] || (tag === "Then" && photoYear) || tag;
 }
 
 export function photoTitle(path) {

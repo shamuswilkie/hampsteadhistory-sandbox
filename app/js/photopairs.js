@@ -50,37 +50,45 @@ export function pairFor(file, has) {
     return { then: then, now: now, more: more };
 }
 
-// The names a new pair gets (always JPEG)
+// The names a new pair gets (always JPEG), with its optional second Then
 export function pairNames(file) {
     const stem = String(file).replace(/\.[^./]+$/, "");
-    return { then: `${stem}-Then.jpg`, now: `${stem}-Now.jpg` };
+    return { then: `${stem}-Then.jpg`, then2: `${stem}-Then2.jpg`, now: `${stem}-Now.jpg` };
 }
 
 // A photo with a pair, where it's shown small (tooltips, cards, a history's
 // lead photo): the pair's Now with its Then fading in and out over it, on the
-// gallery's timing (markers.css .pair-fade). attrs: the <img>'s other
+// gallery's timing (markers.css .pair-fade); with a Then2, Then fades to
+// Then2, Then2 to Now and Now back to Then. attrs: the <img>'s other
 // attributes (class, size, alt); thumb: the thumbnails rather than the larger copies
 export function pairFadeHtml(compare, attrs, thumb) {
     const q = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const now = thumb ? compare.nowThumb : compare.now, then = thumb ? compare.thenThumb : compare.then;
-    return `<span class="pair-fade"><img src="${q(now)}" ${attrs || ""}>` +
+    const then2 = thumb ? compare.then2Thumb : compare.then2;
+    return `<span class="pair-fade${then2 ? " pair-fade-3" : ""}"><img src="${q(now)}" ${attrs || ""}>` +
+        (then2 ? `<img class="pair-fade-then2" src="${q(then2)}" alt="" draggable="false">` : "") +
         `<img class="pair-fade-then" src="${q(then)}" alt="" draggable="false"></span>`;
 }
 
 // A gallery item's compare field for a photo (or nothing): urls(file) gives
 // { screen, width, height } as the layer's photoUrls does; label(tag), what
-// each picture is called when there are more than two ("Then", "Then2",
-// "Now" -> 1906, 1950, Now: photocatalog.js pairLabel)
+// each picture is called ("Then", "Then2", "Now" -> 1906, 1950, 2025:
+// photocatalog.js pairLabel). frames (compare.js) when there's a Then2 or
+// the pictures have years; then2 for the small fades
 export function compareFor(file, has, urls, label) {
     const pair = pairFor(file, has);
     if (!pair) return undefined;
     const t = urls(pair.then), n = urls(pair.now);
     const out = { then: t.screen, now: n.screen, thenThumb: t.thumb, nowThumb: n.thumb, width: t.width || n.width, height: t.height || n.height };
+    const pics = [{ tag: "Then", src: t.screen }]
+        .concat(pair.more.map(m => ({ tag: m.tag, src: urls(m.file).screen })))
+        .concat([{ tag: "Now", src: n.screen }]);
+    pics.forEach(p => { p.label = (label && label(p.tag)) || p.tag; });
+    if (pair.more.length || pics.some(p => p.label !== p.tag)) out.frames = pics.map(p => ({ src: p.src, label: p.label }));
     if (pair.more.length) {
-        const name = tag => (label && label(tag)) || tag.replace(/^Then(\d)/, "Then $1");
-        out.frames = [{ src: t.screen, label: name("Then") }]
-            .concat(pair.more.map(m => ({ src: urls(m.file).screen, label: name(m.tag) })))
-            .concat([{ src: n.screen, label: name("Now") }]);
+        const m = urls(pair.more[0].file);
+        out.then2 = m.screen;
+        out.then2Thumb = m.thumb;
     }
     return out;
 }
