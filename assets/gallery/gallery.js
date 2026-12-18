@@ -560,7 +560,10 @@ function updateButtons() {
     dockBtn.title = isDocked() ? "Float over the page" : "Dock beside the page";
     dockBtn.setAttribute("aria-label", dockBtn.title);
 
-    // The top bar's, and the one over Then & Now (top right)
+    // No ✕ in full screen (it's easily taken for leaving full screen)
+    el.querySelector('.gallery-buttons [data-act="close"]').hidden = Boolean(document.fullscreenElement);
+
+    // The top bar's, and the one over Then & Now (top right, phones held sideways)
     el.querySelectorAll('[data-act="fullscreen"]').forEach(function (fsBtn) {
         fsBtn.innerHTML = icon(document.fullscreenElement ? "exitFullscreen" : "fullscreen");
         fsBtn.title = document.fullscreenElement ? "Leave full screen" : "Full screen";
