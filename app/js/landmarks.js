@@ -49,6 +49,7 @@ import { compareFor, pairFadeHtml } from "./photopairs.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
+import { loadCatalog, photoDetails, photoTitle, detailsLine } from "./photocatalog.js";
 
 // ---------- Types ----------
 
@@ -166,28 +167,33 @@ function thumbnailOf(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
-// A photo's gallery item, with its Then & Now pair if it has one (photopairs.js)
+// A photo's gallery item, with its Then & Now pair if it has one (photopairs.js),
+// and its title and details (photocatalog.js) under it
 export function landmarkGalleryItem(file) {
     const u = landmarkPhotoUrls(file);
-    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
+    const d = photoDetails(file), title = photoTitle(file);
+    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: title,
+             info: { title: title, line: detailsLine(d) }, file: file,
              compare: compareFor(file, name => name in photoSizes, landmarkPhotoUrls) };
 }
+loadCatalog();
 
 // The gallery's key for a landmark's photos (history.js opens them the same way)
 export function landmarkGalleryKey(props) {
     return "landmark:" + props.id;
 }
 
-function showPhotos(props, start, layout) {
+// more: other gallery options (the photo browser's next and prev, browse.js)
+function showPhotos(props, start, layout, more) {
     const photos = landmarkPhotos(props);
     if (!photos.length) return;
-    openGallery({
+    openGallery(Object.assign({
         title: props.Name || "Landmark",
         key: landmarkGalleryKey(props),
         items: photos.map(landmarkGalleryItem),
         start: start || 0,
         layout: layout || (start === undefined && photos.length > 1 ? "tiles" : "single")
-    });
+    }, more || {}));
 }
 
 // Chosen with the history or the gallery open: they show this one instead
@@ -644,6 +650,39 @@ map.on("historylandmark", function (e) {
     followChoice(entry.props);
 });
 
+
+// ---------- For the landmark browser (browse.js) ----------
+
+export function allLandmarks() {
+    return all.map(e => e.props);
+}
+
+export function landmarkType(props) {
+    return typeOf(props);
+}
+
+export function landmarkYears(props) {
+    return yearsText(props);
+}
+
+// Opens its history (or details) and its photos; onMap: shows it on the map
+// too and opens its card; photos: false leaves the gallery be (phones);
+// more: the gallery's other options (next, prev)
+export function browseLandmark(id, options) {
+    const o = options || {};
+    const entry = all.find(x => x.props.id === id);
+    if (!entry) return;
+    if (o.onMap) {
+        if (cluster.hasLayer(entry.marker) && cluster.zoomToShowLayer && map.getZoom() < 17) cluster.zoomToShowLayer(entry.marker, () => {});
+        else if (map.getZoom() < 15) map.setView(entry.marker.getLatLng(), 17);
+        choose(entry);
+        keepInView(entry.props);
+    }
+    if (historyOpenId() !== id) readHistory(entry.props);
+    if (o.photos === false) return;
+    if (landmarkPhotos(entry.props).length) showPhotos(entry.props, 0, "single", o.more);
+    else if (isGalleryOpen()) showGalleryMessage(entry.props.Name || "Landmark", "No photos for this landmark yet.");
+}
 
 // ---------- Search (search.js) ----------
 

@@ -27,6 +27,9 @@
 // "settingsVersion" (optional): a number; raising it starts this page's saved
 // choices afresh in every browser (settings.js), e.g. after a row is added.
 //
+// "browse" (optional): "photos" or "landmarks", the browser panel down the
+// left (browse.js), with the Browse / Browse + map / Map views.
+//
 // "omit" (optional) lists buttons a page leaves out of its rows, as
 // "row:VALUE", e.g. "markers:ALL" (Bounds without Markers: presetOmits below).
 
@@ -50,7 +53,8 @@ export const PRESETS = {
     // /landmarks/: the basemaps and the landmarks, nothing else
     landmarks: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "OFF", parcels: "OFF", landmarks: "ALL" },
-        only: ["landmarks"]
+        only: ["landmarks"],
+        browse: "landmarks"   // The browser down the left (browse.js)
     },
 
     // /photos/: the basemaps, the photo locations and the town line (on to start;
@@ -59,7 +63,8 @@ export const PRESETS = {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", photos: "ALL" },
         only: ["photos", "markers"],
         omit: ["markers:ALL"],
-        settingsVersion: 2   // Saved choices from before it had Bounds (saved as Off) left behind
+        settingsVersion: 2,   // Saved choices from before it had Bounds (saved as Off) left behind
+        browse: "photos"      // The browser down the left (browse.js)
     },
 
     // /edit/: the editor for walls, plans and boundary markers (not linked from the site)

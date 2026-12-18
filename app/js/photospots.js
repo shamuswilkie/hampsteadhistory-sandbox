@@ -32,6 +32,7 @@ import { landmarkPhotoUrls, landmarkGalleryItem, TYPES, clusterSearchClass } fro
 import { registerSearch, searchState, searchMode, searchDataChanged } from "./search.js";
 import { pairFor, pairFadeHtml } from "./photopairs.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem } from "./streetview.js";
+import { loadCatalog, photoTitle } from "./photocatalog.js";
 
 const available = preset.defaults.photos !== undefined;
 const editing = presetName === "edit";
@@ -230,7 +231,8 @@ function draw(data) {
         // What search looks through (a copy: the editor's data stays as it is)
         const search = Object.assign({}, props, {
             TypeLabel: typeLabel(props),
-            PhotoNames: photoSpotPhotos(props).map(f => f.split("/").pop().replace(/\.[^.]+$/, "")).join(", ") || null
+            PhotoNames: photoSpotPhotos(props).map(f => f.split("/").pop().replace(/\.[^.]+$/, "")).join(", ") || null,
+            PhotoTitles: photoSpotPhotos(props).map(photoTitle).join(", ") || null
         });
         const entry = { marker: marker, props: props, search: search, look: "" };
         if (canHover.matches && !editing) {
@@ -293,13 +295,35 @@ function refresh() {
     map.fire("photospotschange");
 }
 
-// The one whose photos are open shows its cone
+// The one whose photos are open shows its cone (or the one that took the
+// photo showing in the photo browser: setBrowsedPhoto)
+let browsedFile = null;
 function markOpen() {
     const key = galleryKey();
     all.forEach(function (e) {
         const el = e.marker.getElement();
-        if (el) el.classList.toggle("ps-on", key === keyOf(e.props));
+        if (el) el.classList.toggle("ps-on", key === keyOf(e.props) || Boolean(browsedFile && photoSpotPhotos(e.props).includes(browsedFile)));
     });
+}
+
+// ---------- For the photo browser (browse.js) ----------
+
+// Where each camera is, and its photos
+export function photoSpotsWithPhotos() {
+    return all.map(e => ({ latlng: e.marker.getLatLng(), photos: photoSpotPhotos(e.props), props: e.props }));
+}
+
+// The camera that took this photo shows its cone; pan: the map moves to show it
+export function setBrowsedPhoto(file, pan) {
+    browsedFile = file || null;
+    markOpen();
+    if (!pan || !file) return;
+    const e = all.find(x => photoSpotPhotos(x.props).includes(file));
+    if (!e) return;
+    const ll = e.marker.getLatLng();
+    if (map.getZoom() < 16) map.setView(ll, 17);
+    else map.panInside(ll, { padding: [60, 60] });
+    setTimeout(markOpen, 400);   // Out of a numbered circle by then
 }
 window.addEventListener("gallerychange", markOpen);
 map.on("yearschange searchchange", refresh);
@@ -312,7 +336,8 @@ registerSearch({
     fields: [
         { field: "Description", label: "Description" },
         { field: "TypeLabel", label: "Type" },
-        { field: "PhotoNames", label: "Photo", list: true }
+        { field: "PhotoNames", label: "Photo", list: true },
+        { field: "PhotoTitles", label: "Photo title", list: true }
     ],
     features: () => all.map(e => e.search),
     on: () => choice !== "OFF",
@@ -326,6 +351,7 @@ fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
     sizesRead = true;
     if (spotsData) draw(spotsData);
 });
+loadCatalog().then(() => { if (spotsData && sizesRead) draw(spotsData); });   // Photo titles to search by
 if (!editing && available) {
     fetchJSON(new URL("../data/PhotoLocations.geojson", import.meta.url), function (data) {
         spotsData = data;
