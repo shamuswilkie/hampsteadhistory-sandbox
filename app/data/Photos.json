@@ -1241,12 +1241,6 @@
     "sha1": "e6a4463f4ef542ce09b2a99784a72df773128e44",
     "added": "2026-12-17"
    },
-   "Monuments/1906-06-08-DerryNews-CivilWarMonumentDedication.jpg": {
-    "name": "Monuments/1906-06-08-DerryNews-CivilWarMonumentDedication",
-    "width": 801,
-    "height": 855,
-    "sha1": "bd37e5c830ef37a9883ffcfe2e165171139229bd"
-   },
    "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection.jpg": {
     "name": "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection",
     "width": 3324,
@@ -1440,77 +1434,35 @@
     "sha1": "36155e1d98e6ac8ce4ecabb0e5d112591dff6c12",
     "added": "2026-12-16"
    },
-   "ShoeShops/225thBooklet1974-EmersonShoeFactory.jpg": {
-    "name": "ShoeShops/225thBooklet1974-EmersonShoeFactory",
-    "width": 5467,
-    "height": 3128,
-    "sha1": "9e96330299b2a22548d4ae1e6b48afa356851a77"
-   },
-   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Now.jpg": {
-    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Now",
+   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Now.jpg": {
+    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Now",
     "width": 1019,
     "height": 811,
-    "sha1": "655c598d780022c7af279c8f193e3b9636183a83"
+    "sha1": "655c598d780022c7af279c8f193e3b9636183a83",
+    "added": "2026-12-18"
    },
-   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Then.jpg": {
-    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999-Then",
+   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Then.jpg": {
+    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Then",
     "width": 1019,
     "height": 811,
-    "sha1": "9af295fbe784e86f09002ce5f378055351223635"
+    "sha1": "9af295fbe784e86f09002ce5f378055351223635",
+    "added": "2026-12-18"
    },
-   "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
-    "name": "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999",
+   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
+    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999",
     "width": 5096,
     "height": 4056,
-    "sha1": "1058ec4058bc7ed6566b7c66797feea7e16f1c04"
-   },
-   "ShoeShops/EmersonShoeFactory-Fishing.jpg": {
-    "name": "ShoeShops/EmersonShoeFactory-Fishing",
-    "width": 3308,
-    "height": 2113,
-    "sha1": "b85dba4b7ef855ea02950277d52e2426fae4bf37"
-   },
-   "ShoeShops/Photo-EmersonShoeFactory.jpg": {
-    "name": "ShoeShops/Photo-EmersonShoeFactory",
-    "width": 3340,
-    "height": 2136,
-    "sha1": "5abbced660cb23167b0a5ca70a048ea4eb0e5d2c"
-   },
-   "ShoeShops/Photo-ShoeFactory-Fire.jpg": {
-    "name": "ShoeShops/Photo-ShoeFactory-Fire",
-    "width": 8820,
-    "height": 6336,
-    "sha1": "e122df3c398539f977b02b4ab2f8fe2f1be8b040"
-   },
-   "ShoeShops/Photos-CobblerShopMove.jpg": {
-    "name": "ShoeShops/Photos-CobblerShopMove",
-    "width": 7014,
-    "height": 9924,
-    "sha1": "d0b72947d2115990eb7317f0063141973c5eb4e2"
-   },
-   "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1.jpg": {
-    "name": "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1",
-    "width": 6664,
-    "height": 4264,
-    "sha1": "170b8ee614b8fc99cf86ed312399ededa5dda932"
-   },
-   "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2.jpg": {
-    "name": "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2",
-    "width": 6496,
-    "height": 4109,
-    "sha1": "26c1d66ea03be8bc48662032304c9ee10045f037"
-   },
-   "ShoeShops/Postcard-ShoeFactory-ShopPond.jpg": {
-    "name": "ShoeShops/Postcard-ShoeFactory-ShopPond",
-    "width": 6628,
-    "height": 4251,
-    "sha1": "728194a06ac608fcd84e2bf42d4e0e07442c83de"
-   },
-   "ShoeShops/Postcard-ShoeFactory.jpg": {
-    "name": "ShoeShops/Postcard-ShoeFactory",
-    "width": 6718,
-    "height": 4425,
-    "sha1": "9dabf05be57e7991b3cfcb26d1fea7efb9654987"
+    "sha1": "1058ec4058bc7ed6566b7c66797feea7e16f1c04",
+    "added": "2026-12-18"
+   }
+  },
+  "articles": {
+   "1906-06-08-DerryNews-CivilWarMonumentDedication.jpg": {
+    "name": "1906-06-08-DerryNews-CivilWarMonumentDedication",
+    "width": 801,
+    "height": 855,
+    "sha1": "bd37e5c830ef37a9883ffcfe2e165171139229bd",
+    "added": "2026-12-18"
    }
   }
  }
