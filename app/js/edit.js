@@ -54,7 +54,7 @@ import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./base
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
-import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon } from "./photospots.js";
+import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
@@ -1985,7 +1985,12 @@ async function loadPhotoFiles() {
         photoFiles[folder] = names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
     // Redrawn only when the list changed, so a field being typed in keeps its place
-    if (JSON.stringify(photoFiles) !== before && selected && LAYERS[selected.key].photoFolder) renderForm();
+    if (JSON.stringify(photoFiles) === before) return;
+    // Cameras with a Then & Now pair among the folder's photos show as video cameras at once
+    setLocalPhotoNames(photoFiles.photos);
+    if (data.photospots) redraw("photospots");
+    if (selected && selected.key === "photospots") selected.layer.setIcon(photoSpotEditIcon(data.photospots.byId.get(selected.id).properties));
+    if (selected && LAYERS[selected.key].photoFolder) renderForm();
 }
 
 window.addEventListener("focus", function () { loadPhotoFiles(); });

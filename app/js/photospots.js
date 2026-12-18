@@ -62,10 +62,19 @@ function mainPhoto(props) {
     return props.Photo && photos.includes(props.Photo) ? props.Photo : photos[0] || null;
 }
 
-// Whether any of its photos has a Then & Now pair
+// Whether any of its photos has a Then & Now pair: in Photos.json, or (the
+// editor) among the photos in the local folder, before Photos.json has them
+let localPhotoNames = null;
 function hasPair(props) {
-    if (!photoSizes) return false;
-    return photoSpotPhotos(props).some(file => pairFor(file, name => name in photoSizes));
+    if (!photoSizes && !localPhotoNames) return false;
+    const known = name => Boolean((photoSizes && name in photoSizes) || (localPhotoNames && localPhotoNames.has(name)));
+    return photoSpotPhotos(props).some(file => pairFor(file, known));
+}
+
+// The editor: the photos in the local folder (new ones aren't in Photos.json
+// until they're pushed), so a camera turns into a video camera straight away
+export function setLocalPhotoNames(names) {
+    localPhotoNames = names && names.length ? new Set(names) : null;
 }
 
 function esc(s) {
