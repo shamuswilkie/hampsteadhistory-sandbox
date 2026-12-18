@@ -745,7 +745,8 @@
     .gallery.gallery-comparing .tn-hint { top: 6px; }
 }
 
-/* Over Then & Now: a full screen button, top right (gallery.js) */
+/* Over Then & Now on a phone held sideways (where the top bar, with its own
+   full screen button, hides): a full screen button, top right (gallery.js) */
 .gallery-tn-fs {
     position: absolute;
     right: 10px;
@@ -765,7 +766,9 @@
 }
 .gallery-tn-fs:hover { background: rgba(0, 0, 0, 0.8); }
 .gallery-tn-fs svg { width: 28px; height: 28px; }
-.gallery-comparing .gallery-tn-fs:not([hidden]) { display: flex; }
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    .gallery-comparing .gallery-tn-fs:not([hidden]) { display: flex; }
+}
 
 /* A thumbnail with a Then & Now pair (gallery.js thumbHtml): the pair's
    thumbnails, Then fading into Now and back, on the website's timing
