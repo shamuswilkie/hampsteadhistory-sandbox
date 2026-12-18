@@ -473,12 +473,12 @@
     "sha1": "94de08ffe732ac3581264ff23c6e23afe8d43f5c",
     "added": "2026-12-16"
    },
-   "EastMain/EastMain187-CooksStore-PostCard.jpg": {
-    "name": "EastMain/EastMain187-CooksStore-PostCard",
+   "EastMain/EastMain187-CooksStore-Postcard.jpg": {
+    "name": "EastMain/EastMain187-CooksStore-Postcard",
     "width": 3384,
     "height": 2151,
     "sha1": "f45628713c6c524e6167f5af39f6e441aec3a5eb",
-    "added": "2026-12-16"
+    "added": "2026-12-18"
    },
    "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now.jpg": {
     "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now",
@@ -599,25 +599,25 @@
     "sha1": "aa5b7eb807ce75188e3d8ab655d3e75fc766dbae",
     "added": "2026-12-16"
    },
-   "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8.jpg": {
-    "name": "EastMain/EastMain220-HotelWinthrop1935-ImagesOfAmerica8",
+   "EastMain/EastMain220-HotelWinthrop-1935-ImagesOfAmerica8.jpg": {
+    "name": "EastMain/EastMain220-HotelWinthrop-1935-ImagesOfAmerica8",
     "width": 6309,
     "height": 4102,
     "sha1": "18a8757d67aeb789bcc1945fc02d9592b2ff730a",
-    "added": "2026-12-16"
+    "added": "2026-12-18"
+   },
+   "EastMain/EastMain220-WinthropInn-1935-RandallBook1999.jpg": {
+    "name": "EastMain/EastMain220-WinthropInn-1935-RandallBook1999",
+    "width": 6128,
+    "height": 3838,
+    "sha1": "8b16a04630faf6993cb30fb91df7aa0883eb693d",
+    "added": "2026-12-18"
    },
    "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
     "name": "EastMain/EastMain220-WinthropInn-Postcard",
     "width": 3388,
     "height": 2143,
     "sha1": "918daed34b3204e3722f1f5372500f2dde4b21e0",
-    "added": "2026-12-16"
-   },
-   "EastMain/EastMain220-WinthropInn1935-RandallBook1999.jpg": {
-    "name": "EastMain/EastMain220-WinthropInn1935-RandallBook1999",
-    "width": 6128,
-    "height": 3838,
-    "sha1": "8b16a04630faf6993cb30fb91df7aa0883eb693d",
     "added": "2026-12-16"
    },
    "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
@@ -802,32 +802,32 @@
     "sha1": "9bc7f23bea8a1d3378bb4dd931d9aa3793f363db",
     "added": "2026-12-17"
    },
+   "Emerson/Emerson-OldFireStation-1948-RandallBook1999-Now.jpg": {
+    "name": "Emerson/Emerson-OldFireStation-1948-RandallBook1999-Now",
+    "width": 1238,
+    "height": 862,
+    "sha1": "07ea435426cac108cb304f5acfe7fba99e3924e5",
+    "added": "2026-12-18"
+   },
+   "Emerson/Emerson-OldFireStation-1948-RandallBook1999-Then.jpg": {
+    "name": "Emerson/Emerson-OldFireStation-1948-RandallBook1999-Then",
+    "width": 1238,
+    "height": 862,
+    "sha1": "c54473256fd5cd459ee9899e515afe8d80d4710e",
+    "added": "2026-12-18"
+   },
+   "Emerson/Emerson-OldFireStation-1948-RandallBook1999.jpg": {
+    "name": "Emerson/Emerson-OldFireStation-1948-RandallBook1999",
+    "width": 6191,
+    "height": 4311,
+    "sha1": "543fac0897f633255a2b51ee9240e6f5b1f9243e",
+    "added": "2026-12-18"
+   },
    "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
     "name": "Emerson/Emerson-OldFireStation-225thBooklet1974",
     "width": 5405,
     "height": 3399,
     "sha1": "448257268ee0b2b12d0753fe9f475bc0ad67ed73",
-    "added": "2026-12-17"
-   },
-   "Emerson/Emerson-OldFireStation1948-RandallBook1999-Now.jpg": {
-    "name": "Emerson/Emerson-OldFireStation1948-RandallBook1999-Now",
-    "width": 1238,
-    "height": 862,
-    "sha1": "07ea435426cac108cb304f5acfe7fba99e3924e5",
-    "added": "2026-12-17"
-   },
-   "Emerson/Emerson-OldFireStation1948-RandallBook1999-Then.jpg": {
-    "name": "Emerson/Emerson-OldFireStation1948-RandallBook1999-Then",
-    "width": 1238,
-    "height": 862,
-    "sha1": "c54473256fd5cd459ee9899e515afe8d80d4710e",
-    "added": "2026-12-17"
-   },
-   "Emerson/Emerson-OldFireStation1948-RandallBook1999.jpg": {
-    "name": "Emerson/Emerson-OldFireStation1948-RandallBook1999",
-    "width": 6191,
-    "height": 4311,
-    "sha1": "543fac0897f633255a2b51ee9240e6f5b1f9243e",
     "added": "2026-12-17"
    },
    "Emerson/Emerson-OldPoliceStation-RandallBook1999-Now.jpg": {
@@ -914,6 +914,34 @@
     "sha1": "f7277978136c481d889787d32d514bdf4bda1c8d",
     "added": "2026-12-17"
    },
+   "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225-Now.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225-Now",
+    "width": 2048,
+    "height": 1153,
+    "sha1": "dafd930677c66e447e7c751d4ab7df279b8de74c",
+    "added": "2026-12-18"
+   },
+   "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225-Then.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225-Then",
+    "width": 2048,
+    "height": 1153,
+    "sha1": "de778e9e4784e5fd7bee19a4b50616f54065177d",
+    "added": "2026-12-18"
+   },
+   "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225",
+    "width": 5016,
+    "height": 2824,
+    "sha1": "3e810f664657b6abf0c3c29a4485b23adb058586",
+    "added": "2026-12-18"
+   },
+   "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999.jpg": {
+    "name": "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999",
+    "width": 6101,
+    "height": 4298,
+    "sha1": "f06a72b64d2e2da0e6c00fc9a96a5f8c83c43be3",
+    "added": "2026-12-18"
+   },
    "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
     "name": "HighSchool-TownHall/HighSchool-1906-Postcard",
     "width": 4282,
@@ -997,13 +1025,6 @@
     "width": 4660,
     "height": 6377,
     "sha1": "9a4f5485da1e6b10dd917addff5a62d816827a8d"
-   },
-   "HighSchool-TownHall/HighSchool1880-Students-RandallBook1999.jpg": {
-    "name": "HighSchool-TownHall/HighSchool1880-Students-RandallBook1999",
-    "width": 6101,
-    "height": 4298,
-    "sha1": "f06a72b64d2e2da0e6c00fc9a96a5f8c83c43be3",
-    "added": "2026-12-17"
    },
    "HighSchool-TownHall/TownHall-1981-Postcard.jpg": {
     "name": "HighSchool-TownHall/TownHall-1981-Postcard",
@@ -1171,50 +1192,50 @@
     "sha1": "1a85b05031a08a094e12495a12993d2a5ea48329",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1930-3qtView-Photo-Now.jpg": {
-    "name": "Library-Museum/Library-c1930-3qtView-Photo-Now",
+   "Library-Museum/Library-c1930-3qtrView-Photo-Now.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtrView-Photo-Now",
     "width": 1090,
     "height": 857,
     "sha1": "b7df030df67c43e642d2ebebaec15b3c98a45e99",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1930-3qtView-Photo-Then.jpg": {
-    "name": "Library-Museum/Library-c1930-3qtView-Photo-Then",
+   "Library-Museum/Library-c1930-3qtrView-Photo-Then.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtrView-Photo-Then",
     "width": 1090,
     "height": 857,
     "sha1": "c1339d1255eb46afc2d3b0483a124995102e4b0f",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1930-3qtView-Photo.jpg": {
-    "name": "Library-Museum/Library-c1930-3qtView-Photo",
+   "Library-Museum/Library-c1930-3qtrView-Photo.jpg": {
+    "name": "Library-Museum/Library-c1930-3qtrView-Photo",
     "width": 5449,
     "height": 4284,
     "sha1": "e23fa7bfc308c49829a69be00db0d583efb41dc5",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1935-3qtView-Colorized-Postcard.jpg": {
-    "name": "Library-Museum/Library-c1935-3qtView-Colorized-Postcard",
+   "Library-Museum/Library-c1935-3qtrView-Colorized-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtrView-Colorized-Postcard",
     "width": 6825,
     "height": 4514,
     "sha1": "23b8e897e62f9597fc7ee5aabba64381fe7a21e4",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1935-3qtView-Postcard-Now.jpg": {
-    "name": "Library-Museum/Library-c1935-3qtView-Postcard-Now",
+   "Library-Museum/Library-c1935-3qtrView-Postcard-Now.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtrView-Postcard-Now",
     "width": 1335,
     "height": 902,
     "sha1": "0aad9dc7993439ecd5f8a7facccd86d53ed0d473",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1935-3qtView-Postcard-Then.jpg": {
-    "name": "Library-Museum/Library-c1935-3qtView-Postcard-Then",
+   "Library-Museum/Library-c1935-3qtrView-Postcard-Then.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtrView-Postcard-Then",
     "width": 1335,
     "height": 902,
     "sha1": "f7cb6b4183ad91b6ee3b2ff001f01d365b3dd53a",
     "added": "2026-12-18"
    },
-   "Library-Museum/Library-c1935-3qtView-Postcard.jpg": {
-    "name": "Library-Museum/Library-c1935-3qtView-Postcard",
+   "Library-Museum/Library-c1935-3qtrView-Postcard.jpg": {
+    "name": "Library-Museum/Library-c1935-3qtrView-Postcard",
     "width": 6674,
     "height": 4509,
     "sha1": "673c070cd492e96cf7291fd48a926160659a88b5",
@@ -1434,22 +1455,22 @@
     "sha1": "36155e1d98e6ac8ce4ecabb0e5d112591dff6c12",
     "added": "2026-12-16"
    },
-   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Now.jpg": {
-    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Now",
+   "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999-Now.jpg": {
+    "name": "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999-Now",
     "width": 1019,
     "height": 811,
     "sha1": "655c598d780022c7af279c8f193e3b9636183a83",
     "added": "2026-12-18"
    },
-   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Then.jpg": {
-    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999-Then",
+   "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999-Then.jpg": {
+    "name": "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999-Then",
     "width": 1019,
     "height": 811,
     "sha1": "9af295fbe784e86f09002ce5f378055351223635",
     "added": "2026-12-18"
    },
-   "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
-    "name": "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999",
+   "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
+    "name": "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999",
     "width": 5096,
     "height": 4056,
     "sha1": "1058ec4058bc7ed6566b7c66797feea7e16f1c04",
