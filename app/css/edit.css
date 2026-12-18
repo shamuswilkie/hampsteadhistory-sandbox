@@ -802,7 +802,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-tn-note code { color: #ddd; overflow-wrap: anywhere; }
 .edit-tn-pick {
     display: grid;
-    grid-template-columns: 44px 1fr auto auto;   /* Name, file, Choose…, Remove (Then2's) */
+    grid-template-columns: 44px 1fr auto;
     align-items: center;
     gap: 6px;
     margin: 6px 0;
@@ -810,6 +810,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .edit-tn-pick span { color: #aaa; }
 .edit-tn-pick button { white-space: nowrap; }
 .edit-tn-pick button[hidden] { display: none; }
+.edit-tn-pick [data-tn="drop2"] { grid-column: 3; }   /* Then2's Remove: under its Choose…, as wide */
 .edit-tn-pick b { font-weight: 500; font-size: 12px; overflow-wrap: anywhere; }
 .edit-tn-row { display: flex; gap: 6px; margin-top: 8px; }
 .edit-tn-warn,
