@@ -456,3 +456,15 @@ export function setupSearch() {
         setSearch(sharedSearch.q, sharedSearch.mode);
     }
 }
+
+// The photo browser's search box (browse.js) drives the map's search: its
+// words mark the matches on the map the same way (the map's own search
+// button is hidden while the browser is beside the map)
+export function setSearchText(q) {
+    if (input) input.value = q || "";
+    setSearch(q);
+}
+
+export function searchText() {
+    return query;
+}

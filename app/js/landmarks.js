@@ -183,16 +183,17 @@ export function landmarkGalleryKey(props) {
     return "landmark:" + props.id;
 }
 
-function showPhotos(props, start, layout) {
+// more: other gallery options (the photo browser's next and prev, browse.js)
+function showPhotos(props, start, layout, more) {
     const photos = landmarkPhotos(props);
     if (!photos.length) return;
-    openGallery({
+    openGallery(Object.assign({
         title: props.Name || "Landmark",
         key: landmarkGalleryKey(props),
         items: photos.map(landmarkGalleryItem),
         start: start || 0,
         layout: layout || (start === undefined && photos.length > 1 ? "tiles" : "single")
-    });
+    }, more || {}));
 }
 
 // Chosen with the history or the gallery open: they show this one instead
@@ -649,6 +650,39 @@ map.on("historylandmark", function (e) {
     followChoice(entry.props);
 });
 
+
+// ---------- For the landmark browser (browse.js) ----------
+
+export function allLandmarks() {
+    return all.map(e => e.props);
+}
+
+export function landmarkType(props) {
+    return typeOf(props);
+}
+
+export function landmarkYears(props) {
+    return yearsText(props);
+}
+
+// Opens its history (or details) and its photos; onMap: shows it on the map
+// too and opens its card; photos: false leaves the gallery be (phones);
+// more: the gallery's other options (next, prev)
+export function browseLandmark(id, options) {
+    const o = options || {};
+    const entry = all.find(x => x.props.id === id);
+    if (!entry) return;
+    if (o.onMap) {
+        if (cluster.hasLayer(entry.marker) && cluster.zoomToShowLayer && map.getZoom() < 17) cluster.zoomToShowLayer(entry.marker, () => {});
+        else if (map.getZoom() < 15) map.setView(entry.marker.getLatLng(), 17);
+        choose(entry);
+        keepInView(entry.props);
+    }
+    if (historyOpenId() !== id) readHistory(entry.props);
+    if (o.photos === false) return;
+    if (landmarkPhotos(entry.props).length) showPhotos(entry.props, 0, "single", o.more);
+    else if (isGalleryOpen()) showGalleryMessage(entry.props.Name || "Landmark", "No photos for this landmark yet.");
+}
 
 // ---------- Search (search.js) ----------
 

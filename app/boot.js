@@ -53,7 +53,7 @@
     }
 
     // Our own styles (app/css/) and code modules (app/js/)
-    const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "planoverlay", "markers", "landmarks", "photospots", "history", "loading", "share", "search", "pick", "tour"].concat(editing ? ["edit"] : []);
+    const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "planoverlay", "markers", "landmarks", "photospots", "history", "loading", "share", "search", "pick", "tour", "browse"].concat(editing ? ["edit"] : []);
     const APP_MODULES = ["main", "presets", "settings", "utils", "map", "basemaps",
                          "lidar", "highlight", "walls", "plans", "planoverlay", "markers", "landmarks", "markdown", "history", "canvaslayer", "parcels", "nhwalls", "panel", "offline", "loading", "share", "search", "pick", "tour", "edit", "photopairs", "gifmaker", "gpsaccuracy", "photospots", "photocatalog", "catalogedit", "browse"];
     // Site-wide parts the map uses too (assets/), versioned the same way

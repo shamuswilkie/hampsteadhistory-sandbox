@@ -1,0 +1,450 @@
+// The browser: a panel down the left side of /photos/ and /landmarks/ for
+// finding photos or landmarks by subject rather than by place.
+//
+//   /photos/:    every photo, grouped by folder, decade, type or source
+//                (photocatalog.js); open a group for its thumbnails, click
+//                one for the gallery
+//   /landmarks/: every landmark, grouped by type, era or whether it's still
+//                standing; click one for its history and photos (side by side)
+//
+// Three views (the buttons at the top of the panel, remembered):
+//   Browse        the panel and the gallery (and history), without the map
+//   Browse + map  the panel, then the map, then the gallery; the photo or
+//                 landmark showing is shown on the map, and clicking the map
+//                 shows things in the panels as usual
+//   Map           the map alone (the Browse button over the map brings the panel back)
+// Phones: the panel over the whole page, or the map.
+//
+// In the gallery, the arrows go on past the last photo (or landmark) of a
+// group into the next group, and back.
+//
+// The search box at the top of the panel narrows the list and marks the
+// matches on the map (search.js setSearchText), in place of the map's own
+// search button. "Only in the map view" lists just what's on the map now.
+
+import { map } from "./map.js";
+import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
+import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, folderOf, folderInfo, orderedFolders,
+         decadeOf, yearSortKey, photoMatches } from "./photocatalog.js";
+import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
+         chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
+import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
+import { setSearchText, searchText } from "./search.js";
+import { historyOpenId } from "./history.js";
+import { smallScreen } from "./utils.js";
+
+const VIEW_KEY = "hampsteadHistory.browse.";   // + kind: { view, group, open: [...] }
+
+const GROUPS = {
+    photos: [
+        { key: "folder", label: "Folder", next: "Next folder", prev: "Previous folder" },
+        { key: "decade", label: "Decade", next: "Next decade", prev: "Previous decade" },
+        { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
+        { key: "source", label: "Source", next: "Next source", prev: "Previous source" }
+    ],
+    landmarks: [
+        { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
+        { key: "era", label: "Era", next: "Next era", prev: "Previous era" },
+        { key: "status", label: "Status", next: "Next", prev: "Previous" }
+    ]
+};
+
+const ICON = paths => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+    browse: ICON('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+    close: ICON('<path d="M18 6L6 18"/><path d="M6 6l12 12"/>'),
+    chevron: ICON('<path d="M9 6l6 6-6 6"/>'),
+    search: ICON('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')
+};
+
+let kind = null;          // "photos" or "landmarks"
+let prefs = null;
+let panel = null, stage = null, mapButton = null;
+let photoSizes = {};      // Photos.json's photos folder
+let groups = [];          // [{ key, name, items: [path or props], note }]
+let current = null;       // { group, index } of the photo or landmark showing
+let query = "";
+let mapOnly = false;      // "Only in the map view"
+
+function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function readPrefs() {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(VIEW_KEY + kind)); } catch (err) { p = null; }
+    return Object.assign({ view: "map", group: GROUPS[kind][0].key, open: [] }, p || {});
+}
+
+function savePrefs() {
+    try { localStorage.setItem(VIEW_KEY + kind, JSON.stringify(prefs)); } catch (err) { /* Just for now */ }
+}
+
+export function setupBrowse(which) {
+    kind = which;
+    document.body.classList.add("browse-" + kind);
+    prefs = readPrefs();
+    build();
+    if (kind === "photos") {
+        Promise.all([
+            fetch(new URL("../data/Photos.json", import.meta.url)).then(r => r.json()).catch(() => ({})),
+            loadCatalog()
+        ]).then(function ([index]) {
+            photoSizes = (index.folders && index.folders.photos) || {};
+            regroup();
+        });
+        onCatalogChange(regroup);
+        map.on("photospotschange", () => { if (mapOnly) regroup(); });
+    } else {
+        map.on("landmarkschange", regroup);
+        map.on("landmarkchosen", function () { markCurrent(); });
+    }
+    map.on("moveend", () => { if (mapOnly && prefs.view === "both") regroup(); });
+    window.addEventListener("galleryitem", onGalleryItem);
+    window.addEventListener("gallerychange", placeStage);
+    map.on("historychange", placeStage);
+    smallScreen.addEventListener("change", () => setView(prefs.view, true));
+    setView(prefs.view, true);
+}
+
+// ---------- The panel ----------
+
+function build() {
+    panel = document.createElement("aside");
+    panel.className = "browse-panel";
+    panel.setAttribute("aria-label", kind === "photos" ? "Browse photos" : "Browse landmarks");
+    panel.innerHTML = `
+        <div class="browse-head">
+            <b class="browse-title">${kind === "photos" ? "Photos" : "Landmarks"}</b>
+            <div class="browse-views" role="group" aria-label="View">
+                <button type="button" data-view="browse">Browse</button>
+                <button type="button" data-view="both">Browse + map</button>
+                <button type="button" data-view="map">Map</button>
+            </div>
+        </div>
+        <label class="browse-search">${ICONS.search}<span class="browse-sr">Search</span>
+            <input type="search" placeholder="${kind === "photos" ? "Search photos: places, years, sources…" : "Search landmarks…"}">
+        </label>
+        <div class="browse-group">
+            <span>Group by</span>
+            <div class="browse-groups" role="group" aria-label="Group by">
+                ${GROUPS[kind].map(g => `<button type="button" data-group="${g.key}">${g.label}</button>`).join("")}
+            </div>
+        </div>
+        <label class="browse-inview"><input type="checkbox"> Only what's in the map view</label>
+        <div class="browse-list"></div>
+        <div class="browse-foot"></div>`;
+    document.body.appendChild(panel);
+    L.DomEvent.disableClickPropagation(panel);
+    L.DomEvent.disableScrollPropagation(panel);
+
+    // Where the map would be, in the Browse view: the gallery fills it, or this says what to do
+    stage = document.createElement("div");
+    stage.className = "browse-stage";
+    stage.innerHTML = `<p></p>`;
+    document.body.appendChild(stage);
+
+    // Over the map, in the Map view: brings the panel back
+    const Control = L.Control.extend({
+        options: { position: "topleft" },
+        onAdd: function () {
+            const div = L.DomUtil.create("div", "leaflet-bar browse-map-button");
+            div.innerHTML = `<a href="#" role="button" title="Browse ${kind}" aria-label="Browse ${kind}">${ICONS.browse}<span>Browse</span></a>`;
+            L.DomEvent.disableClickPropagation(div);
+            div.querySelector("a").addEventListener("click", function (e) {
+                e.preventDefault();
+                setView(smallScreen.matches ? "browse" : (prefs.lastPanelView || "both"));
+            });
+            return div;
+        }
+    });
+    mapButton = new Control().addTo(map);
+
+    const input = panel.querySelector(".browse-search input");
+    let timer = null;
+    input.addEventListener("input", function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            query = input.value.trim();
+            setSearchText(query);   // Marks the matches on the map too
+            regroup();
+        }, 200);
+    });
+    query = searchText() || "";
+    input.value = query;
+
+    panel.querySelector(".browse-inview input").addEventListener("change", function (e) {
+        mapOnly = e.target.checked;
+        regroup();
+    });
+
+    panel.addEventListener("click", function (e) {
+        const view = e.target.closest("[data-view]");
+        if (view) { setView(view.dataset.view); return; }
+        const g = e.target.closest("[data-group]");
+        if (g) { prefs.group = g.dataset.group; savePrefs(); regroup(); return; }
+        const head = e.target.closest(".browse-cat-head");
+        if (head) { toggleGroup(head.dataset.cat); return; }
+        const item = e.target.closest("[data-item]");
+        if (item) {
+            const gi = groups.findIndex(x => x.key === item.closest(".browse-cat").dataset.cat);
+            openItem(gi, Number(item.dataset.item));
+        }
+    });
+}
+
+function setView(view, quiet) {
+    if (smallScreen.matches && view === "both") view = "browse";
+    prefs.view = view;
+    if (view !== "map") prefs.lastPanelView = view;
+    savePrefs();
+    const open = view !== "map";
+    panel.hidden = !open;
+    document.body.classList.toggle("browse-open", open);
+    document.body.classList.toggle("browse-docked", open && !smallScreen.matches);
+    document.body.classList.toggle("browse-nomap", view === "browse" && !smallScreen.matches);
+    document.documentElement.style.setProperty("--browse-dock", open && !smallScreen.matches ? panel.offsetWidth + "px" : "0px");
+    panel.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+    panel.querySelector('[data-view="both"]').hidden = smallScreen.matches;
+    panel.querySelector(".browse-inview").hidden = view !== "both" || kind !== "photos";
+    if (view !== "both" && mapOnly) { mapOnly = false; panel.querySelector(".browse-inview input").checked = false; }
+    mapButton.getContainer().style.display = open && !smallScreen.matches ? "none" : "";
+    // The browser's search box stands in for the map's search while it's beside the map
+    const search = document.querySelector(".search-control");
+    if (search) search.classList.toggle("browse-hidden", open && !smallScreen.matches);
+    if (!quiet || open) regroup();
+    placeStage();
+    map.invalidateSize({ pan: false });
+    window.dispatchEvent(new Event("resize"));
+    if (view === "both" && current) showCurrentOnMap();
+}
+
+// The Browse view's empty space, where the map isn't: a note until something's open
+function placeStage() {
+    const nomap = document.body.classList.contains("browse-nomap");
+    stage.hidden = !nomap;
+    if (!nomap) return;
+    const p = stage.querySelector("p");
+    p.textContent = kind === "photos" ? "Choose a photo on the left to see it here." :
+        (historyOpenId() != null ? "No photos for this landmark yet." : "Choose a landmark on the left to read about it and see its photos.");
+}
+
+// ---------- Groups ----------
+
+function inView() {
+    if (!mapOnly) return null;
+    const b = map.getBounds();
+    if (kind === "photos") {
+        const files = new Set();
+        photoSpotsWithPhotos().forEach(s => { if (b.contains(s.latlng)) s.photos.forEach(f => files.add(f)); });
+        return files;
+    }
+    return null;
+}
+
+function photoGroups() {
+    const visible = inView();
+    const photos = catalogPhotos(Object.keys(photoSizes)).filter(p => photoMatches(p, query) && (!visible || visible.has(p)));
+    const by = {};
+    const add = (k, p) => (by[k] = by[k] || []).push(p);
+    photos.forEach(function (p) {
+        const d = photoDetails(p);
+        if (prefs.group === "folder") add(folderOf(p), p);
+        else if (prefs.group === "decade") add(decadeOf(d.year) || "~", p);
+        else if (prefs.group === "type") add(d.type || "~", p);
+        else add(d.source || "~", p);
+    });
+    let keys = Object.keys(by);
+    if (prefs.group === "folder") keys = orderedFolders(keys);
+    else keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b, undefined, { numeric: true }));
+    const unknown = { decade: "Date not known", type: "Type not known", source: "Source not known" };
+    return keys.map(function (k) {
+        const items = by[k].sort((a, b) => yearSortKey(photoDetails(a).year) - yearSortKey(photoDetails(b).year) ||
+                                       photoTitle(a).localeCompare(photoTitle(b)));
+        const info = prefs.group === "folder" ? folderInfo(k) : null;
+        return { key: k, name: info ? info.name : k === "~" ? unknown[prefs.group] : k, items: items,
+                 note: info ? info.description : "", cover: info && info.cover && items.includes(info.cover) ? info.cover : items[0] };
+    });
+}
+
+function eraOf(props) {
+    const y = yearOf(props.Built);
+    return y ? Math.floor(y / 100) * 100 + "s" : "~";
+}
+
+function landmarkGroups() {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = allLandmarks().filter(function (p) {
+        if (p.Test) return false;
+        const text = [p.Name, landmarkType(p).label, p.Address, p.Summary, p.LaterUse, p.Built, p.Gone].join(" ").toLowerCase();
+        if (!words.every(w => text.includes(w))) return false;
+        return true;
+    });
+    const by = {};
+    list.forEach(function (p) {
+        const k = prefs.group === "type" ? (TYPES[p.Type] ? p.Type : "Other") : prefs.group === "era" ? eraOf(p) : (p.Gone ? "gone" : "standing");
+        (by[k] = by[k] || []).push(p);
+    });
+    let keys = Object.keys(by);
+    if (prefs.group === "type") keys.sort((a, b) => Object.keys(TYPES).indexOf(a) - Object.keys(TYPES).indexOf(b));
+    else if (prefs.group === "era") keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b));
+    else keys.sort((a, b) => (a === "gone") - (b === "gone"));
+    const names = { standing: "Still standing", gone: "Gone", "~": "Date not known" };
+    return keys.map(k => ({
+        key: k,
+        name: prefs.group === "type" ? TYPES[k].label : names[k] || k,
+        items: by[k].sort((x, y) => (yearOf(x.Built) || 9999) - (yearOf(y.Built) || 9999) || String(x.Name).localeCompare(String(y.Name)))
+    }));
+}
+
+function regroup() {
+    if (!panel || panel.hidden) return;
+    groups = kind === "photos" ? photoGroups() : landmarkGroups();
+    panel.querySelectorAll("[data-group]").forEach(b => b.classList.toggle("on", b.dataset.group === prefs.group));
+    const opened = new Set(query ? groups.map(g => g.key) : prefs.open);   // A search opens them all
+    panel.querySelector(".browse-list").innerHTML = groups.map(g => `
+        <div class="browse-cat${opened.has(g.key) ? " open" : ""}" data-cat="${esc(g.key)}">
+            <button type="button" class="browse-cat-head" data-cat="${esc(g.key)}" aria-expanded="${opened.has(g.key)}">
+                <span class="browse-chevron">${ICONS.chevron}</span>
+                ${kind === "photos" && prefs.group === "folder" && g.cover ? `<img class="browse-cover" src="${esc(landmarkPhotoUrls(g.cover).thumb)}" alt="" loading="lazy">` : ""}
+                <span class="browse-cat-name">${esc(g.name)}</span>
+                <span class="browse-cat-count">${g.items.length}</span>
+            </button>
+            ${opened.has(g.key) ? groupBody(g) : ""}
+        </div>`).join("") || `<p class="browse-none">${query ? "Nothing matches the search." : "Nothing to show."}</p>`;
+    const n = groups.reduce((sum, g) => sum + g.items.length, 0);
+    panel.querySelector(".browse-foot").textContent = kind === "photos"
+        ? `${n} photo${n === 1 ? "" : "s"} in ${groups.length} group${groups.length === 1 ? "" : "s"}`
+        : `${n} landmark${n === 1 ? "" : "s"}`;
+    markCurrent();
+}
+
+function groupBody(g) {
+    const note = g.note ? `<p class="browse-cat-note">${esc(g.note)}</p>` : "";
+    if (kind === "photos") {
+        return note + `<div class="browse-thumbs">${g.items.map((p, i) => {
+            const d = photoDetails(p);
+            const label = [photoTitle(p), d.year].filter(Boolean).join(", ");
+            return `<button type="button" class="browse-thumb" data-item="${i}" data-file="${esc(p)}" title="${esc(label)}" aria-label="${esc(label)}">` +
+                `<img src="${esc(landmarkPhotoUrls(p).thumb)}" alt="" loading="lazy"></button>`;
+        }).join("")}</div>`;
+    }
+    return note + `<div class="browse-rows">${g.items.map((p, i) => {
+        const t = landmarkType(p);
+        const n = landmarkPhotos(p).length;
+        return `<button type="button" class="browse-row" data-item="${i}" data-id="${esc(p.id)}">` +
+            `<span class="browse-dot" style="background:${p.Gone ? "#9a958c" : t.color}"></span>` +
+            `<span class="browse-row-name">${esc(p.Name || "Landmark")}<small>${esc([landmarkYears(p), n ? `${n} photo${n > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "))}</small></span></button>`;
+    }).join("")}</div>`;
+}
+
+function toggleGroup(key, forceOpen) {
+    const open = new Set(prefs.open);
+    if (forceOpen || !open.has(key)) open.add(key); else open.delete(key);
+    prefs.open = [...open];
+    savePrefs();
+    if (query && !forceOpen) return;   // All open while searching
+    regroup();
+}
+
+// ---------- Opening ----------
+
+function galleryKeyFor(gi) {
+    return `browse:${kind}:${prefs.group}:${groups[gi].key}`;
+}
+
+// The group before or after, for the gallery's arrows past either end
+function neighbour(gi, dir) {
+    const j = gi + dir;
+    if (j < 0 || j >= groups.length) return null;
+    const label = GROUPS[kind].find(g => g.key === prefs.group)[dir > 0 ? "next" : "prev"];
+    return { label: label, name: groups[j].name, go: () => openItem(j, dir > 0 ? 0 : groups[j].items.length - 1) };
+}
+
+// Within a group of landmarks: the next landmark (or the next group's first)
+function landmarkStep(gi, i, dir) {
+    let g = gi, j = i + dir;
+    if (j < 0 || j >= groups[g].items.length) {
+        g = gi + dir;
+        if (g < 0 || g >= groups.length) return null;
+        j = dir > 0 ? 0 : groups[g].items.length - 1;
+    }
+    const props = groups[g].items[j];
+    return { label: dir > 0 ? "Next landmark" : "Previous landmark", name: props.Name || "Landmark", go: () => openItem(g, j) };
+}
+
+function openItem(gi, i) {
+    const g = groups[gi];
+    if (!g || !g.items[i]) return;
+    current = { group: g.key, index: i, item: g.items[i] };
+    if (!new Set(prefs.open).has(g.key)) toggleGroup(g.key, true);
+    if (kind === "photos") {
+        openGallery({
+            title: g.name,
+            key: galleryKeyFor(gi),
+            items: g.items.map(function (p) {
+                const item = landmarkGalleryItem(p);
+                const spot = photoSpotsWithPhotos().find(s => s.photos.includes(p));
+                if (spot) {
+                    item.onMap = () => { if (prefs.view === "browse" || smallScreen.matches) setView(smallScreen.matches ? "map" : "both"); setBrowsedPhoto(p, true); };
+                    item.onMapTitle = "Show where it was taken, on the map";
+                }
+                return item;
+            }),
+            start: i,
+            layout: "single",
+            next: neighbour(gi, 1),
+            prev: neighbour(gi, -1)
+        });
+    } else {
+        const props = g.items[i];
+        browseLandmark(props.id, {
+            onMap: prefs.view === "both",
+            photos: !smallScreen.matches,
+            more: { next: landmarkStep(gi, i, 1), prev: landmarkStep(gi, i, -1) }
+        });
+        // A landmark with only one photo, or none: its neighbours are a click away in the list
+    }
+    markCurrent(true);
+    placeStage();
+}
+
+// The gallery moved on: the panel and map follow
+function onGalleryItem(e) {
+    const key = e.detail && e.detail.key;
+    if (kind !== "photos" || !key || !key.startsWith(`browse:${kind}:`)) return;
+    const gi = groups.findIndex((g, i) => galleryKeyFor(i) === key);
+    if (gi < 0) return;
+    current = { group: groups[gi].key, index: e.detail.index, item: groups[gi].items[e.detail.index] };
+    markCurrent(true);
+    if (prefs.view === "both") showCurrentOnMap();
+}
+
+function showCurrentOnMap() {
+    if (kind === "photos" && current) setBrowsedPhoto(current.item, true);
+}
+
+function markCurrent(scroll) {
+    if (!panel) return;
+    let el = null;
+    if (kind === "photos") {
+        const file = current && current.item;
+        const showing = galleryKey() && galleryKey().startsWith("browse:");
+        panel.querySelectorAll(".browse-thumb").forEach(function (b) {
+            const on = showing && b.dataset.file === file && b.closest(".browse-cat").dataset.cat === (current && current.group);
+            b.classList.toggle("current", Boolean(on));
+            if (on) el = b;
+        });
+        if (!showing) setBrowsedPhoto(null);
+    } else {
+        const id = historyOpenId() != null ? historyOpenId() : chosenLandmarkId();
+        panel.querySelectorAll(".browse-row").forEach(function (b) {
+            const on = id != null && String(b.dataset.id) === String(id);
+            b.classList.toggle("current", on);
+            if (on && !el) el = b;
+        });
+    }
+    if (scroll && el) el.scrollIntoView({ block: "nearest" });
+}
+window.addEventListener("gallerychange", () => markCurrent());
+map.on("historychange", () => markCurrent(true));
