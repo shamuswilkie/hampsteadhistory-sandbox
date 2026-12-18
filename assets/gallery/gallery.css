@@ -661,7 +661,7 @@
 .tn[data-mode="spotlight"] .tn-label,
 .tn[data-mode="blend"] .tn-label { left: 10px; bottom: 10px; }
 .tn[data-mode="blend"] .tn-label { bottom: 52px; }
-.tn[data-mode="peek"] .tn-frame img.tn-then { transition: opacity 0.15s; }
+.tn[data-mode="peek"] .tn-frame img { transition: opacity 0.15s; }
 .tn-ring {
     position: absolute;
     display: none;
@@ -835,3 +835,32 @@
     font-size: 11px;
     color: #b5b5b5;
 }
+
+/* Over the pictures (whose stacking compare.js sets) */
+.tn-line, .tn-label, .tn-ring, .tn-hint, .tn-paused, .tn-blend, .tn-chips { z-index: 5; }
+
+/* Spotlight with three or more pictures: what's in the circle (compare.js) */
+.tn-chips {
+    position: absolute;
+    left: 50%;
+    top: 38px;
+    transform: translateX(-50%);
+    display: none;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.6);
+}
+.tn-many[data-mode="spotlight"] .tn-chips { display: flex; }
+.tn-chips button {
+    padding: 3px 10px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: #ddd;
+    font: 12px/1.4 system-ui, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.tn-chips button:hover { background: rgba(255, 255, 255, 0.15); }
+.tn-chips button.on { background: #fff; color: #111; }

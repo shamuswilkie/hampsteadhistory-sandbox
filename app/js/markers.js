@@ -38,6 +38,7 @@ import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, isGalleryOpen, showGalleryMessage } from "../../assets/gallery/gallery.js";
 import { compareFor, pairFadeHtml } from "./photopairs.js";
+import { pairLabel } from "./photocatalog.js";
 import { planGalleryItems, planHasImages, unpinPlan } from "./plans.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { registerPick, pickClick, pickDouble, pickingOn } from "./pick.js";
@@ -284,7 +285,7 @@ function galleryFor(props) {
     const items = photosOf(props).map(function (file) {
         const u = photoUrls(file);
         return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
-                 compare: compareFor(file, name => name in photoSizes, photoUrls) };   // A Then & Now pair (photopairs.js)
+                 compare: compareFor(file, name => name in photoSizes, photoUrls, tag => pairLabel(file, tag)) };   // A Then & Now pair (photopairs.js)
     });
     const starts = { photos: 0 };
     const plans = planGalleryItems(splitList(props.Plans));
