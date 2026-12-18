@@ -637,7 +637,9 @@
 .tn[data-mode="fade"] .tn-label { left: 10px; bottom: 10px; }
 .tn[data-mode="vertical"] .tn-label-then { left: 10px; bottom: 10px; }
 .tn[data-mode="vertical"] .tn-label-now { right: 10px; bottom: 10px; }
-.tn[data-mode="horizontal"] .tn-label-then { right: 10px; top: 10px; }   /* Clear of the gallery's buttons (top left) */
+.tn[data-mode="horizontal"] .tn-label-then { left: 10px; top: calc(10px + var(--tn-top-clear, 0px)); }
+/* In the gallery, the top label goes below its Then & Now buttons (top left)
+   when the picture reaches up under them: gallery.js sets --tn-top-clear */
 .tn[data-mode="horizontal"] .tn-label-now { left: 10px; bottom: 10px; }
 .tn-paused {
     position: absolute;
@@ -660,7 +662,7 @@
 .tn[data-mode="peek"] .tn-label,
 .tn[data-mode="spotlight"] .tn-label,
 .tn[data-mode="blend"] .tn-label { left: 10px; bottom: 10px; }
-.tn[data-mode="blend"] .tn-label { bottom: 52px; }
+.tn[data-mode="blend"] .tn-label { display: none; }   /* The slider's own ends (and middle) say which is which */
 .tn[data-mode="peek"] .tn-frame img { transition: opacity 0.15s; }
 .tn-ring {
     position: absolute;
@@ -703,7 +705,17 @@
     cursor: default;
 }
 .tn[data-mode="blend"] .tn-blend { display: flex; }
+.tn-blend-track { position: relative; flex: 1; min-width: 0; display: flex; }
 .tn-blend input { flex: 1; min-width: 0; margin: 0; accent-color: #4da3ff; cursor: pointer; }
+/* Three or more: the middle ones above the slider, where they're shown alone */
+.tn-many .tn-blend { padding-top: 24px; }
+.tn-blend-mid {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+}
 
 /* Phones: the buttons without their label, to fit */
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
