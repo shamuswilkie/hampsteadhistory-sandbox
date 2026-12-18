@@ -220,9 +220,17 @@ function setupToolsPanel() {
     toolsPanel.querySelectorAll(".control-row").forEach(function (row) {
         const group = row.getAttribute("data-group") === "blend" ? "lidar" : row.getAttribute("data-group");
         if (!presetShows(group)) row.remove();
-        else row.querySelectorAll("button[data-val]").forEach(function (btn) {   // presets.js "omit"
-            if (presetOmits(group, btn.getAttribute("data-val"))) btn.remove();
-        });
+        else {
+            row.querySelectorAll("button[data-val]").forEach(function (btn) {   // presets.js "omit"
+                if (presetOmits(group, btn.getAttribute("data-val"))) btn.remove();
+            });
+            // Left with one choice and Off (e.g. Bounds without Markers): it's just On
+            const left = row.querySelectorAll("button[data-val]");
+            if (left.length === 2 && left[1].getAttribute("data-val") === "OFF" && left[0].textContent !== left[0].dataset.label) {
+                left[0].dataset.label = left[0].textContent;
+                left[0].textContent = "On";
+            }
+        }
     });
     if (!presetShows("walls")) legendEl.remove();
 

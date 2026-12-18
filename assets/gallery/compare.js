@@ -236,6 +236,10 @@ export function mountCompare(container, options) {
         }
         if (mode === "blend") return;
         e.preventDefault();
+        if (mode === "horizontal" && swipe) {   // Off the line: which way the finger goes decides (pointermove)
+            swipe.split = true;
+            return;
+        }
         dragging = true;
         try { root.setPointerCapture(e.pointerId); } catch (err) { /* Not a live pointer */ }
         if (mode === "peek") showPeek(true);
@@ -245,6 +249,13 @@ export function mountCompare(container, options) {
     root.addEventListener("pointermove", function (e) {
         if (swipe && e.pointerId === swipe.id) {
             const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+            if (!swipe.on && swipe.split && Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+                swipe = null;   // Up or down, in over/under: it moves the line after all
+                root.style.transform = "";
+                dragging = true;
+                splitAt(e);
+                return;
+            }
             if (!swipe.on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
                 swipe.on = true;
                 dragging = false;
@@ -268,6 +279,7 @@ export function mountCompare(container, options) {
         swipe = null;
         if (!s.on) {
             if (mode === "fade" && e.type === "pointerup") { if (paused) play(); else pause(); }   // A tap
+            if (s.split) splitAt(e);   // A tap in over/under: the line comes there
             return;
         }
         if (swipeGoes(s.dx, performance.now() - s.t, root.clientWidth)) {
