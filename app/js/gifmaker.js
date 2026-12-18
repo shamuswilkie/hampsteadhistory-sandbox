@@ -2,47 +2,60 @@
 // website shows (assets/gallery/compare.js), as an animated GIF to post
 // elsewhere (Facebook...). Made in the browser, nothing sent anywhere.
 //
-//   const blob = await makeFadeGif(thenPixels, nowPixels, {
-//       width, height,           // both ImageData at this size
+//   const blob = await makeFadeGif([thenPixels, (then2Pixels,) nowPixels], {
+//       width, height,           // all ImageData at this size
 //       hold: 1.6, fade: 4,      // seconds
 //       fps: 5,                  // frames a second while fading
 //       dither: false,           // smoother fades, bigger file
 //       onProgress: f => ...     // 0 to 1
 //   });
 //
-// Starts on Then, fades to Now, holds, fades back, holds, and loops forever.
-// Each hold is one frame shown for the hold's time, and the fade back reuses
-// the fade's frames, so the file is about half what a frame-by-frame GIF is.
-// One palette of 256 colours serves every frame, chosen (median cut) from
-// both pictures and the blends between them.
+// Two pictures: starts on Then, fades to Now, holds, fades back, holds, and
+// loops forever (the fade back reuses the fade's frames, so the file is about
+// half what a frame-by-frame GIF is). Three (Then, Then2, Now): Then fades to
+// Then2, Then2 to Now, Now back to Then. Each hold is one frame shown for the
+// hold's time. One palette of 256 colours serves every frame, chosen (median
+// cut) from the pictures and the blends between them.
 
-export async function makeFadeGif(thenData, nowData, options) {
+export async function makeFadeGif(images, options) {
+    if (!Array.isArray(images)) { images = [images, options]; options = arguments[2]; }   // (then, now, options)
     const o = Object.assign({ hold: 1.6, fade: 4, fps: 5, dither: false, onProgress: () => {} }, options);
     const w = o.width, h = o.height, n = w * h;
-    const A = thenData.data, B = nowData.data;
+    const data = images.map(d => d.data);
     const steps = Math.max(1, Math.round(o.fade * o.fps));
+    // The fades: Then to Now (and back by the same frames), or round the three
+    const fades = data.length === 2 ? [[0, 1]] : data.map((d, i) => [i, (i + 1) % data.length]);
 
-    // The palette: from samples of both pictures and of their blends
+    // The palette: from samples of the pictures and of their blends
     const samples = [];
-    const stride = Math.max(1, Math.floor(n / 25000));
-    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
-        for (let p = 0; p < n; p += stride) {
-            const i = p * 4;
-            samples.push(
-                Math.round(A[i] + (B[i] - A[i]) * t),
-                Math.round(A[i + 1] + (B[i + 1] - A[i + 1]) * t),
-                Math.round(A[i + 2] + (B[i + 2] - A[i + 2]) * t));
+    const stride = Math.max(1, Math.floor(n / 25000 * fades.length));
+    for (const [ia, ib] of fades) {
+        const A = data[ia], B = data[ib];
+        for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+            for (let p = 0; p < n; p += stride) {
+                const i = p * 4;
+                samples.push(
+                    Math.round(A[i] + (B[i] - A[i]) * t),
+                    Math.round(A[i + 1] + (B[i + 1] - A[i + 1]) * t),
+                    Math.round(A[i + 2] + (B[i + 2] - A[i + 2]) * t));
+            }
         }
     }
     const palette = medianCut(Int32Array.from(samples), 256);
     const nearest = nearestFinder(palette);
 
-    // Frames: Then (0), the fade (1..steps-1), Now (steps)
-    const frames = [];
+    // Frames: each picture (held), and each fade's in-betweens
+    const frames = [];      // Encoded
+    const still = [];       // Picture i's frame
+    const between = [];     // Fade f's in-between frames, in order
     const pixels = new Uint8Array(n);
     const err = o.dither ? [new Float32Array((w + 2) * 3), new Float32Array((w + 2) * 3)] : null;
-    for (let k = 0; k <= steps; k++) {
-        const t = k / steps;
+    const jobs = [];
+    data.forEach((d, i) => jobs.push({ a: i, b: i, t: 0, still: i }));
+    fades.forEach(([ia, ib], f) => { between[f] = []; for (let k = 1; k < steps; k++) jobs.push({ a: ia, b: ib, t: k / steps, fade: f }); });
+    for (let j = 0; j < jobs.length; j++) {
+        const job = jobs[j];
+        const A = data[job.a], B = data[job.b], t = job.t;
         if (err) { err[0].fill(0); err[1].fill(0); }
         for (let y = 0; y < h; y++) {
             const cur = err && err[y & 1], next = err && err[(y + 1) & 1];
@@ -70,18 +83,27 @@ export async function makeFadeGif(thenData, nowData, options) {
             }
         }
         frames.push(lzwEncode(pixels, 8));
-        o.onProgress((k + 1) / (steps + 1));
+        if (job.still != null) still[job.still] = frames.length - 1;
+        else between[job.fade].push(frames.length - 1);
+        o.onProgress((j + 1) / jobs.length);
         await new Promise(r => setTimeout(r, 0));   // Lets the page show the progress
     }
 
-    // Order and timing: Then (held), fade, Now (held), fade back
+    // Order and timing: each picture held, then the fade to the next
     const frameTime = Math.max(2, Math.round(100 / o.fps));   // Hundredths of a second
     const holdTime = Math.max(2, Math.round(o.hold * 100));
     const order = [];
-    order.push([0, holdTime]);
-    for (let k = 1; k < steps; k++) order.push([k, frameTime]);
-    order.push([steps, holdTime]);
-    for (let k = steps - 1; k >= 1; k--) order.push([k, frameTime]);
+    if (data.length === 2) {
+        order.push([still[0], holdTime]);
+        between[0].forEach(k => order.push([k, frameTime]));
+        order.push([still[1], holdTime]);
+        between[0].slice().reverse().forEach(k => order.push([k, frameTime]));
+    } else {
+        fades.forEach(([ia], f) => {
+            order.push([still[ia], holdTime]);
+            between[f].forEach(k => order.push([k, frameTime]));
+        });
+    }
 
     const parts = [];
     const bytes = arr => parts.push(arr instanceof Uint8Array ? arr : Uint8Array.from(arr));

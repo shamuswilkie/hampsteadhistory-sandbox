@@ -172,8 +172,9 @@ function thumbHtml(item) {
     if (c && c.thenThumb && c.nowThumb) {
         // The pair's own thumbnails, Then fading into Now and back (gallery.css)
         const size = c.width && c.height ? ` width="${c.width}" height="${c.height}"` : "";
-        return `<span class="gallery-tn-thumb">` +
+        return `<span class="gallery-tn-thumb${c.then2Thumb ? " gallery-tn-thumb-3" : ""}">` +
             `<img src="${esc(c.nowThumb)}"${size} alt="${esc(item.alt || item.caption || "")}" loading="lazy" draggable="false">` +
+            (c.then2Thumb ? `<img class="gallery-tn-then2" src="${esc(c.then2Thumb)}" alt="" loading="lazy" draggable="false">` : "") +
             `<img class="gallery-tn-then" src="${esc(c.thenThumb)}" alt="" loading="lazy" draggable="false"></span>` +
             `<span class="gallery-tn-badge" title="Has a Then &amp; Now pair">Then &amp; Now</span>`;
     }
@@ -729,7 +730,7 @@ function preloadAround() {
     if (!state || state.layout !== "single" || state.items.length < 2) return;
     [1, -1].forEach(function (d) {
         const item = state.items[(state.index + d + state.items.length) % state.items.length];
-        [item.src].concat(item.compare ? [item.compare.then, item.compare.now] : []).forEach(function (url) {
+        [item.src].concat(item.compare ? (item.compare.frames || [item.compare.then, item.compare.now]).map(f => f.src || f) : []).forEach(function (url) {
             if (!url || preloaded.has(url)) return;
             preloaded.add(url);
             new Image().src = url;

@@ -184,7 +184,8 @@ export function mountCompare(container, options) {
         let best = 0, dist = Infinity;
         splits.forEach(function (sp, i) {
             const d = Math.abs(at - sp / 100 * size);
-            if (d < dist) { dist = d; best = i; }
+            // Lines on top of each other (one pushed onto the next): the one on the side pressed
+            if (d < dist || (d === dist && at > sp / 100 * size)) { dist = d; best = i; }
         });
         return { index: best, dist: dist };
     }
@@ -207,9 +208,13 @@ export function mountCompare(container, options) {
         const v = mode === "vertical" ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
         moveLine(activeLine, v * 100);
     }
+    // A line pushes the ones it runs into along with it (and leaves them
+    // there when it goes back)
     function moveLine(i, to) {
-        const lo = i ? splits[i - 1] + 1 : 0, hi = i < splits.length - 1 ? splits[i + 1] - 1 : 100;
-        splits[i] = Math.max(lo, Math.min(hi, to));
+        const x = Math.max(0, Math.min(100, to));
+        splits[i] = x;
+        for (let j = i + 1; j < splits.length; j++) splits[j] = Math.max(splits[j], x);
+        for (let j = i - 1; j >= 0; j--) splits[j] = Math.min(splits[j], x);
         showSplit();
     }
 
