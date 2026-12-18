@@ -3824,6 +3824,7 @@ writer.innerHTML = `
         <code>[words](plan:D-12345)</code>, <code>[words](basemap:Chace Hampstead (1857))</code>.
         A photo in the text: <code>![caption](photo:Name.jpg)</code>; one with a Then &amp; Now pair fades between them,
         or add <code>#then</code> or <code>#now</code> after its name for just that one, still: <code>![caption](photo:Name.jpg#then)</code>.
+        A newspaper article or clipping (kept in <code>assets/images/articles/</code>, not with the photos): <code>![caption](article:Name.jpg)</code>.
         A footnote: <code>text[^1]</code>, and anywhere on its own line <code>[^1]: the note</code>.
     </div>
     <div class="edit-writer-body">

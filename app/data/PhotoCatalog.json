@@ -13,7 +13,6 @@
     "Hampstead Historical Museum",
     "200th Anniversary Booklet (1949)",
     "225th Anniversary Booklet (1974)",
-    "Derry News",
     "Facebook",
     "Images of America",
     "Noyes book (1889)",
@@ -341,14 +340,14 @@
       "page": "p. 308",
       "guessed": true
     },
-    "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
-      "title": "Garlands Corner, East Road",
-      "source": "Noyes book (1899)",
-      "guessed": true
-    },
     "EastRoad/East-GarlandSquare-Postcard.jpg": {
       "title": "Garland Square, East Road",
       "type": "Postcard",
+      "guessed": true
+    },
+    "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
+      "title": "Garlands Corner, East Road",
+      "source": "Noyes book (1899)",
       "guessed": true
     },
     "EastRoad/East180-TristramLittleHouse-NoyesBook1889.jpg": {
@@ -564,6 +563,32 @@
       "page": "p. 141",
       "guessed": true
     },
+    "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
+      "title": "Library – Congregational Church",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Library-Museum/Library-Front-Postcard.jpg": {
+      "title": "Library – Front",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
+      "title": "Library – Memorial Day",
+      "source": "Images of America",
+      "page": "p. 142",
+      "guessed": true
+    },
+    "Library-Museum/Library-NoyesBook1899.jpg": {
+      "title": "Library",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "Library-Museum/Library-Postcard.jpg": {
+      "title": "Library",
+      "type": "Postcard",
+      "guessed": true
+    },
     "Library-Museum/Library-c1900-Front-BlueTint-Postcard.jpg": {
       "title": "Library – Front",
       "year": "c. 1900",
@@ -609,42 +634,9 @@
       "type": "Postcard",
       "guessed": true
     },
-    "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
-      "title": "Library – Congregational Church",
-      "type": "Photograph",
-      "guessed": true
-    },
-    "Library-Museum/Library-Front-Postcard.jpg": {
-      "title": "Library – Front",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
-      "title": "Library – Memorial Day",
-      "source": "Images of America",
-      "page": "p. 142",
-      "guessed": true
-    },
-    "Library-Museum/Library-NoyesBook1899.jpg": {
-      "title": "Library",
-      "source": "Noyes book (1899)",
-      "guessed": true
-    },
-    "Library-Museum/Library-Postcard.jpg": {
-      "title": "Library",
-      "type": "Postcard",
-      "guessed": true
-    },
     "Library-Museum/LibraryInterior-RandallBook1999.jpg": {
       "title": "Library Interior",
       "source": "Randall book (1999)",
-      "guessed": true
-    },
-    "Monuments/1906-06-08-DerryNews-CivilWarMonumentDedication.jpg": {
-      "title": "Civil War Monument Dedication",
-      "year": "6/8/1906",
-      "type": "Newspaper clipping",
-      "source": "Derry News",
       "guessed": true
     },
     "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection.jpg": {
@@ -757,53 +749,9 @@
       "type": "Portrait",
       "guessed": true
     },
-    "ShoeShops/225thBooklet1974-EmersonShoeFactory.jpg": {
-      "title": "Emerson Shoe Factory",
-      "source": "225th Anniversary Booklet (1974)",
-      "guessed": true
-    },
-    "ShoeShops/66Main-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
+    "ShoeShops/Main66-Smith&BrickettShoeFactory-RandallBook1999.jpg": {
       "title": "Smith & Brickett Shoe Factory, 66 Main Street",
       "source": "Randall book (1999)",
-      "guessed": true
-    },
-    "ShoeShops/EmersonShoeFactory-Fishing.jpg": {
-      "title": "Emerson Shoe Factory – Fishing",
-      "guessed": true
-    },
-    "ShoeShops/Photo-EmersonShoeFactory.jpg": {
-      "title": "Emerson Shoe Factory",
-      "type": "Photograph",
-      "guessed": true
-    },
-    "ShoeShops/Photo-ShoeFactory-Fire.jpg": {
-      "title": "Shoe Factory – Fire",
-      "type": "Photograph",
-      "guessed": true
-    },
-    "ShoeShops/Photos-CobblerShopMove.jpg": {
-      "title": "Cobbler Shop Move",
-      "type": "Photograph",
-      "guessed": true
-    },
-    "ShoeShops/Postcard-ShoeFactory-MillShoreRoad1.jpg": {
-      "title": "Shoe Factory – Mill Shore Road",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "ShoeShops/Postcard-ShoeFactory-MillShoreRoad2.jpg": {
-      "title": "Shoe Factory – Mill Shore Road",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "ShoeShops/Postcard-ShoeFactory-ShopPond.jpg": {
-      "title": "Shoe Factory – Shop Pond",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "ShoeShops/Postcard-ShoeFactory.jpg": {
-      "title": "Shoe Factory",
-      "type": "Postcard",
       "guessed": true
     }
   }

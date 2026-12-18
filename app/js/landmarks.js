@@ -133,9 +133,31 @@ let choice = "OFF";
 const PHOTO_FOLDER = "photos";
 const PHOTOS_DIR = new URL(`../../assets/images/${PHOTO_FOLDER}/`, import.meta.url);
 let photoSizes = {};
+let articleSizes = {};
 fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
     photoSizes = (data.folders && data.folders[PHOTO_FOLDER]) || {};
+    articleSizes = (data.folders && data.folders[ARTICLE_FOLDER]) || {};
 });
+
+// Newspaper articles and other clippings (assets/images/articles/): not photos
+// of their own in the collection, but shown in histories: ![caption](article:Name.jpg)
+const ARTICLE_FOLDER = "articles";
+const ARTICLES_DIR = new URL(`../../assets/images/${ARTICLE_FOLDER}/`, import.meta.url);
+
+export function articleUrls(file) {
+    const info = articleSizes[file];
+    const url = (sub, name) => new URL(sub + String(name).split("/").map(encodeURIComponent).join("/"), ARTICLES_DIR).href;
+    const stem = file.replace(/\.[^.]+$/, "");
+    return info ? { screen: url("screen/", stem + ".webp"), thumb: url("thumbs/", stem + ".webp"), original: url("", file), width: info.width, height: info.height }
+        : { screen: url("", file), thumb: url("", file), original: url("", file) };
+}
+
+export function articleGalleryItem(file, caption) {
+    const u = articleUrls(file);
+    const name = caption || file.split("/").pop().replace(/\.[^.]+$/, "");
+    return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: name,
+             info: { title: name, line: "Article" } };
+}
 
 function photoUrl(sub, file) {
     // A photo in a subfolder is named by its path, e.g. "Schools/District 4.jpg"
@@ -615,6 +637,8 @@ export const HISTORY_HELPERS = {
     photoUrls: landmarkPhotoUrls,
     galleryKey: landmarkGalleryKey,
     galleryItem: landmarkGalleryItem,
+    articleUrls: articleUrls,
+    articleItem: articleGalleryItem,
     details: function (props) {
         return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +
             (props.LaterUse ? `<p><b>Later:</b> ${esc(props.LaterUse)}</p>` : "") +

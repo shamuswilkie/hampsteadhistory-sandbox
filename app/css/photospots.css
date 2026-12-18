@@ -29,7 +29,21 @@
 }
 .ps-icon:hover .ps-cone,
 .ps-icon.ps-on .ps-cone { opacity: 1; }
-.ps-icon.ps-video .ps-cone { fill: rgba(206, 147, 216, 0.3); stroke: rgba(171, 71, 188, 0.95); }
+/* The chosen one (its photos open): a stronger yellow cone, video cameras' too,
+   and a yellow glow round the camera */
+.ps-icon.ps-video:hover:not(.ps-on) .ps-cone { fill: rgba(206, 147, 216, 0.3); stroke: rgba(171, 71, 188, 0.95); }
+.ps-icon.ps-on .ps-cone {
+    fill: rgba(255, 213, 79, 0.42);
+    stroke: #ffb300;
+    stroke-width: 2.2;
+}
+.ps-icon.ps-on .ps-cam {
+    filter: drop-shadow(0 0 3px #ffd54f) drop-shadow(0 0 6px #ffc107) drop-shadow(0 0 10px #ffb300);
+}
+.ps-icon.ps-on .ps-body {
+    stroke: #ffd54f;
+    stroke-width: 2.6;
+}
 
 /* Its tooltip: the description, the year, the main photo */
 .ps-tip {

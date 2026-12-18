@@ -11,6 +11,8 @@ Needs Python 3 and Pillow (pip install Pillow).
 Photo folders (FOLDERS below), under assets/images/:
   TownBoundaryMarkers/   photos of the town boundary markers
   photos/                photos of the landmarks (houses, schools, churches...)
+  articles/              newspaper articles and clippings, shown in histories
+                         (article:Name.jpg), not in the photo collection
 
 Photos can be sorted into subfolders of a photo folder (e.g.
 photos/Schools/, photos/Houses/Smith farm/): they're named by their path
@@ -43,7 +45,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES = os.path.join(ROOT, "assets", "images")
 INDEX_FILE = os.path.join(ROOT, "app", "data", "Photos.json")
 
-FOLDERS = ["TownBoundaryMarkers", "photos"]
+FOLDERS = ["TownBoundaryMarkers", "photos", "articles"]
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff")
 SCREEN_MAX = 2400      # Longest side of the screen copy, in pixels
 SCREEN_QUALITY = 82

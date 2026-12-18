@@ -15,6 +15,8 @@
 //   [words](plan:D-12345)        shows that plan on the map, with its images
 //   [words](basemap:Chace Hampstead (1857))   switches the map to that basemap
 //   ![caption](photo:Name.jpg)   the photo itself, with its caption under it
+//   ![caption](article:Name.jpg) a newspaper article or clipping (assets/images/articles/),
+//                                the same way ([words](article:Name.jpg) opens it)
 //   a footnote mark[^1], and anywhere (usually at the end) its note:
 //   [^1]: Noyes, A Memorial of the Town of Hampstead (1899), p. 231.
 //
@@ -22,7 +24,7 @@
 // never run. The special links come out as <a data-link="photo" data-target=...>
 // for the page to act on.
 
-const SPECIAL = ["photo", "landmark", "plan", "basemap"];
+const SPECIAL = ["photo", "article", "landmark", "plan", "basemap"];
 
 export function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -52,7 +54,7 @@ function inline(text, ctx) {
     text = text.replace(LINK, function (all, bang, words, href) {
         const link = linkOf(href);
         if (bang) {
-            if (link && link.kind === "photo") return keep(ctx.image(link.target, words));
+            if (link && (link.kind === "photo" || link.kind === "article")) return keep(ctx.image(link.target, words, link.kind));
             if (link && link.kind === "web" && /^https:/i.test(link.target)) {
                 return keep(`<span class="md-figure"><img src="${esc(link.target)}" alt="${esc(words)}" loading="lazy">${words ? `<span class="md-caption">${inlineText(words, ctx)}</span>` : ""}</span>`);
             }
