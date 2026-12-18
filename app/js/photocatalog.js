@@ -13,7 +13,7 @@
 //                    contributor, description, tags: [...], guessed } }
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
-//     page         where in the source (p. 199)
+//     page         where in the source: a page (p. 42) or an index number (No. 225)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
 //     guessed      filled in from the file name and not checked yet
 //
@@ -258,7 +258,7 @@ export function guessDetails(path) {
         }
         if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; continue; }
         if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; continue; }
-        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "p. " + m[1]; continue; }
+        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "No. " + m[1]; continue; }   // Its index number (not a page)
         if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) { d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; continue; }
         if ((m = /^TownReport(\d{4})$/i.exec(t))) { d.source = `Town Report (${m[1]})`; continue; }
         if ((m = /^([A-Z][a-z]+[A-Z][a-z]+)Photo$/.exec(t))) { d.contributor = words(m[1]); d.type = "Photograph"; continue; }
