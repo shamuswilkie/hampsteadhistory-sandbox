@@ -168,6 +168,27 @@
     "height": 800,
     "sha1": "209bd04a23ba272a1cca8e3eb66a3f238e01e595"
    },
+   "DaHS-2002a.jpg": {
+    "name": "DaHS-2002a",
+    "width": 2374,
+    "height": 3483,
+    "sha1": "a0ed30ecc74d495e170f13fceae37f875d130dbc",
+    "added": "2026-12-20"
+   },
+   "DaHS-2002b.jpg": {
+    "name": "DaHS-2002b",
+    "width": 2369,
+    "height": 3513,
+    "sha1": "6d10e54ab146accb2cfedb0b6be593740df65b5c",
+    "added": "2026-12-20"
+   },
+   "DaHS-2002c.jpg": {
+    "name": "DaHS-2002c",
+    "width": 3478,
+    "height": 2374,
+    "sha1": "99dca1ff04cf3b7fe2881ea8c0305279d1543d27",
+    "added": "2026-12-20"
+   },
    "DaHS-2026.jpg": {
     "name": "DaHS-2026",
     "width": 700,
