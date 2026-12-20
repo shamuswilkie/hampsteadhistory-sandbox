@@ -340,14 +340,14 @@
       "page": "p. 308",
       "guessed": true
     },
-    "EastRoad/East-GarlandSquare-Postcard.jpg": {
-      "title": "Garland Square, East Road",
-      "type": "Postcard",
-      "guessed": true
-    },
     "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
       "title": "Garlands Corner, East Road",
       "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "EastRoad/East-GarlandSquare-Postcard.jpg": {
+      "title": "Garland Square, East Road",
+      "type": "Postcard",
       "guessed": true
     },
     "EastRoad/East180-TristramLittleHouse-NoyesBook1889.jpg": {
@@ -569,32 +569,6 @@
       "page": "p. 141",
       "guessed": true
     },
-    "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
-      "title": "Library – Congregational Church",
-      "type": "Photograph",
-      "guessed": true
-    },
-    "Library-Museum/Library-Front-Postcard.jpg": {
-      "title": "Library – Front",
-      "type": "Postcard",
-      "guessed": true
-    },
-    "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
-      "title": "Library – Memorial Day",
-      "source": "Images of America",
-      "page": "p. 142",
-      "guessed": true
-    },
-    "Library-Museum/Library-NoyesBook1899.jpg": {
-      "title": "Library",
-      "source": "Noyes book (1899)",
-      "guessed": true
-    },
-    "Library-Museum/Library-Postcard.jpg": {
-      "title": "Library",
-      "type": "Postcard",
-      "guessed": true
-    },
     "Library-Museum/Library-c1900-Front-BlueTint-Postcard.jpg": {
       "title": "Library – Front",
       "year": "c. 1900",
@@ -637,6 +611,32 @@
     "Library-Museum/Library-c1935-3qtrView-Postcard.jpg": {
       "title": "Library – Three-Quarter View",
       "year": "c. 1935",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
+      "title": "Library – Congregational Church",
+      "type": "Photograph",
+      "guessed": true
+    },
+    "Library-Museum/Library-Front-Postcard.jpg": {
+      "title": "Library – Front",
+      "type": "Postcard",
+      "guessed": true
+    },
+    "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
+      "title": "Library – Memorial Day",
+      "source": "Images of America",
+      "page": "p. 142",
+      "guessed": true
+    },
+    "Library-Museum/Library-NoyesBook1899.jpg": {
+      "title": "Library",
+      "source": "Noyes book (1899)",
+      "guessed": true
+    },
+    "Library-Museum/Library-Postcard.jpg": {
+      "title": "Library",
       "type": "Postcard",
       "guessed": true
     },
@@ -758,6 +758,16 @@
     "Portraits/CharlesHenryGrover.jpg": {
       "title": "Charles Henry Grover",
       "type": "Portrait",
+      "guessed": true
+    },
+    "ShoeShops/EmersonShoeFactory-Fire-Photo.jpg": {
+      "title": "Emerson Shoe Factory – Fire",
+      "type": "Photograph",
+      "pairYears": {
+        "Then": "c.1900",
+        "Then2": "1960",
+        "Now": "2024"
+      },
       "guessed": true
     },
     "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
