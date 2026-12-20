@@ -68,11 +68,54 @@
     "height": 2268,
     "sha1": "beff6df4c71f0dca80c59b0e571048ce36f1329d"
    },
-   "DaH3-2025a.jpg": {
-    "name": "DaH3-2025a",
-    "width": 2268,
-    "height": 4032,
-    "sha1": "485df7c541606295ec5fa7e4519e4420477d811b"
+   "DaH3-2026.jpg": {
+    "name": "DaH3-2026",
+    "width": 700,
+    "height": 800,
+    "sha1": "7aec836b778713fabe4798f158a01a260d530030",
+    "added": "2026-12-20"
+   },
+   "DaH3-2026a.jpg": {
+    "name": "DaH3-2026a",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "c2ad0760f07bb6362010c6f6afbc8b87e312a5f1",
+    "added": "2026-12-20"
+   },
+   "DaH3-2026b.jpg": {
+    "name": "DaH3-2026b",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "d047adb19e7057165d9bd98e7c1cfeeff857018e",
+    "added": "2026-12-20"
+   },
+   "DaH5-2026.jpg": {
+    "name": "DaH5-2026",
+    "width": 700,
+    "height": 800,
+    "sha1": "90af7b2b095cb8282e7469489e48fd896fd252dc",
+    "added": "2026-12-20"
+   },
+   "DaH5-2026a.jpg": {
+    "name": "DaH5-2026a",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "856035834e1471b449940daa9b520fb5cef885f5",
+    "added": "2026-12-20"
+   },
+   "DaH5-2026b.jpg": {
+    "name": "DaH5-2026b",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "433085f7c5413b71b8aae91fa059191d0575276a",
+    "added": "2026-12-20"
+   },
+   "DaH5-2026c.jpg": {
+    "name": "DaH5-2026c",
+    "width": 4032,
+    "height": 2268,
+    "sha1": "d36483edf2d2490185a98089127a9fef048ad4f4",
+    "added": "2026-12-20"
    },
    "DaH6-2026.jpg": {
     "name": "DaH6-2026",
@@ -98,11 +141,60 @@
     "height": 1589,
     "sha1": "9bb6f459601f6e4b400b954f4415d0b1bbe7f60c"
    },
+   "DaH9-2026.jpg": {
+    "name": "DaH9-2026",
+    "width": 700,
+    "height": 800,
+    "sha1": "a783c58d980ff98b3e2738926336406c2d9e7da1",
+    "added": "2026-12-20"
+   },
+   "DaH9-2026a.jpg": {
+    "name": "DaH9-2026a",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "cf11dc18773467192a4d2aa35acb8dfb5cdd57f8",
+    "added": "2026-12-20"
+   },
+   "DaH9-2026b.jpg": {
+    "name": "DaH9-2026b",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "195d439315edb4b3ef52db2d45077a67ab88d6e3",
+    "added": "2026-12-20"
+   },
    "DaHK-2026.jpg": {
     "name": "DaHK-2026",
     "width": 700,
     "height": 800,
     "sha1": "209bd04a23ba272a1cca8e3eb66a3f238e01e595"
+   },
+   "DaHS-2026.jpg": {
+    "name": "DaHS-2026",
+    "width": 700,
+    "height": 800,
+    "sha1": "3faaf246a1a860e3ba87fff195571e326993d61b",
+    "added": "2026-12-20"
+   },
+   "DaHS-2026a.jpg": {
+    "name": "DaHS-2026a",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "875b3acfccd6cb82b63b0c615574cadcaeb2aa72",
+    "added": "2026-12-20"
+   },
+   "DaHS-2026b.jpg": {
+    "name": "DaHS-2026b",
+    "width": 2270,
+    "height": 4032,
+    "sha1": "da201f2818f2d03869130246f6392ffbfb589c06",
+    "added": "2026-12-20"
+   },
+   "DaHS-2026c.jpg": {
+    "name": "DaHS-2026c",
+    "width": 4032,
+    "height": 2270,
+    "sha1": "19d9f4443da3f4c92236c33c2057fe8d9bd9bd93",
+    "added": "2026-12-20"
    },
    "DeH5-2026a.jpg": {
     "name": "DeH5-2026a",
@@ -480,6 +572,20 @@
     "sha1": "f45628713c6c524e6167f5af39f6e441aec3a5eb",
     "added": "2026-12-18"
    },
+   "EastMain/EastMain187-CooksStore-RandallPhotoCollection.jpg": {
+    "name": "EastMain/EastMain187-CooksStore-RandallPhotoCollection",
+    "width": 3755,
+    "height": 2708,
+    "sha1": "c2ac4ef3b5e54249ecf6c8b4e2fd813814d7c5f7",
+    "added": "2026-12-20"
+   },
+   "EastMain/EastMain187-EastHampsteadStorePostOffice-Postcard-RandallPhotoCollection.jpg": {
+    "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-Postcard-RandallPhotoCollection",
+    "width": 3556,
+    "height": 2402,
+    "sha1": "e82ef6c93d43eaf9f02047847f195191b452d8d8",
+    "added": "2026-12-20"
+   },
    "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now.jpg": {
     "name": "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999-Now",
     "width": 1556,
@@ -850,6 +956,27 @@
     "height": 3214,
     "sha1": "49bdbe5e46dd884d90ef66d58d2cc9de926a95ef",
     "added": "2026-12-17"
+   },
+   "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto-Now.jpg": {
+    "name": "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto-Now",
+    "width": 2040,
+    "height": 1447,
+    "sha1": "234e9ff76450536fb79f29711c3299d5be4d0fb7",
+    "added": "2026-12-20"
+   },
+   "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto-Then.jpg": {
+    "name": "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto-Then",
+    "width": 2040,
+    "height": 1447,
+    "sha1": "2e84fe698d0364e34388ce1df3dd612174461dd7",
+    "added": "2026-12-20"
+   },
+   "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto.jpg": {
+    "name": "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto",
+    "width": 2040,
+    "height": 1447,
+    "sha1": "2e84fe698d0364e34388ce1df3dd612174461dd7",
+    "added": "2026-12-20"
    },
    "Emerson/Emerson1-Postcard.jpg": {
     "name": "Emerson/Emerson1-Postcard",
