@@ -275,6 +275,7 @@ export function guessDetails(path) {
         if (/^bluetint$/i.test(t)) { d.tags.push("Blue tint"); continue; }
         if (/^facebook$/i.test(t)) { d.source = "Facebook"; continue; }
         if (/^derrynews$/i.test(t)) { d.source = "Derry News"; d.type = "Newspaper clipping"; continue; }
+        if (/^RandallPhotoCollection$/i.test(t)) { d.contributor = "Randall Photo Collection"; continue; }
         if (/^InezWilsonPostcardCollection$/i.test(t)) {
             d.source = "Hampstead Historical Museum"; d.contributor = "Inez Wilson collection"; d.type = d.type || "Postcard"; continue;
         }

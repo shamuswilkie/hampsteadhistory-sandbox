@@ -2434,6 +2434,46 @@ async function checkLeftoverPngs() {
     loadPhotoFiles();
 }
 
+// The site's smaller copies (screen/ and thumbs/, made by the Plan images
+// workflow) of photos that are gone from the website folder (deleted or
+// renamed there): offered for deleting, so the folder matches the site
+async function orphanCopies() {
+    const found = [];
+    // Every original's path (without its extension) under a photo folder, and its copies
+    const walk = async function (dir, path, originals, copies, copyTop) {
+        for await (const [name, handle] of dir.entries()) {
+            if (handle.kind === "file") {
+                if (copyTop) { if (/\.webp$/i.test(name)) copies.push({ dir: dir, name: name, key: path + name.replace(/\.webp$/i, "") }); }
+                else if (/\.(png|jpe?g|webp|tiff?)$/i.test(name)) originals.add(path + name.replace(/\.[^.]+$/, ""));
+            } else if (!path && ["screen", "thumbs"].includes(name)) await walk(handle, "", originals, copies, name);
+            else if (!["backups", "NHDOT", "removed"].includes(name)) await walk(handle, path + name + "/", originals, copies, copyTop);
+        }
+    };
+    for (const folder of ["TownBoundaryMarkers", "photos", "articles"]) {
+        let top;
+        try { top = await photoDir(folder); } catch (err) { continue; }   // No such folder
+        const originals = new Set(), copies = [];
+        await walk(top, "", originals, copies, null);
+        copies.filter(c => !originals.has(c.key)).forEach(c => found.push(Object.assign(c, { path: folder + "/…/" + c.key + ".webp" })));
+    }
+    return found;
+}
+
+async function checkOrphanCopies() {
+    if (!photosDir) return;
+    const found = await orphanCopies().catch(() => []);
+    if (!found.length) return;
+    const shown = [...new Set(found.map(f => f.path))];
+    const list = shown.slice(0, 8).map(p => "  " + p).join("\n") + (shown.length > 8 ? `\n  …and ${shown.length - 8} more` : "");
+    if (!confirm(`${found.length} of the site's smaller copies (in screen and thumbs) are of photos no longer in your website folder (deleted or renamed):\n\n${list}\n\n` +
+        "Delete these copies from the website folder? (The site's own are removed when it next builds them.)")) return;
+    const failed = [];
+    for (const f of found) {
+        try { await f.dir.removeEntry(f.name); } catch (err) { failed.push(f.name); }
+    }
+    setNote(failed.length ? `Couldn't delete: ${failed.join(", ")}.` : `Deleted ${found.length} copies of photos no longer in the folder.`, failed.length > 0);
+}
+
 // A list of photos for a <select>, those in subfolders grouped by subfolder
 function photoOptions(files) {
     const top = files.filter(f => !f.includes("/"));
@@ -4907,7 +4947,7 @@ let localImageUrls = [];
 async function loadFolderExtras() {
     await loadHistoryOriginals();
     await reloadCatalog().catch(err => console.error(err));   // Histories with unsaved changes: their saved text, from the folder now
-    checkLeftoverPngs();
+    checkLeftoverPngs().then(checkOrphanCopies);
     if (!dataDir) return;
     const readJSON = async function (name) {
         try { return JSON.parse(await (await (await dataDir.getFileHandle(name)).getFile()).text()); } catch (err) { return null; }
