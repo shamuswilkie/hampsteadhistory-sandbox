@@ -1410,6 +1410,1042 @@
     "sha1": "e6a4463f4ef542ce09b2a99784a72df773128e44",
     "added": "2026-12-17"
    },
+   "MainStreet/Main-1900-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-1900-RandallBook1999",
+    "width": 6110,
+    "height": 3504,
+    "sha1": "589a8246789c3cf2b2a50f8e22e729cf943cd10a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-1905-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-1905-RandallBook1999",
+    "width": 6191,
+    "height": 4149,
+    "sha1": "80e226eb5c5fa7d5b555f4c263de0428201e8303",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-1906-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main-1906-InezWilsonPostcardCollection",
+    "width": 3353,
+    "height": 2128,
+    "sha1": "fdd14f47b7e4339505a229a209003fa1ec53e451",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-1920-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-1920-RandallBook1999",
+    "width": 6191,
+    "height": 4037,
+    "sha1": "ed3218b3da746d46db992d66fcb9ea2e11553aad",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-3SarahsWay-ColbyTavern-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-3SarahsWay-ColbyTavern-RandallBook1999",
+    "width": 6090,
+    "height": 3349,
+    "sha1": "44e80565d4b841a0208f27dcb0da1d565d05803c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-AerialView.jpg": {
+    "name": "MainStreet/Main-AerialView",
+    "width": 3304,
+    "height": 2183,
+    "sha1": "1009abeea7ef1e9784394cc1d7585842653ffb57",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-CongregationalChruch-Library-ImagesOfAmerica300.jpg": {
+    "name": "MainStreet/Main-CongregationalChruch-Library-ImagesOfAmerica300",
+    "width": 3144,
+    "height": 1660,
+    "sha1": "c3a8c8f2cbf5601f90fac962cb6b4490e06deadd",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-Cows-RandallBook1999-Now.jpg": {
+    "name": "MainStreet/Main-Cows-RandallBook1999-Now",
+    "width": 1556,
+    "height": 1213,
+    "sha1": "de4e4993cb777965743e45bb2ebd614b5bcd4f14",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-Cows-RandallBook1999-Then.jpg": {
+    "name": "MainStreet/Main-Cows-RandallBook1999-Then",
+    "width": 1556,
+    "height": 1213,
+    "sha1": "0ace5851c9df8db7019ef41f656b6baf2ef8ac71",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-Cows-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-Cows-RandallBook1999",
+    "width": 6222,
+    "height": 4851,
+    "sha1": "bc01c2c74f19706570792b92e8e7e90afaac355d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-DrJosiahCEastman-ImagesOfAmerica338.jpg": {
+    "name": "MainStreet/Main-DrJosiahCEastman-ImagesOfAmerica338",
+    "width": 4817,
+    "height": 2871,
+    "sha1": "e671e6669b7b829f29a87db9ea6d2b371eb6e801",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-DrJosiahCEastman-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main-DrJosiahCEastman-NoyesBook1899",
+    "width": 6873,
+    "height": 5109,
+    "sha1": "a840110b21d94cccd303f4ebe1c49f668a45d249",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-EastmanFarm-200thBooklet1949-Now.jpg": {
+    "name": "MainStreet/Main-EastmanFarm-200thBooklet1949-Now",
+    "width": 1222,
+    "height": 773,
+    "sha1": "96262fb7d499b2cd5a532d91706c9126947aa3fd",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-EastmanFarm-200thBooklet1949-Then.jpg": {
+    "name": "MainStreet/Main-EastmanFarm-200thBooklet1949-Then",
+    "width": 1222,
+    "height": 773,
+    "sha1": "98f670e6aa7c55ea5f29a514a3602d7a4b3e52a6",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-EastmanFarm-200thBooklet1949.jpg": {
+    "name": "MainStreet/Main-EastmanFarm-200thBooklet1949",
+    "width": 4889,
+    "height": 3091,
+    "sha1": "0cb55fe56627cffe96c43e85c87003e1b7c14ec2",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1884-RandallBook1999-Now.jpg": {
+    "name": "MainStreet/Main-FooteStore-1884-RandallBook1999-Now",
+    "width": 1257,
+    "height": 900,
+    "sha1": "a0a07bc4157f2fee46cb619ea31daee2ab4f68ac",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1884-RandallBook1999-Then.jpg": {
+    "name": "MainStreet/Main-FooteStore-1884-RandallBook1999-Then",
+    "width": 1257,
+    "height": 900,
+    "sha1": "f2932fee71c85f1070bc9952566ec97d09959e7a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1884-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-FooteStore-1884-RandallBook1999",
+    "width": 6286,
+    "height": 4501,
+    "sha1": "2dff9c5f3b785d0974cbdac89ba1adf14baaa975",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1889-RandallBook1999-Now.jpg": {
+    "name": "MainStreet/Main-FooteStore-1889-RandallBook1999-Now",
+    "width": 1229,
+    "height": 827,
+    "sha1": "de8d7b1e11e0f464da7a4867b143646ec655275f",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1889-RandallBook1999-Then-1889.jpg": {
+    "name": "MainStreet/Main-FooteStore-1889-RandallBook1999-Then-1889",
+    "width": 1229,
+    "height": 827,
+    "sha1": "4a861adb5b17e541f7db630747af38cb6616d5a5",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1889-RandallBook1999-Then2-1920.jpg": {
+    "name": "MainStreet/Main-FooteStore-1889-RandallBook1999-Then2-1920",
+    "width": 1229,
+    "height": 827,
+    "sha1": "7621fddf971789f3bdce9db03b213f139c489d28",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FooteStore-1889-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-FooteStore-1889-RandallBook1999",
+    "width": 6128,
+    "height": 4915,
+    "sha1": "0ddc3be5adc7af67eb9b7f962eed995792df66b2",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FrostStore-1920-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-FrostStore-1920-RandallBook1999",
+    "width": 6128,
+    "height": 3743,
+    "sha1": "74f5225fa6cb11597341c01553b94b0c5d724142",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FrostStore-LookingNorth-Postcard.jpg": {
+    "name": "MainStreet/Main-FrostStore-LookingNorth-Postcard",
+    "width": 6902,
+    "height": 4406,
+    "sha1": "8ca312d68bf7cc02d2a057396b97446eb9752c9f",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce-Then-1920.jpg": {
+    "name": "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce-Then-1920",
+    "width": 1515,
+    "height": 1154,
+    "sha1": "576aa13ca38dd7f0238687ea5a3a7bb55df88c1c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce-Then2-1947.jpg": {
+    "name": "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce-Then2-1947",
+    "width": 1515,
+    "height": 1154,
+    "sha1": "af0f18b782f76d852f52a68fa8d037ae38c34ee5",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce.jpg": {
+    "name": "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce",
+    "width": 1515,
+    "height": 1154,
+    "sha1": "af0f18b782f76d852f52a68fa8d037ae38c34ee5",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main-InezWilsonPostcardCollection",
+    "width": 3250,
+    "height": 2090,
+    "sha1": "9c92af408b3243f73f4d77efa9622c667440a8a8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection-Now.jpg": {
+    "name": "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection-Now",
+    "width": 1095,
+    "height": 721,
+    "sha1": "4ec06c00923b1ece480a52d207e7dd73f2b57a5b",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection-Then.jpg": {
+    "name": "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection-Then",
+    "width": 1095,
+    "height": 721,
+    "sha1": "15316c00ed97e6bef0068fb593de2ddb7c5bb538",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection.jpg": {
+    "name": "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection",
+    "width": 3650,
+    "height": 2404,
+    "sha1": "7d41dfb49cdcabeee3dee929bc940293d014b5b7",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-LookingSouthByPostOffice-Postcard.jpg": {
+    "name": "MainStreet/Main-LookingSouthByPostOffice-Postcard",
+    "width": 7043,
+    "height": 4682,
+    "sha1": "4616ce9aa612e6bbafe2b22289364473b94e8697",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-MillsFarm-TelNoar-Photo-Now.jpg": {
+    "name": "MainStreet/Main-MillsFarm-TelNoar-Photo-Now",
+    "width": 1681,
+    "height": 1074,
+    "sha1": "956303c4bc23db211e4b11961488c03081065b5e",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-MillsFarm-TelNoar-Photo-Then.jpg": {
+    "name": "MainStreet/Main-MillsFarm-TelNoar-Photo-Then",
+    "width": 1681,
+    "height": 1074,
+    "sha1": "2146e8710ae0f2dab3aaab5b00ed2bba9ffb6111",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-MillsFarm-TelNoar-Photo.jpg": {
+    "name": "MainStreet/Main-MillsFarm-TelNoar-Photo",
+    "width": 6724,
+    "height": 4294,
+    "sha1": "0afc5b6a4d56a94830f8cde943f6ae7b8d5e812d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStore-1898-RandallBook1999.jpg": {
+    "name": "MainStreet/Main-RandallStore-1898-RandallBook1999",
+    "width": 6128,
+    "height": 4064,
+    "sha1": "02321e7ac35a0cb526251dec4345f5052ec3b771",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStore-Postcard-Now.jpg": {
+    "name": "MainStreet/Main-RandallStore-Postcard-Now",
+    "width": 1321,
+    "height": 874,
+    "sha1": "148bc79eba3c902b815996c34aeb9def48e6ab38",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStore-Postcard-Then.jpg": {
+    "name": "MainStreet/Main-RandallStore-Postcard-Then",
+    "width": 1321,
+    "height": 874,
+    "sha1": "e0a61ad133553979a02162ed10e3b7a6996b6266",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStore-Postcard.jpg": {
+    "name": "MainStreet/Main-RandallStore-Postcard",
+    "width": 6604,
+    "height": 4369,
+    "sha1": "61d43149b170d73965d27fd2379206f192741f55",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315-Now.jpg": {
+    "name": "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315-Now",
+    "width": 1063,
+    "height": 648,
+    "sha1": "fca7ffc05a05509cd798cb45f7931ecc1a4cfcc7",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315-Then.jpg": {
+    "name": "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315-Then",
+    "width": 1063,
+    "height": 648,
+    "sha1": "fad3f6c30adaecd3fd0fbf4ed9cd8bc73a84e14e",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315.jpg": {
+    "name": "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315",
+    "width": 4251,
+    "height": 2592,
+    "sha1": "53286b37d1210ed84a589273d542c490d59f7e36",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-c1905-06-Postcard.jpg": {
+    "name": "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-c1905-06-Postcard",
+    "width": 6670,
+    "height": 4280,
+    "sha1": "2f4b331e7baac62571e68199587edb83f211c702",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreWagon-c1910-Postcard-Now.jpg": {
+    "name": "MainStreet/Main-RandallStoreWagon-c1910-Postcard-Now",
+    "width": 1347,
+    "height": 858,
+    "sha1": "7a654d5321c66cf41d7c3ddc1097e0000f86ee56",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreWagon-c1910-Postcard-Then.jpg": {
+    "name": "MainStreet/Main-RandallStoreWagon-c1910-Postcard-Then",
+    "width": 1347,
+    "height": 858,
+    "sha1": "92e2ed3e030dbf726c9a87f21aa76ab4d16d24fb",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-RandallStoreWagon-c1910-Postcard.jpg": {
+    "name": "MainStreet/Main-RandallStoreWagon-c1910-Postcard",
+    "width": 6734,
+    "height": 4290,
+    "sha1": "07c40fe27380f76f5ee0a45a50df8036c38ddca7",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-ShopPondLookingNorth-Postcard-Now.jpg": {
+    "name": "MainStreet/Main-ShopPondLookingNorth-Postcard-Now",
+    "width": 1651,
+    "height": 1065,
+    "sha1": "0687b4eabebc87f7a64b8465ef860be2ab24ce7d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-ShopPondLookingNorth-Postcard-Then.jpg": {
+    "name": "MainStreet/Main-ShopPondLookingNorth-Postcard-Then",
+    "width": 1651,
+    "height": 1065,
+    "sha1": "c7bb05e670d020cf1ec963004407ff0079f5a501",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-ShopPondLookingNorth-Postcard.jpg": {
+    "name": "MainStreet/Main-ShopPondLookingNorth-Postcard",
+    "width": 6686,
+    "height": 4311,
+    "sha1": "38eec26bbe0448e5bb914ce6abf96a5b3ee2545d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-StandLookingNorth1-Photo.jpg": {
+    "name": "MainStreet/Main-StandLookingNorth1-Photo",
+    "width": 5802,
+    "height": 3835,
+    "sha1": "1449bef6d54bd2a3fecd8d0e9d848403498b6249",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-StandLookingNorth2-Photo.jpg": {
+    "name": "MainStreet/Main-StandLookingNorth2-Photo",
+    "width": 6627,
+    "height": 4249,
+    "sha1": "70e668e851decdd05121edc0f0f6c118fd753a18",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-StandLookingSouth-Postcard.jpg": {
+    "name": "MainStreet/Main-StandLookingSouth-Postcard",
+    "width": 6821,
+    "height": 4527,
+    "sha1": "7390086ecc32e1da496276bd59787b3165c42a7a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main-WagonPeople-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main-WagonPeople-InezWilsonPostcardCollection",
+    "width": 3300,
+    "height": 2106,
+    "sha1": "c98f7b9a1879e291efffeaa5d986dfbadd65db87",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Now",
+    "width": 2048,
+    "height": 1691,
+    "sha1": "bc79630cd8004f41332c0a60c14f6ff624df4ffd",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Then",
+    "width": 2048,
+    "height": 1691,
+    "sha1": "cfc13c70e240136e05baf9134cbb4b160fbf8c26",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook",
+    "width": 2048,
+    "height": 1806,
+    "sha1": "bf56535d79b5db6abbafd7b490e9b0aa82894b52",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-1950s-MicheleBirknerPhotoFacebook.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1950s-MicheleBirknerPhotoFacebook",
+    "width": 2048,
+    "height": 1180,
+    "sha1": "07eff28c6ad5d459b11ce6192d91a7aa5369d515",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-ImagesOfAmerica313-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-ImagesOfAmerica313-Now",
+    "width": 1022,
+    "height": 568,
+    "sha1": "21e794e9a13f4b37e443ad1ce17cdd5fe23e640e",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-ImagesOfAmerica313-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-ImagesOfAmerica313-Then",
+    "width": 1022,
+    "height": 568,
+    "sha1": "0899596f121d3b610776b3138f6a4c82cc0d58a8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-ImagesOfAmerica313.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-ImagesOfAmerica313",
+    "width": 4161,
+    "height": 2456,
+    "sha1": "97a69388a5b77afdd4bcd1eabdbd2395bc86ea22",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto-Now",
+    "width": 2048,
+    "height": 1439,
+    "sha1": "e6dd8d4afad28f0cba8bab0944f9b038e1bb4402",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto-Then",
+    "width": 2048,
+    "height": 1439,
+    "sha1": "f08ced659ebcf83ba29ace73ac22ab0f48928b8d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto",
+    "width": 2048,
+    "height": 1439,
+    "sha1": "f08ced659ebcf83ba29ace73ac22ab0f48928b8d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-Postcard-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-Postcard-Now",
+    "width": 1361,
+    "height": 877,
+    "sha1": "4160b17d5cfb1c37014db2f05d146f27363cf13a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-Postcard-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-Postcard-Then",
+    "width": 1361,
+    "height": 877,
+    "sha1": "2ed1769972158693f8da8889772277b5cb72e5e9",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarket-Postcard.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-Postcard",
+    "width": 6804,
+    "height": 4386,
+    "sha1": "f79be8d101e8f7f6f92d38e97a408ab7d860603d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection-Now",
+    "width": 1016,
+    "height": 721,
+    "sha1": "43c348b39775d530a4572806ffa306b75d37fd6f",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection-Then",
+    "width": 1016,
+    "height": 721,
+    "sha1": "cc70f16c823a63877b38eb9b19f2cc88812fab3b",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection.jpg": {
+    "name": "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection",
+    "width": 3387,
+    "height": 2404,
+    "sha1": "c7faf0604b42e153c1e58e2f590ba7141d6a2728",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main111-225thBooklet1974.jpg": {
+    "name": "MainStreet/Main111-225thBooklet1974",
+    "width": 5440,
+    "height": 3777,
+    "sha1": "7b5de245d15d1ffe0bb098b963fcfbfbcb8bef26",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main111-DustonHouseGilmanInn-ImagesOfAmerica114.jpg": {
+    "name": "MainStreet/Main111-DustonHouseGilmanInn-ImagesOfAmerica114",
+    "width": 6225,
+    "height": 4405,
+    "sha1": "3fdfac672f680490f87d03f595b0c01bfbba4bbb",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main130-FrankAndBeatriceHoward-ImagesOfAmerica102.jpg": {
+    "name": "MainStreet/Main130-FrankAndBeatriceHoward-ImagesOfAmerica102",
+    "width": 3194,
+    "height": 2371,
+    "sha1": "58ae9835d1e291b6ab832c31d004daecde6ad850",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1960s-1.JPG": {
+    "name": "MainStreet/Main135-RichardNoel-1960s-1",
+    "width": 2861,
+    "height": 1971,
+    "sha1": "0c307d4ae0e124ff6403bd848ab675647d9ed49d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1960s-1AI.jpg": {
+    "name": "MainStreet/Main135-RichardNoel-1960s-1AI",
+    "width": 1536,
+    "height": 1024,
+    "sha1": "ca356286539cce8ced305e867b5d5f9dccd41be0",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1960s-2.JPG": {
+    "name": "MainStreet/Main135-RichardNoel-1960s-2",
+    "width": 2008,
+    "height": 1991,
+    "sha1": "89e8c2156b13a81db9c78bf2159b17b4b7418c99",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1960s-2AI.jpg": {
+    "name": "MainStreet/Main135-RichardNoel-1960s-2AI",
+    "width": 1024,
+    "height": 1024,
+    "sha1": "4eeb4a856d164aaca4f11fb139039f607c2b4d1a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1980s-AI.jpg": {
+    "name": "MainStreet/Main135-RichardNoel-1980s-AI",
+    "width": 1536,
+    "height": 1024,
+    "sha1": "bffc076cb32a772e939c27dcea611e6dea7b87d0",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-RichardNoel-1980s.jpg": {
+    "name": "MainStreet/Main135-RichardNoel-1980s",
+    "width": 2019,
+    "height": 1129,
+    "sha1": "af8a79876438dca171155fe473f7d66682e67256",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-Postcard-Now.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-Postcard-Now",
+    "width": 1001,
+    "height": 653,
+    "sha1": "8e8da25924df0feecb9935fe69039aebdb5b3047",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-Postcard-Then.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-Postcard-Then",
+    "width": 1001,
+    "height": 653,
+    "sha1": "b2c5033269430ef75f879d5183e90f57ac7bd20b",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-Postcard.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-Postcard",
+    "width": 3335,
+    "height": 2176,
+    "sha1": "18b688e686ecee5ea8a1b4a94ce15be2c26e5dba",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Now.jpg": {
+    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Now",
+    "width": 1679,
+    "height": 1082,
+    "sha1": "fbb16c28443890141bac1a9580762a5381f09ca4",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Then.jpg": {
+    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Then",
+    "width": 1679,
+    "height": 1082,
+    "sha1": "f8bc6fdde84dd25030de92215c696540e570106a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard.jpg": {
+    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard",
+    "width": 6715,
+    "height": 4326,
+    "sha1": "d7ddf02612916d6466b1212b0893f0f97a0dc5ea",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main184-LakesideFarm-Postcard-Now.jpg": {
+    "name": "MainStreet/Main184-LakesideFarm-Postcard-Now",
+    "width": 1001,
+    "height": 636,
+    "sha1": "f42d8c00a97360956c39954f77dc963e233968c9",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main184-LakesideFarm-Postcard-Then.jpg": {
+    "name": "MainStreet/Main184-LakesideFarm-Postcard-Then",
+    "width": 1001,
+    "height": 636,
+    "sha1": "7c0de14d6c27af7cbb2227fd885bd2717fce8a83",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main184-LakesideFarm-Postcard.jpg": {
+    "name": "MainStreet/Main184-LakesideFarm-Postcard",
+    "width": 6676,
+    "height": 4242,
+    "sha1": "e9d3fec5e8a8daff06a5191c1bc05328acac9403",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main184-SanbornCorner-Postcard.jpg": {
+    "name": "MainStreet/Main184-SanbornCorner-Postcard",
+    "width": 3340,
+    "height": 2114,
+    "sha1": "c2ae1b8e378491e6b4a1e2a94fa8d4b893479c80",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main185-CobbPlace-ImagesOfAmerica347.jpg": {
+    "name": "MainStreet/Main185-CobbPlace-ImagesOfAmerica347",
+    "width": 6422,
+    "height": 4883,
+    "sha1": "1b3cd23475edb96b754f13f95ced4d9abac2be50",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main185-HollyManor-Photo-Now.jpg": {
+    "name": "MainStreet/Main185-HollyManor-Photo-Now",
+    "width": 1408,
+    "height": 858,
+    "sha1": "64970b1c434477f294af48f3123e01e559426da2",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main185-HollyManor-Photo-Then.jpg": {
+    "name": "MainStreet/Main185-HollyManor-Photo-Then",
+    "width": 1408,
+    "height": 858,
+    "sha1": "6747edf1f5d365c2e47dc7503814011fb2075dfd",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main185-HollyManor-Photo.jpg": {
+    "name": "MainStreet/Main185-HollyManor-Photo",
+    "width": 5710,
+    "height": 3541,
+    "sha1": "7a032136b6776f398341800a61b4cf03279c9963",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main185-MarshallTavern-1936-RandallBook1999.jpg": {
+    "name": "MainStreet/Main185-MarshallTavern-1936-RandallBook1999",
+    "width": 6093,
+    "height": 3453,
+    "sha1": "03ae08aa7ccce6108c5808ab38aded5a8c08bcda",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main19-DrIsaacTewksbury-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main19-DrIsaacTewksbury-NoyesBook1899",
+    "width": 7396,
+    "height": 5254,
+    "sha1": "abaadd700e2aedcb2654304e351bd6a1506a6290",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main190-1926-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main190-1926-InezWilsonPostcardCollection",
+    "width": 3332,
+    "height": 2261,
+    "sha1": "859d1e773b6607a6c4cc43e932de36791ef99a3f",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main196-CharlesPresseyHouse-Photo.jpg": {
+    "name": "MainStreet/Main196-CharlesPresseyHouse-Photo",
+    "width": 5791,
+    "height": 3544,
+    "sha1": "69f5337fe0fb3a5cc0f49a2ac468059bed71e695",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main196-CharlesWPressey-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main196-CharlesWPressey-NoyesBook1899",
+    "width": 6867,
+    "height": 4708,
+    "sha1": "3cd8f987eac04f4e26fadb8be6b575faf5264790",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main235-ClowMereFarm-Postcard.jpg": {
+    "name": "MainStreet/Main235-ClowMereFarm-Postcard",
+    "width": 6731,
+    "height": 4376,
+    "sha1": "ff6436242b45722ac0cefbbd10832e1a92cdd38e",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main27-(MaybeAaronSmith)-Photo.jpg": {
+    "name": "MainStreet/Main27-(MaybeAaronSmith)-Photo",
+    "width": 5709,
+    "height": 4258,
+    "sha1": "d1f5de8e5d0b7c3afa64f5ceb3559e74b61f2750",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main287-GreenAcres-200thBooklet1949.jpg": {
+    "name": "MainStreet/Main287-GreenAcres-200thBooklet1949",
+    "width": 5901,
+    "height": 4544,
+    "sha1": "1adce96089aeb0182bfa90ecb8331c1226b72201",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main29-Photo.jpg": {
+    "name": "MainStreet/Main29-Photo",
+    "width": 5664,
+    "height": 4246,
+    "sha1": "e795f37acb2dbe114546cefd3fff127106d7b5a8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main29-Postcard.jpg": {
+    "name": "MainStreet/Main29-Postcard",
+    "width": 6318,
+    "height": 4359,
+    "sha1": "f0a2820839d3bea71a748acd6075d7dec0534187",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main316-MuzzeyTavern-225thBooklet1974.jpg": {
+    "name": "MainStreet/Main316-MuzzeyTavern-225thBooklet1974",
+    "width": 5426,
+    "height": 4023,
+    "sha1": "155991d80f86a1858792d422b70de3887e533e27",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main316-MuzzeyTavern-digitalcollections.nypl.org.jpg": {
+    "name": "MainStreet/Main316-MuzzeyTavern-digitalcollections.nypl.org",
+    "width": 1659,
+    "height": 1264,
+    "sha1": "c6e037c8e304423bf03c116d98eee19a62a09472",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main316-MuzzyTavern-RandallBook1999.jpg": {
+    "name": "MainStreet/Main316-MuzzyTavern-RandallBook1999",
+    "width": 6192,
+    "height": 3456,
+    "sha1": "11b649a070b0642f75fe4e1bcfb69b43bcae9771",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main33-1907-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main33-1907-InezWilsonPostcardCollection",
+    "width": 3342,
+    "height": 2119,
+    "sha1": "776691b3ef29c842597dcf483d013243a30050ec",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main33-RoyalOak-1908-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main33-RoyalOak-1908-InezWilsonPostcardCollection",
+    "width": 2097,
+    "height": 3326,
+    "sha1": "45b00865e4d011194c32df723fab9a7ad7f35fe6",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main33-RoyalOak-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main33-RoyalOak-NoyesBook1899",
+    "width": 6647,
+    "height": 4968,
+    "sha1": "fe8279752ea3d13cdd7d884b551d7a89a34ef5b6",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main33-RoyalOak-Photo.jpg": {
+    "name": "MainStreet/Main33-RoyalOak-Photo",
+    "width": 1008,
+    "height": 1600,
+    "sha1": "469a076aab852f5e9b0255f817b517fe3427e0a8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main33-Winter-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main33-Winter-InezWilsonPostcardCollection",
+    "width": 3386,
+    "height": 2135,
+    "sha1": "28fd9a2e60ec4984acbad601dff3ff02838cf699",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-1906-JoyceBucklandFacebookPhoto.jpg": {
+    "name": "MainStreet/Main349-1906-JoyceBucklandFacebookPhoto",
+    "width": 524,
+    "height": 423,
+    "sha1": "a510f814cb8a218b2623c72b4d6b085b46d16981",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-225thBooklet1974.jpg": {
+    "name": "MainStreet/Main349-225thBooklet1974",
+    "width": 5386,
+    "height": 3489,
+    "sha1": "40c1dd409d0ecdd3f89dde84ed72a4436c535298",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-HampsteadInn-Photo-Now.jpg": {
+    "name": "MainStreet/Main349-HampsteadInn-Photo-Now",
+    "width": 1677,
+    "height": 1081,
+    "sha1": "9bcc7c12599bcde41f9490d1ab52d979440f7cd6",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-HampsteadInn-Photo-Then.jpg": {
+    "name": "MainStreet/Main349-HampsteadInn-Photo-Then",
+    "width": 1677,
+    "height": 1081,
+    "sha1": "bee1379e72f11ee7fb6f09294738aba2821a0695",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-HampsteadInn-Photo.jpg": {
+    "name": "MainStreet/Main349-HampsteadInn-Photo",
+    "width": 6709,
+    "height": 4324,
+    "sha1": "f6859c6fe6020bb671590fd7a359b91f94c4b48e",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-HampsteadInn-Postcard.jpg": {
+    "name": "MainStreet/Main349-HampsteadInn-Postcard",
+    "width": 3370,
+    "height": 1985,
+    "sha1": "9752769bac7c9ca3fd8eb2e4a294cd0dba9ed271",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main349-RandallBook1999.jpg": {
+    "name": "MainStreet/Main349-RandallBook1999",
+    "width": 6062,
+    "height": 3383,
+    "sha1": "e01920c8de59c6e14ae8dbd11483d39588670b8c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main361-TaylorTavern-1983-Photo.jpg": {
+    "name": "MainStreet/Main361-TaylorTavern-1983-Photo",
+    "width": 3210,
+    "height": 2163,
+    "sha1": "fef963999b10fe90757dbcc0705f39b5b8fd7b69",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main361-TaylorTavern-Front-1933-Photo-Now.jpg": {
+    "name": "MainStreet/Main361-TaylorTavern-Front-1933-Photo-Now",
+    "width": 1519,
+    "height": 986,
+    "sha1": "696401529f1d0583c3658abc3d37495cf61a805b",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main361-TaylorTavern-Front-1933-Photo-Then.jpg": {
+    "name": "MainStreet/Main361-TaylorTavern-Front-1933-Photo-Then",
+    "width": 1519,
+    "height": 986,
+    "sha1": "ec7ae928087fd98498ed5420adfe70395fec5ff4",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main361-TaylorTavern-Front-1933-Photo.jpg": {
+    "name": "MainStreet/Main361-TaylorTavern-Front-1933-Photo",
+    "width": 6076,
+    "height": 3942,
+    "sha1": "fe08e8279b5b67626a379db66d7b81676966bc8c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main361-TaylorTavern-Side-1933-Photo.jpg": {
+    "name": "MainStreet/Main361-TaylorTavern-Side-1933-Photo",
+    "width": 6093,
+    "height": 3936,
+    "sha1": "8f6599641c1b4803962d9d65359dc9666fbc57f3",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main408-CharlesOsgood-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main408-CharlesOsgood-NoyesBook1899",
+    "width": 4869,
+    "height": 4436,
+    "sha1": "e98389fe0f08255cde77518fc4438ec84ef77741",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main408-CharlesOsgoodHouse-DeannaAnthonyPhoto.jpg": {
+    "name": "MainStreet/Main408-CharlesOsgoodHouse-DeannaAnthonyPhoto",
+    "width": 6192,
+    "height": 5689,
+    "sha1": "70e6b154c901189823f314021fa0e608b43326d8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main408-CharlesOsgoodHouse-MuseumPhoto.jpg": {
+    "name": "MainStreet/Main408-CharlesOsgoodHouse-MuseumPhoto",
+    "width": 3369,
+    "height": 2160,
+    "sha1": "9200ba6b65289b30fcbf11d2eb05564d859c8006",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main41-Photo.jpg": {
+    "name": "MainStreet/Main41-Photo",
+    "width": 3135,
+    "height": 2171,
+    "sha1": "1f8e4f15f49496f3960cdc6c804d324e8b2bb9b8",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main44-1906-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main44-1906-InezWilsonPostcardCollection",
+    "width": 3319,
+    "height": 2110,
+    "sha1": "7ffda3e65f92e679af1c728022a64dfd22422386",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main48-DonGerryPostcard-Now.jpg": {
+    "name": "MainStreet/Main48-DonGerryPostcard-Now",
+    "width": 1340,
+    "height": 863,
+    "sha1": "a2f289886c1226633d0a4cc253bd6ceb52a6bd8c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main48-DonGerryPostcard-Then.jpg": {
+    "name": "MainStreet/Main48-DonGerryPostcard-Then",
+    "width": 1340,
+    "height": 863,
+    "sha1": "70910a8ae524fc177b9dfb23d760aa5d04c57080",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main48-DonGerryPostcard.jpg": {
+    "name": "MainStreet/Main48-DonGerryPostcard",
+    "width": 6702,
+    "height": 4316,
+    "sha1": "d4466468408f87d300935ab4d4a27a91faf3e8a3",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main49-Plowing-1925-RandallBook1999-Now.jpg": {
+    "name": "MainStreet/Main49-Plowing-1925-RandallBook1999-Now",
+    "width": 1219,
+    "height": 868,
+    "sha1": "a8e626212bb62aa5e6921881dd8f1f66abdd4f50",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main49-Plowing-1925-RandallBook1999-Then.jpg": {
+    "name": "MainStreet/Main49-Plowing-1925-RandallBook1999-Then",
+    "width": 1219,
+    "height": 868,
+    "sha1": "fdd514ec4ad2bbc6d8a01acdcb77eb3a697cd706",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main49-Plowing-1925-RandallBook1999.jpg": {
+    "name": "MainStreet/Main49-Plowing-1925-RandallBook1999",
+    "width": 6093,
+    "height": 4340,
+    "sha1": "4ab7277b9f7cd3ae74fe681463fd1f1ae998411a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main57-1906-InezWilsonPostcardCollection-Now.jpg": {
+    "name": "MainStreet/Main57-1906-InezWilsonPostcardCollection-Now",
+    "width": 1001,
+    "height": 646,
+    "sha1": "9c5d6ba8f304f98eb1bc0c0d04feb105de40e152",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main57-1906-InezWilsonPostcardCollection-Then.jpg": {
+    "name": "MainStreet/Main57-1906-InezWilsonPostcardCollection-Then",
+    "width": 1001,
+    "height": 646,
+    "sha1": "ede9b36b437225e0281c4b32d3965fc191c9404a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main57-1906-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main57-1906-InezWilsonPostcardCollection",
+    "width": 3337,
+    "height": 2152,
+    "sha1": "4bdd408d04406dba814e5fcc4a7d0c754f516b40",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main57-Easter1956-Photo.jpg": {
+    "name": "MainStreet/Main57-Easter1956-Photo",
+    "width": 6270,
+    "height": 4492,
+    "sha1": "974fdbaadc18a8d4c20885b8d7e67637ea72d8b0",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main57-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main57-InezWilsonPostcardCollection",
+    "width": 3322,
+    "height": 2127,
+    "sha1": "536b7ef6dcae20e545801e0a0bbc555474903903",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main66-70-c1913-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
+    "name": "MainStreet/Main66-70-c1913-TrudyMcKenneyMartin-FacebookPhoto",
+    "width": 1193,
+    "height": 678,
+    "sha1": "4f957a7d364a8b9e24cf13b9d015b21487cdea73",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartinFacebookPhoto.jpg": {
+    "name": "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartinFacebookPhoto",
+    "width": 1185,
+    "height": 672,
+    "sha1": "980708b21d6fa7c2f130b1291ce7572a499daf6c",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main70-78-Spring1943-Fire-CongregationalChurchPhoto.jpg": {
+    "name": "MainStreet/Main70-78-Spring1943-Fire-CongregationalChurchPhoto",
+    "width": 2048,
+    "height": 1536,
+    "sha1": "c30259c2faca004537b9450f4055163626ce7f3b",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main707-StakeStoneFarm-ImagesOfAmerica217.jpg": {
+    "name": "MainStreet/Main707-StakeStoneFarm-ImagesOfAmerica217",
+    "width": 5216,
+    "height": 3662,
+    "sha1": "d14f5396c3102cda632487ec79b6afab5a23c391",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main78-ImagesOfAmerica187.jpg": {
+    "name": "MainStreet/Main78-ImagesOfAmerica187",
+    "width": 5202,
+    "height": 3229,
+    "sha1": "13fbcea78db741e89fa4a6caa7a78a6c16f51933",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main87-LakeView-eBay.jpg": {
+    "name": "MainStreet/Main87-LakeView-eBay",
+    "width": 1600,
+    "height": 1008,
+    "sha1": "7cf3b611d9dcb229fa21d0ae27e7401a42987452",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main87-Lakeview-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main87-Lakeview-NoyesBook1899",
+    "width": 3575,
+    "height": 2507,
+    "sha1": "d0272324bd60cdf6c8d52de405a4677459d2399a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main87-LookingNorthByLakeView-Color-Postcard.jpg": {
+    "name": "MainStreet/Main87-LookingNorthByLakeView-Color-Postcard",
+    "width": 6660,
+    "height": 4387,
+    "sha1": "b6a1f86a737a1b2e4a09250efad2f3d3868266ff",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main87-LookingNorthByLakeView-Postcard.jpg": {
+    "name": "MainStreet/Main87-LookingNorthByLakeView-Postcard",
+    "width": 6616,
+    "height": 4370,
+    "sha1": "c35a5230f766b77c58af7bf3d7e7d6cc84f915d5",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main97-BeatriceJesseDavis-1922-InezWilsonPostcardCollection.jpg": {
+    "name": "MainStreet/Main97-BeatriceJesseDavis-1922-InezWilsonPostcardCollection",
+    "width": 1057,
+    "height": 682,
+    "sha1": "72a153ee68f77e8efd39a5d35386d0d1a898c70f",
+    "added": "2026-12-21"
+   },
    "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection.jpg": {
     "name": "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection",
     "width": 3324,
