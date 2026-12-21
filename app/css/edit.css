@@ -404,6 +404,23 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
     pointer-events: none;
 }
 .edit-sorter-pic img.edit-photo-missing { display: none; }
+/* A Then & Now's fade (sorterPicture): its pictures on top of each other, each fitted */
+.edit-sorter-pic .pair-fade {
+    display: grid;
+    height: 100%;
+    max-width: 100%;
+    place-items: center;
+}
+.edit-sorter-pic .pair-fade > img {
+    grid-area: 1 / 1;
+    position: static;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+}
 .edit-sorter-foot {
     display: flex;
     align-items: center;
