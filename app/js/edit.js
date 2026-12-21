@@ -3309,9 +3309,23 @@ function sorterCommit() {
     setPhotos(after, sorter.star);
 }
 
+// A tile's picture: the photo, or its Then & Now fading through its pictures
+// as on the site (markers.css .pair-fade); redrawn when that changes
+function sorterPicture(tile, folder, file, pair) {
+    const seq = pair ? [pair.then].concat(pair.more.map(m => m.file), pair.now ? [pair.now] : []) : [file];
+    const sig = seq.join("|");
+    if (tile.dataset.pics === sig) return;
+    tile.dataset.pics = sig;
+    const img = (f, cls) => `<img ${photoSrc(sorter.key, f, 800, "screen")}${cls ? ` class="${cls}"` : ""} data-folder="${esc(folder)}" data-file="${esc(f)}" alt="" draggable="false">`;
+    tile.querySelector(".edit-sorter-pic").innerHTML = !pair ? img(file)
+        : `<span class="pair-fade${seq.length > 2 ? " pair-fade-3" : ""}">${img(seq[seq.length - 1])}` +
+          (seq.length > 2 ? img(seq[1], "pair-fade-then2") : "") + img(seq[0], "pair-fade-then") + "</span>";
+    fillLocalPhotos(tile);
+}
+
 function sorterTileHtml(key, folder, file) {
     return `
-        <div class="edit-sorter-tile" data-file="${esc(file)}">
+        <div class="edit-sorter-tile" data-file="${esc(file)}" data-pics="${esc(file)}">
             <div class="edit-sorter-pic"><img ${photoSrc(key, file, 800, "screen")} data-folder="${esc(folder)}" data-file="${esc(file)}" alt="" draggable="false"></div>
             <div class="edit-sorter-foot">
                 <span class="edit-sorter-num"></span>
@@ -3360,6 +3374,8 @@ async function sorterAdd(files) {
     names.forEach(function (file) {
         grid.insertAdjacentHTML("beforeend", sorterTileHtml(sorter.key, folder, file));
     });
+    sorterLabels();             // A Then & Now's fade
+    fillLocalPhotos(grid);      // Photos not on the site yet: the editor's own copies
     sorterCommit();
     const last = grid.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest" });
@@ -3384,6 +3400,7 @@ function sorterLabels() {
     sorter.grid.querySelectorAll(".edit-sorter-tile").forEach(function (tile, i) {
         const file = tile.dataset.file;
         const pair = filePair(folder, file);
+        sorterPicture(tile, folder, file, pair);
         const tnButton = tile.querySelector(".edit-sorter-tn");
         tnButton.textContent = "◐";
         tnButton.classList.toggle("on", Boolean(pair));
