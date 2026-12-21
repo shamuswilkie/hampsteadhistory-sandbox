@@ -2454,7 +2454,9 @@ async function orphanCopies() {
         try { top = await photoDir(folder); } catch (err) { continue; }   // No such folder
         const originals = new Set(), copies = [];
         await walk(top, "", originals, copies, null);
-        copies.filter(c => !originals.has(c.key)).forEach(c => found.push(Object.assign(c, { path: folder + "/…/" + c.key + ".webp" })));
+        // Windows doesn't tell names apart by case: LakeView.webp is Lakeview.jpg's
+        const have = new Set([...originals].map(k => k.toLowerCase()));
+        copies.filter(c => !have.has(c.key.toLowerCase())).forEach(c => found.push(Object.assign(c, { path: folder + "/…/" + c.key + ".webp" })));
     }
     return found;
 }
