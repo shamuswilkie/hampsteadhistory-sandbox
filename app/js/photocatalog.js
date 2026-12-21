@@ -256,6 +256,7 @@ export function guessDetails(path) {
     const parts = [];
     let address = "";
     let m;
+    let lastName = null;   // The part just before (a name, maybe the contributor)
 
     for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i];
@@ -281,6 +282,14 @@ export function guessDetails(path) {
         if (/^color$/i.test(t)) { d.tags.push("Color"); continue; }
         if (/^bluetint$/i.test(t)) { d.tags.push("Blue tint"); continue; }
         if (/^facebook$/i.test(t)) { d.source = "Facebook"; continue; }
+        // Someone's photo, from Facebook or AI enhanced: JulianMalcolm-FacebookPhoto,
+        // RichardNoel-AIEnhancedPhoto (the name before it is the contributor)
+        if ((m = /^(Facebook|AIEnhanced)Photo$/i.exec(t))) {
+            d.type = "Photograph";
+            if (/^facebook$/i.test(m[1])) d.source = "Facebook"; else d.tags.push("AI enhanced");
+            if (lastName && parts[parts.length - 1] === lastName.text) { parts.pop(); d.contributor = lastName.text; }
+            continue;
+        }
         if (/^derrynews$/i.test(t)) { d.source = "Derry News"; d.type = "Newspaper clipping"; continue; }
         if (/^RandallPhotoCollection$/i.test(t)) { d.contributor = "Randall Photo Collection"; continue; }
         if (/^InezWilsonPostcardCollection$/i.test(t)) {
@@ -301,12 +310,14 @@ export function guessDetails(path) {
         // A year on the end of a name: HotelWinthrop1935, HighSchool1880
         let text = t;
         if ((m = /^(.*[a-z])((?:1[6-9]|20)\d\d)$/.exec(text))) { text = m[1]; if (!d.year) d.year = m[2]; }
+        text = text.replace(/^3q(?:tr?|rt)s?(\d?)$/i, "ThreeQuarterView$1");   // 3qrts1, 3qtr
         text = text.replace(/^3qtr?View/i, "ThreeQuarterView");
         text = text.replace(/ThreeQuarterView/, "Three-QuarterView");
         // A number told apart from its twin: UnionChurch1
         text = text.replace(/([a-z])\d$/, "$1");
-        const w = titleCase(words(text));
+        const w = titleCase(words(text)).replace(/\bMc ([A-Z])/g, "Mc$1");   // McKenney
         if (w) parts.push(w);
+        lastName = w ? { text: w } : null;
     }
 
     if (folder === "Portraits" && !d.type) d.type = "Portrait";
