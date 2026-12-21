@@ -116,13 +116,20 @@ export function photoDetails(path) {
     return Object.assign(guessDetails(path), { guessed: true, unlisted: true });
 }
 
-// What a picture of a photo's Then & Now is called: its year (pairYears; a
-// Then without one has the photo's own year), else Then, Then2, Now. With no
-// pair year set at all, all three are Then, Then2, Now.
+// What a picture of a photo's Then & Now is called: its year (pairYears, set
+// in the editor's Then & Now window, else in its file's name: inNames; a Then
+// without one has the photo's own year), else Then, Then2, Now. With no year
+// set at all, all three are Then, Then2, Now.
 export const PAIR_TAGS = ["Then", "Then2", "Now"];
-export function pairLabel(path, tag) {
+export function pairLabel(path, tag, inNames) {
     const d = photoDetails(path);
-    return pairLabelOf(d.pairYears, d.year, tag);
+    return pairLabelOf(pairYearsOf(d.pairYears, inNames), d.year, tag);
+}
+// The years in the names, those set in the editor over them
+export function pairYearsOf(set, inNames) {
+    const out = Object.assign({}, inNames);
+    Object.keys(set || {}).forEach(k => { if (set[k]) out[k] = set[k]; });
+    return out;
 }
 export function pairLabelOf(years, photoYear, tag) {
     const y = years || {};

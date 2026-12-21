@@ -285,7 +285,7 @@ function galleryFor(props) {
     const items = photosOf(props).map(function (file) {
         const u = photoUrls(file);
         return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: file.split("/").pop(),
-                 compare: compareFor(file, name => name in photoSizes, photoUrls, tag => pairLabel(file, tag)) };   // A Then & Now pair (photopairs.js)
+                 compare: compareFor(file, photoSizes, photoUrls, (tag, inNames) => pairLabel(file, tag, inNames)) };   // A Then & Now pair (photopairs.js)
     });
     const starts = { photos: 0 };
     const plans = planGalleryItems(splitList(props.Plans));
@@ -331,7 +331,7 @@ function whereHtml(props) {
 
 // A marker's photo in its tooltip and card (a Then & Now pair fades)
 function markerPhotoHtml(file, props) {
-    const pair = compareFor(file, name => name in photoSizes, photoUrls);
+    const pair = compareFor(file, photoSizes, photoUrls);
     const alt = `alt="Photo of marker ${esc(props.ID)}"`;
     return pair ? pairFadeHtml(pair, `class="marker-tip-photo" ${alt}`, true)
         : `<img class="marker-tip-photo" src="${esc(photoUrls(file).thumb)}" ${alt}>`;
