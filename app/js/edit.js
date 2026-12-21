@@ -55,12 +55,12 @@ import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmark
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
-import { isPairPhoto, pairFor, pairNames } from "./photopairs.js";
+import { isPairPhoto, pairFor, pairNames, yearInName } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
-import { photoTitle, photoDetails, pairLabelOf, PAIR_TAGS } from "./photocatalog.js";
+import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
 // ---------- Rules ----------
 
@@ -2263,7 +2263,7 @@ function pngsOf(folder, photos) {
     const out = photos.filter(f => CONVERTIBLE.test(f));
     photos.forEach(function (f) {
         const pair = filePair(folder, f);
-        if (pair) [pair.then, pair.now].forEach(p => { if (CONVERTIBLE.test(p) && !out.includes(p)) out.push(p); });
+        if (pair) [pair.then, pair.now].concat(pair.more.map(m => m.file)).filter(Boolean).forEach(p => { if (CONVERTIBLE.test(p) && !out.includes(p)) out.push(p); });
     });
     return out;
 }
@@ -2756,8 +2756,7 @@ function syncCamera(id, before) {
 const TN_KEY = "hampsteadHistory.edit.thenNow";   // The GIF and timing settings last used
 
 function filePair(folder, file) {
-    const names = new Set(photoFiles[folder] || []);
-    const pair = pairFor(file, name => names.has(name));
+    const pair = pairFor(file, photoFiles[folder] || []);
     if (pair) pair.then2 = pair.more.length ? pair.more[0].file : null;
     return pair;
 }
@@ -2795,8 +2794,9 @@ function openThenNow(folder, file) {
                 <section>
                     <h3>The pair</h3>
                     <p class="edit-tn-note">The same view years apart, the same size and lined up (as for a GIF). Saved beside the photo as
-                        <code>${esc(pairNames(file).then.split("/").pop())}</code> and <code>${esc(pairNames(file).now.split("/").pop())}</code>
-                        (as JPEGs), with an optional middle one, <code>${esc(pairNames(file).then2.split("/").pop())}</code>; they don't show in the gallery themselves.</p>
+                        <code>${esc(pairNames(file).then.split("/").pop())}</code>, <code>${esc(pairNames(file).then2.split("/").pop())}</code> (optional) and <code>${esc(pairNames(file).now.split("/").pop())}</code>
+                        (as JPEGs; a Then with either of the others is enough). A chosen file whose name ends in a year keeps it
+                        (<code>…-Then-1889.jpg</code>), and that's its label. They don't show in the gallery themselves.</p>
                     <div class="edit-tn-pick"><span>Then</span><b data-name="then"></b><button type="button" data-tn="choose" data-which="then">Choose…</button></div>
                     <div class="edit-tn-pick"><span>Then2</span><b data-name="then2"></b><button type="button" data-tn="choose" data-which="then2">Choose…</button>
                         <button type="button" data-tn="drop2" title="No Then2: takes it out of this Then &amp; Now (deletes its file)">Remove</button></div>
@@ -2866,7 +2866,8 @@ async function tnRefresh() {
     TN_WHICH.forEach(w => { tn.el.querySelector(`[data-name="${w}"]`).textContent = names[w] ? names[w] + (tn.chosen[w] ? " (not saved yet)" : "") : (w === "then2" ? "none (optional)" : "none yet"); });
     tn.el.querySelector('[data-tn="drop2"]').hidden = !names.then2;
     const pending = Boolean(tn.chosen.then || tn.chosen.then2 || tn.chosen.now);
-    tn.el.querySelector('[data-tn="save"]').hidden = !(pending && (tn.chosen.then || pair) && (tn.chosen.now || pair));
+    // A Then and one more (Then2 or Now)
+    tn.el.querySelector('[data-tn="save"]').hidden = !(pending && names.then && (names.then2 || names.now));
     tn.el.querySelector('[data-tn="revert"]').hidden = !pending;
     // A saved pair that isn't all JPEG (a PNG put in the folder by hand, say)
     const notJpeg = pair && !pending && photosDir ? TN_WHICH.filter(w => pair[w] && !/\.jpe?g$/i.test(pair[w])) : [];
@@ -2875,13 +2876,15 @@ async function tnRefresh() {
     jpeg.textContent = notJpeg.length > 1 ? "Save them as JPEG" : `Save ${TN_TAG[notJpeg[0]] || ""} as JPEG`;
     // The years: what each label will say
     const photoYear = photoDetails(file).year;
-    tn.el.querySelector('[name="year-Then"]').placeholder = photoYear || "Then";
-    tn.el.querySelector('[name="year-Then2"]').placeholder = "Then2";
-    tn.el.querySelector('[name="year-Now"]').placeholder = "Now";
+    tn.inNames = {};
+    TN_WHICH.forEach(w => { const y = yearInName(names[w]); if (y) tn.inNames[TN_TAG[w]] = y; });
+    tn.el.querySelector('[name="year-Then"]').placeholder = tn.inNames.Then || photoYear || "Then";
+    tn.el.querySelector('[name="year-Then2"]').placeholder = tn.inNames.Then2 || "Then2";
+    tn.el.querySelector('[name="year-Now"]').placeholder = tn.inNames.Now || "Now";
     tn.el.querySelector(".edit-tn-year2").hidden = !names.then2;
-    tn.el.querySelector(".edit-tn-years-note").textContent = "The pictures' labels. " +
-        (photoYear ? `A blank Then uses the photo's own year (${photoYear}). ` : "A blank Then uses the photo's own year (it has none yet). ") +
-        "With none set, they're Then, Then2 and Now. Kept with the photo details (the editor's Save).";
+    tn.el.querySelector(".edit-tn-years-note").textContent = "The pictures' labels. A blank one uses the year its file's name ends in" +
+        (photoYear ? `, and a blank Then otherwise the photo's own year (${photoYear}). ` : ", and a blank Then otherwise the photo's own year (it has none yet). ") +
+        "With no year anywhere, they're Then, Then2 and Now. Kept with the photo details (the editor's Save).";
     tn.el.querySelectorAll('[data-tn="choose"]').forEach(b => { b.disabled = !photosDir; b.title = photosDir ? "" : "Choose the website's top folder first (Use folder…)"; });
 
     // The pictures: chosen files, the folder's files, or the website's copies
@@ -2910,7 +2913,7 @@ async function tnRefresh() {
     warn.hidden = !differ;
     if (differ) warn.textContent = `They aren't all the same shape (${which.map((w, i) => `${TN_TAG[w]} ${sizes[i] ? sizes[i].w + "×" + sizes[i].h : "?"}`).join(", ")}): ` +
         "the others are stretched to Then's shape. Crop them to the same size for a clean fade.";
-    const frames = which.map(w => ({ src: src[w], label: pairLabelOf(tn.years, photoYear, TN_TAG[w]) }));
+    const frames = which.map(w => ({ src: src[w], label: pairLabelOf(pairYearsOf(tn.years, tn.inNames), photoYear, TN_TAG[w]) }));
     tn.view = mountCompare(view, { frames: frames, then: src.then, now: src.now, width: sizes[0] && sizes[0].w, height: sizes[0] && sizes[0].h,
         mode: tn.settings.mode, hold: tn.settings.hold, fade: tn.settings.fade });
     tnMarkModes();
@@ -3011,8 +3014,11 @@ function tnChange(e) {
 // The chosen photos, saved beside the photo under their pair names (as JPEGs)
 async function tnSave() {
     const { folder, file } = tn;
-    const names = pairNames(file);
     const old = filePair(folder, file);
+    // A year in a chosen file's name goes in its new name (else the one replaced keeps its year)
+    const years = {};
+    TN_WHICH.forEach(w => { years[w] = tn.chosen[w] ? yearInName(tn.chosen[w].name) || (old && old.years[TN_TAG[w]]) || "" : ""; });
+    const names = pairNames(file, years);
     const parts = file.split("/");
     tn.busy = true;
     const status = tn.el.querySelector(".edit-tn-warn");
@@ -3033,7 +3039,7 @@ async function tnSave() {
         tn.chosen = {};
         // A new pair: Now's year is this year (unless set), and the years are kept
         if (!old) {
-            if (!tn.years.Now) tn.years.Now = String(new Date().getFullYear());
+            if (!tn.years.Now && !years.now) tn.years.Now = String(new Date().getFullYear());
             setCatalogPairYears(file, tn.years);
             tn.el.querySelector('[name="year-Now"]').value = tn.years.Now;
         }

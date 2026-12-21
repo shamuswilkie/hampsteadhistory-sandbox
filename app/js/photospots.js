@@ -67,8 +67,7 @@ function mainPhoto(props) {
 let localPhotoNames = null;
 function hasPair(props) {
     if (!photoSizes && !localPhotoNames) return false;
-    const known = name => Boolean((photoSizes && name in photoSizes) || (localPhotoNames && localPhotoNames.has(name)));
-    return photoSpotPhotos(props).some(file => pairFor(file, known));
+    return photoSpotPhotos(props).some(file => pairFor(file, photoSizes, localPhotoNames));
 }
 
 // The editor: the photos in the local folder (new ones aren't in Photos.json

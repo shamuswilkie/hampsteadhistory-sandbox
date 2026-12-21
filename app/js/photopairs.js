@@ -1,59 +1,91 @@
-// Then & Now pairs: two extra photos of the same view as one of a feature's
-// photos, years apart, named after it with -Then and -Now added:
+// Then & Now pairs: extra photos of the same view as one of a feature's
+// photos, years apart, named after it with -Then, -Then2 or -Now added, and
+// if wanted the picture's year after that (it's then its label):
 //
-//   OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg         the photo (in the gallery)
-//   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Then.jpg    its pair: the old view...
-//   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Now.jpg     ...and the same view today
+//   OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg              the photo (in the gallery)
+//   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Then-1889.jpg    the old view...
+//   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Then2-1920.jpg   ...a later one (optional)...
+//   OldMeetingHouse/OldMeetingHouse-Front-Postcard-Now.jpg          ...and the same view today
 //
-// The pair sits in the same folder as its photo, and both should be the same
-// size and lined up (as for a GIF). More old views of the same scene can go
-// between them, oldest first: -Then2, -Then3... (Then & Now then shows them
-// all: compare.js). Nothing else needs setting: a photo with
-// a pair gets Then & Now buttons in the gallery (assets/gallery/compare.js).
-// The pair itself isn't listed among the feature's photos, and the editor
-// leaves such files out of its photo lists. The editor's Then & Now dialog
-// (a photo's ◐ button) adds or replaces a pair, as JPEGs, and makes GIFs.
+// A Then and at least one more make a set: Then and Now, Then and Then2, or
+// all three (Then2, Then3... can go on, oldest first). They sit in the same
+// folder as their photo, and should be the same size and lined up (as for a
+// GIF). Nothing else needs setting: a photo with them gets Then & Now buttons
+// in the gallery (assets/gallery/compare.js), each picture labelled with its
+// year (from its name, or the editor's Then & Now window: photocatalog.js
+// pairLabel), else Then, Then2, Now. They aren't listed among the feature's
+// photos, and the editor leaves such files out of its photo lists. The
+// editor's Then & Now dialog (a photo's ◐ button) adds or replaces them, as
+// JPEGs, and makes GIFs.
 
-const PAIR = /-(then\d*|now)\.(jpe?g|png|webp|tiff?)$/i;
-const EXTENSIONS = ["jpg", "jpeg", "png", "webp", "tif", "tiff"];
+// Name-tag, then a year (1889, 1920s) if given
+const PAIR = /^(.*)-(then\d*|now)(?:-(\d{4}s?))?\.(jpe?g|png|webp|tiff?)$/i;
 
-// Is this file one half of a pair (rather than a photo of its own)?
+// Is this file part of a Then & Now (rather than a photo of its own)?
 export function isPairPhoto(file) {
     return PAIR.test(String(file || ""));
 }
 
-// The pair's two file names for a photo, or null. has(name): whether a file is
-// there (in the photo index, or the folder).
-export function pairFor(file, has) {
-    if (!file || isPairPhoto(file)) return null;
-    const stem = String(file).replace(/\.[^./]+$/, "");
-    const find = function (tag) {
-        for (const t of [tag, tag.toLowerCase(), tag.toUpperCase()]) {
-            for (const ext of EXTENSIONS) {
-                for (const e of [ext, ext.toUpperCase()]) {
-                    const name = `${stem}-${t}.${e}`;
-                    if (has(name)) return name;
-                }
-            }
-        }
-        return null;
-    };
-    const then = find("Then"), now = find("Now");
-    if (!then || !now) return null;
-    // Any more old views between them: -Then2, -Then3...
-    const more = [];
-    for (let k = 2; k < 10; k++) {
-        const name = find("Then" + k);
-        if (!name) break;
-        more.push({ tag: "Then" + k, file: name });
-    }
-    return { then: then, now: now, more: more };
+// "then2" -> "Then2", "NOW" -> "Now"
+function tagOf(t) {
+    return t.toLowerCase() === "now" ? "Now" : "Then" + t.slice(4);
 }
 
-// The names a new pair gets (always JPEG), with its optional second Then
-export function pairNames(file) {
+// Its year, from a name ending in one (…-1889.jpg, … 1920s.png), or ""
+export function yearInName(name) {
+    const m = /(?:^|[-_ ])(\d{4}s?)$/.exec(String(name || "").split("/").pop().replace(/\.[^.]+$/, ""));
+    return m ? m[1] : "";
+}
+
+// The Then & Now files among some file names, by their photo's name (less
+// its extension): kept for each collection of names while its size is the same
+const indexes = new WeakMap();
+function namesOf(source) {
+    if (source instanceof Set || Array.isArray(source)) return source;
+    return Object.keys(source);
+}
+function indexOf(source) {
+    const size = source instanceof Set ? source.size : Array.isArray(source) ? source.length : Object.keys(source).length;
+    const kept = indexes.get(source);
+    if (kept && kept.size === size) return kept.index;
+    const index = new Map();
+    for (const name of namesOf(source)) {
+        const m = PAIR.exec(name);
+        if (!m) continue;
+        const list = index.get(m[1]) || [];
+        list.push({ tag: tagOf(m[2]), year: m[3] || "", file: name });
+        index.set(m[1], list);
+    }
+    indexes.set(source, { size: size, index: index });
+    return index;
+}
+
+// A photo's Then & Now, or null: { then, now (null if none), more: [{ tag,
+// file }] (Then2...), years: { Then: "1889", ... } (from the names) }.
+// sources: the file names there are (the photo index's object, a Set or a list;
+// several together)
+export function pairFor(file, ...sources) {
+    if (!file || isPairPhoto(file)) return null;
     const stem = String(file).replace(/\.[^./]+$/, "");
-    return { then: `${stem}-Then.jpg`, then2: `${stem}-Then2.jpg`, now: `${stem}-Now.jpg` };
+    const found = {};
+    sources.filter(Boolean).forEach(function (source) {
+        (indexOf(source).get(stem) || []).forEach(function (e) { if (!found[e.tag]) found[e.tag] = e; });
+    });
+    if (!found.Then) return null;
+    const more = [];
+    for (let k = 2; k < 10 && found["Then" + k]; k++) more.push({ tag: "Then" + k, file: found["Then" + k].file });
+    if (!found.Now && !more.length) return null;
+    const years = {};
+    Object.keys(found).forEach(t => { if (found[t].year) years[t] = found[t].year; });
+    return { then: found.Then.file, now: found.Now ? found.Now.file : null, more: more, years: years };
+}
+
+// The names a new Then & Now's files get (always JPEG); years: a year to
+// put in each name ({ then: "1889" })
+export function pairNames(file, years) {
+    const stem = String(file).replace(/\.[^./]+$/, "");
+    const y = w => years && years[w] ? "-" + years[w] : "";
+    return { then: `${stem}-Then${y("then")}.jpg`, then2: `${stem}-Then2${y("then2")}.jpg`, now: `${stem}-Now${y("now")}.jpg` };
 }
 
 // A photo with a pair, where it's shown small (tooltips, cards, a history's
@@ -71,24 +103,23 @@ export function pairFadeHtml(compare, attrs, thumb) {
 }
 
 // A gallery item's compare field for a photo (or nothing): urls(file) gives
-// { screen, width, height } as the layer's photoUrls does; label(tag), what
-// each picture is called ("Then", "Then2", "Now" -> 1906, 1950, 2025:
-// photocatalog.js pairLabel). frames (compare.js) when there's a Then2 or
-// the pictures have years; then2 for the small fades
-export function compareFor(file, has, urls, label) {
-    const pair = pairFor(file, has);
+// { screen, thumb, width, height } as the layer's photoUrls does; label(tag,
+// yearsInNames), what each picture is called ("Then", "Then2", "Now" -> 1889,
+// 1920, 2025: photocatalog.js pairLabel). then and now: the first and last
+// pictures (Then2 is last when there's no Now); frames (compare.js) when
+// there are three or the pictures have years; then2 for the small fades
+export function compareFor(file, sources, urls, label) {
+    const pair = pairFor(file, ...[].concat(sources));
     if (!pair) return undefined;
-    const t = urls(pair.then), n = urls(pair.now);
-    const out = { then: t.screen, now: n.screen, thenThumb: t.thumb, nowThumb: n.thumb, width: t.width || n.width, height: t.height || n.height };
-    const pics = [{ tag: "Then", src: t.screen }]
-        .concat(pair.more.map(m => ({ tag: m.tag, src: urls(m.file).screen })))
-        .concat([{ tag: "Now", src: n.screen }]);
-    pics.forEach(p => { p.label = (label && label(p.tag)) || p.tag; });
-    if (pair.more.length || pics.some(p => p.label !== p.tag)) out.frames = pics.map(p => ({ src: p.src, label: p.label }));
-    if (pair.more.length) {
-        const m = urls(pair.more[0].file);
-        out.then2 = m.screen;
-        out.then2Thumb = m.thumb;
+    const pics = [{ tag: "Then", file: pair.then }].concat(pair.more).concat(pair.now ? [{ tag: "Now", file: pair.now }] : []);
+    pics.forEach(p => { p.u = urls(p.file); p.label = (label && label(p.tag, pair.years)) || pair.years[p.tag] || p.tag; });
+    const first = pics[0].u, last = pics[pics.length - 1].u;
+    const out = { then: first.screen, now: last.screen, thenThumb: first.thumb, nowThumb: last.thumb,
+        width: first.width || last.width, height: first.height || last.height };
+    if (pics.length > 2 || pics.some(p => p.label !== p.tag)) out.frames = pics.map(p => ({ src: p.u.screen, label: p.label }));
+    if (pics.length > 2) {
+        out.then2 = pics[1].u.screen;
+        out.then2Thumb = pics[1].u.thumb;
     }
     return out;
 }
