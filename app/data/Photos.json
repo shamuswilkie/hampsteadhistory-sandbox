@@ -1452,8 +1452,8 @@
     "sha1": "1009abeea7ef1e9784394cc1d7585842653ffb57",
     "added": "2026-12-21"
    },
-   "MainStreet/Main-CongregationalChruch-Library-ImagesOfAmerica300.jpg": {
-    "name": "MainStreet/Main-CongregationalChruch-Library-ImagesOfAmerica300",
+   "MainStreet/Main-CongregationalChurch-Library-ImagesOfAmerica300.jpg": {
+    "name": "MainStreet/Main-CongregationalChurch-Library-ImagesOfAmerica300",
     "width": 3144,
     "height": 1660,
     "sha1": "c3a8c8f2cbf5601f90fac962cb6b4490e06deadd",
@@ -1781,29 +1781,29 @@
     "sha1": "c98f7b9a1879e291efffeaa5d986dfbadd65db87",
     "added": "2026-12-21"
    },
-   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Now.jpg": {
-    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Now",
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto-Now.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto-Now",
     "width": 2048,
     "height": 1691,
     "sha1": "bc79630cd8004f41332c0a60c14f6ff624df4ffd",
     "added": "2026-12-21"
    },
-   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Then.jpg": {
-    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook-Then",
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto-Then.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto-Then",
     "width": 2048,
     "height": 1691,
     "sha1": "cfc13c70e240136e05baf9134cbb4b160fbf8c26",
     "added": "2026-12-21"
    },
-   "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook.jpg": {
-    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolmPhotoFacebook",
+   "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1949-JulianMalcolm-FacebookPhoto",
     "width": 2048,
     "height": 1806,
     "sha1": "bf56535d79b5db6abbafd7b490e9b0aa82894b52",
     "added": "2026-12-21"
    },
-   "MainStreet/Main10-CenterMarket-1950s-MicheleBirknerPhotoFacebook.jpg": {
-    "name": "MainStreet/Main10-CenterMarket-1950s-MicheleBirknerPhotoFacebook",
+   "MainStreet/Main10-CenterMarket-1950s-MicheleBirkner-FacebookPhoto.jpg": {
+    "name": "MainStreet/Main10-CenterMarket-1950s-MicheleBirkner-FacebookPhoto",
     "width": 2048,
     "height": 1180,
     "sha1": "07eff28c6ad5d459b11ce6192d91a7aa5369d515",
@@ -1914,46 +1914,67 @@
     "sha1": "58ae9835d1e291b6ab832c31d004daecde6ad850",
     "added": "2026-12-21"
    },
-   "MainStreet/Main135-RichardNoel-1960s-1.JPG": {
-    "name": "MainStreet/Main135-RichardNoel-1960s-1",
-    "width": 2861,
-    "height": 1971,
-    "sha1": "0c307d4ae0e124ff6403bd848ab675647d9ed49d",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main135-RichardNoel-1960s-1AI.jpg": {
-    "name": "MainStreet/Main135-RichardNoel-1960s-1AI",
-    "width": 1536,
-    "height": 1024,
-    "sha1": "ca356286539cce8ced305e867b5d5f9dccd41be0",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main135-RichardNoel-1960s-2.JPG": {
-    "name": "MainStreet/Main135-RichardNoel-1960s-2",
-    "width": 2008,
-    "height": 1991,
-    "sha1": "89e8c2156b13a81db9c78bf2159b17b4b7418c99",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main135-RichardNoel-1960s-2AI.jpg": {
-    "name": "MainStreet/Main135-RichardNoel-1960s-2AI",
-    "width": 1024,
-    "height": 1024,
-    "sha1": "4eeb4a856d164aaca4f11fb139039f607c2b4d1a",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main135-RichardNoel-1980s-AI.jpg": {
-    "name": "MainStreet/Main135-RichardNoel-1980s-AI",
+   "MainStreet/Main135-3qrts1-1980s-RichardNoel-AIEnhancedPhoto.jpg": {
+    "name": "MainStreet/Main135-3qrts1-1980s-RichardNoel-AIEnhancedPhoto",
     "width": 1536,
     "height": 1024,
     "sha1": "bffc076cb32a772e939c27dcea611e6dea7b87d0",
     "added": "2026-12-21"
    },
-   "MainStreet/Main135-RichardNoel-1980s.jpg": {
-    "name": "MainStreet/Main135-RichardNoel-1980s",
+   "MainStreet/Main135-3qrts1-1980s-RichardNoel-Photo.jpg": {
+    "name": "MainStreet/Main135-3qrts1-1980s-RichardNoel-Photo",
     "width": 2019,
     "height": 1129,
     "sha1": "af8a79876438dca171155fe473f7d66682e67256",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-3qrts2-1960s-RichardNoel-AIEnhancedPhoto.jpg": {
+    "name": "MainStreet/Main135-3qrts2-1960s-RichardNoel-AIEnhancedPhoto",
+    "width": 1024,
+    "height": 1024,
+    "sha1": "4eeb4a856d164aaca4f11fb139039f607c2b4d1a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-3qrts2-1960s-RichardNoel-Photo.JPG": {
+    "name": "MainStreet/Main135-3qrts2-1960s-RichardNoel-Photo",
+    "width": 2008,
+    "height": 1991,
+    "sha1": "89e8c2156b13a81db9c78bf2159b17b4b7418c99",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-Front-1960s-RichardNoel-AIEnhancedPhoto.jpg": {
+    "name": "MainStreet/Main135-Front-1960s-RichardNoel-AIEnhancedPhoto",
+    "width": 1536,
+    "height": 1024,
+    "sha1": "ca356286539cce8ced305e867b5d5f9dccd41be0",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main135-Front-1960s-RichardNoel-Photo.JPG": {
+    "name": "MainStreet/Main135-Front-1960s-RichardNoel-Photo",
+    "width": 2861,
+    "height": 1971,
+    "sha1": "0c307d4ae0e124ff6403bd848ab675647d9ed49d",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard-Now.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard-Now",
+    "width": 1679,
+    "height": 1082,
+    "sha1": "fbb16c28443890141bac1a9580762a5381f09ca4",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard-Then.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard-Then",
+    "width": 1679,
+    "height": 1082,
+    "sha1": "f8bc6fdde84dd25030de92215c696540e570106a",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard.jpg": {
+    "name": "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard",
+    "width": 6715,
+    "height": 4326,
+    "sha1": "d7ddf02612916d6466b1212b0893f0f97a0dc5ea",
     "added": "2026-12-21"
    },
    "MainStreet/Main178-SanbornBlacksmithShop-Postcard-Now.jpg": {
@@ -1975,27 +1996,6 @@
     "width": 3335,
     "height": 2176,
     "sha1": "18b688e686ecee5ea8a1b4a94ce15be2c26e5dba",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Now.jpg": {
-    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Now",
-    "width": 1679,
-    "height": 1082,
-    "sha1": "fbb16c28443890141bac1a9580762a5381f09ca4",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Then.jpg": {
-    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard-Then",
-    "width": 1679,
-    "height": 1082,
-    "sha1": "f8bc6fdde84dd25030de92215c696540e570106a",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard.jpg": {
-    "name": "MainStreet/Main178-SandbornBlacksmithShop-1906-Postcard",
-    "width": 6715,
-    "height": 4326,
-    "sha1": "d7ddf02612916d6466b1212b0893f0f97a0dc5ea",
     "added": "2026-12-21"
    },
    "MainStreet/Main184-LakesideFarm-Postcard-Now.jpg": {
@@ -2131,18 +2131,18 @@
     "sha1": "155991d80f86a1858792d422b70de3887e533e27",
     "added": "2026-12-21"
    },
+   "MainStreet/Main316-MuzzeyTavern-RandallBook1999.jpg": {
+    "name": "MainStreet/Main316-MuzzeyTavern-RandallBook1999",
+    "width": 6192,
+    "height": 3456,
+    "sha1": "11b649a070b0642f75fe4e1bcfb69b43bcae9771",
+    "added": "2026-12-21"
+   },
    "MainStreet/Main316-MuzzeyTavern-digitalcollections.nypl.org.jpg": {
     "name": "MainStreet/Main316-MuzzeyTavern-digitalcollections.nypl.org",
     "width": 1659,
     "height": 1264,
     "sha1": "c6e037c8e304423bf03c116d98eee19a62a09472",
-    "added": "2026-12-21"
-   },
-   "MainStreet/Main316-MuzzyTavern-RandallBook1999.jpg": {
-    "name": "MainStreet/Main316-MuzzyTavern-RandallBook1999",
-    "width": 6192,
-    "height": 3456,
-    "sha1": "11b649a070b0642f75fe4e1bcfb69b43bcae9771",
     "added": "2026-12-21"
    },
    "MainStreet/Main33-1907-InezWilsonPostcardCollection.jpg": {
@@ -2180,8 +2180,8 @@
     "sha1": "28fd9a2e60ec4984acbad601dff3ff02838cf699",
     "added": "2026-12-21"
    },
-   "MainStreet/Main349-1906-JoyceBucklandFacebookPhoto.jpg": {
-    "name": "MainStreet/Main349-1906-JoyceBucklandFacebookPhoto",
+   "MainStreet/Main349-1906-JoyceBuckland-FacebookPhoto.jpg": {
+    "name": "MainStreet/Main349-1906-JoyceBuckland-FacebookPhoto",
     "width": 524,
     "height": 423,
     "sha1": "a510f814cb8a218b2623c72b4d6b085b46d16981",
@@ -2383,8 +2383,8 @@
     "sha1": "4f957a7d364a8b9e24cf13b9d015b21487cdea73",
     "added": "2026-12-21"
    },
-   "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartinFacebookPhoto.jpg": {
-    "name": "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartinFacebookPhoto",
+   "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
+    "name": "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartin-FacebookPhoto",
     "width": 1185,
     "height": 672,
     "sha1": "980708b21d6fa7c2f130b1291ce7572a499daf6c",
@@ -2411,13 +2411,6 @@
     "sha1": "13fbcea78db741e89fa4a6caa7a78a6c16f51933",
     "added": "2026-12-21"
    },
-   "MainStreet/Main87-LakeView-eBay.jpg": {
-    "name": "MainStreet/Main87-LakeView-eBay",
-    "width": 1600,
-    "height": 1008,
-    "sha1": "7cf3b611d9dcb229fa21d0ae27e7401a42987452",
-    "added": "2026-12-21"
-   },
    "MainStreet/Main87-Lakeview-NoyesBook1899.jpg": {
     "name": "MainStreet/Main87-Lakeview-NoyesBook1899",
     "width": 3575,
@@ -2425,15 +2418,22 @@
     "sha1": "d0272324bd60cdf6c8d52de405a4677459d2399a",
     "added": "2026-12-21"
    },
-   "MainStreet/Main87-LookingNorthByLakeView-Color-Postcard.jpg": {
-    "name": "MainStreet/Main87-LookingNorthByLakeView-Color-Postcard",
+   "MainStreet/Main87-Lakeview-eBay.jpg": {
+    "name": "MainStreet/Main87-Lakeview-eBay",
+    "width": 1600,
+    "height": 1008,
+    "sha1": "7cf3b611d9dcb229fa21d0ae27e7401a42987452",
+    "added": "2026-12-21"
+   },
+   "MainStreet/Main87-LookingNorthByLakeview-Color-Postcard.jpg": {
+    "name": "MainStreet/Main87-LookingNorthByLakeview-Color-Postcard",
     "width": 6660,
     "height": 4387,
     "sha1": "b6a1f86a737a1b2e4a09250efad2f3d3868266ff",
     "added": "2026-12-21"
    },
-   "MainStreet/Main87-LookingNorthByLakeView-Postcard.jpg": {
-    "name": "MainStreet/Main87-LookingNorthByLakeView-Postcard",
+   "MainStreet/Main87-LookingNorthByLakeview-Postcard.jpg": {
+    "name": "MainStreet/Main87-LookingNorthByLakeview-Postcard",
     "width": 6616,
     "height": 4370,
     "sha1": "c35a5230f766b77c58af7bf3d7e7d6cc84f915d5",
