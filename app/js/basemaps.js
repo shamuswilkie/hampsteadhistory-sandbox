@@ -794,7 +794,7 @@ const basemapLayers = {
     "USA USGS 7.5′ Topo (1979–1988)": L.esri.tiledMapLayer({
         url: "https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer",
         maxNativeZoom: 15,
-        maxZoom: 18,
+        maxZoom: 22,   // Stretched beyond its own detail (15) to the map's deepest zoom, rather than vanishing
         attribution: "Esri, National Geographic, USGS"
     }),
     // 1:24,000 sheets: Sandown and Kingston (1981, the north half of town) and
