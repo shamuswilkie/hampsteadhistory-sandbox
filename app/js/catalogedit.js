@@ -116,6 +116,7 @@ function problemOf(d, show) {
     if (show === "year") return !d.year;
     if (show === "type") return !d.type;
     if (show === "source") return !d.source && !d.contributor;
+    if (show === "publisher") return d.type === "Postcard" && !d.publisher;
     return true;
 }
 
@@ -162,6 +163,7 @@ function build() {
                 <option value="year">No year</option>
                 <option value="type">No type</option>
                 <option value="source">No source or contributor</option>
+                <option value="publisher">Postcards with no publisher</option>
             </select></label>
             <label class="cat-search"><span class="cat-sr">Search</span><input type="search" data-cat="q" placeholder="Search titles, years, sources…"></label>
             <span class="cat-count"></span>
@@ -228,6 +230,11 @@ function tileHtml(path) {
     </button>`;
 }
 
+// The values already used for a field, for its suggestions
+function listOf(field) {
+    return [...new Set(Object.values(working.photos).map(p => p[field]).filter(Boolean))].sort();
+}
+
 function optionsHtml(list, value, blank) {
     const all = list.slice();
     if (value && !all.includes(value)) all.push(value);
@@ -260,6 +267,19 @@ function renderForm() {
         </div>
         <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">
             <datalist id="cat-contributors">${contributors.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+        <div class="cat-row">
+            <label class="cat-grow">Publisher <input name="publisher" value="${esc(d.publisher)}" list="cat-publishers" placeholder="On a card: Published by…">
+                <datalist id="cat-publishers">${listOf("publisher").map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+            <label class="cat-grow">Photographer <input name="photographer" value="${esc(d.photographer)}" list="cat-photographers" placeholder="Photo by…">
+                <datalist id="cat-photographers">${listOf("photographer").map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+        </div>
+        <div class="cat-row">
+            <label class="cat-grow">Process <select name="process">${optionsHtml(working.processes, d.process, "—")}</select></label>
+            <label class="cat-page">Card or series no. <input name="cardNo" value="${esc(d.cardNo)}" placeholder="S 196 / 403" title="A number printed or written on it by its publisher"></label>
+        </div>
+        <label>Printed text <textarea name="printedText" rows="2" placeholder="Its caption and other printed words, as printed">${esc(d.printedText)}</textarea></label>
+        <label>Handwritten <textarea name="handwritten" rows="2" placeholder="A message, name or date written on it">${esc(d.handwritten)}</textarea></label>
+        <label>Dating notes <textarea name="dateNotes" rows="2" placeholder="How the year is known: postmark, message, cars, signs, card style…">${esc(d.dateNotes)}</textarea></label>
         <label>Description <textarea name="description" rows="4">${esc(d.description)}</textarea></label>
         <label>Tags <input name="tags" value="${esc((d.tags || []).join(", "))}" placeholder="Colorized, Winter… (separate with commas)"></label>
         <div class="cat-used">${used.length ? `<b>Shown with:</b> ${used.map(esc).join(", ")}` : "Not shown with any landmark or camera yet."}</div>
@@ -370,8 +390,9 @@ function onChange(e) {
     if (t.dataset.cat === "show") { view.show = t.value; renderGrid(); return; }
     if (t.tagName !== "SELECT" || !t.name) return;
     if (t.value === "+") {
-        const listName = t.name === "type" ? "types" : "sources";
-        const added = (prompt(t.name === "type" ? "New type (e.g. Glass negative):" : "New source (a book, a collection, the museum…):") || "").trim();
+        const listName = t.name === "type" ? "types" : t.name === "process" ? "processes" : "sources";
+        const added = (prompt(t.name === "type" ? "New type (e.g. Glass negative):" : t.name === "process" ? "New process (e.g. Tintype):" :
+            "New source (a book, a collection, the museum…):") || "").trim();
         if (added && !working[listName].includes(added)) working[listName].push(added);
         if (added) setField(t.name, added);
         renderForm();
