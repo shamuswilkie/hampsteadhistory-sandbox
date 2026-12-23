@@ -42,7 +42,8 @@ const GROUPS = {
         { key: "folder", label: "Folder", next: "Next folder", prev: "Previous folder" },
         { key: "decade", label: "Decade", next: "Next decade", prev: "Previous decade" },
         { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
-        { key: "source", label: "Source", next: "Next source", prev: "Previous source" }
+        { key: "source", label: "Source", next: "Next source", prev: "Previous source" },
+        { key: "publisher", label: "Publisher", next: "Next publisher", prev: "Previous publisher" }
     ],
     landmarks: [
         { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
@@ -255,12 +256,13 @@ function photoGroups() {
         if (prefs.group === "folder") add(folderOf(p), p);
         else if (prefs.group === "decade") add(decadeOf(d.year) || "~", p);
         else if (prefs.group === "type") add(d.type || "~", p);
+        else if (prefs.group === "publisher") add(d.publisher || "~", p);
         else add(d.source || "~", p);
     });
     let keys = Object.keys(by);
     if (prefs.group === "folder") keys = orderedFolders(keys);
     else keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b, undefined, { numeric: true }));
-    const unknown = { decade: "Date not known", type: "Type not known", source: "Source not known" };
+    const unknown = { decade: "Date not known", type: "Type not known", source: "Source not known", publisher: "Publisher not known" };
     return keys.map(function (k) {
         const items = by[k].sort((a, b) => yearSortKey(photoDetails(a).year) - yearSortKey(photoDetails(b).year) ||
                                        photoTitle(a).localeCompare(photoTitle(b)));

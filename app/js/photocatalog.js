@@ -5,7 +5,7 @@
 // (catalogedit.js) fills them in.
 //
 // PhotoCatalog.json:
-//   types, sources   the choices offered in the editor (more can be added there)
+//   types, sources, processes   the choices offered in the editor (more can be added there)
 //   folders          [{ folder, name, description, cover }], in the order the
 //                    browser lists them; folder is the subfolder of
 //                    assets/images/photos/, name what it's called on the site
@@ -15,6 +15,13 @@
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (No. 225)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
+//     publisher    who published the card or print (I. Randall, J. R. Frost...)
+//     photographer who took it, where known (McEvers, Goodrich Art Co....)
+//     process      how it was made: Real photo postcard, Halftone... (processes)
+//     cardNo       a number on it: a publisher's card or series number (S 196, 403)
+//     printedText  the words printed on it (its caption, publisher line...)
+//     handwritten  what's written on it by hand (a message, a name, a date)
+//     dateNotes    how its date was worked out (postmark, message, cars, signs...)
 //     pairYears    the years of its Then & Now pictures, as their labels:
 //                  { "Then": "1950", "Then2": "1952", "Now": "2025" } (set in
 //                  the editor's Then & Now window; none set: Then, Then2, Now)
@@ -29,6 +36,11 @@ import { isPairPhoto } from "./photopairs.js";
 export const CATALOG_FILE = "PhotoCatalog.json";
 
 export const DEFAULT_TYPES = ["Photograph", "Postcard", "Newspaper clipping", "Portrait", "Drawing", "Map", "Document"];
+export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, hand-colored", "Halftone, tinted", "Chromolithograph",
+    "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
+// The fields every photo's details have (blank when not known)
+export const DETAIL_FIELDS = ["title", "year", "type", "source", "page", "contributor", "publisher", "photographer", "process",
+    "cardNo", "printedText", "handwritten", "dateNotes", "description"];
 
 let catalog = null;
 let loading = null;
@@ -54,6 +66,7 @@ export function normalize(data) {
         note: data.note || "",
         types: Array.isArray(data.types) && data.types.length ? data.types.slice() : DEFAULT_TYPES.slice(),
         sources: Array.isArray(data.sources) ? data.sources.slice() : [],
+        processes: Array.isArray(data.processes) && data.processes.length ? data.processes.slice() : DEFAULT_PROCESSES.slice(),
         folders: Array.isArray(data.folders) ? data.folders.map(f => Object.assign({ folder: "", name: "", description: "", cover: "" }, f)) : [],
         photos: Object.assign({}, data.photos || {})
     };
@@ -79,7 +92,7 @@ export function catalogText(data) {
     const photos = {};
     Object.keys(data.photos).sort((a, b) => a.localeCompare(b)).forEach(function (k) {
         const p = data.photos[k], out = {};
-        ["title", "year", "type", "source", "page", "contributor", "description"].forEach(f => { if (p[f]) out[f] = p[f]; });
+        DETAIL_FIELDS.forEach(f => { if (p[f]) out[f] = p[f]; });
         if (p.tags && p.tags.length) out.tags = p.tags;
         const py = p.pairYears || {};
         if (PAIR_TAGS.some(k => py[k])) {
@@ -93,6 +106,7 @@ export function catalogText(data) {
         note: "Photo details (app/js/photocatalog.js says what each field is). Edit them in the editor: Photo details.",
         types: data.types,
         sources: data.sources,
+        processes: data.processes,
         folders: data.folders.map(f => ({ folder: f.folder, name: f.name || "", description: f.description || "", cover: f.cover || "" })),
         photos: photos
     }, null, 2) + "\n";
@@ -112,7 +126,7 @@ export function fileOf(path) {
 // Its details: the catalog's, or else what its name suggests (guessed)
 export function photoDetails(path) {
     const listed = catalog && catalog.photos[path];
-    if (listed) return Object.assign({ title: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] }, listed);
+    if (listed) return Object.assign(Object.fromEntries(DETAIL_FIELDS.map(k => [k, ""])), { tags: [] }, listed);
     return Object.assign(guessDetails(path), { guessed: true, unlisted: true });
 }
 
@@ -149,9 +163,10 @@ export function creditLine(d) {
     return source;
 }
 
-// The line under a photo's title: year · type · credit
+// The line under a photo's title: year · type · publisher · photographer · credit
 export function detailsLine(d) {
-    return [d.year, d.type, creditLine(d)].filter(Boolean).join(" · ");
+    return [d.year, d.type, d.publisher && "Pub. " + d.publisher, d.photographer && "Photo by " + d.photographer, creditLine(d)]
+        .filter(Boolean).join(" · ");
 }
 
 // The photos a set of files holds (without Then & Now halves)
@@ -333,7 +348,8 @@ export function guessDetails(path) {
 // The text a photo is found by
 export function searchText(path) {
     const d = photoDetails(path);
-    return [d.title, d.year, d.type, d.source, d.page, d.contributor, d.description, (d.tags || []).join(" "),
+    return [d.title, d.year, d.type, d.source, d.page, d.contributor, d.publisher, d.photographer, d.process, d.cardNo,
+            d.printedText, d.handwritten, d.dateNotes, d.description, (d.tags || []).join(" "),
             folderInfo(folderOf(path)).name, fileOf(path)].join(" ").toLowerCase();
 }
 
