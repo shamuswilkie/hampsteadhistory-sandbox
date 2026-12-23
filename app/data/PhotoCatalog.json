@@ -21,6 +21,18 @@
     "Randall book (1999)",
     "Town Report (1967)"
   ],
+  "processes": [
+    "Real photo postcard",
+    "Halftone",
+    "Halftone, hand-colored",
+    "Halftone, tinted",
+    "Chromolithograph",
+    "Collotype",
+    "Photochrome (modern color)",
+    "Photographic print",
+    "Cyanotype",
+    "Book or booklet reproduction"
+  ],
   "folders": [
     {
       "folder": "Central",
@@ -133,35 +145,52 @@
     },
     "CongregationalChurch/Main61-CongregationalChurchNorth-InezWilsonPostcardCollection.jpg": {
       "title": "Congregational Church North, 61 Main Street",
+      "year": "before 1907",
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "printedText": "CONGREGATIONAL CHURCH, Hamstead N.H. / Pub. by I. RANDALL, Hamstead, N.H.",
+      "handwritten": "Pleasant Memories \"Gertrude\"",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
       "guessed": true
     },
     "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard.jpg": {
       "title": "Congregational Church North, 61 Main Street",
       "type": "Postcard",
+      "process": "Halftone",
       "guessed": true
     },
     "CongregationalChurch/Main61-CongregationalChurchSouth-Postcard.jpg": {
       "title": "Congregational Church South, 61 Main Street",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Congregational Church, Hampstead, N. H.",
+      "dateNotes": "White border: about 1915-1930.",
       "guessed": true
     },
     "EastMain/EastHampstead-MillPond-Postcard.jpg": {
       "title": "East Hampstead – Mill Pond",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "handwritten": "Old Mill Pond E. Hampstead N.H.",
       "guessed": true
     },
     "EastMain/EastHampsteadFromEast-1906-Postcard.jpg": {
       "title": "East Hampstead from the east",
       "year": "1906",
       "type": "Postcard",
+      "process": "Real photo postcard",
       "guessed": true
     },
     "EastMain/EastHampsteadFromEast-Color-Postcard.jpg": {
       "title": "East Hampstead from the east",
       "type": "Postcard",
+      "process": "Halftone, tinted",
+      "cardNo": "2",
+      "printedText": "The Square, East Hampstead, N. H.",
+      "dateNotes": "White border: about 1915-1930.",
       "tags": [
         "Color"
       ],
@@ -187,12 +216,27 @@
     "EastMain/EastHampsteadFromEast-Postcard.jpg": {
       "title": "East Hampstead from the east",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
+    "EastMain/EastHampsteadFromEast2-Color-Postcard.jpg": {
+      "title": "East Hampstead from the east",
+      "type": "Postcard",
+      "publisher": "Bessie Chase",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by Bessie Chase / The Square, East Hampstead, N. H.",
+      "dateNotes": "White border: about 1915-1930.",
+      "tags": [
+        "Color"
+      ],
       "guessed": true
     },
     "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
       "title": "East Hampstead from the west",
       "year": "1924",
       "type": "Postcard",
+      "process": "Halftone, tinted",
+      "printedText": "Union Church, East Hampstead, N. H.",
       "tags": [
         "Color"
       ],
@@ -202,6 +246,8 @@
       "title": "East Hampstead from the west",
       "year": "1924",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Union Church, East Hampstead, N. H.",
       "guessed": true
     },
     "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
@@ -212,7 +258,12 @@
     },
     "EastMain/EastMain187-CooksStore-Postcard.jpg": {
       "title": "Cooks Store, 187 East Main Street",
+      "year": "c. 1935",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "7204",
+      "printedText": "COOK'S STORE EAST HAMPSTEAD N.H.",
+      "dateNotes": "Cars about 1933-36; signs for Edgeworth and Domino cigarettes.",
       "guessed": true
     },
     "EastMain/EastMain187-CooksStore-RandallPhotoCollection.jpg": {
@@ -220,6 +271,16 @@
       "type": "Photograph",
       "source": "Hampstead Historical Museum",
       "contributor": "Randall Photo Collection"
+    },
+    "EastMain/EastMain187-EastHampsteadStorePostOffice-Postcard-RandallPhotoCollection.jpg": {
+      "title": "East Hampstead Store Post Office, 187 East Main Street",
+      "year": "c. 1930",
+      "type": "Postcard",
+      "contributor": "Randall Photo Collection",
+      "process": "Halftone",
+      "printedText": "Post Office and General Store of E. W. Cook, East Hampstead, N. H.",
+      "dateNotes": "Same scene and day as the Randall book photo captioned \"Store & Post Office at 187 East Main Street - 1930\".",
+      "guessed": true
     },
     "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
       "title": "East Hampstead Store Post Office, 187 East Main Street",
@@ -233,7 +294,10 @@
     },
     "EastMain/EastMain203-CBMorseShop-Postcard.jpg": {
       "title": "CB Morse Shop, 203 East Main Street",
+      "year": "1905-1910",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Picture on the left with a blank message area: early real photo card, about 1905-1910.",
       "guessed": true
     },
     "EastMain/EastMain203-MorseHouseF1-Photo.jpg": {
@@ -311,17 +375,29 @@
     },
     "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
       "title": "Winthrop Inn, 220 East Main Street",
+      "year": "c. 1930",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "WINTHROP INN, E. HAMPSTEAD, N.H.",
+      "dateNotes": "Cars about 1928-32.",
       "guessed": true
     },
     "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
       "title": "Union Church, 225 East Main Street",
+      "year": "before 1907",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
       "guessed": true
     },
     "EastMain/EastMain225-UnionChurch2-PostCard.jpg": {
       "title": "Union Church, 225 East Main Street",
+      "year": "before 1907",
       "type": "Postcard",
+      "publisher": "C. F. Ruee",
+      "process": "Halftone",
+      "printedText": "UNION CHURCH, E. HAMPSTEAD, N. H. / C. F. RUEE, PUB'R",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Publisher's name as printed; who C. F. Ruee was is still to be found.",
       "guessed": true
     },
     "EastMain/EastMain225-UnionEvangelicalChurch-Photo.jpg": {
@@ -353,7 +429,12 @@
     },
     "EastRoad/East-GarlandSquare-Postcard.jpg": {
       "title": "Garland Square, East Road",
+      "year": "1915-1920",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "105",
+      "printedText": "GARLAND SQUARE HAMPSTEAD, N.H.",
+      "dateNotes": "Same hand-lettered series as Emerson Avenue 144, Main Street 4, Soldiers Monument 24; car about 1915-20.",
       "guessed": true
     },
     "EastRoad/East180-TristramLittleHouse-NoyesBook1889.jpg": {
@@ -388,9 +469,14 @@
     },
     "EastRoad/EastRoad-InezWilsonPostcardCollection.jpg": {
       "title": "East Road",
+      "year": "1915-1920",
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "cardNo": "13",
+      "printedText": "EAST ROAD HAMPSTEAD, N.H.",
+      "dateNotes": "Car about 1915-20.",
       "guessed": true
     },
     "Emerson/Emerson-FireStation-200thCelebration-ImagesOfAmerica246.jpg": {
@@ -407,6 +493,10 @@
     "Emerson/Emerson-LookingEast-Postcard.jpg": {
       "title": "Looking east, Emerson Avenue",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "144",
+      "printedText": "EMERSON AVENUE HAMPSTEAD, N.H.",
+      "dateNotes": "Same hand-lettered series as Garland Square 105.",
       "guessed": true
     },
     "Emerson/Emerson-OldFireStation-1948-RandallBook1999.jpg": {
@@ -428,6 +518,9 @@
     "Emerson/Emerson1-Postcard.jpg": {
       "title": "1 Emerson Avenue",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "No. 8",
+      "printedText": "EMERSON'S CORNER HAMPSTEAD, N.H.",
       "guessed": true
     },
     "Emerson/Emerson106-1910-RandallBook1999.jpg": {
@@ -475,6 +568,7 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225.jpg": {
@@ -493,12 +587,21 @@
       "title": "High School",
       "year": "1906",
       "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "cardNo": "S 196",
+      "printedText": "S 196. THE HAMPSTEAD HIGH SCHOOL, HAMPSTEAD, N. H. / Published by I. Randall, Hampstead, N. H.",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Series S 196, with the Old Meeting House S 197.",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-1920s-Colorized-Postcard.jpg": {
       "title": "High School",
       "year": "1920s",
       "type": "Postcard",
+      "publisher": "Bessie Chase",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by Bessie Chase / High School, Hampstead, N. H.",
+      "dateNotes": "Same printing plate as J. R. Frost's High School card.",
       "tags": [
         "Colorized"
       ],
@@ -508,6 +611,10 @@
       "title": "High School",
       "year": "1920s",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / High School, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-Birdseye-1906-InezWilsonPostcardCollection.jpg": {
@@ -516,6 +623,9 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "Bird's eye view from town hall belfry... (message signed Gertie?)",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-MeetingHouse-BlueTint-Photo.jpg": {
@@ -533,7 +643,12 @@
     },
     "HighSchool-TownHall/HighSchool-MeetingHouse-Postcard.jpg": {
       "title": "High School – Meetinghouse",
+      "year": "1905-1912",
       "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "printedText": "Pub. by I. Randall. / High School and Old Church Hampstead, N.H.",
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-NoyesBook1899.jpg": {
@@ -555,11 +670,18 @@
       "title": "Town Hall",
       "year": "1981",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Town Hall, Hampstead, New Hampshire",
+      "dateNotes": "Same modern series as Library, Main St. (EXXON sign, 1972 or later) and Sunset Lake looking east.",
       "guessed": true
     },
     "HighSchool-TownHall/TownHall-Postcard.jpg": {
       "title": "Town Hall",
+      "year": "after 1945",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "High School and World War II Memorial, Hampstead, N. H.",
+      "dateNotes": "After 1945 (World War II memorial). Same series as Public Library and Town Hall, Home of Hampstead Grange.",
       "guessed": true
     },
     "Library-Museum/Library-175th-1924-ImagesOfAmerica226.jpg": {
@@ -579,6 +701,9 @@
       "title": "Library – Front",
       "year": "c. 1900",
       "type": "Postcard",
+      "process": "Halftone, tinted",
+      "printedText": "Public Library, Hampstead, N. H.",
+      "dateNotes": "Blue-tinted series with Emerson's Shoe Factory.",
       "tags": [
         "Blue tint"
       ],
@@ -588,6 +713,12 @@
       "title": "Library – Front",
       "year": "c. 1900",
       "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Chromolithograph",
+      "cardNo": "S 87796",
+      "printedText": "Public Library, Hampstead, N.H. / S 87796. Made in Germany for I. Randall, Hampstead, N. H.",
+      "handwritten": "(message on the front, signed with love)",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Printed in Germany.",
       "tags": [
         "Colorized"
       ],
@@ -597,6 +728,10 @@
       "title": "Library – Front",
       "year": "c. 1900",
       "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "printedText": "Pub. by I. Randall. / Public Library, Hampstead, N.H",
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
       "guessed": true
     },
     "Library-Museum/Library-c1930-3qtrView-Photo.jpg": {
@@ -609,6 +744,10 @@
       "title": "Library – Three-Quarter View",
       "year": "c. 1935",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by J. R. Frost / Public Library, Hampstead, N. H. / Hand Colored",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
       "tags": [
         "Colorized"
       ],
@@ -618,6 +757,10 @@
       "title": "Library – Three-Quarter View",
       "year": "c. 1935",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Public Library, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
       "guessed": true
     },
     "Library-Museum/Library-CongregationalChurch-Photo.jpg": {
@@ -627,7 +770,11 @@
     },
     "Library-Museum/Library-Front-Postcard.jpg": {
       "title": "Library – Front",
+      "year": "1950s",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Public Library, Hampstead, N. H.",
+      "dateNotes": "Same series as High School and World War II Memorial (after 1945); car 1950s.",
       "guessed": true
     },
     "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
@@ -644,11 +791,283 @@
     "Library-Museum/Library-Postcard.jpg": {
       "title": "Library",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Public Library, Hampstead, N. H.",
+      "dateNotes": "Same modern series as Town Hall 1981 and Main St. with EXXON sign.",
       "guessed": true
     },
     "Library-Museum/LibraryInterior-RandallBook1999.jpg": {
       "title": "Library Interior",
       "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "MainStreet/Main-1906-InezWilsonPostcardCollection.jpg": {
+      "title": "Main Street",
+      "year": "1906",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "photographer": "McEvers",
+      "process": "Real photo postcard",
+      "printedText": "PHOTO BY McEVERS, HAMPSTEAD, N.H. (rubber stamp)",
+      "handwritten": "Please send me Annie's address... (message on the front)",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main-FrostStore-LookingNorth-Postcard.jpg": {
+      "title": "Frost Store – looking north, Main Street",
+      "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Main Street, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s. Gas pump with a star globe.",
+      "guessed": true
+    },
+    "MainStreet/Main-InezWilsonPostcardCollection.jpg": {
+      "title": "Main Street",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "cardNo": "4",
+      "printedText": "MAIN STREET HAMPSTEAD, N.H",
+      "dateNotes": "Same hand-lettered series as Garland Square 105.",
+      "guessed": true
+    },
+    "MainStreet/Main-LookingSouthByPostOffice-Postcard.jpg": {
+      "title": "Looking south by Post Office, Main Street",
+      "year": "1912-1920",
+      "type": "Postcard",
+      "publisher": "Little, Frost & Co.",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by Little, Frost & Co. / Main Street South from the Post Office Hampstead, N. H.",
+      "dateNotes": "Model T era cars: about 1912-1920.",
+      "guessed": true
+    },
+    "MainStreet/Main-RandallStore-Postcard.jpg": {
+      "title": "Randall Store, Main Street",
+      "year": "1912-1916",
+      "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Post Office and General Store of Little, Frost & Co., Hampstead, N. H.",
+      "dateNotes": "The ISAAC RANDALL sign is still on the store now run by Little, Frost & Co.: about 1912-16 (Model T).",
+      "guessed": true
+    },
+    "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-c1905-06-Postcard.jpg": {
+      "title": "Randall Store Church Library looking north – 06, Main Street",
+      "year": "c. 1905",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main-RandallStoreWagon-c1910-Postcard.jpg": {
+      "title": "Randall Store Wagon, Main Street",
+      "year": "c. 1910",
+      "type": "Postcard",
+      "photographer": "McEvers",
+      "process": "Real photo postcard",
+      "printedText": "PHOTO BY McEVERS, HAMPSTEAD, N.H. (rubber stamp)",
+      "dateNotes": "Octagon-cornered print with a message strip, as McEvers' 1906 Main St. card.",
+      "guessed": true
+    },
+    "MainStreet/Main-ShopPondLookingNorth-Postcard.jpg": {
+      "title": "Shop Pond looking north, Main Street",
+      "year": "before 1907",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main-StandLookingSouth-Postcard.jpg": {
+      "title": "Stand looking south, Main Street",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "A VIEW ON MAIN ST. HAMPSTEAD N.H.",
+      "dateNotes": "Blacksmithing sign.",
+      "guessed": true
+    },
+    "MainStreet/Main-WagonPeople-InezWilsonPostcardCollection.jpg": {
+      "title": "Wagon People, Main Street",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
+    "MainStreet/Main10-CenterMarket-Postcard.jpg": {
+      "title": "Center Market, 10 Main Street",
+      "year": "1970s",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Main St., Hampstead, N. H.",
+      "dateNotes": "EXXON sign (the name began in 1972) and NH 121 sign: 1972 or later.",
+      "guessed": true
+    },
+    "MainStreet/Main178-SanbornBlacksmithShop-1906-Postcard.jpg": {
+      "title": "Sanborn Blacksmith Shop, 178 Main Street",
+      "year": "1906",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Poster on the shop: Nashua Fair, Sept. 3-6, '06: summer 1906. Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main178-SanbornBlacksmithShop-Postcard.jpg": {
+      "title": "Sanborn Blacksmith Shop, 178 Main Street",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "VILLAGE BLACKSMITH SHOP, Hampstead, N. H.",
+      "guessed": true
+    },
+    "MainStreet/Main184-LakesideFarm-Postcard.jpg": {
+      "title": "Lakeside Farm, 184 Main Street",
+      "type": "Postcard",
+      "photographer": "McEvers?",
+      "process": "Real photo postcard",
+      "dateNotes": "Octagon-cornered print like McEvers' stamped cards (about 1906-1910); LAKESIDE FARM sign.",
+      "guessed": true
+    },
+    "MainStreet/Main184-SanbornCorner-Postcard.jpg": {
+      "title": "Sanborn Corner, 184 Main Street",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "SANBORN CORNER, HAMPSTEAD, N.H.",
+      "dateNotes": "Same hand-lettered series as Garland Square 105.",
+      "guessed": true
+    },
+    "MainStreet/Main190-1926-InezWilsonPostcardCollection.jpg": {
+      "title": "190 Main Street",
+      "year": "1926",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Halftone",
+      "printedText": "View of Street, Hampstead, N. H.",
+      "dateNotes": "Car about 1915-20.",
+      "guessed": true
+    },
+    "MainStreet/Main235-ClowMereFarm-Postcard.jpg": {
+      "title": "Clow Mere Farm, 235 Main Street",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "821",
+      "printedText": "CLOW MERE FARM, HAMPSTEAD, N.H. 821.",
+      "guessed": true
+    },
+    "MainStreet/Main29-Postcard.jpg": {
+      "title": "29 Main Street",
+      "year": "before 1907",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main33-1907-InezWilsonPostcardCollection.jpg": {
+      "title": "33 Main Street",
+      "year": "1907",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "We still hang out...",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main33-RoyalOak-1908-InezWilsonPostcardCollection.jpg": {
+      "title": "Royal Oak, 33 Main Street",
+      "year": "1908",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main33-Winter-InezWilsonPostcardCollection.jpg": {
+      "title": "Winter, 33 Main Street",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "Home of Frank Sawyer",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main349-HampsteadInn-Postcard.jpg": {
+      "title": "Hampstead Inn, 349 Main Street",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Season's Greetings from Hampstead, N. H. / From Mr. and Mrs. Van D. Horton",
+      "dateNotes": "A private printed Christmas card.",
+      "guessed": true
+    },
+    "MainStreet/Main44-1906-InezWilsonPostcardCollection.jpg": {
+      "title": "44 Main Street",
+      "year": "1906",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "Emerson's Hampstead N.H. / Dear Inez: What do you think of me... Agnes",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main48-DonGerryPostcard.jpg": {
+      "title": "Don Gerry Postcard, 48 Main Street",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
+    "MainStreet/Main57-1906-InezWilsonPostcardCollection.jpg": {
+      "title": "57 Main Street",
+      "year": "1906",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "Main St Hampstead N.H. / Dear Inez: I will try to write... 4/23/06",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Message dated April 23, 1906.",
+      "guessed": true
+    },
+    "MainStreet/Main57-InezWilsonPostcardCollection.jpg": {
+      "title": "57 Main Street",
+      "year": "before 1916",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "cardNo": "63",
+      "printedText": "STREET VIEW HAMPSTEAD N.H. 63.",
+      "dateNotes": "ISAAC RANDALL sign on the store: before about 1912-16.",
+      "guessed": true
+    },
+    "MainStreet/Main87-LookingNorthByLakeview-Color-Postcard.jpg": {
+      "title": "Looking north by Lakeview, 87 Main Street",
+      "type": "Postcard",
+      "process": "Halftone, hand-colored",
+      "printedText": "HAMPSTEAD STREET, HAMPSTEAD, N. H.",
+      "tags": [
+        "Color"
+      ],
+      "guessed": true
+    },
+    "MainStreet/Main87-LookingNorthByLakeview-Postcard.jpg": {
+      "title": "Looking north by Lakeview, 87 Main Street",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "MAIN STREET, Hampstead, N. H.",
+      "guessed": true
+    },
+    "MainStreet/Main97-BeatriceJesseDavis-1922-InezWilsonPostcardCollection.jpg": {
+      "title": "Beatrice Jesse Davis, 97 Main Street",
+      "year": "1922",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "dateNotes": "Car about 1920.",
       "guessed": true
     },
     "Monuments/CivilWarMonument-1919-InezWilsonPostcardCollection.jpg": {
@@ -657,6 +1076,10 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "cardNo": "24",
+      "printedText": "SOLDIERS MONUMENT HAMPSTEAD, N.H 24",
+      "dateNotes": "Same hand-lettered series as Garland Square 105.",
       "guessed": true
     },
     "Monuments/CivilWarMonument-BackDedicationDate.jpg": {
@@ -675,6 +1098,10 @@
     "Monuments/CivilWarMonument-Postcard.jpg": {
       "title": "Civil War Monument",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Soldiers Monument, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
       "guessed": true
     },
     "Monuments/CivilWarMonumentBoulderMove-RandallBook1999.jpg": {
@@ -696,6 +1123,12 @@
       "title": "Old Meetinghouse",
       "year": "1906",
       "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "cardNo": "S 197",
+      "printedText": "S 197. THE OLD MEETING HOUSE, BUILT 1744, HAMPSTEAD, N. H. / Published by I. Randall, Hampstead, N. H.",
+      "handwritten": "How are you having fun... you ought to be here H",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Postmarked (date not readable on the front).",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999.jpg": {
@@ -708,6 +1141,8 @@
       "title": "Old Meetinghouse",
       "year": "1924",
       "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Bunting and WELCOME: probably the 175th anniversary, 1924.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-3qtrView-1909-10-Photo.jpg": {
@@ -720,23 +1155,33 @@
       "title": "Old Meetinghouse – Three-Quarter View",
       "year": "1930s",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "TOWN HALL, Hampstead, N. H.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-3qtrView-1960s-Postcard.jpg": {
       "title": "Old Meetinghouse – Three-Quarter View",
       "year": "1960s",
       "type": "Postcard",
+      "process": "Halftone",
+      "cardNo": "589",
+      "printedText": "589 / Town Hall, Hampstead, N. H.",
+      "dateNotes": "Car about 1946-52.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-3qtrView-Postcard.jpg": {
       "title": "Old Meetinghouse – Three-Quarter View",
       "type": "Postcard",
+      "process": "Real photo postcard",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-3qtrViewZoomed-1960s-Postcard.jpg": {
       "title": "Old Meetinghouse – Three-Quarter View Zoomed",
       "year": "1960s",
       "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Town Hall, Home of Hampstead Grange, Hampstead, N. H.",
+      "dateNotes": "Same series as High School and World War II Memorial (after 1945).",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-Bell-InezWilsonPostcardCollection.jpg": {
@@ -744,16 +1189,26 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "dateNotes": "Bell inscription: ...by Thomas H... Esq 180?... to the Church I call... to the Grave I summon All.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-Front-Postcard.jpg": {
       "title": "Old Meetinghouse – Front",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Town Hall, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-FrontColorized-Postcard.jpg": {
       "title": "Old Meetinghouse – Front Colorized",
       "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by J. R. Frost / Town Hall, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s. Same plate as the black and white card.",
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999.jpg": {
@@ -766,6 +1221,56 @@
       "type": "Portrait",
       "guessed": true
     },
+    "SandownRoad/SandownRoad288-LibertyInn-Postcard2.jpg": {
+      "title": "Sandown Road 288 – Liberty Inn – Postcard",
+      "type": "Postcard",
+      "process": "Halftone",
+      "cardNo": "2976",
+      "printedText": "LIBERTY INN, EAST HAMPSTEAD, N. H. 2976",
+      "guessed": true
+    },
+    "SandownRoad/SandownRoad288-LibertyInn1-Postcard.jpg": {
+      "title": "Sandown Road 288 – Liberty Inn",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "THE LIBERTY INN, EAST HAMPSTEAD, NEW HAMPSHIRE",
+      "dateNotes": "Decorative side panels: 1930s style.",
+      "guessed": true
+    },
+    "Schools/CentralSchool-Emerson21-Colorized-1940-InezWilsonPostcardCollection.jpg": {
+      "title": "Central School – Emerson 21",
+      "year": "1940",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "publisher": "J. R. Frost",
+      "process": "Halftone, hand-colored",
+      "printedText": "Published by J. R. Frost / Central School, Hampstead, N. H. / Hand Colored",
+      "dateNotes": "Central School: J. R. Frost still publishing in the 1930s.",
+      "tags": [
+        "Colorized"
+      ],
+      "guessed": true
+    },
+    "Schools/District4-Main512-Postcard.jpg": {
+      "title": "District – Main 512",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "403",
+      "printedText": "WEST HEMPSTEAD SCHOOL N.H. 403",
+      "guessed": true
+    },
+    "ShoeShops/EmersonShoeFactory-BlueTint-Postcard.jpg": {
+      "title": "Emerson Shoe Factory",
+      "type": "Postcard",
+      "process": "Halftone, tinted",
+      "printedText": "Emerson's Shoe Factory, Hampstead, N. H.",
+      "dateNotes": "Blue-tinted series with the Public Library.",
+      "tags": [
+        "Blue tint"
+      ],
+      "guessed": true
+    },
     "ShoeShops/EmersonShoeFactory-Fire-Photo.jpg": {
       "title": "Emerson Shoe Factory – Fire",
       "type": "Photograph",
@@ -776,9 +1281,257 @@
       },
       "guessed": true
     },
+    "ShoeShops/EmersonShoeFactory-MillShoreRoad1-Postcard.jpg": {
+      "title": "Emerson Shoe Factory – Mill Shore Road",
+      "year": "c. 1907",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "handwritten": "Where Fred worked in 1907 at Hampstead N.H.",
+      "dateNotes": "Rounded-corner print with a message strip.",
+      "guessed": true
+    },
+    "ShoeShops/EmersonShoeFactory-MillShoreRoad2-Postcard.jpg": {
+      "title": "Emerson Shoe Factory – Mill Shore Road",
+      "year": "1905-1912",
+      "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "printedText": "Emerson's Shoe Factory, Hampstead, N. H. / Published by I. Randall.",
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
+      "guessed": true
+    },
+    "ShoeShops/EmersonShoeFactory-ShopPond-Postcard.jpg": {
+      "title": "Emerson Shoe Factory – Shop Pond",
+      "year": "before 1907",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "SHOE MANUFACTORY OF EMERSON BROS. HAMPSTEAD N.H. (hand lettered)",
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
+      "guessed": true
+    },
     "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
       "title": "Smith & Brickett Shoe Factory, 66 Main Street",
       "source": "Randall book (1999)",
+      "guessed": true
+    },
+    "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection.jpg": {
+      "title": "Lakeview Cemetery – Gravestones",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "dateNotes": "Rounded-corner print with a message strip; ADAMS stone.",
+      "guessed": true
+    },
+    "SunsetLake/LakeviewCemetery-Lake-InezWilsonPostcardCollection.jpg": {
+      "title": "Lakeview Cemetery – Lake",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Halftone",
+      "printedText": "Wash Pond and Bird's-eye View of Hampstead, N. H.",
+      "dateNotes": "Still called Wash Pond.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-Camps-Postcard.jpg": {
+      "title": "Sunset Lake – Camps",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "Sunset Lake Camps Hampstead N.H. L. M. Ells Prop.",
+      "dateNotes": "L. M. Ells, proprietor of the camps; same lettering as Bathing Beach Sunset Lake.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-Canoeing-Postcard.jpg": {
+      "title": "Sunset Lake – Canoeing",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "403",
+      "printedText": "CANOEING AT SUNSET PARK, HAMPSTEAD, N.H. 403.",
+      "dateNotes": "Series 402, 403, 405 (Sunset Park).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-Cottages-1929-Postcard.jpg": {
+      "title": "Sunset Lake – Cottages",
+      "year": "1929",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "405",
+      "printedText": "COTTAGES AT SUNSET LAKE, HAMPSTEAD, N.H. 405.",
+      "dateNotes": "Series 402, 403, 405 (Sunset Park).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-Cottages-Dog-Postcard.jpg": {
+      "title": "Sunset Lake – Cottages – Dog",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Cottages at Sunset Lake, Hampstead, N. H.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-FromBoyscoutHill-Postcard.jpg": {
+      "title": "Sunset Lake – From Boyscout Hill",
+      "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Sunset Lake, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-LookingEast-Postcard.jpg": {
+      "title": "Sunset Lake – looking east",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Sunset Lake, Hampstead, N. H.",
+      "dateNotes": "Same modern series as Town Hall 1981 and Main St. with EXXON sign.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-LookingWest-Postcard.jpg": {
+      "title": "Sunset Lake – looking west",
+      "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Sunset Lake, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-NorthShore-1946-Pre1941-Postcard.jpg": {
+      "title": "Sunset Lake – North Shore – Pre",
+      "year": "1946",
+      "type": "Postcard",
+      "process": "Halftone",
+      "cardNo": "21457",
+      "printedText": "VIEW OF NORTH SHORE, SUNSET LAKE HAMPSTEAD, N. H. 21457",
+      "dateNotes": "Deckle edge; numbered next to Winter Scene 21458.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-OakRidge-Postcard.jpg": {
+      "title": "Sunset Lake – Oak Ridge",
+      "type": "Postcard",
+      "publisher": "J. R. Frost",
+      "process": "Halftone",
+      "printedText": "Published by J. R. Frost / Oak Ridge, Sunset Lake, Hampstead, N. H.",
+      "dateNotes": "J. R. Frost cards: white-border style, about 1915-1930s.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLake-Postcard-Airplane-Winter.jpg": {
+      "title": "Sunset Lake – Airplane – Winter",
+      "year": "1935-1945",
+      "type": "Postcard",
+      "process": "Halftone",
+      "cardNo": "21458",
+      "printedText": "WINTER SCENE, SUNSET LAKE HAMPSTEAD, N. H. 21458",
+      "dateNotes": "Deckle edge; numbered next to North Shore 21457; airplane about 1935-45.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakeORIslandPond-Boats-Postcard.jpg": {
+      "title": "Sunset Lake OR Island Pond – Boats",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePark-Bathing-Postcard.jpg": {
+      "title": "Sunset Lake Park – Bathing",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "402",
+      "printedText": "BATHING AT SUNSET PARK, HAMPSTEAD, N.H. 402.",
+      "dateNotes": "Series 402, 403, 405 (Sunset Park).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePark-BathingBoating-Postcard.jpg": {
+      "title": "Sunset Lake Park – Bathing Boating",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "BOATING AND BATHING AT SUNSET LAKE PARK, HAMPSTEAD, N. H.",
+      "dateNotes": "Same series as Pavilion at Sunset Lake Park (cars about 1937-41).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePavilion-1941-Postcard.jpg": {
+      "title": "Sunset Lake Pavilion",
+      "year": "1941",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "PAVILION AT SUNSET LAKE PARK, HAMPSTEAD, N. H.",
+      "dateNotes": "Cars about 1937-41.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePavilion-Bathing-1930-Postcard.jpg": {
+      "title": "Sunset Lake Pavilion – Bathing",
+      "year": "1930",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "Bathing Beach Sunset Lake Hampstead N.H.",
+      "dateNotes": "Signs: Sunset Lake Dancing, Lots for Sale, Cottages to Let; cars about 1926-30. Same lettering as Sunset Lake Camps (L. M. Ells).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePavilion-Postcard.jpg": {
+      "title": "Sunset Lake Pavilion",
+      "year": "1930-1933",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "printedText": "PAVILION & LAKE, SUNSET PARK, HAMPSTEAD, N.H.",
+      "dateNotes": "Cars about 1930-33.",
+      "guessed": true
+    },
+    "SunsetLake/SunsetLakePavilion-Sailboat-Postcard.jpg": {
+      "title": "Sunset Lake Pavilion – Sailboat",
+      "year": "1937-1941",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "VIEW FROM PAVILION AT SUNSET LAKE PARK, HAMPSTEAD, N. H.",
+      "dateNotes": "Same series as Pavilion at Sunset Lake Park (about 1937-41).",
+      "guessed": true
+    },
+    "SunsetLake/SunsetParkCampground-Postcard.jpg": {
+      "title": "Sunset Park Campground",
+      "year": "1955-1975",
+      "type": "Postcard",
+      "process": "Photochrome (modern color)",
+      "dateNotes": "Modern color card: about 1955-1975.",
+      "guessed": true
+    },
+    "SunsetLake/WashPond-Dam-c1929-Postcard.jpg": {
+      "title": "Wash Pond – Dam",
+      "year": "c. 1929",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
+    "SunsetLake/WashPond-Flume-c1909-Postcard.jpg": {
+      "title": "Wash Pond – Flume",
+      "year": "c. 1909",
+      "type": "Postcard",
+      "publisher": "I. Randall",
+      "process": "Halftone",
+      "printedText": "Flume at Wash Pond, Hampstead, N. H. / Published by I. Randall.",
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
+      "guessed": true
+    },
+    "SunsetLake/WashPond-Rowboat-1910-Postcard.jpg": {
+      "title": "Wash Pond – Rowboat",
+      "year": "1910",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Wash Pond, Hampstead, N. H. (in red)",
+      "guessed": true
+    },
+    "SunsetLake/WashPondRoad-1913-InezWilsonPostcardCollection.jpg": {
+      "title": "Wash Pond Road",
+      "year": "1913",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "photographer": "Goodrich Art Co.",
+      "process": "Real photo postcard",
+      "printedText": "WASH POND, HAMPSTEAD, N. H. / PHOTO BY GOODRICH ART CO",
+      "guessed": true
+    },
+    "SunsetLake/WashPondRoad-Boat-Postcard.jpg": {
+      "title": "Wash Pond Road – Boat",
+      "type": "Postcard",
+      "process": "Halftone",
+      "cardNo": "15D2",
+      "printedText": "15D2 / SUNSET LAKE, HAMPSTEAD, N. H.",
+      "dateNotes": "Named Sunset Lake (after Wash Pond); motor boat.",
       "guessed": true
     }
   }
