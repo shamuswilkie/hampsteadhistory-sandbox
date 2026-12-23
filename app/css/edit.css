@@ -407,8 +407,12 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 /* A Then & Now's fade (sorterPicture): its pictures on top of each other, each fitted */
 .edit-sorter-pic .pair-fade {
     display: grid;
+    width: 100%;
     height: 100%;
-    max-width: 100%;
+    min-height: 0;
+    /* Fixed-size cell, so the pictures' max-height has a height to go by
+       (with auto rows, tall pictures spilled out of the tile) */
+    grid-template: minmax(0, 100%) / minmax(0, 100%);
     place-items: center;
 }
 .edit-sorter-pic .pair-fade > img {
