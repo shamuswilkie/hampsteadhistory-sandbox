@@ -22,6 +22,8 @@ on:
       - "assets/images/photos/**"
       - "assets/images/articles/**"
       - "tools/build_photo_copies.py"
+      - "tools/landing_counts.py"
+      - "app/data/PhotoLocations.geojson"
   workflow_dispatch:
 
 permissions:
@@ -54,6 +56,9 @@ jobs:
       - name: Make copies of the photos and write their index
         run: python3 tools/build_photo_copies.py
 
+      - name: Photo counts on the landing page's buttons
+        run: python3 tools/landing_counts.py
+
       - name: Commit anything that changed
         id: commit
         run: |
@@ -62,7 +67,7 @@ jobs:
           git add -A assets/images/plans/deeds assets/images/TownBoundaryMarkers assets/images/photos assets/images/articles \
                      app/data/PlanImages.json PLAN-IMAGES-REPORT.md plans-without-images.csv \
                      app/data/Photos.json app/data/TownBoundaryMarkers.geojson app/data/Landmarks.geojson app/data/PhotoLocations.geojson \
-                     content/landmarks
+                     content/landmarks index.html
           if git diff --cached --quiet; then
             echo "Nothing to update."
           else
