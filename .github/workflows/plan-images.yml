@@ -61,7 +61,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A assets/images/plans/deeds assets/images/TownBoundaryMarkers assets/images/photos assets/images/articles \
                      app/data/PlanImages.json PLAN-IMAGES-REPORT.md plans-without-images.csv \
-                     app/data/Photos.json app/data/TownBoundaryMarkers.geojson app/data/Landmarks.geojson \
+                     app/data/Photos.json app/data/TownBoundaryMarkers.geojson app/data/Landmarks.geojson app/data/PhotoLocations.geojson \
                      content/landmarks
           if git diff --cached --quiet; then
             echo "Nothing to update."
