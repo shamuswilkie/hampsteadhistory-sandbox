@@ -398,13 +398,6 @@
     "sha1": "fa5299aac5ca0da13783af7cd891b4b4a69b51b4",
     "added": "2026-12-16"
    },
-   "Central/Central68-MyraChaseFarm-1908-Facebook.jpg": {
-    "name": "Central/Central68-MyraChaseFarm-1908-Facebook",
-    "width": 750,
-    "height": 1334,
-    "sha1": "d069eb51577a7ed6786e12da239d480085938d9b",
-    "added": "2026-12-16"
-   },
    "Central/Central68-Photo.jpg": {
     "name": "Central/Central68-Photo",
     "width": 3379,
@@ -550,6 +543,27 @@
     "height": 2149,
     "sha1": "ae9e0f1c4a76cf3d3b4981ec9ee84fa675db8d77",
     "added": "2026-12-16"
+   },
+   "EastMain/EastHampsteadFromEast2-Color-Postcard-Now.jpg": {
+    "name": "EastMain/EastHampsteadFromEast2-Color-Postcard-Now",
+    "width": 1516,
+    "height": 963,
+    "sha1": "f55ea48dd9b67b18129deaad79fd8e8991d2476e",
+    "added": "2026-12-23"
+   },
+   "EastMain/EastHampsteadFromEast2-Color-Postcard-Then.jpg": {
+    "name": "EastMain/EastHampsteadFromEast2-Color-Postcard-Then",
+    "width": 1516,
+    "height": 963,
+    "sha1": "1d4d5ec162c8e67a903d2b67f20822bb25594ca5",
+    "added": "2026-12-23"
+   },
+   "EastMain/EastHampsteadFromEast2-Color-Postcard.jpg": {
+    "name": "EastMain/EastHampsteadFromEast2-Color-Postcard",
+    "width": 1516,
+    "height": 963,
+    "sha1": "1d4d5ec162c8e67a903d2b67f20822bb25594ca5",
+    "added": "2026-12-23"
    },
    "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
     "name": "EastMain/EastHampsteadFromWest-1924-Color-Postcard",
@@ -1185,6 +1199,41 @@
     "width": 6810,
     "height": 4340,
     "sha1": "16328d870f04d9c08aa9ffca416b8e8511fac395"
+   },
+   "KingsPond/King'sPond-RandallBook1999.jpg": {
+    "name": "KingsPond/King'sPond-RandallBook1999",
+    "width": 6124,
+    "height": 3536,
+    "sha1": "2b7987fe1c6ce78a979d9075a685c838c0b390e6",
+    "added": "2026-12-23"
+   },
+   "KingsPond/KingsPondRt111-LookingEast-6-1-1958-Photo.jpg": {
+    "name": "KingsPond/KingsPondRt111-LookingEast-6-1-1958-Photo",
+    "width": 4524,
+    "height": 4524,
+    "sha1": "674a5e2c5bc4d1984a9346fd0e791adc01c0c8c5",
+    "added": "2026-12-23"
+   },
+   "KingsPond/KingsPondRt111-LookingEast-6-9-1957-Photo.jpg": {
+    "name": "KingsPond/KingsPondRt111-LookingEast-6-9-1957-Photo",
+    "width": 4351,
+    "height": 4454,
+    "sha1": "b50678ae44cbc00483692e9ac530621eb0146efb",
+    "added": "2026-12-23"
+   },
+   "KingsPond/KingsPondRt111-LookingWest-6-1-1958-Photo.jpg": {
+    "name": "KingsPond/KingsPondRt111-LookingWest-6-1-1958-Photo",
+    "width": 4542,
+    "height": 4578,
+    "sha1": "c99c94d39147ff0aa894fa05396d73a057091981",
+    "added": "2026-12-23"
+   },
+   "KingsPond/KingsPondRt111-LookingWest-6-9-1957-Photo.jpg": {
+    "name": "KingsPond/KingsPondRt111-LookingWest-6-9-1957-Photo",
+    "width": 4428,
+    "height": 4518,
+    "sha1": "29f14dc22313f10da724279b161dafd4688d3ff0",
+    "added": "2026-12-23"
    },
    "Library-Museum/Library-175th-1924-ImagesOfAmerica226-Now.jpg": {
     "name": "Library-Museum/Library-175th-1924-ImagesOfAmerica226-Now",
@@ -2638,6 +2687,503 @@
     "height": 5496,
     "sha1": "36155e1d98e6ac8ce4ecabb0e5d112591dff6c12",
     "added": "2026-12-16"
+   },
+   "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974-Now.jpg": {
+    "name": "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974-Now",
+    "width": 1043,
+    "height": 570,
+    "sha1": "70004cd04e1f9177eb50173d897a05b5c60f318e",
+    "added": "2026-12-23"
+   },
+   "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974-Then.jpg": {
+    "name": "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974-Then",
+    "width": 1043,
+    "height": 570,
+    "sha1": "2685b5dcd2604b617146693f305546e9499951d1",
+    "added": "2026-12-23"
+   },
+   "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974.jpg": {
+    "name": "SandownRoad/SandownRoad285-PentucketBabtistChurch-225thBooklet1974",
+    "width": 5215,
+    "height": 2848,
+    "sha1": "9b8f2eb25da68d336dd26d128e974a41288f91b9",
+    "added": "2026-12-23"
+   },
+   "SandownRoad/SandownRoad288-LibertyInn-Postcard2.jpg": {
+    "name": "SandownRoad/SandownRoad288-LibertyInn-Postcard2",
+    "width": 3417,
+    "height": 2210,
+    "sha1": "3a5f7edeb1776efcc515508e3265497a0e6b8b07",
+    "added": "2026-12-23"
+   },
+   "SandownRoad/SandownRoad288-LibertyInn1-Postcard.jpg": {
+    "name": "SandownRoad/SandownRoad288-LibertyInn1-Postcard",
+    "width": 3391,
+    "height": 2176,
+    "sha1": "80a03c26407e129884bc8d21e84fb46578c234ac",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1932-RandallBook1999-Now.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1932-RandallBook1999-Now",
+    "width": 1186,
+    "height": 660,
+    "sha1": "b89e86045baf28dde0c2b4482a18841712019c33",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1932-RandallBook1999-Then.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1932-RandallBook1999-Then",
+    "width": 1186,
+    "height": 660,
+    "sha1": "7b08057d7ac7459507c63e4d2199b8872af26eb3",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1932-RandallBook1999.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1932-RandallBook1999",
+    "width": 6186,
+    "height": 3468,
+    "sha1": "1e9d477bba0af364122e4caa776a69e5dbcedbca",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71-Now.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71-Now",
+    "width": 1007,
+    "height": 590,
+    "sha1": "3a6c902ef65d1a8db4a1a2f9682df488eb0420be",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71-Then.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71-Then",
+    "width": 1007,
+    "height": 590,
+    "sha1": "c039e95c38bde5c568c28eb18a7348a43f833033",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71",
+    "width": 3356,
+    "height": 1968,
+    "sha1": "bb0eb6893cf0c8c1458288d2f82e174d215daa63",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-RandallBook1999-Now.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-RandallBook1999-Now",
+    "width": 1182,
+    "height": 808,
+    "sha1": "c84ec367de51e747870ca0c4ea2cde1ca40e5176",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-RandallBook1999-Then.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-RandallBook1999-Then",
+    "width": 1182,
+    "height": 808,
+    "sha1": "cfc7f73e73376d5d4475e0365de170f8eb1694cf",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1946-RandallBook1999.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1946-RandallBook1999",
+    "width": 6172,
+    "height": 4430,
+    "sha1": "6dabc1f46ed659a7d0f28eea339a420e5321ece6",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-1999-RandallBook1999.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-1999-RandallBook1999",
+    "width": 6095,
+    "height": 4044,
+    "sha1": "598e38b90d39af716db6e2e17d6a774c55b24c9d",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-Colorized-1940-InezWilsonPostcardCollection.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-Colorized-1940-InezWilsonPostcardCollection",
+    "width": 3357,
+    "height": 2265,
+    "sha1": "73464ffc0ba717621c541d71b108bb81b6aac455",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999-Now.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999-Now",
+    "width": 1179,
+    "height": 855,
+    "sha1": "2f6eafea916ed56afb833e696c01d9be096732b2",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999-Then.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999-Then",
+    "width": 1179,
+    "height": 855,
+    "sha1": "77e76130bceabc2ebdf9d69dca0501c3d0463e53",
+    "added": "2026-12-23"
+   },
+   "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999.jpg": {
+    "name": "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999",
+    "width": 6187,
+    "height": 4923,
+    "sha1": "8791d1c0d9d37a13f0377794e892a02418227385",
+    "added": "2026-12-23"
+   },
+   "Schools/District1-East187-LittleBarn-1910-Photo.jpg": {
+    "name": "Schools/District1-East187-LittleBarn-1910-Photo",
+    "width": 6172,
+    "height": 4463,
+    "sha1": "f4be90b7b480ffec6ff1c1e0c7616b1aaf478ea4",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-225thBooklet1974-Now.jpg": {
+    "name": "Schools/District2-Stage1-225thBooklet1974-Now",
+    "width": 1087,
+    "height": 801,
+    "sha1": "655e0a1d7de46805e6d54f34e38a56f87b007e2c",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-225thBooklet1974-Then.jpg": {
+    "name": "Schools/District2-Stage1-225thBooklet1974-Then",
+    "width": 1087,
+    "height": 801,
+    "sha1": "03f3920040977d0513d0e138dc012d88d602ed89",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-225thBooklet1974.jpg": {
+    "name": "Schools/District2-Stage1-225thBooklet1974",
+    "width": 5434,
+    "height": 4583,
+    "sha1": "1f20a52aeec52834993efb004ea61a633117cbc4",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-MemorialGym-1999-RandallBook1999.jpg": {
+    "name": "Schools/District2-Stage1-MemorialGym-1999-RandallBook1999",
+    "width": 6188,
+    "height": 4169,
+    "sha1": "d6f9e578a564c8f685058fe2ef7a96c54c673c71",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-NoyesBook1899.jpg": {
+    "name": "Schools/District2-Stage1-NoyesBook1899",
+    "width": 3744,
+    "height": 2878,
+    "sha1": "bc58d73dbfad97036d4f91d5d5421915b2c23f8a",
+    "added": "2026-12-23"
+   },
+   "Schools/District2-Stage1-RandallBook1999.jpg": {
+    "name": "Schools/District2-Stage1-RandallBook1999",
+    "width": 6226,
+    "height": 4383,
+    "sha1": "6a1733238dd7908bfcecb76feffab5f952554bd7",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-BostonBeefCoIGA-1950s-MicheleBirkner-FacebookPhoto.jpg": {
+    "name": "Schools/District3-Main219-BostonBeefCoIGA-1950s-MicheleBirkner-FacebookPhoto",
+    "width": 2048,
+    "height": 1246,
+    "sha1": "895f7df38f0f131411b3060c6e94f5c0f0d1fb47",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255-Now.jpg": {
+    "name": "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255-Now",
+    "width": 1240,
+    "height": 927,
+    "sha1": "386ce8ace12f8ab83e00f8a873d0e426d699e46f",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255-Then.jpg": {
+    "name": "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255-Then",
+    "width": 1240,
+    "height": 927,
+    "sha1": "39e83b67cbf0473e939fc8ef5cc500861f223fb7",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255.jpg": {
+    "name": "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255",
+    "width": 4961,
+    "height": 3709,
+    "sha1": "c5e38c1997357b318f1deb3e8f0893655b442d39",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-NoyesBook1899.jpg": {
+    "name": "Schools/District3-Main219-NoyesBook1899",
+    "width": 3746,
+    "height": 2869,
+    "sha1": "51cd6dcfc4373c6c427dff11f2f139b152453be6",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-RandallBook1999-Now.jpg": {
+    "name": "Schools/District3-Main219-RandallBook1999-Now",
+    "width": 1174,
+    "height": 707,
+    "sha1": "88db43521ae6bad251343f6a619f43573e400bfe",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-RandallBook1999-Then.jpg": {
+    "name": "Schools/District3-Main219-RandallBook1999-Then",
+    "width": 1174,
+    "height": 707,
+    "sha1": "3d5419e09630b53bcbca83d7f3200b0a57b10453",
+    "added": "2026-12-23"
+   },
+   "Schools/District3-Main219-RandallBook1999.jpg": {
+    "name": "Schools/District3-Main219-RandallBook1999",
+    "width": 3058,
+    "height": 1861,
+    "sha1": "d095eac0d76b65b02ff5343989a7653d754f6cc8",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main412-1999-RandallBook1999.jpg": {
+    "name": "Schools/District4-Main412-1999-RandallBook1999",
+    "width": 6123,
+    "height": 4073,
+    "sha1": "a73d9e0e57e49e125f17f35c8f321599798113b1",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main412-RandallBook1999.jpg": {
+    "name": "Schools/District4-Main412-RandallBook1999",
+    "width": 6102,
+    "height": 4199,
+    "sha1": "df1a5031235dc83f0c425f8857f5b083fd7b3167",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-NoyesBook1899-Now.jpg": {
+    "name": "Schools/District4-Main512-NoyesBook1899-Now",
+    "width": 894,
+    "height": 522,
+    "sha1": "612abdea496df6798fbc117b00342e85e7064c2c",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-NoyesBook1899-Then.jpg": {
+    "name": "Schools/District4-Main512-NoyesBook1899-Then",
+    "width": 894,
+    "height": 522,
+    "sha1": "7798fa9aa2a5c99b4198403c2c603fcd578e8d5f",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-NoyesBook1899.jpg": {
+    "name": "Schools/District4-Main512-NoyesBook1899",
+    "width": 4468,
+    "height": 2957,
+    "sha1": "55caa695946b83f2f37593c0a5a016c828f87c94",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-Postcard-Now.jpg": {
+    "name": "Schools/District4-Main512-Postcard-Now",
+    "width": 1013,
+    "height": 652,
+    "sha1": "da4249d37ea20714a695d602984b1967955c4e93",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-Postcard-Then.jpg": {
+    "name": "Schools/District4-Main512-Postcard-Then",
+    "width": 1013,
+    "height": 652,
+    "sha1": "932b6e20843ce853e9ce4917a03fdfba45834e5f",
+    "added": "2026-12-23"
+   },
+   "Schools/District4-Main512-Postcard.jpg": {
+    "name": "Schools/District4-Main512-Postcard",
+    "width": 3362,
+    "height": 2148,
+    "sha1": "67cb0eaa75ef455f376e5259b7775a7197f86c54",
+    "added": "2026-12-23"
+   },
+   "Schools/District5-KentFarm259-NoyesBook1902-Now.jpg": {
+    "name": "Schools/District5-KentFarm259-NoyesBook1902-Now",
+    "width": 1120,
+    "height": 824,
+    "sha1": "986de9689482004f1078f70a2646457a07bd8290",
+    "added": "2026-12-23"
+   },
+   "Schools/District5-KentFarm259-NoyesBook1902-Then.jpg": {
+    "name": "Schools/District5-KentFarm259-NoyesBook1902-Then",
+    "width": 1120,
+    "height": 824,
+    "sha1": "0fab0652c56e3bf416081e65e77d153b82b0f1fb",
+    "added": "2026-12-23"
+   },
+   "Schools/District5-KentFarm259-NoyesBook1902.jpg": {
+    "name": "Schools/District5-KentFarm259-NoyesBook1902",
+    "width": 3733,
+    "height": 2746,
+    "sha1": "109258bdfd014319d1d2f36525bc2df1d84fc040",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-225thBooklet1974-Now.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-225thBooklet1974-Now",
+    "width": 1088,
+    "height": 978,
+    "sha1": "50ed9fe0fe7f3c185969342491b5148e05408445",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-225thBooklet1974-Then.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-225thBooklet1974-Then",
+    "width": 1088,
+    "height": 978,
+    "sha1": "02b1ed98d4089c9f939ec238de9c411b14a2b3e2",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-225thBooklet1974.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-225thBooklet1974",
+    "width": 1088,
+    "height": 1063,
+    "sha1": "16028c7da9b20f3a41117224ae41bc64cf715acc",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311-Now.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311-Now",
+    "width": 1095,
+    "height": 644,
+    "sha1": "80369820f940638617916e95992e9316214b47f7",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311-Then.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311-Then",
+    "width": 1095,
+    "height": 644,
+    "sha1": "8764525943568a4c092621b645f21b68c00ce85b",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311.jpg": {
+    "name": "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311",
+    "width": 4378,
+    "height": 2574,
+    "sha1": "cf4d3c775e7d4da321e42de8a619772d65a71660",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-NoyesBook1902-Now.jpg": {
+    "name": "Schools/District6-Central-NoyesBook1902-Now",
+    "width": 764,
+    "height": 1046,
+    "sha1": "e4512779395e2e41c9afa8166c74f02d6de0c412",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-NoyesBook1902-Then.jpg": {
+    "name": "Schools/District6-Central-NoyesBook1902-Then",
+    "width": 764,
+    "height": 1046,
+    "sha1": "00c6a88ff5c303c1348d88eae773fb57ca6265d9",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Central-NoyesBook1902.jpg": {
+    "name": "Schools/District6-Central-NoyesBook1902",
+    "width": 2546,
+    "height": 3487,
+    "sha1": "d98b0bea66abb80a8b4e902ea88c71ca5b096ce8",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974-Now.jpg": {
+    "name": "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974-Now",
+    "width": 1088,
+    "height": 978,
+    "sha1": "14b5f3e923f1210de7ed111dbbd7e008ee33f877",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974-Then.jpg": {
+    "name": "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974-Then",
+    "width": 1088,
+    "height": 978,
+    "sha1": "71943252c4e8766637fc6c0e4581355b39d76c60",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974.jpg": {
+    "name": "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974",
+    "width": 1088,
+    "height": 1063,
+    "sha1": "16028c7da9b20f3a41117224ae41bc64cf715acc",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-NoyesBook1902-Now.jpg": {
+    "name": "Schools/District6-Munroe10-NoyesBook1902-Now",
+    "width": 764,
+    "height": 1046,
+    "sha1": "f0ae999566025f98c10f9874959024c76e781e2a",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-NoyesBook1902-Then.jpg": {
+    "name": "Schools/District6-Munroe10-NoyesBook1902-Then",
+    "width": 764,
+    "height": 1046,
+    "sha1": "915d07a4493c6f0442dbb164cf70adbcada8b98b",
+    "added": "2026-12-23"
+   },
+   "Schools/District6-Munroe10-NoyesBook1902.jpg": {
+    "name": "Schools/District6-Munroe10-NoyesBook1902",
+    "width": 2546,
+    "height": 3487,
+    "sha1": "d98b0bea66abb80a8b4e902ea88c71ca5b096ce8",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-Danville14-1999-RandallBook1999.jpg": {
+    "name": "Schools/District7-Danville14-1999-RandallBook1999",
+    "width": 6164,
+    "height": 4006,
+    "sha1": "6b3c6d9fa4253e15e37e6ae7e2dacb106b3e129b",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-Danville14-RandallBook1999-Now.jpg": {
+    "name": "Schools/District7-Danville14-RandallBook1999-Now",
+    "width": 1177,
+    "height": 813,
+    "sha1": "b239dfc0f6c0a168cb38435da7f32d977dd40501",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-Danville14-RandallBook1999-Then.jpg": {
+    "name": "Schools/District7-Danville14-RandallBook1999-Then",
+    "width": 1177,
+    "height": 813,
+    "sha1": "62569ff506983c4b0e8d2e6c44a702d9500ee027",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-Danville14-RandallBook1999.jpg": {
+    "name": "Schools/District7-Danville14-RandallBook1999",
+    "width": 6157,
+    "height": 4362,
+    "sha1": "4f92542aee1ebfbf21288ca27621ec7327f834f3",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-1999-RandallBook1999.jpg": {
+    "name": "Schools/District7-EastMain216-1999-RandallBook1999",
+    "width": 6095,
+    "height": 3837,
+    "sha1": "daaa1946fdfd7579c438197cea64678d9d4eec4a",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-Photo-Now.jpg": {
+    "name": "Schools/District7-EastMain216-Photo-Now",
+    "width": 707,
+    "height": 534,
+    "sha1": "ad347a1da47ce798bcd19c34167a37b53e2ea274",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-Photo-Then.jpg": {
+    "name": "Schools/District7-EastMain216-Photo-Then",
+    "width": 707,
+    "height": 534,
+    "sha1": "d92a2450d78f1f03088f64f5e7c33c1debf9b5e4",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-Photo.jpg": {
+    "name": "Schools/District7-EastMain216-Photo",
+    "width": 4879,
+    "height": 3629,
+    "sha1": "0f69fdcc93763e64ad629e8244d6ddbe9da7f683",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-RandallBook1999-Now.jpg": {
+    "name": "Schools/District7-EastMain216-RandallBook1999-Now",
+    "width": 1179,
+    "height": 779,
+    "sha1": "ef17c069e5957ead7f436cbb7d110679258898ef",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-RandallBook1999-Then.jpg": {
+    "name": "Schools/District7-EastMain216-RandallBook1999-Then",
+    "width": 1179,
+    "height": 779,
+    "sha1": "053d6f7e1920df243c6e8a1e752c202dc1df8eff",
+    "added": "2026-12-23"
+   },
+   "Schools/District7-EastMain216-RandallBook1999.jpg": {
+    "name": "Schools/District7-EastMain216-RandallBook1999",
+    "width": 6128,
+    "height": 4072,
+    "sha1": "3b5dcd6d1c2934c1c905adc608024437236292d5",
+    "added": "2026-12-23"
    },
    "ShoeShops/EmersonCobblerShopMove-Photo-Now.jpg": {
     "name": "ShoeShops/EmersonCobblerShopMove-Photo-Now",
