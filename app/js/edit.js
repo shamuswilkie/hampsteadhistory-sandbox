@@ -2011,7 +2011,7 @@ async function browsePhotos() {
     if (!found) return;
     const p = data[selected.key].byId.get(selected.id).properties;
     const have = layerPhotos(selected.key, p);
-    const added = await offerConversion(folder, found.picked.filter(f => !have.includes(f)));
+    const added = await offerConversion(folder, found.picked.filter(f => !have.includes(f)), have);
     const photos = have.concat(added.filter(f => !have.includes(f)));
     if (photos.length !== have.length) setPhotos(photos, p.Photo || photos[0]);
     pickedNote(folder, found);
@@ -2254,15 +2254,25 @@ function photosHtml(p) {
 const CONVERTIBLE = /\.png$/i;
 const JPEG_QUALITY = 0.92;
 
-// Photos about to be added: the PNGs among them converted if wanted.
+// Photos about to be added: the PNGs among them, and in their Then & Now pairs
+// (◐), converted if wanted. When there's something to ask, the feature's other
+// PNGs (existing: its photos and their pairs) are in the same question.
 // Returns the names to add (the JPEGs' in place of converted PNGs).
-async function offerConversion(folder, files) {
-    const pngs = files.filter(f => CONVERTIBLE.test(f));
-    if (!pngs.length || !photosDir) return files;
-    const ask = pngs.length === 1 ? `"${pngs[0].split("/").pop()}" is a PNG` : `${pngs.length} of these photos are PNGs`;
-    if (!confirm(`${ask}. Convert ${pngs.length === 1 ? "it" : "them"} to JPEG?\n\n` +
+async function offerConversion(folder, files, existing) {
+    if (!photosDir) return files;
+    if (!pngsOf(folder, files).length) return files;   // Nothing new to ask about
+    const own = files.filter(f => CONVERTIBLE.test(f));
+    const pngs = pngsOf(folder, files.concat(existing || []));
+    const others = pngs.length - own.length;
+    const where = selected && selected.key === "photospots" ? "camera" : "feature";
+    const parts = [];
+    if (own.length) parts.push(own.length === 1 ? `"${own[0].split("/").pop()}" is a PNG` : `${own.length} of these photos are PNGs`);
+    if (others) parts.push(`${own.length ? "and " : ""}${others}${own.length ? " more" : ""} picture${others > 1 ? "s" : ""} for this ${where} ` +
+        `(Then & Now pictures, or photos already on it) ${others > 1 ? "are PNGs" : "is a PNG"}${own.length ? " too" : ""}`);
+    const it = pngs.length === 1 ? "it" : pngs.length === 2 ? "both" : `all ${pngs.length}`;
+    if (!confirm(`${parts.join(", ")}. Convert ${it} to JPEG?\n\n` +
         `OK: a high-quality JPEG is made of each, the PNG is deleted from the website folder (keep your original elsewhere), and the JPEG is used instead.\n` +
-        `Cancel: add ${pngs.length === 1 ? "it" : "them"} as ${pngs.length === 1 ? "it is" : "they are"}.`)) return files;
+        `Cancel: leave ${pngs.length === 1 ? "it as it is" : "them as they are"} (the Convert button can do it later).`)) return files;
     const map = await convertPngs(folder, pngs);
     return files.map(f => map[f] || f);
 }
@@ -3375,7 +3385,7 @@ async function sorterConvert() {
 async function sorterAdd(files) {
     const folder = LAYERS[sorter.key].photoFolder;
     let names = files.filter(f => !sorterOrder().includes(f));
-    names = await offerConversion(folder, names);
+    names = await offerConversion(folder, names, sorterOrder());
     if (!sorter) return;
     const order = sorterOrder();
     names = names.filter(f => !order.includes(f));
@@ -3617,7 +3627,7 @@ form.addEventListener("change", async function (e) {
     if (!selected || e.target.dataset.photo !== "add" || !e.target.value) return;
     const value = e.target.value;
     const { key, id } = selected;
-    const added = await offerConversion(LAYERS[key].photoFolder, [value]);
+    const added = await offerConversion(LAYERS[key].photoFolder, [value], layerPhotos(key, data[key].byId.get(id).properties));
     if (!selected || selected.key !== key || selected.id !== id) return;
     const p = data[key].byId.get(id).properties;
     const have = layerPhotos(key, p);
