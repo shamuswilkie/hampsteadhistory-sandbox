@@ -3339,6 +3339,13 @@
     "sha1": "95c343479e2859eea856132729b6e2f224e2f211",
     "added": "2026-12-18"
    },
+   "ShoeShops/EmersonShoeFactory-NoyesBook1899.jpg": {
+    "name": "ShoeShops/EmersonShoeFactory-NoyesBook1899",
+    "width": 6823,
+    "height": 5005,
+    "sha1": "4dd51e7bba384108d63c8ef318292e73d965a506",
+    "added": "2026-12-23"
+   },
    "ShoeShops/EmersonShoeFactory-Photo-Now.jpg": {
     "name": "ShoeShops/EmersonShoeFactory-Photo-Now",
     "width": 1200,
@@ -3408,6 +3415,363 @@
     "height": 4056,
     "sha1": "1058ec4058bc7ed6566b7c66797feea7e16f1c04",
     "added": "2026-12-18"
+   },
+   "SunsetLake/150thSpeakersStand-NoyesBook1899-Now.jpg": {
+    "name": "SunsetLake/150thSpeakersStand-NoyesBook1899-Now",
+    "width": 1344,
+    "height": 978,
+    "sha1": "990f9ad7b9ff1c271d91f70ff883269b0499d0cf",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/150thSpeakersStand-NoyesBook1899-Then.jpg": {
+    "name": "SunsetLake/150thSpeakersStand-NoyesBook1899-Then",
+    "width": 1344,
+    "height": 978,
+    "sha1": "03fd964b93385c1e3e9a6cfcbb43b10b6ab6527b",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/150thSpeakersStand-NoyesBook1899.jpg": {
+    "name": "SunsetLake/150thSpeakersStand-NoyesBook1899",
+    "width": 6718,
+    "height": 4890,
+    "sha1": "c111ef09e94c18cd56d81f8fd88826fb9118cb0f",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/Edgewater2-1983-Photo.jpg": {
+    "name": "SunsetLake/Edgewater2-1983-Photo",
+    "width": 5346,
+    "height": 4238,
+    "sha1": "4729ba22ce8308b067fad053c3a288a780a913ad",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/Edgewater2-Photo.jpg": {
+    "name": "SunsetLake/Edgewater2-Photo",
+    "width": 4955,
+    "height": 2855,
+    "sha1": "5adcd4315e7161580d62c663e3bffe4d1177b0eb",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection-Now.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection-Now",
+    "width": 984,
+    "height": 632,
+    "sha1": "c8c6357cc13e386dbb346f5990863dc55c0fd500",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection-Then.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection-Then",
+    "width": 984,
+    "height": 632,
+    "sha1": "1bd0d4ac7fcb3a41890ba286beed15e55c9e2dbb",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Gravestones-InezWilsonPostcardCollection",
+    "width": 3280,
+    "height": 2106,
+    "sha1": "29b6471d76fcbf0e7c8988a3cdedb6ca25e26c83",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Lake-InezWilsonPostcardCollection.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Lake-InezWilsonPostcardCollection",
+    "width": 3330,
+    "height": 2209,
+    "sha1": "8451f1f60fa0ed14ad8971b93288a64c6f4b4d31",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Lake-c1914-Now.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Lake-c1914-Now",
+    "width": 1226,
+    "height": 967,
+    "sha1": "2ae34a26034eda5917466c3f891a5c0b0db08f74",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Lake-c1914-Then.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Lake-c1914-Then",
+    "width": 1226,
+    "height": 967,
+    "sha1": "d40855fc697918870a720bc58640827252f580f0",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/LakeviewCemetery-Lake-c1914.jpg": {
+    "name": "SunsetLake/LakeviewCemetery-Lake-c1914",
+    "width": 1226,
+    "height": 967,
+    "sha1": "d40855fc697918870a720bc58640827252f580f0",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-Camps-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-Camps-Postcard",
+    "width": 6692,
+    "height": 4291,
+    "sha1": "ee5cf01ff06e7ef55ee97c79fe907bbf08c10168",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-Canoeing-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-Canoeing-Postcard",
+    "width": 6579,
+    "height": 4203,
+    "sha1": "b04e3c3f2378d5815a948376118a09c04d5c48d4",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-Cottages-1929-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-Cottages-1929-Postcard",
+    "width": 6597,
+    "height": 4206,
+    "sha1": "b25111e6055447f5a1ed47ac7226cee6fda73556",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-Cottages-Dog-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-Cottages-Dog-Postcard",
+    "width": 6684,
+    "height": 4356,
+    "sha1": "b7be809d3429d56120b30ada5e861651f86db0ed",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-FromBoyscoutHill-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-FromBoyscoutHill-Postcard",
+    "width": 6775,
+    "height": 4549,
+    "sha1": "f16a41223aa964d8ae53ebf28ae446c6a71526ca",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-LookingEast-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-LookingEast-Postcard",
+    "width": 6950,
+    "height": 4379,
+    "sha1": "b80d5b855d246d4bad361c06986cf215816b1972",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-LookingWest-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-LookingWest-Postcard",
+    "width": 6775,
+    "height": 4538,
+    "sha1": "34563ec418e43d0de624eb9a1708805cdfe191e3",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-LowWater-RandallBook1999.jpg": {
+    "name": "SunsetLake/SunsetLake-LowWater-RandallBook1999",
+    "width": 6093,
+    "height": 3999,
+    "sha1": "b688fc34d8f9fa515b07412be21c0eb064450ca9",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-NorthShore-1946-Pre1941-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-NorthShore-1946-Pre1941-Postcard",
+    "width": 6703,
+    "height": 4390,
+    "sha1": "0bdf66930d6c7112617e4b57811bfcbfc3ba4e93",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-OakRidge-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLake-OakRidge-Postcard",
+    "width": 6791,
+    "height": 4558,
+    "sha1": "0e5ad8aac8812d196df5c3f1edf8eab7a7aa3996",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-Postcard-Airplane-Winter.jpg": {
+    "name": "SunsetLake/SunsetLake-Postcard-Airplane-Winter",
+    "width": 6743,
+    "height": 4384,
+    "sha1": "d0ff9db507f9f32f80de2f51d6708c1936046dd0",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLake-WomenBoatInNorthBay-Photo.jpg": {
+    "name": "SunsetLake/SunsetLake-WomenBoatInNorthBay-Photo",
+    "width": 2048,
+    "height": 1405,
+    "sha1": "cb6eae93fb3ef5ac5d19a017317c927673775127",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakeCows-200thBooklet1949.jpg": {
+    "name": "SunsetLake/SunsetLakeCows-200thBooklet1949",
+    "width": 4916,
+    "height": 3095,
+    "sha1": "4b10d46104481657b05cbff41480affd8e120e29",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakeORIslandPond-Boats-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakeORIslandPond-Boats-Postcard",
+    "width": 6620,
+    "height": 4351,
+    "sha1": "1fe3778066fb08f83a680bc7f513c7d92cf1ab8c",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePark_BathingBoating-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePark_BathingBoating-Postcard",
+    "width": 6823,
+    "height": 4207,
+    "sha1": "787aec83965d6c504bbe3dd0bc96d9b70fd4024c",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePark_Bathing_Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePark_Bathing_Postcard",
+    "width": 1016,
+    "height": 582,
+    "sha1": "3fa1cd2c2777e0ab5f41af250e2a52ccf797ef9e",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePavilion-1941-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePavilion-1941-Postcard",
+    "width": 6733,
+    "height": 4158,
+    "sha1": "415235b0060eddb971f75c26e06eaf46be90e714",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePavilion-Bathing-1930-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePavilion-Bathing-1930-Postcard",
+    "width": 6720,
+    "height": 4237,
+    "sha1": "06edf784fe2e4bec485db81c2fc34b46bc23cc56",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePavilion-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePavilion-Postcard",
+    "width": 1012,
+    "height": 806,
+    "sha1": "218f59b4c7369a25037a7f5f08b39ef3d1715fb5",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetLakePavilion-Sailboat-Postcard.jpg": {
+    "name": "SunsetLake/SunsetLakePavilion-Sailboat-Postcard",
+    "width": 6769,
+    "height": 4134,
+    "sha1": "3498dbc802e2e19f1a0181923c1f9f811d816fdc",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/SunsetParkCampground-Postcard.jpg": {
+    "name": "SunsetLake/SunsetParkCampground-Postcard",
+    "width": 6760,
+    "height": 4326,
+    "sha1": "0bf80165f48779f56f6e02e9545b352c4c00380d",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond Road-Boat-Postcard-Now.jpg": {
+    "name": "SunsetLake/WashPond Road-Boat-Postcard-Now",
+    "width": 1690,
+    "height": 1061,
+    "sha1": "9e907766e9613f8287140942ec1391324ab4791c",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond Road-Boat-Postcard-Then.jpg": {
+    "name": "SunsetLake/WashPond Road-Boat-Postcard-Then",
+    "width": 1690,
+    "height": 1061,
+    "sha1": "871b7d3c2f14c51c9d935130027c6ecf2cdcb59f",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond Road-Boat-Postcard.jpg": {
+    "name": "SunsetLake/WashPond Road-Boat-Postcard",
+    "width": 6761,
+    "height": 4244,
+    "sha1": "9fb74a522a22fccb56e6132e52b57f703e0baa88",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-BoatsOutlet-NoyesBook1899.jpg": {
+    "name": "SunsetLake/WashPond-BoatsOutlet-NoyesBook1899",
+    "width": 6858,
+    "height": 4996,
+    "sha1": "464fc30c71ac85d7d00c6a5cac40c16e33a5ed30",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-Dam-c1929-Postcard.jpg": {
+    "name": "SunsetLake/WashPond-Dam-c1929-Postcard",
+    "width": 6591,
+    "height": 4203,
+    "sha1": "3a6f7c194e27e5a2884fae2e290da0b1a5342d2e",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-Flume-c1909-Postcard-Now.jpg": {
+    "name": "SunsetLake/WashPond-Flume-c1909-Postcard-Now",
+    "width": 1619,
+    "height": 1004,
+    "sha1": "76fab8627ce4ad93ff1173001761e8fca20ad541",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-Flume-c1909-Postcard-Then.jpg": {
+    "name": "SunsetLake/WashPond-Flume-c1909-Postcard-Then",
+    "width": 1619,
+    "height": 1004,
+    "sha1": "f53c861bdad02c482df3c5e407152f9332dae226",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-Flume-c1909-Postcard.jpg": {
+    "name": "SunsetLake/WashPond-Flume-c1909-Postcard",
+    "width": 6474,
+    "height": 4016,
+    "sha1": "9828f0164a2a80d7267aad39a7e318c27720671b",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPond-Rowboat-1910-Postcard.jpg": {
+    "name": "SunsetLake/WashPond-Rowboat-1910-Postcard",
+    "width": 6557,
+    "height": 4200,
+    "sha1": "2208f9aaffc65842b459018e18e43d1ab24fbeb5",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-1913-InezWilsonPostcardCollection.jpg": {
+    "name": "SunsetLake/WashPondRoad-1913-InezWilsonPostcardCollection",
+    "width": 3326,
+    "height": 2142,
+    "sha1": "48eeda21495ffe08cb03619447af53677ae3baa0",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-225thBooklet1974.jpg": {
+    "name": "SunsetLake/WashPondRoad-225thBooklet1974",
+    "width": 5548,
+    "height": 4561,
+    "sha1": "1849363be9a5cecc2b08cfb4b9c82a251630b304",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-C1912-Photo-Now.jpg": {
+    "name": "SunsetLake/WashPondRoad-C1912-Photo-Now",
+    "width": 955,
+    "height": 1394,
+    "sha1": "2ef71bdd3a637a50cd7bece1f46e0ffedecda54a",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-C1912-Photo-Then.jpg": {
+    "name": "SunsetLake/WashPondRoad-C1912-Photo-Then",
+    "width": 955,
+    "height": 1394,
+    "sha1": "d391e1685a7b9db51c998db186d8a13e9de2451a",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-C1912-Photo.jpg": {
+    "name": "SunsetLake/WashPondRoad-C1912-Photo",
+    "width": 3342,
+    "height": 5575,
+    "sha1": "0b972f2fe739d8ff2240a326ce1cbacd55f96fd1",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo-Now.jpg": {
+    "name": "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo-Now",
+    "width": 960,
+    "height": 720,
+    "sha1": "fdc4d0c376eb2d3a5b5c062f7bf973d5dfd2f3b1",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo-Then.jpg": {
+    "name": "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo-Then",
+    "width": 960,
+    "height": 720,
+    "sha1": "d9422870edd336f9ccad90d1d49806a051acaaa2",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo.jpg": {
+    "name": "SunsetLake/WashPondRoad-HousesAcrossSunsetLake-Photo",
+    "width": 960,
+    "height": 720,
+    "sha1": "d9422870edd336f9ccad90d1d49806a051acaaa2",
+    "added": "2026-12-23"
+   },
+   "SunsetLake/WashPondRoad-Winter1956-RandallBook1999.jpg": {
+    "name": "SunsetLake/WashPondRoad-Winter1956-RandallBook1999",
+    "width": 6104,
+    "height": 3632,
+    "sha1": "53ff28b0ad7862656685a22d571e0d99bac10959",
+    "added": "2026-12-23"
    }
   },
   "articles": {
