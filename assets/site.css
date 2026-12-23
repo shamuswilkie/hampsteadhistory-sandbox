@@ -118,6 +118,15 @@ main, .site-header, .site-footer {
     opacity: 0.92;
 }
 
+/* "x Photos, y with Then & Now's" (filled in by tools/landing_counts.py) */
+.map-card-count {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+.map-card-count:empty { display: none; }
+
 /* ---------- Footer ---------- */
 
 .site-footer {
