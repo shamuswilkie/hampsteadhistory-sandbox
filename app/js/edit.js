@@ -300,9 +300,11 @@ const LAYERS = {
             { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label, empty: "Not set",
               hint: "What the photos show, from the landmarks' types (optional): shown on hover, and found by search" },
             { key: "Direction", label: "Direction", type: "number", hint: "Which way the camera pointed, in degrees clockwise from north (0 north, 90 east). Or drag the round handle on the map" },
-            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on hover. A photo with a Then & Now pair (◐) makes it a video camera" }
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on hover. A photo with a Then & Now pair (◐) makes it a video camera" },
+            { key: "NoStreetView", label: "No Street View", type: "checkbox",
+              hint: "Leave Google's Street View out of this camera's gallery, e.g. when it's near a road but the photos weren't taken from it" }
         ],
-        order: ["id", "Description", "Type", "Direction", "Photos", "Photo"],
+        order: ["id", "Description", "Type", "Direction", "Photos", "Photo", "NoStreetView"],
         dropped: ["Year"],   // No longer used: left out when saving
         blank: { Description: "", Type: null, Direction: 0, Photos: null, Photo: null },
         check: function (p) {
@@ -1402,6 +1404,13 @@ function updateStreetView() {
     svBox.querySelector(".edit-sv-maps").href = streetViewMapsUrl(ll.lat, ll.lng, p.Direction);
     const body = svBox.querySelector(".edit-sv-body");
     if (svPrefs.folded) return;
+    if (p.NoStreetView === true) {   // Ticked off for this camera
+        svBox.querySelector(".edit-sv-title").textContent = "Street View";
+        if (svUrl !== "off") body.innerHTML = `<p class="edit-sv-note">Turned off for this camera ("No Street View" is ticked), so its gallery won't have one.</p>`;
+        svUrl = "off";
+        svAsked = {};
+        return;
+    }
     if (!streetViewOn) {
         if (svUrl !== "none") body.innerHTML = `<p class="edit-sv-note">Street View needs a Google API key: see the top of app/js/streetview.js. ` +
             `Meanwhile, Google Maps (above) opens it in a new tab.</p>`;

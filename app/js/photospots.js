@@ -211,7 +211,7 @@ async function showPhotos(props, latlng) {
     if (galleryKey() === keyOf(props)) return;   // Showing already
     const photos = photoSpotPhotos(props);
     const items = photos.map(landmarkGalleryItem);
-    if (streetViewOn && latlng) {
+    if (streetViewOn && latlng && props.NoStreetView !== true) {   // Unless turned off for this camera
         const found = await streetViewAt(latlng.lat, latlng.lng);
         if (found.ok) items.push(streetViewGalleryItem(latlng.lat, latlng.lng, props.Direction, found));
     }
@@ -246,7 +246,7 @@ function draw(data) {
         if (canHover.matches && !editing) {
             marker.bindTooltip(() => tooltipHtml(props), Object.assign({ className: "ps-tip" }, tipSide(props)));
             marker.on("tooltipopen", function () {   // Ask Google about Street View ahead of a click
-                if (streetViewOn) streetViewAt(marker.getLatLng().lat, marker.getLatLng().lng);
+                if (streetViewOn && props.NoStreetView !== true) streetViewAt(marker.getLatLng().lat, marker.getLatLng().lng);
             });
             marker.on("tooltipopen", function (e) {
                 const img = e.tooltip.getElement().querySelector("img");
