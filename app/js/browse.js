@@ -65,6 +65,32 @@ let kind = null;          // "photos" or "landmarks"
 let prefs = null;
 let panel = null, stage = null, mapButton = null;
 let photoSizes = {};      // Photos.json's photos folder
+let cameraOrder = new Map();   // Photo -> [its camera's place in the route, its place on the camera]
+
+// The order photos are listed in, within a group: camera by camera, the cameras
+// in the "Whole town" route's order (tools/build_routes.py: each one near the
+// last, so stepping through doesn't send the map back and forth), each camera's
+// photos in its own order (the editor's sorter). Photos on no camera come after.
+function orderByCamera(cameras, routes) {
+    const route = ((routes && routes.routes) || []).find(r => r.id === "town") || { cameras: [] };
+    const rank = new Map(route.cameras.map((id, i) => [id, i]));
+    const feats = ((cameras && cameras.features) || []).map(f => f.properties || {})
+        .sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : 1e6 + Number(a.id || 0)) - (rank.has(b.id) ? rank.get(b.id) : 1e6 + Number(b.id || 0)));
+    const out = new Map();
+    feats.forEach(function (p, i) {
+        String(p.Photos || "").split(/[;,]/).map(x => x.trim()).filter(Boolean).forEach(function (file, j) {
+            if (!out.has(file)) out.set(file, [i, j]);   // On two cameras: with the first one in the route
+        });
+    });
+    return out;
+}
+
+function byCameraThenYear(a, b) {
+    const ca = cameraOrder.get(a), cb = cameraOrder.get(b);
+    if (ca && cb) return ca[0] - cb[0] || ca[1] - cb[1];
+    if (ca || cb) return ca ? -1 : 1;
+    return yearSortKey(photoDetails(a).year) - yearSortKey(photoDetails(b).year) || photoTitle(a).localeCompare(photoTitle(b));
+}
 let groups = [];          // [{ key, name, items: [path or props], note }]
 let current = null;       // { group, index } of the photo or landmark showing
 let query = "";
@@ -93,9 +119,12 @@ export function setupBrowse(which) {
     if (kind === "photos") {
         Promise.all([
             fetch(new URL("../data/Photos.json", import.meta.url)).then(r => r.json()).catch(() => ({})),
-            loadCatalog()
-        ]).then(function ([index]) {
+            loadCatalog(),
+            fetch(new URL("../data/PhotoLocations.geojson", import.meta.url)).then(r => r.json()).catch(() => ({})),
+            fetch(new URL("../data/Routes.json", import.meta.url)).then(r => r.json()).catch(() => ({}))
+        ]).then(function ([index, , cameras, routes]) {
             photoSizes = (index.folders && index.folders.photos) || {};
+            cameraOrder = orderByCamera(cameras, routes);
             regroup();
         });
         onCatalogChange(regroup);
@@ -337,8 +366,7 @@ function photoGroups() {
     else keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b, undefined, { numeric: true }));
     const unknown = { decade: "Date not known", type: "Type not known", source: "Source not known", publisher: "Publisher not known" };
     return keys.map(function (k) {
-        const items = by[k].sort((a, b) => yearSortKey(photoDetails(a).year) - yearSortKey(photoDetails(b).year) ||
-                                       photoTitle(a).localeCompare(photoTitle(b)));
+        const items = by[k].sort(byCameraThenYear);
         const info = prefs.group === "folder" ? folderInfo(k) : null;
         return { key: k, name: info ? info.name : k === "~" ? unknown[prefs.group] : k, items: items,
                  note: info ? info.description : "", cover: info && info.cover && items.includes(info.cover) ? info.cover : items[0] };
