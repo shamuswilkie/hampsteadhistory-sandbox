@@ -14,6 +14,7 @@
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (no. 225)
+//     bookItem     the picture in the book index this came from (app/data/BookPictures.json: 1899-n57-1)
 //     onlinePage   where an online copy of the source shows it, when the page above
 //                  isn't how the copy finds it: its page (n119, 741) or a whole link
 //     address      today's street address of what it shows (122 Main Street)
@@ -42,7 +43,7 @@ export const DEFAULT_TYPES = ["Photograph", "Postcard", "Book Scan", "Newspaper 
 export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, hand-colored", "Halftone, tinted", "Chromolithograph",
     "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
 // The fields every photo's details have (blank when not known)
-export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "onlinePage", "contributor", "publisher", "photographer", "process",
+export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "onlinePage", "bookItem", "contributor", "publisher", "photographer", "process",
     "cardNo", "printedText", "handwritten", "dateNotes", "description"];
 
 let catalog = null;

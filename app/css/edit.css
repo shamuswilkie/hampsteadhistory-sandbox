@@ -1171,3 +1171,18 @@ body.gallery-docked .edit-writer {
 .cat-online[hidden] { display: none; }
 .cat-online-link { margin-left: 4px; white-space: nowrap; }
 .cat-online-link[hidden] { display: none; }
+
+/* Book pictures window (bookpictures.js): like Photo details */
+.bp-window .cat-tile img.bp-thumb { object-fit: contain; background: #e9e4d2; }
+.bp-mark { display: inline-block; margin-right: 4px; font-style: normal; font-weight: 700; }
+.bp-mark.done { color: #7ad17a; }
+.bp-mark.waiting { color: #ffcc66; }
+.bp-preview img { max-height: 420px; background: #e9e4d2; }
+.bp-caption { font-size: 14px; color: #eee; font-style: italic; }
+.bp-facts, .bp-incat { display: flex; flex-direction: column; gap: 4px; color: #ccc; font-size: 13px; }
+.bp-facts b, .bp-incat b { color: #fff; margin-right: 4px; }
+.bp-facts a { margin-left: 6px; color: #8fc1ff; }
+.bp-incat > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bp-path { font-family: monospace; font-size: 12px; }
+.bp-start { border: 1px solid #444; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.bp-start legend { color: #fff; padding: 0 4px; }
