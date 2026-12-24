@@ -107,6 +107,7 @@
       "address": "118 Central Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Scene on Central Street",
       "guessed": true
@@ -127,6 +128,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE MISSES MARY A. AND SARAH A. CLARK.",
       "guessed": true
@@ -168,6 +170,7 @@
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "CHURCH 1861-1901.",
       "guessed": true
@@ -291,6 +294,7 @@
       "year": "1917",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Post Office in East Hampstead - about 1917",
       "guessed": true
@@ -332,6 +336,7 @@
       "address": "187 East Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 187 East Main Street - 1930",
       "dateNotes": "Same photo as the E. W. Cook postcard (Post Office and General Store of E. W. Cook).",
@@ -455,6 +460,7 @@
       "year": "1935",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "WINTHROP INN EAST HAMPSTEAD N.H. (on the card) / Winthrop Inn, 220 East Main St. - about 1935 - now Squire Roper's Tavern (book caption)",
       "dateNotes": "A real photo postcard reproduced in the book. Signs: Dining Room; Dinner, Chicken, Steak, Lobster.",
@@ -502,6 +508,7 @@
       "address": "225 East Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Union Evangelical Church - About 1915",
       "guessed": true
@@ -526,6 +533,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "\"GARLAND'S CORNER.\"",
       "guessed": true
@@ -547,6 +555,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF TRISTRAM LITTLE.",
       "guessed": true
@@ -583,6 +592,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF EDWARD F. NOYES. (HUTCHEN'S HOME.)",
       "guessed": true
@@ -641,6 +651,7 @@
       "year": "1948",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Fire Dept. - About 1948",
       "guessed": true
@@ -658,6 +669,7 @@
       "address": "Emerson Avenue",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Police Station - Emerson Ave.",
       "guessed": true
@@ -687,6 +699,7 @@
       "year": "1910",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Emerson Ave. - About 1910",
       "guessed": true
@@ -716,6 +729,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF ALFRED P. EMERSON.",
       "guessed": true
@@ -768,6 +782,7 @@
       "year": "1880",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Hampstead High School-about 1880",
       "guessed": true
@@ -851,6 +866,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "HIGH SCHOOL AND GROUNDS.",
       "guessed": true
@@ -868,6 +884,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "HIGH SCHOOL.",
       "guessed": true
@@ -903,6 +920,7 @@
       "title": "Kings Pond",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "King's Pond - Route 111 built on dam at left",
       "guessed": true
@@ -1053,6 +1071,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "HAMPSTEAD PUBLIC LIBRARY.",
       "guessed": true
@@ -1069,6 +1088,7 @@
       "title": "Library Interior",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Interior of Old Library - 1900",
       "guessed": true
@@ -1079,6 +1099,7 @@
       "year": "1900",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Main St. Hampstead - 1900",
       "guessed": true
@@ -1089,6 +1110,7 @@
       "year": "1905",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street in front of cemetery - about 1905",
       "guessed": true
@@ -1113,6 +1135,7 @@
       "year": "1920",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street - about 1920",
       "guessed": true
@@ -1122,6 +1145,7 @@
       "address": "3 Sarahs Way",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Colby Tavern, 441 Main St.",
       "guessed": true
@@ -1148,6 +1172,7 @@
       "address": "Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street - Turn of the Century",
       "guessed": true
@@ -1166,6 +1191,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE DR. JOSIAH C. EASTMAN.",
       "guessed": true
@@ -1184,6 +1210,7 @@
       "year": "1884",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "A.W. Foote's store across from Congregational Church - 1884",
       "guessed": true
@@ -1194,6 +1221,7 @@
       "year": "1889",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "A.W. Foote's Store across from Congregational Church - 1889",
       "guessed": true
@@ -1204,6 +1232,7 @@
       "year": "1920",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Joseph Frost's Store & Post Office across from Congregational Church - About 1920",
       "dateNotes": "Store sign: Groceries, JOSEPH R. FROST, Provisions; Post Office; McLean Furniture Co. This is the J. R. Frost who published Hampstead postcards.",
@@ -1274,6 +1303,7 @@
       "year": "1898",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Isaac Randall's Store - Main St. across from Congregational Church - 1898",
       "dateNotes": "Store sign: ISAAC RANDALL.",
@@ -1568,6 +1598,7 @@
       "year": "1936",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Marshall Tavern, Roger's Tavern, Holly Manor. 195 Main St. Picture taken in 1936",
       "guessed": true
@@ -1578,6 +1609,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE DR. ISAAC TEWKSBURY.",
       "guessed": true
@@ -1607,6 +1639,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF CHARLES W. PRESSEY.",
       "guessed": true
@@ -1675,6 +1708,7 @@
       "address": "316 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Muzzy Tavern, 316 Main St.",
       "guessed": true
@@ -1708,6 +1742,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "\"ROYAL OAK.\" RESIDENCE OF FRANCIS H. SAWYER.",
       "guessed": true
@@ -1776,6 +1811,7 @@
       "address": "349 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Coggswell Tavern, Huntoon House, 349 Main St.",
       "guessed": true
@@ -1812,6 +1848,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF CHARLES OSGOOD.",
       "guessed": true
@@ -1865,6 +1902,7 @@
       "year": "1925",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Plowing Snow - About 1925 on Main St.",
       "guessed": true
@@ -1964,6 +2002,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "\"LAKEVIEW.\" RESIDENCE OF GEO. R. BENNETTE, M. D.",
       "guessed": true
@@ -2040,6 +2079,7 @@
       "title": "Civil War Monument Boulder Move",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Moving Civil War Monument boulder down Main Street - 1906",
       "guessed": true
@@ -2048,6 +2088,7 @@
       "title": "Civil War Monument Boulder Setting",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Setting the boulder for the Civil War Monument - 1906",
       "guessed": true
@@ -2056,6 +2097,7 @@
       "title": "Civil War Monument Dedication",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dedication of Soldiers' Monument, May 30, 1906",
       "guessed": true
@@ -2077,6 +2119,7 @@
       "year": "1917",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Old Meeting House - 1917",
       "guessed": true
@@ -2162,6 +2205,7 @@
       "title": "Old Meetinghouse – Sandown Pulpit",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -2201,6 +2245,7 @@
       "year": "1932",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - 1932",
       "guessed": true
@@ -2219,6 +2264,7 @@
       "year": "1946",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Hampstead Central School - 1946",
       "guessed": true
@@ -2228,6 +2274,7 @@
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - 1999",
       "guessed": true
@@ -2252,6 +2299,7 @@
       "year": "1944",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - burned March 3, 1944",
       "guessed": true
@@ -2278,6 +2326,7 @@
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #2 School-now Memorial Gym",
       "guessed": true
@@ -2287,6 +2336,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 2.",
       "guessed": true
@@ -2295,6 +2345,7 @@
       "title": "District – Stage",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #2 School-then",
       "guessed": true
@@ -2322,6 +2373,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 3.",
       "guessed": true
@@ -2330,6 +2382,7 @@
       "title": "District – Main 219",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #3 School-then",
       "guessed": true
@@ -2339,6 +2392,7 @@
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #4 School now 512 Main St.",
       "guessed": true
@@ -2347,6 +2401,7 @@
       "title": "District – Main 412",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #4 School - then",
       "guessed": true
@@ -2356,6 +2411,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "NEW AND OLD SCHOOLHOUSES. DISTRICT NO. 4.",
       "guessed": true
@@ -2373,6 +2429,7 @@
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 5.",
       "guessed": true
@@ -2397,6 +2454,7 @@
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 6.",
       "guessed": true
@@ -2414,6 +2472,7 @@
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 6.",
       "guessed": true
@@ -2423,6 +2482,7 @@
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. School #7 now 14 Danville Rd.",
       "guessed": true
@@ -2431,6 +2491,7 @@
       "title": "District – Danville 14",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. School #7-then",
       "guessed": true
@@ -2440,6 +2501,7 @@
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #7 now 212 East Main St.",
       "guessed": true
@@ -2455,6 +2517,7 @@
       "title": "District – East Main 216",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #7 Old Brick School - then",
       "guessed": true
@@ -2545,6 +2608,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "WM. A. EMERSON AND SONS SHOE FACTORY.",
       "guessed": true
@@ -2578,6 +2642,7 @@
       "year": "1881",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Smith & Brickett Shoe Factory - 66 Main Street - 1881"
     },
@@ -2586,6 +2651,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "HAMPSTEAD 1749 1899 (banner) / SPEAKERS STAND, BRICKETT'S GROVE, JULY 4, 1899.",
       "guessed": true
@@ -2694,6 +2760,7 @@
       "title": "Sunset Lake – Low Water",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Low Water, Sunset Lake (Wash Pond) - 1936",
       "guessed": true
@@ -2813,6 +2880,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -2887,6 +2955,7 @@
       "year": "1956",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -2943,6 +3012,7 @@
       "year": "1909",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Railroad Station off Depot Road - 1909. Burned in 1913.",
       "dateNotes": "The original depot burned in 1913 (Randall book).",
@@ -3008,6 +3078,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF WARREN GEORGE.",
       "guessed": true
@@ -3018,6 +3089,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF I. WILLIAM GEORGE.",
       "guessed": true
@@ -3028,6 +3100,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "THE OLD GEORGE HOMESTEAD.",
       "guessed": true
@@ -3038,6 +3111,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF JOHN D. ORDWAY.",
       "guessed": true
@@ -3067,6 +3141,7 @@
       "title": "Ordway's Store, 1899 and today (animation)",
       "address": "552 Main Street",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "dateNotes": "An animation fading between the Noyes book photo (1899) and the same view today.",
       "guessed": true
     },
@@ -3095,6 +3170,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "ORDWAY'S STORE, WEST HAMPSTEAD. (signs: JOHN D. ORDWAY & CO.; West Hampstead Post Office)",
       "guessed": true
@@ -3145,6 +3221,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE JOHN ORDWAY. (Present Residence of Mrs. Clara Irving Davis.)",
       "guessed": true
@@ -3154,6 +3231,7 @@
       "address": "557 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Spollett's store delivery wagon",
       "guessed": true
@@ -3183,6 +3261,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "THE NELSON ORDWAY HOMESTEAD.",
       "guessed": true
@@ -3193,6 +3272,7 @@
       "year": "1900",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street, West Hampstead looking North - 1900",
       "guessed": true
@@ -3245,6 +3325,7 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "METHODIST E. CHURCH, WEST HAMPSTEAD, AND GOOD TEMPLAR HALL.",
       "guessed": true
@@ -3289,6 +3370,7 @@
       "address": "623 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 615 Main St. - 1919",
       "dateNotes": "Model T with a gas pump in front. The Randall book gives the address as 615 Main St.",

@@ -43,12 +43,34 @@ export async function reloadCatalog() {
     let stored = null;
     try { stored = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (err) { stored = null; }
     working = stored && stored.data ? normalize(stored.data) : base;
-    if (stored && stored.base !== original) {
-        // The file changed under the unsaved edits (saved elsewhere): keep the edits, but say so
-        console.warn("PhotoCatalog.json changed since these unsaved photo details were made");
+    if (stored && stored.data && stored.base !== original) {
+        // The file changed under the unsaved edits (saved or updated elsewhere since): keep
+        // only what was edited here, on top of the file as it is now, so its newer changes stay
+        working = mergeDraft(base, stored);
+        console.warn("PhotoCatalog.json changed since these unsaved photo details were made: kept just the edits");
     }
     original = catalogText(base);
     setCatalog(working);
+}
+
+// Unsaved edits made on an older copy of the file, laid over the file as it is now:
+// a photo (or the folders, types, sources) edited in the draft takes the draft's
+// version; anything not edited there takes the file's
+function mergeDraft(now, stored) {
+    let then;
+    try { then = normalize(JSON.parse(stored.base)); } catch (err) { then = normalize({}); }
+    const draft = normalize(stored.data);
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const out = normalize(JSON.parse(catalogText(now)));
+    new Set(Object.keys(draft.photos).concat(Object.keys(then.photos))).forEach(function (k) {
+        if (same(draft.photos[k], then.photos[k])) return;   // Not edited in the draft
+        if (draft.photos[k]) out.photos[k] = draft.photos[k];
+        else delete out.photos[k];
+    });
+    ["folders", "types", "sources", "processes"].forEach(function (key) {
+        if (!same(draft[key], then[key])) out[key] = draft[key];
+    });
+    return out;
 }
 
 function store() {

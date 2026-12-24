@@ -267,7 +267,7 @@ function titleCase(s) {
 export function guessDetails(path) {
     const folder = folderOf(path);
     const stem = fileOf(path).replace(/\.[^.]+$/, "");
-    const d = { title: "", address: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] };
+    const d = { title: "", address: "", year: "", type: "", source: "", publisher: "", page: "", contributor: "", description: "", tags: [] };
     const tokens = stem.split("-");
     const parts = [];
     let address = "";
@@ -313,8 +313,8 @@ export function guessDetails(path) {
             d.source = "Hampstead Historical Museum"; d.contributor = "Inez Wilson collection"; d.type = d.type || "Postcard"; continue;
         }
         // From a book: a Book Scan (Noyes's books: the year of the book, as their pictures are dated by it)
-        if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; d.type = "Book Scan"; continue; }
-        if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; d.type = "Book Scan"; noyes = m[1]; continue; }
+        if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; d.type = "Book Scan"; d.publisher = "Maurice I. Randall"; continue; }
+        if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; d.type = "Book Scan"; d.publisher = "Harriette E. Noyes"; noyes = m[1]; continue; }
         if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "no. " + m[1]; continue; }   // Its index number (not a page)
         if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) {
             d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; if (/booklet/i.test(m[2])) d.type = "Book Scan"; continue;
