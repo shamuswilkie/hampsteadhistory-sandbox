@@ -12,7 +12,7 @@
 // app/data/PhotoCatalog.json (the old one kept in backups/), like the rest.
 
 import { CATALOG_FILE, normalize, catalogText, setCatalog, photoDetails, guessDetails, folderOf, fileOf, folderInfo,
-         guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText } from "./photocatalog.js";
+         guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText, decadeOf } from "./photocatalog.js";
 
 const STORE_KEY = "hampsteadHistory.edit.catalog";   // Unsaved: { base, data }
 
@@ -20,7 +20,19 @@ let api = null;          // From edit.js: see setupCatalogEditor
 let original = "";       // PhotoCatalog.json as read (its text)
 let working = null;      // The catalog with unsaved changes
 let el = null;           // The window, while open
-let view = { folder: "", show: "all", q: "", photo: null, folderForm: false };
+let view = { folder: "", show: "all", q: "", photo: null, folderForm: false, group: "folder" };
+
+// "Group by": the field the photos are grouped by (and what a group with none is called)
+const GROUP_BY = [
+    { key: "folder", label: "Folder" },
+    { key: "source", label: "Source", none: "No source" },
+    { key: "type", label: "Type", none: "No type" },
+    { key: "decade", label: "Decade", none: "No year" },
+    { key: "publisher", label: "Publisher", none: "No publisher" },
+    { key: "photographer", label: "Photographer", none: "No photographer" },
+    { key: "process", label: "Process", none: "No process" },
+    { key: "contributor", label: "Contributor", none: "No contributor" }
+];
 
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -193,6 +205,7 @@ function build() {
     el.innerHTML = `
         <div class="cat-bar">
             <b class="cat-heading">Photo details</b>
+            <label>Group by <select data-cat="group">${GROUP_BY.map(g => `<option value="${g.key}">${g.label}</option>`).join("")}</select></label>
             <label>Folder <select data-cat="folder"></select></label>
             <label>Show <select data-cat="show">
                 <option value="all">All photos</option>
@@ -230,6 +243,7 @@ function render() {
     folderSel.innerHTML = `<option value="">All folders</option>` + fs.map(f => `<option value="${esc(f)}">${esc(folderInfo(f).name)}</option>`).join("");
     folderSel.value = view.folder;
     el.querySelector('[data-cat="show"]').value = view.show;
+    el.querySelector('[data-cat="group"]').value = view.group;
     el.querySelector('[data-cat="q"]').value = view.q;
     renderGrid();
     renderForm();
@@ -241,16 +255,44 @@ function renderGrid() {
     const toCheck = all.filter(p => photoDetails(p).guessed).length;
     el.querySelector(".cat-count").textContent = `${list.length} of ${all.length} photos` + (toCheck ? ` · ${toCheck} not checked yet` : " · all checked");
     const groups = {};
-    list.forEach(p => (groups[folderOf(p)] = groups[folderOf(p)] || []).push(p));
-    const order = folders().filter(f => groups[f]);
-    el.querySelector(".cat-grid").innerHTML = order.map(f => `
+    list.forEach(p => (groups[groupOf(p)] = groups[groupOf(p)] || []).push(p));
+    let html;
+    if (view.group === "folder") {
+        html = folders().filter(f => groups[f]).map(f => `
         <div class="cat-group">
             <button type="button" class="cat-group-head" data-folder="${esc(f)}" title="This folder's name, cover and description">
                 ${esc(folderInfo(f).name)} <span>${groups[f].length} · ${esc(f || "(top folder)")}</span>
             </button>
             <div class="cat-tiles">${groups[f].sort(byYear).map(tileHtml).join("")}</div>
-        </div>`).join("") || `<p class="cat-none">No photos here.</p>`;
+        </div>`).join("");
+    } else {
+        const by = GROUP_BY.find(g => g.key === view.group);
+        // A–Z (numbers in order: 1900s before 1910s), with "none" last
+        const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, undefined, { numeric: true }));
+        // In a source, by page or number (so going through a book follows it); else oldest first
+        const sort = view.group === "source" ? byPage : byYear;
+        html = keys.map(k => `
+        <div class="cat-group">
+            <div class="cat-group-head cat-group-plain">${esc(k || by.none)} <span>${groups[k].length}</span></div>
+            <div class="cat-tiles">${groups[k].sort(sort).map(tileHtml).join("")}</div>
+        </div>`).join("");
+    }
+    el.querySelector(".cat-grid").innerHTML = html || `<p class="cat-none">No photos here.</p>`;
     api.fillImages(el.querySelector(".cat-grid"));
+}
+
+function groupOf(path) {
+    if (view.group === "folder") return folderOf(path);
+    const d = photoDetails(path);
+    if (view.group === "decade") return decadeOf(d.year);
+    return String(d[view.group] || "").trim();
+}
+
+// By page or number ("p. 42", "no. 225"; none last), then oldest first
+function byPage(a, b) {
+    const num = p => { const m = /(\d+)/.exec(photoDetails(p).page || ""); return m ? Number(m[1]) : Infinity; };
+    const na = num(a), nb = num(b);
+    return (na === nb ? 0 : na < nb ? -1 : 1) || byYear(a, b);
 }
 
 function byYear(a, b) {
@@ -263,7 +305,7 @@ function tileHtml(path) {
     return `<button type="button" class="cat-tile${path === view.photo && !view.folderForm ? " current" : ""}" data-photo="${esc(path)}" title="${esc(fileOf(path))}">
         <img ${api.imgAttrs(path, 300, "thumb")} alt="">
         <span class="cat-tile-title">${d.guessed ? `<i class="cat-dot" title="Guessed from the file name: not checked yet"></i>` : ""}${esc(d.title || fileOf(path))}</span>
-        <span class="cat-tile-line">${esc([d.year, d.type, d.source].filter(Boolean).join(" · ") || "—")}</span>
+        <span class="cat-tile-line">${esc((view.group === "source" ? [d.page || "no page yet", d.year] : [d.year, d.type, d.source]).filter(Boolean).join(" · ") || "—")}</span>
     </button>`;
 }
 
@@ -425,6 +467,7 @@ function onInput(e) {
 function onChange(e) {
     const t = e.target;
     if (t.dataset.cat === "folder") { view.folder = t.value; renderGrid(); return; }
+    if (t.dataset.cat === "group") { view.group = t.value; renderGrid(); scrollToCurrent(); return; }
     if (t.dataset.cat === "show") { view.show = t.value; renderGrid(); return; }
     if (t.tagName !== "SELECT" || !t.name) return;
     if (t.value === "+") {
