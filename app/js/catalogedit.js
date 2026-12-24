@@ -101,10 +101,24 @@ export function catalogUnsaved() {
 }
 
 export async function saveCatalog() {
+    // The file changed since it was read here (saved or updated elsewhere, e.g. a page left
+    // open from before): save just the edits made here on top of it, not this older copy
+    let onDisk = null;
+    try { onDisk = await api.readData(CATALOG_FILE); } catch (err) { onDisk = null; }
+    if (onDisk) {
+        let now = null;
+        try { now = normalize(JSON.parse(onDisk)); } catch (err) { now = null; }
+        if (now && catalogText(now) !== original) {
+            working = mergeDraft(now, { base: original, data: working });
+            console.warn("PhotoCatalog.json changed since it was read: saved just the edits made here on top of it");
+        }
+    }
     const text = catalogText(working);
     const done = await api.saveDataFile(CATALOG_FILE, text);
     original = text;
     try { localStorage.removeItem(STORE_KEY); } catch (err) { /* Fine */ }
+    setCatalog(working);
+    if (el) render();
     return done;
 }
 

@@ -123,15 +123,14 @@
       "dateNotes": "Advertisement in the 1949 bicentennial booklet; car about 1940."
     },
     "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
-      "title": "Sarah Mary Clark",
+      "title": "Mary  A. & Sarah A. Mary Clark Residence",
       "address": "182 Central Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE MISSES MARY A. AND SARAH A. CLARK.",
-      "guessed": true
+      "printedText": "RESIDENCE MISSES MARY A. AND SARAH A. CLARK."
     },
     "Central/Central68-MyraChaseFarm-1908-Facebook.jpg": {
       "title": "Myra Chase Farm",
@@ -213,11 +212,10 @@
       "guessed": true
     },
     "EastMain/EastHampsteadFromEast-1906-Postcard.jpg": {
-      "title": "East Hampstead from the east",
+      "title": "East Hampstead from the East",
       "year": "1906",
       "type": "Postcard",
-      "process": "Real photo postcard",
-      "guessed": true
+      "process": "Real photo postcard"
     },
     "EastMain/EastHampsteadFromEast-Color-Postcard.jpg": {
       "title": "East Hampstead from the east",
@@ -3366,15 +3364,15 @@
       "guessed": true
     },
     "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
-      "title": "Store and Post Office, 1919",
+      "title": "Store and Post Office",
       "address": "623 Main Street",
+      "year": "1919",
       "type": "Book Scan",
       "source": "Randall book (1999)",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 615 Main St. - 1919",
-      "dateNotes": "Model T with a gas pump in front. The Randall book gives the address as 615 Main St.",
-      "guessed": true
+      "dateNotes": "Model T with a gas pump in front. The Randall book gives the address as 615 Main St."
     }
   }
 }
