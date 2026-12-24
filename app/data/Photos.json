@@ -1200,6 +1200,13 @@
     "height": 4340,
     "sha1": "16328d870f04d9c08aa9ffca416b8e8511fac395"
    },
+   "KingsPond/KingsPond-1907-InezWilsonPostcardCollection.jpg": {
+    "name": "KingsPond/KingsPond-1907-InezWilsonPostcardCollection",
+    "width": 3315,
+    "height": 2079,
+    "sha1": "277982470f037fdf7a7c49fbdeec23c37b189345",
+    "added": "2026-12-24"
+   },
    "KingsPond/KingsPond-RandallBook1999.jpg": {
     "name": "KingsPond/KingsPond-RandallBook1999",
     "width": 6124,
@@ -3897,6 +3904,517 @@
     "width": 5678,
     "height": 3822,
     "sha1": "65a0b4d0ae140405166207628fc820accd84c745",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899-Now",
+    "width": 1191,
+    "height": 1034,
+    "sha1": "572e4e2ce79bd738c33349e478e3bc841c458ac4",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899-Then",
+    "width": 1191,
+    "height": 1034,
+    "sha1": "7fbc5f6d06408692c2226622b81b288d1ad46fb6",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899",
+    "width": 4762,
+    "height": 4136,
+    "sha1": "3d3c384bf58668beaef89d3183bb7d26488cbb32",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899-Now",
+    "width": 1174,
+    "height": 1034,
+    "sha1": "6ba9a0f4c183dc2c3f5e21b9b57d030a2a7b6d7d",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899-Then",
+    "width": 1174,
+    "height": 1034,
+    "sha1": "441eb7231b9e1b70ecde4157b315c835c0262853",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899",
+    "width": 4697,
+    "height": 4135,
+    "sha1": "98ef63b2a69fa66e77d58d7468d25bc29cc7d8c1",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main534-OldGeorgeHomestead-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main534-OldGeorgeHomestead-NoyesBook1899",
+    "width": 3842,
+    "height": 2957,
+    "sha1": "7ee6eebe0afc424cce7077ab20c05293d7a042d2",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899-Now",
+    "width": 1211,
+    "height": 737,
+    "sha1": "d6dc72caeb2517497c8637e2a0e13f6276737f44",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899-Then",
+    "width": 1211,
+    "height": 737,
+    "sha1": "c87f21326799c99c63d2e69368c6f4be5e655793",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899",
+    "width": 7763,
+    "height": 4759,
+    "sha1": "49ddbd44c00b887d24a25f9c07169297ddb81656",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingNorth-BlueTint-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main545-LookingNorth-BlueTint-Postcard-Now",
+    "width": 1689,
+    "height": 1098,
+    "sha1": "ddb964331a482cc4d5e5782f1be7c1d00dbaa823",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingNorth-BlueTint-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main545-LookingNorth-BlueTint-Postcard-Then",
+    "width": 1689,
+    "height": 1098,
+    "sha1": "12ea09d1ebe77abf0916356670ae827e02938832",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingNorth-BlueTint-Postcard.jpg": {
+    "name": "WestHampstead/Main545-LookingNorth-BlueTint-Postcard",
+    "width": 6768,
+    "height": 4400,
+    "sha1": "dba692903914d46a385a84af44375c95b0c2ce7f",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingSouth-c1900-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main545-LookingSouth-c1900-Postcard-Now",
+    "width": 1673,
+    "height": 1065,
+    "sha1": "d90177d21d009a806b453cf1881056506e4189af",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingSouth-c1900-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main545-LookingSouth-c1900-Postcard-Then",
+    "width": 1673,
+    "height": 1065,
+    "sha1": "f4f8108b6df2e42c5fca86385ea2465d72c8f305",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main545-LookingSouth-c1900-Postcard.jpg": {
+    "name": "WestHampstead/Main545-LookingSouth-c1900-Postcard",
+    "width": 6692,
+    "height": 4259,
+    "sha1": "c3027cfd0fdb877829b2dda2102fb67444efe148",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-GatesStore-Photo-Now.jpg": {
+    "name": "WestHampstead/Main556-GatesStore-Photo-Now",
+    "width": 1515,
+    "height": 1496,
+    "sha1": "b072e598255d81e4df8c23ad8a75020b0f46b4bc",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-GatesStore-Photo-Then.jpg": {
+    "name": "WestHampstead/Main556-GatesStore-Photo-Then",
+    "width": 1515,
+    "height": 1496,
+    "sha1": "72d68db0028dbe69c5ebc5c54253e502d01b05a3",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-GatesStore-Photo.jpg": {
+    "name": "WestHampstead/Main556-GatesStore-Photo",
+    "width": 4499,
+    "height": 4496,
+    "sha1": "f0064c3ea0c88b45a9031e97636a1bbb3cf60aae",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-Looking South-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main556-Looking South-Postcard-Now",
+    "width": 1671,
+    "height": 1063,
+    "sha1": "3b5fb28483368361640226ed2766164c45c74af2",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-Looking South-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main556-Looking South-Postcard-Then",
+    "width": 1671,
+    "height": 1063,
+    "sha1": "b7907d8ba2c9168da9a455ff165b721170734060",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-Looking South-Postcard.jpg": {
+    "name": "WestHampstead/Main556-Looking South-Postcard",
+    "width": 6685,
+    "height": 4252,
+    "sha1": "4115682de22c19f381832c8c7e2209dd154d129c",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-OrdwayStore-eBayPhoto.jpg": {
+    "name": "WestHampstead/Main556-OrdwayStore-eBayPhoto",
+    "width": 1082,
+    "height": 682,
+    "sha1": "a61f4e682f5ab8cccbaea30204086bc3c3764374",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-OrdwaysStore-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main556-OrdwaysStore-NoyesBook1899-Now",
+    "width": 1055,
+    "height": 719,
+    "sha1": "7154284403b2f5039fc7bafd7a2d624dc756c28e",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-OrdwaysStore-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main556-OrdwaysStore-NoyesBook1899-Then",
+    "width": 1055,
+    "height": 719,
+    "sha1": "2f70dcde8aaf409a28edaeb1a83861fe9d855944",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-OrdwaysStore-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main556-OrdwaysStore-NoyesBook1899",
+    "width": 6779,
+    "height": 4605,
+    "sha1": "d4218139c962603c02bbe66428926215c4383854",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Horse-Photo-Now.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Horse-Photo-Now",
+    "width": 1540,
+    "height": 985,
+    "sha1": "6da42f79f52e0d3e15a26dd58c518fb772b72d0d",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Horse-Photo-Then.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Horse-Photo-Then",
+    "width": 1540,
+    "height": 985,
+    "sha1": "12d52d54af070b11e84bb8f8b8ce84f1c4546598",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Horse-Photo.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Horse-Photo",
+    "width": 6159,
+    "height": 3938,
+    "sha1": "6bc148d1242150893bde0b678d194b8844f0e333",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Postcard-Now",
+    "width": 1690,
+    "height": 1104,
+    "sha1": "a3b4c60095f87dca841fc4924cdc58516fc258e8",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Postcard-Then",
+    "width": 1690,
+    "height": 1104,
+    "sha1": "9cdab6270a8c5aa7c1353883a0ca4f73fc636b98",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main556-SpollettsStore-Postcard.jpg": {
+    "name": "WestHampstead/Main556-SpollettsStore-Postcard",
+    "width": 6758,
+    "height": 4416,
+    "sha1": "0a2be75f1846604e498ce06ff57d81d049673443",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-225thAnniversary-1974-Photo-Now.jpg": {
+    "name": "WestHampstead/Main557-225thAnniversary-1974-Photo-Now",
+    "width": 1070,
+    "height": 1082,
+    "sha1": "e9c3b88c4b9af54058404c1d3bbe48ededded0e4",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-225thAnniversary-1974-Photo-Then.jpg": {
+    "name": "WestHampstead/Main557-225thAnniversary-1974-Photo-Then",
+    "width": 1070,
+    "height": 1082,
+    "sha1": "9b8a75d3ba6c538601ac71659229fe0212e0073f",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-225thAnniversary-1974-Photo.jpg": {
+    "name": "WestHampstead/Main557-225thAnniversary-1974-Photo",
+    "width": 12034,
+    "height": 6269,
+    "sha1": "9c6c30ef0534f3e85145a22b3fa6102ac741c2d8",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-FallenTree-Photo.jpg": {
+    "name": "WestHampstead/Main557-FallenTree-Photo",
+    "width": 13705,
+    "height": 4701,
+    "sha1": "b72bc801c156e0805dd39a0adeeac7b7818baed9",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899-Now",
+    "width": 1684,
+    "height": 1150,
+    "sha1": "87775b4d426a755b2a5d525c356f9906fac67811",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899-Then",
+    "width": 1684,
+    "height": 1150,
+    "sha1": "fead20998532dced8c41cef23e0a3c3a1c517002",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899",
+    "width": 6853,
+    "height": 5223,
+    "sha1": "8d6dafefb430321dd83beaaf60356643b0681e1f",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-SpollettWagon-RandallBook1999.jpg": {
+    "name": "WestHampstead/Main557-SpollettWagon-RandallBook1999",
+    "width": 6191,
+    "height": 4372,
+    "sha1": "de9ab8f6bf96653c7380743e1d52d7ddcff5b252",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main557-Winter-1998-Photo.jpg": {
+    "name": "WestHampstead/Main557-Winter-1998-Photo",
+    "width": 7277,
+    "height": 5215,
+    "sha1": "035efe96fde7d2cfda5b8d8f9762b7e86c182dae",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard-Now",
+    "width": 1676,
+    "height": 1088,
+    "sha1": "f0db27f4267f17abd7cf70dc62697c857dad52b4",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard-Then",
+    "width": 1676,
+    "height": 1088,
+    "sha1": "674be0201cea3e7160696d3830ba5318f5027f88",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard.jpg": {
+    "name": "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard",
+    "width": 6704,
+    "height": 4353,
+    "sha1": "f66729f97e67a1d534645aeaf13e53a3a2717d96",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899-Now.jpg": {
+    "name": "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899-Now",
+    "width": 1134,
+    "height": 726,
+    "sha1": "6ce11beb08ea0b8e0aa875e3003d124b3edef0ab",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899-Then.jpg": {
+    "name": "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899-Then",
+    "width": 1134,
+    "height": 726,
+    "sha1": "39f5a6f89487eb9f817618d06a4a541aed10ef6c",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899",
+    "width": 7298,
+    "height": 4734,
+    "sha1": "1bf53bdc6ddd33343ca2910e5a711ebe2aea203c",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main574-LookingNorth-1900-RandallBook1999.jpg": {
+    "name": "WestHampstead/Main574-LookingNorth-1900-RandallBook1999",
+    "width": 4871,
+    "height": 3391,
+    "sha1": "40b3040d61e2bfea0be9aca45259664c10584361",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main574-Photo-Now.jpg": {
+    "name": "WestHampstead/Main574-Photo-Now",
+    "width": 1167,
+    "height": 860,
+    "sha1": "54aebee90b74d93936edde8e077666b873d8b8cb",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main574-Photo-Then.jpg": {
+    "name": "WestHampstead/Main574-Photo-Then",
+    "width": 1167,
+    "height": 860,
+    "sha1": "9212917925641fc42b604206c186fd7ed4d9bf75",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main574-Photo.jpg": {
+    "name": "WestHampstead/Main574-Photo",
+    "width": 4666,
+    "height": 3440,
+    "sha1": "047eaddda33aaa5c0dbf2b8abb521ad07a38ce2d",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-AerialView-Photo.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-AerialView-Photo",
+    "width": 3331,
+    "height": 2120,
+    "sha1": "44b7a606da91457a7974d16afed439bc7124f185",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard-Now",
+    "width": 1671,
+    "height": 1072,
+    "sha1": "9a22754bd233795eeec16d8e164079be744010c4",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard-Then",
+    "width": 1671,
+    "height": 1072,
+    "sha1": "c06acb56eb4c1c09f62fe39263cc66bae22f1e43",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard",
+    "width": 6685,
+    "height": 4286,
+    "sha1": "5d4dc189a587ddfdf3e654f216b57e891aae5287",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo-Now.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo-Now",
+    "width": 1668,
+    "height": 1061,
+    "sha1": "c84e4da6e4374a7b32cbd478bf3b49f4792334e7",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo-Then.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo-Then",
+    "width": 1668,
+    "height": 1061,
+    "sha1": "8572955239a4b618d9f2732675532c9e71c97904",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo",
+    "width": 6678,
+    "height": 4253,
+    "sha1": "366598a8ea4f82bd055d9e3c52b8dd329a7225f0",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard-Now",
+    "width": 1641,
+    "height": 1080,
+    "sha1": "8874fdabfc76ce1f543c08963d69d6f3707dd9f4",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard-Then",
+    "width": 1641,
+    "height": 1080,
+    "sha1": "67a2bee4cac322fd97540ff94852cdaaa7591038",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard",
+    "width": 6563,
+    "height": 4320,
+    "sha1": "52ba37eb9b9ebf4575bbd20a3e489a08b9339e6a",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-NoyesBook1899.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-NoyesBook1899",
+    "width": 6929,
+    "height": 4886,
+    "sha1": "afab8053fd9cfe8e139129d4f130c363f0fe5b17",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-Photo-Now.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-Photo-Now",
+    "width": 1647,
+    "height": 1046,
+    "sha1": "d3c96b70395f1578d4c79346edf5821e5be7ea39",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-Photo-Then.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-Photo-Then",
+    "width": 1647,
+    "height": 1046,
+    "sha1": "a2e8a19bf3eeb49bf36c3a4b9d59a94e32776f74",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main594-MethodistChurch-Photo.jpg": {
+    "name": "WestHampstead/Main594-MethodistChurch-Photo",
+    "width": 6588,
+    "height": 4184,
+    "sha1": "f526c3443976dcafab3286849f4005cd0c7bdbf5",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-PostOffice-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-PostOffice-Postcard-Now",
+    "width": 1652,
+    "height": 1105,
+    "sha1": "e497ddb25b0cfb04475841f649646608a2ceac54",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-PostOffice-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-PostOffice-Postcard-Then",
+    "width": 1652,
+    "height": 1105,
+    "sha1": "469a1307d3ff4cdb5c7d4e2e78f5e877ec7cd8ac",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-PostOffice-Postcard.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-PostOffice-Postcard",
+    "width": 6608,
+    "height": 4421,
+    "sha1": "5863bf6151096bbd6f486f26cf63ed919bfafa33",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-Postcard-Now",
+    "width": 1600,
+    "height": 1034,
+    "sha1": "a577445c735d1b7cf2871a546d8ff4f3361efc13",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-Postcard-Then",
+    "width": 1600,
+    "height": 1034,
+    "sha1": "5e884f8e636582093658b9402892a4d1f758cedd",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-Postcard.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-Postcard",
+    "width": 3324,
+    "height": 2166,
+    "sha1": "60b75b2d5a593495c4d2f915006d04fd446f400e",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-ClarksStore-Winter-Photo.jpg": {
+    "name": "WestHampstead/Main623-ClarksStore-Winter-Photo",
+    "width": 5300,
+    "height": 3996,
+    "sha1": "4dc59668d68985969924942c56dba5d2af89d943",
+    "added": "2026-12-24"
+   },
+   "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
+    "name": "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999",
+    "width": 6157,
+    "height": 3970,
+    "sha1": "a687dbca58d0cd857dc7cac6a084f2e970f513f4",
     "added": "2026-12-24"
    }
   },
