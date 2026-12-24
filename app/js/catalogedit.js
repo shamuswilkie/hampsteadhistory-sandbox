@@ -34,7 +34,7 @@ const GROUP_BY = [
     { key: "process", label: "Process", all: "All processes", none: "No process" },
     { key: "contributor", label: "Contributor", all: "All contributors", none: "No contributor" }
 ];
-const NONE = "\u0000none";   // That list's choice for photos with nothing in the field
+const NONE = "__none__";   // That list's choice for photos with nothing in the field
 
 // Whether a photo is in the group chosen in that list (view.folder: "" for all)
 function inChosen(path) {
