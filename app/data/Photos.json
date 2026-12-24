@@ -2166,6 +2166,13 @@
     "sha1": "1adce96089aeb0182bfa90ecb8331c1226b72201",
     "added": "2026-12-21"
    },
+   "MainStreet/Main29-IsaacSmithHomestead-NoyesBook1899.jpg": {
+    "name": "MainStreet/Main29-IsaacSmithHomestead-NoyesBook1899",
+    "width": 3734,
+    "height": 2586,
+    "sha1": "0f529af9bf01d0d8b4952032298f471970bf3408",
+    "added": "2026-12-24"
+   },
    "MainStreet/Main29-Photo.jpg": {
     "name": "MainStreet/Main29-Photo",
     "width": 5664,
@@ -4424,6 +4431,20 @@
     "width": 6157,
     "height": 3970,
     "sha1": "a687dbca58d0cd857dc7cac6a084f2e970f513f4",
+    "added": "2026-12-24"
+   },
+   "WestRoad/BoulderCoveRoad-LutherChaseHomestead-NoyesBook1899.jpg": {
+    "name": "WestRoad/BoulderCoveRoad-LutherChaseHomestead-NoyesBook1899",
+    "width": 3809,
+    "height": 2992,
+    "sha1": "01d1fc36fd823a453313037de3ea015dd54d0315",
+    "added": "2026-12-24"
+   },
+   "WestRoad/WestRoad270-JosephGBrownHouse-NoyesBook1899.jpg": {
+    "name": "WestRoad/WestRoad270-JosephGBrownHouse-NoyesBook1899",
+    "width": 3996,
+    "height": 3006,
+    "sha1": "e8f860a66605814cc5cdc3929945c1a940c9c729",
     "added": "2026-12-24"
    }
   },
