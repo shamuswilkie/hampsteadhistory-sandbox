@@ -17,7 +17,7 @@
 //        picture in src is its stand-in, and its tile); badge, a word on its
 //        thumbnail, e.g. "Street View"; thumbFallback, a picture for the
 //        thumbnail if its own fails to load)
-//       (also, per item: info: { title, line }, its title and a line of
+//       (also, per item: info: { title, line, parts }, its title and a line of
 //        details, shown under the picture in the single view; onMapTitle,
 //        the map button's tooltip)
 //       next: { label: "Next folder", name: "East Road", go: fn },   // optional: past the
@@ -593,7 +593,17 @@ function showCaption() {
     info.hidden = !(item.info && state.layout === "single");
     if (item.info) {
         info.querySelector(".gallery-info-title").textContent = item.info.title || "";
-        info.querySelector(".gallery-info-line").textContent = item.info.line || "";
+        // The line: parts (text, and { text, href, title } for a link) if given
+        const line = info.querySelector(".gallery-info-line");
+        line.textContent = item.info.parts ? "" : item.info.line || "";
+        (item.info.parts || []).forEach(function (part) {
+            if (!part.href) { line.append(part.text || part); return; }
+            const a = document.createElement("a");
+            a.href = part.href; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = part.text;
+            if (part.title) a.title = part.title;
+            line.append(a);
+        });
     }
     const original = el.querySelector('[data-act="original"]');
     original.href = item.original || item.src;

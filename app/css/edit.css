@@ -1166,3 +1166,8 @@ body.gallery-docked .edit-writer {
 .edit-tn-years label { display: flex; align-items: center; gap: 6px; }
 .edit-tn-years label[hidden] { display: none; }
 .edit-tn-years input { width: 80px; }
+
+/* Photo details: Online page (for a source with a copy online) */
+.cat-online[hidden] { display: none; }
+.cat-online-link { margin-left: 4px; white-space: nowrap; }
+.cat-online-link[hidden] { display: none; }

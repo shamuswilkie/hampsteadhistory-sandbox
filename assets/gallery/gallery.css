@@ -838,6 +838,18 @@
     color: #c4c4c4;
 }
 
+.gallery-info-line a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 2px;
+}
+
+.gallery-info-line a:hover {
+    color: #fff;
+    text-decoration-color: #fff;
+}
+
 .gallery-info-line:empty {
     display: none;
 }

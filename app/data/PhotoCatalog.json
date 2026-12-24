@@ -2818,12 +2818,6 @@
       "process": "Book or booklet reproduction",
       "guessed": true
     },
-    "SunsetLake/SunsetLakeORIslandPond-Boats-Postcard.jpg": {
-      "title": "Sunset Lake OR Island Pond – Boats",
-      "type": "Postcard",
-      "process": "Real photo postcard",
-      "guessed": true
-    },
     "SunsetLake/SunsetLakePark-Bathing-Postcard.jpg": {
       "title": "Sunset Lake Park – Bathing",
       "type": "Postcard",
@@ -2892,13 +2886,6 @@
       "source": "Noyes book (1899)",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "guessed": true
-    },
-    "SunsetLake/WashPond-Dam-c1929-Postcard.jpg": {
-      "title": "Wash Pond – Dam",
-      "year": "c. 1929",
-      "type": "Postcard",
-      "process": "Real photo postcard",
       "guessed": true
     },
     "SunsetLake/WashPond-Flume-c1909-Postcard.jpg": {
