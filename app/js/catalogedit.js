@@ -263,7 +263,7 @@ function renderForm() {
         <label>Type <select name="type">${optionsHtml(working.types, d.type, "—")}</select></label>
         <div class="cat-row">
             <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
-            <label class="cat-page">Page or no. <input name="page" value="${esc(d.page)}" placeholder="p. 42 / no. 7" title="Where in the source: a page (p. 42) or an index number (No. 225)"></label>
+            <label class="cat-page">Page or no. <input name="page" value="${esc(d.page)}" placeholder="p. 42 / no. 7" title="Where in the source: a page (p. 42) or an index number (no. 225)"></label>
         </div>
         <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">
             <datalist id="cat-contributors">${contributors.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
