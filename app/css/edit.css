@@ -1084,6 +1084,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 }
 .cat-group-head span { font-weight: 400; font-size: 12px; color: #aaa; margin-left: 6px; }
 .cat-group-head.cat-group-head:hover { background: none; color: #fff; text-decoration: underline; }
+.cat-group-head.cat-group-plain, .cat-group-head.cat-group-plain:hover { color: #eee; text-decoration: none; cursor: default; }
 .cat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .cat-tile.cat-tile {
     display: flex;
