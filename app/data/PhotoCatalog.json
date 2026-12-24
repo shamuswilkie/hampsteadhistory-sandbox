@@ -123,11 +123,12 @@
       "dateNotes": "Advertisement in the 1949 bicentennial booklet; car about 1940."
     },
     "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
-      "title": "Mary  A. & Sarah A. Mary Clark Residence",
+      "title": "Mary A. & Sarah A. Clark Residence",
       "address": "182 Central Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE MISSES MARY A. AND SARAH A. CLARK."
@@ -861,13 +862,13 @@
     },
     "HighSchool-TownHall/HighSchool-NoyesBook1899.jpg": {
       "title": "High School",
+      "address": "11 Main Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "HIGH SCHOOL AND GROUNDS.",
-      "guessed": true
+      "printedText": "HIGH SCHOOL AND GROUNDS."
     },
     "HighSchool-TownHall/HighSchool-Photo.jpg": {
       "title": "High School",
@@ -1637,10 +1638,10 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF CHARLES W. PRESSEY.",
-      "guessed": true
+      "printedText": "RESIDENCE OF CHARLES W. PRESSEY."
     },
     "MainStreet/Main235-ClowMereFarm-Postcard.jpg": {
       "title": "Clow Mere Farm",
@@ -1667,6 +1668,15 @@
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "guessed": true
+    },
+    "MainStreet/Main29-IsaacSmithHomestead-NoyesBook1899.jpg": {
+      "title": "Isaac Smith Homestead",
+      "address": "29 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
+      "source": "Noyes book (1899)",
+      "page": "Following p. 80",
+      "publisher": "Harriette E. Noyes"
     },
     "MainStreet/Main29-Photo.jpg": {
       "title": "Isaac Smith House",
@@ -2330,14 +2340,15 @@
       "guessed": true
     },
     "Schools/District2-Stage1-NoyesBook1899.jpg": {
-      "title": "District – Stage",
+      "title": "District 2 School House",
+      "address": "1 Stage Road",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "SCHOOL HOUSE, DISTRICT NO. 2.",
-      "guessed": true
+      "printedText": "SCHOOL HOUSE, DISTRICT NO. 2."
     },
     "Schools/District2-Stage1-RandallBook1999.jpg": {
       "title": "District – Stage",
@@ -2367,14 +2378,15 @@
       "guessed": true
     },
     "Schools/District3-Main219-NoyesBook1899.jpg": {
-      "title": "District – Main 219",
+      "title": "District 3 School House",
+      "address": "219 Main Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "SCHOOL HOUSE, DISTRICT NO. 3.",
-      "guessed": true
+      "printedText": "SCHOOL HOUSE, DISTRICT NO. 3."
     },
     "Schools/District3-Main219-RandallBook1999.jpg": {
       "title": "District – Main 219",
@@ -3076,32 +3088,32 @@
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF WARREN GEORGE.",
-      "guessed": true
+      "printedText": "RESIDENCE OF WARREN GEORGE."
     },
     "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899.jpg": {
-      "title": "I. William George House",
+      "title": "I. William George Residence",
       "address": "534 Main Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF I. WILLIAM GEORGE.",
-      "guessed": true
+      "printedText": "RESIDENCE OF I. WILLIAM GEORGE."
     },
     "WestHampstead/Main534-OldGeorgeHomestead-NoyesBook1899.jpg": {
-      "title": "The Old George Homestead",
+      "title": "Old George Homestead",
       "address": "534 Main Street",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
+      "page": "Following p. 80",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "THE OLD GEORGE HOMESTEAD.",
-      "guessed": true
+      "printedText": "THE OLD GEORGE HOMESTEAD."
     },
     "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899.jpg": {
       "title": "John D. Ordway House",
@@ -3373,6 +3385,26 @@
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 615 Main St. - 1919",
       "dateNotes": "Model T with a gas pump in front. The Randall book gives the address as 615 Main St."
+    },
+    "WestRoad/BoulderCoveRoad-LutherChaseHomestead-NoyesBook1899.jpg": {
+      "title": "Luther Chase Homestead",
+      "address": "Boulder Cove Road (now a cellar hole)",
+      "year": "1899",
+      "type": "Book Scan",
+      "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
+      "process": "Book or booklet reproduction",
+      "guessed": true
+    },
+    "WestRoad/WestRoad270-JosephGBrownHouse-NoyesBook1899.jpg": {
+      "title": "Joseph G. Brown Residence",
+      "address": "270 West Road",
+      "year": "1899",
+      "type": "Book Scan",
+      "source": "Noyes book (1899)",
+      "publisher": "Harriette E. Noyes",
+      "process": "Book or booklet reproduction",
+      "guessed": true
     }
   }
 }
