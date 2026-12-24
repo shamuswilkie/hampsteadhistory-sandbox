@@ -3772,6 +3772,132 @@
     "height": 3632,
     "sha1": "53ff28b0ad7862656685a22d571e0d99bac10959",
     "added": "2026-12-23"
+   },
+   "Trains/TrainDepotNew-1916-Postcard.jpg": {
+    "name": "Trains/TrainDepotNew-1916-Postcard",
+    "width": 6563,
+    "height": 4099,
+    "sha1": "057ea7819db3d9a6ef936bfe554b16258e5a1a7a",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotNew-Postcard.jpg": {
+    "name": "Trains/TrainDepotNew-Postcard",
+    "width": 6672,
+    "height": 4367,
+    "sha1": "a400b434e189be10018298df842d96aa61f85d6a",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotNew-Sent1926-Postcard-Now.jpg": {
+    "name": "Trains/TrainDepotNew-Sent1926-Postcard-Now",
+    "width": 1658,
+    "height": 1078,
+    "sha1": "ab7fc42b5154ca8ecbe956eca67f9302ecd6b41e",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotNew-Sent1926-Postcard-Then.jpg": {
+    "name": "Trains/TrainDepotNew-Sent1926-Postcard-Then",
+    "width": 1658,
+    "height": 1078,
+    "sha1": "cbf45f94ae4220a87e04cfe8112e3b7eb5ca0799",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotNew-Sent1926-Postcard.jpg": {
+    "name": "Trains/TrainDepotNew-Sent1926-Postcard",
+    "width": 6683,
+    "height": 4386,
+    "sha1": "bf8042758deeb2f80eb8949388a2ee888fdd57a2",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-1906-Postcard.jpg": {
+    "name": "Trains/TrainDepotOriginal-1906-Postcard",
+    "width": 6628,
+    "height": 4260,
+    "sha1": "79131ff48d451b7cf970d1da2ec82a5cf6e8f894",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-1907-InezWilsonPostcardCollection.jpg": {
+    "name": "Trains/TrainDepotOriginal-1907-InezWilsonPostcardCollection",
+    "width": 3334,
+    "height": 2115,
+    "sha1": "df792d4730913b22cd4bcdca18f7e3bcad49b112",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-1909-RandallBook1999.jpg": {
+    "name": "Trains/TrainDepotOriginal-1909-RandallBook1999",
+    "width": 6157,
+    "height": 2861,
+    "sha1": "d2fb4663d85c0a3b29f8f9049cc613fb89ec1262",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-BlueTint-Postcard.jpg": {
+    "name": "Trains/TrainDepotOriginal-BlueTint-Postcard",
+    "width": 6707,
+    "height": 4394,
+    "sha1": "bc534f9c725696dc06b3d18e37fbfe3018620f06",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-Photo.jpg": {
+    "name": "Trains/TrainDepotOriginal-Photo",
+    "width": 6213,
+    "height": 4708,
+    "sha1": "13c4ab80d72f30693424579a9b99de11448b6bb9",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo-Now.jpg": {
+    "name": "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo-Now",
+    "width": 1432,
+    "height": 1174,
+    "sha1": "63ee308c1c860d893ff3fdd758c638e86f68d952",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo-Then.jpg": {
+    "name": "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo-Then",
+    "width": 1432,
+    "height": 1174,
+    "sha1": "01baa23c61f083cbbd9dbf29a12f5a39168dc6d1",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo.jpg": {
+    "name": "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo",
+    "width": 5725,
+    "height": 4695,
+    "sha1": "6dc482b9755f1df68e8aaae76cae15842c0610e6",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainDepotOriginal-RochesterFair-BearPetting-1913-Postcard.jpg": {
+    "name": "Trains/TrainDepotOriginal-RochesterFair-BearPetting-1913-Postcard",
+    "width": 6685,
+    "height": 4303,
+    "sha1": "132659e52c0cb5237af10a64df12fdc7d93a7531",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainWreck-1911-Photo-Now.jpg": {
+    "name": "Trains/TrainWreck-1911-Photo-Now",
+    "width": 1358,
+    "height": 986,
+    "sha1": "20bce5051dbc14e9324362a7348d67c14c8e2c80",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainWreck-1911-Photo-Then.jpg": {
+    "name": "Trains/TrainWreck-1911-Photo-Then",
+    "width": 1358,
+    "height": 986,
+    "sha1": "9aec103a39b0e4acfb322f11d3659e48276af515",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainWreck-1911-Photo.jpg": {
+    "name": "Trains/TrainWreck-1911-Photo",
+    "width": 4114,
+    "height": 2989,
+    "sha1": "82c2b229ba269aad7c3a897807aeb141ac3a7caf",
+    "added": "2026-12-24"
+   },
+   "Trains/TrainWreck-225thBooklet1974.jpg": {
+    "name": "Trains/TrainWreck-225thBooklet1974",
+    "width": 5678,
+    "height": 3822,
+    "sha1": "65a0b4d0ae140405166207628fc820accd84c745",
+    "added": "2026-12-24"
    }
   },
   "articles": {
