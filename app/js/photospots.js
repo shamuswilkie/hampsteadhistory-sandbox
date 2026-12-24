@@ -347,7 +347,8 @@ export function setBrowsedPhoto(file, pan) {
     panTimer = setTimeout(function () {
         map.invalidateSize({ pan: false });
         if (map.getZoom() < 16) map.setView(ll, 17);
-        else map.panTo(ll);
+        // Only when it's near the edge or off the map: stepping between nearby cameras keeps the map still
+        else if (!map.getBounds().pad(-0.2).contains(ll)) map.panTo(ll, { animate: true, duration: 0.6, easeLinearity: 0.3 });
         setTimeout(markOpen, 400);   // Out of a numbered circle by then
     }, 350);
 }
