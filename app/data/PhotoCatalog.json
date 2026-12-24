@@ -2435,14 +2435,15 @@
       "guessed": true
     },
     "Schools/District5-KentFarm259-NoyesBook1902.jpg": {
-      "title": "District – Kent Farm 259",
+      "title": "District 5 School House",
+      "address": "259 Kent Farm Road",
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
+      "page": "p. 741",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "NO. 5.",
-      "guessed": true
+      "printedText": "NO. 5."
     },
     "Schools/District6-Central-CommunityBuilding-225thBooklet1974.jpg": {
       "title": "District – Central – Community Building",
