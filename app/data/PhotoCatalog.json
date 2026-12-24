@@ -2417,11 +2417,11 @@
     },
     "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
       "title": "Smith & Brickett Shoe Factory, 66 Main Street",
+      "year": "1881",
       "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
-      "printedText": "Smith & Brickett Shoe Factory - 66 Main Street - 1881",
-      "guessed": true
+      "printedText": "Smith & Brickett Shoe Factory - 66 Main Street - 1881"
     },
     "SunsetLake/150thSpeakersStand-NoyesBook1899.jpg": {
       "title": "150th Speakers Stand",
