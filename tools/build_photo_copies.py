@@ -39,14 +39,20 @@ import hashlib
 import json
 import os
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageSequence
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES = os.path.join(ROOT, "assets", "images")
 INDEX_FILE = os.path.join(ROOT, "app", "data", "Photos.json")
 
 FOLDERS = ["TownBoundaryMarkers", "photos", "articles"]
-IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff")
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".gif")
+# Animations (an animated GIF): their copies are animated WebPs, smaller than
+# still copies as every frame counts, and their index entry says "animated"
+ANIM_SCREEN_MAX = 1600
+ANIM_SCREEN_QUALITY = 75
+ANIM_THUMB_MAX = 600
+ANIM_THUMB_QUALITY = 70
 SCREEN_MAX = 2400      # Longest side of the screen copy, in pixels
 SCREEN_QUALITY = 82
 THUMB_MAX = 600        # Longest side of a thumbnail
@@ -68,6 +74,32 @@ def save_copy(img, path, longest, quality):
     copy = img.copy()
     copy.thumbnail((longest, longest), Image.LANCZOS)
     copy.save(path, "WEBP", quality=quality, method=6)
+
+
+def animation_frames(img):
+    """An animation's frames (RGB) and how long each shows (ms), with runs of
+    identical frames joined into one"""
+    frames, durations = [], []
+    for frame in ImageSequence.Iterator(img):
+        rgb = frame.convert("RGB")
+        ms = frame.info.get("duration", img.info.get("duration", 100)) or 100
+        if frames and rgb.tobytes() == frames[-1].tobytes():
+            durations[-1] += ms
+        else:
+            frames.append(rgb)
+            durations.append(ms)
+    return frames, durations
+
+
+def save_animated(frames, durations, path, longest, quality):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    small = []
+    for frame in frames:
+        copy = frame.copy()
+        copy.thumbnail((longest, longest), Image.LANCZOS)
+        small.append(copy)
+    small[0].save(path, "WEBP", save_all=True, append_images=small[1:], duration=durations,
+                  loop=0, quality=quality, method=4)
 
 
 def photos_in(src):
@@ -134,6 +166,18 @@ def main():
                 entries[file] = prev
                 continue
             with Image.open(path) as img:
+                if getattr(img, "is_animated", False):
+                    frames, durations = animation_frames(img)
+                    save_animated(frames, durations, copies[0], ANIM_SCREEN_MAX, ANIM_SCREEN_QUALITY)
+                    save_animated(frames, durations, copies[1], ANIM_THUMB_MAX, ANIM_THUMB_QUALITY)
+                    entries[file] = {"name": stem, "width": img.width, "height": img.height, "sha1": fingerprint,
+                                     "animated": True, "frames": len(frames)}
+                    added = prev.get("added") if prev else today
+                    if added:
+                        entries[file]["added"] = added
+                    print(f"Copied {folder}/{file} (animated, {len(frames)} frames)")
+                    made += 1
+                    continue
                 img = ImageOps.exif_transpose(img)   # Photos taken sideways stand up
                 if img.mode not in ("RGB", "RGBA"):
                     img = img.convert("RGBA" if "A" in img.getbands() else "RGB")

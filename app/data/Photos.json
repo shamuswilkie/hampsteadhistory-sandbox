@@ -4018,6 +4018,15 @@
     "sha1": "c3027cfd0fdb877829b2dda2102fb67444efe148",
     "added": "2026-12-24"
    },
+   "WestHampstead/Main552-556-OrdwaysStore-NoyesBook1899-TopShed-ThenandNow.gif": {
+    "name": "WestHampstead/Main552-556-OrdwaysStore-NoyesBook1899-TopShed-ThenandNow",
+    "width": 1920,
+    "height": 691,
+    "sha1": "2a1fa04332ca3a1fe2fe8a78dad433145c3d522c",
+    "animated": true,
+    "frames": 58,
+    "added": "2026-12-24"
+   },
    "WestHampstead/Main556-GatesStore-Photo-Now.jpg": {
     "name": "WestHampstead/Main556-GatesStore-Photo-Now",
     "width": 1515,
@@ -4039,22 +4048,22 @@
     "sha1": "f0064c3ea0c88b45a9031e97636a1bbb3cf60aae",
     "added": "2026-12-24"
    },
-   "WestHampstead/Main556-Looking South-Postcard-Now.jpg": {
-    "name": "WestHampstead/Main556-Looking South-Postcard-Now",
+   "WestHampstead/Main556-LookingSouth-Postcard-Now.jpg": {
+    "name": "WestHampstead/Main556-LookingSouth-Postcard-Now",
     "width": 1671,
     "height": 1063,
     "sha1": "3b5fb28483368361640226ed2766164c45c74af2",
     "added": "2026-12-24"
    },
-   "WestHampstead/Main556-Looking South-Postcard-Then.jpg": {
-    "name": "WestHampstead/Main556-Looking South-Postcard-Then",
+   "WestHampstead/Main556-LookingSouth-Postcard-Then.jpg": {
+    "name": "WestHampstead/Main556-LookingSouth-Postcard-Then",
     "width": 1671,
     "height": 1063,
     "sha1": "b7907d8ba2c9168da9a455ff165b721170734060",
     "added": "2026-12-24"
    },
-   "WestHampstead/Main556-Looking South-Postcard.jpg": {
-    "name": "WestHampstead/Main556-Looking South-Postcard",
+   "WestHampstead/Main556-LookingSouth-Postcard.jpg": {
+    "name": "WestHampstead/Main556-LookingSouth-Postcard",
     "width": 6685,
     "height": 4252,
     "sha1": "4115682de22c19f381832c8c7e2209dd154d129c",
