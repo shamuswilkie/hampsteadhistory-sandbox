@@ -2613,6 +2613,116 @@
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "guessed": true
+    },
+    "Trains/TrainDepotNew-1916-Postcard.jpg": {
+      "title": "B. & M. Railroad Station (new depot)",
+      "year": "1916",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "cardNo": "No 4",
+      "printedText": "B & M R.R. STATION   HAMPSTEAD, N.H.   No 4",
+      "dateNotes": "Black hand-lettered caps with a view number, the same style as Garland Square 105, Emerson Avenue 144 and Main Street 4 (though Main Street is also No. 4).",
+      "guessed": true
+    },
+    "Trains/TrainDepotNew-Postcard.jpg": {
+      "title": "Boston & Maine Station, West Hampstead (new depot)",
+      "type": "Postcard",
+      "publisher": "Clark Bros.",
+      "process": "Halftone",
+      "printedText": "Published by Clark Bros. / Boston & Maine Station, West Hampstead, N. H.",
+      "dateNotes": "White border: about 1915-1930. A new publisher for the catalog.",
+      "guessed": true
+    },
+    "Trains/TrainDepotNew-Sent1926-Postcard.jpg": {
+      "title": "Railroad Station (new depot)",
+      "year": "1926",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "RAILROAD STATION, Hampstead, N. H.",
+      "dateNotes": "Postmarked 1926 (per the file name); white border, about 1915-1930.",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-1906-Postcard.jpg": {
+      "title": "Original depot with locomotive 341",
+      "year": "1906",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "handwritten": "Depot - Hampstead N.H.",
+      "dateNotes": "Boston & Maine locomotive 341 at the depot.",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-1907-InezWilsonPostcardCollection.jpg": {
+      "title": "Original railroad depot",
+      "year": "1907",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "handwritten": "(a message on both edges, signed; partly readable)",
+      "dateNotes": "Message written on the picture side: undivided-back card, before March 1907.",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-1909-RandallBook1999.jpg": {
+      "title": "Original railroad depot, off Depot Road",
+      "year": "1909",
+      "source": "Randall book (1999)",
+      "process": "Book or booklet reproduction",
+      "printedText": "Railroad Station off Depot Road - 1909. Burned in 1913.",
+      "dateNotes": "The original depot burned in 1913 (Randall book).",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-BlueTint-Postcard.jpg": {
+      "title": "R. R. Station (original depot)",
+      "year": "before 1913",
+      "type": "Postcard",
+      "process": "Halftone, tinted",
+      "printedText": "R. R. Station, Hampstead, N. H.",
+      "dateNotes": "Same blue-tinted series as the Library, Emerson's Shoe Factory and Academy and Town Hall cards; before the 1913 fire.",
+      "tags": [
+        "Blue tint"
+      ],
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-Photo.jpg": {
+      "title": "West Hampstead R.R. Station (original depot)",
+      "year": "before 1913",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "handwritten": "West Hampstead RR Station burned (Struck by Lightning)",
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Emerson and J. T. Little 1910 photos. Before the 1913 fire.",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo.jpg": {
+      "title": "Bear at the depot, Rochester Fair crowd",
+      "year": "1913",
+      "type": "Photograph",
+      "process": "Real photo postcard",
+      "dateNotes": "A bear on the platform among a crowd, apparently on the way to the Rochester Fair (per the file name), 1913: the year the depot burned.",
+      "guessed": true
+    },
+    "Trains/TrainDepotOriginal-RochesterFair-BearPetting-1913-Postcard.jpg": {
+      "title": "Crowd at the depot, Rochester Fair day",
+      "year": "1913",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Same crowd and day as the bear photo.",
+      "guessed": true
+    },
+    "Trains/TrainWreck-1911-Photo.jpg": {
+      "title": "Train wreck at the culvert",
+      "year": "1911",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "dateNotes": "Wreck piled below a stone culvert into water.",
+      "guessed": true
+    },
+    "Trains/TrainWreck-225thBooklet1974.jpg": {
+      "title": "Train wreck at West Hampstead",
+      "source": "225th Anniversary Booklet (1974)",
+      "process": "Book or booklet reproduction",
+      "printedText": "Train Wreck at West Hampstead",
+      "dateNotes": "Snow on the ground and the locomotive still upright on the rails: possibly a different wreck from the 1911 photo.",
+      "guessed": true
     }
   }
 }
