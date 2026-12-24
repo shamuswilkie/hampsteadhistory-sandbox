@@ -227,6 +227,12 @@ async function showPhotos(props, latlng) {
     });
 }
 
+// Where a camera really is: while its numbered circle is opened out ("spiderfied")
+// the marker is drawn moved along a line, but Street View and the rest go by its own spot
+function homeOf(marker) {
+    return marker._preSpiderfyLatlng || marker.getLatLng();
+}
+
 function draw(data) {
     group.clearLayers();
     all.length = 0;
@@ -246,7 +252,7 @@ function draw(data) {
         if (canHover.matches && !editing) {
             marker.bindTooltip(() => tooltipHtml(props), Object.assign({ className: "ps-tip" }, tipSide(props)));
             marker.on("tooltipopen", function () {   // Ask Google about Street View ahead of a click
-                if (streetViewOn && props.NoStreetView !== true) streetViewAt(marker.getLatLng().lat, marker.getLatLng().lng);
+                if (streetViewOn && props.NoStreetView !== true) streetViewAt(homeOf(marker).lat, homeOf(marker).lng);
             });
             marker.on("tooltipopen", function (e) {
                 const img = e.tooltip.getElement().querySelector("img");
@@ -256,9 +262,9 @@ function draw(data) {
         marker.on("click", function (e) {
             if (choiceOverride) { choiceOverride(e); return; }
             // To the middle of the map, and again once the gallery beside it has opened (the map narrower)
-            const ll = marker.getLatLng();
+            const ll = marker.getLatLng();   // Where it's drawn (moved out, if its circle is opened out)
             map.panTo(ll);
-            Promise.resolve(showPhotos(props, ll)).then(() => setTimeout(function () {
+            Promise.resolve(showPhotos(props, homeOf(marker))).then(() => setTimeout(function () {
                 map.invalidateSize({ pan: false });   // The map's new width, the gallery docked beside it
                 map.panTo(ll);
             }, 350));
@@ -325,7 +331,7 @@ function markOpen() {
 
 // Where each camera is, and its photos
 export function photoSpotsWithPhotos() {
-    return all.map(e => ({ latlng: e.marker.getLatLng(), photos: photoSpotPhotos(e.props), props: e.props }));
+    return all.map(e => ({ latlng: homeOf(e.marker), photos: photoSpotPhotos(e.props), props: e.props }));
 }
 
 // The camera that took this photo shows its cone; pan: the map moves to show it
@@ -336,7 +342,7 @@ export function setBrowsedPhoto(file, pan) {
     const e = all.find(x => photoSpotPhotos(x.props).includes(file));
     if (!e) return;
     // To the middle of the map, once the panels beside it have settled (as a click on a camera does)
-    const ll = e.marker.getLatLng();
+    const ll = homeOf(e.marker);
     clearTimeout(panTimer);
     panTimer = setTimeout(function () {
         map.invalidateSize({ pan: false });
