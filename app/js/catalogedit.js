@@ -478,7 +478,7 @@ function setField(name, value) {
 // A link pasted into Online page kept as just its page (n119) when it's to the source's own online copy
 function shortOnlinePage(value, source) {
     const v = value.trim(), base = SOURCE_LINKS[source];
-    const m = base && /\/page\/(n?\d+)\/?(?:[?#].*)?$/i.exec(v);
+    const m = base && /\/page\/(n?\d+)(?:[\/?#].*)?$/i.exec(v);
     return m && v.toLowerCase().startsWith(base.toLowerCase() + "/") ? m[1].toLowerCase() : v;
 }
 
