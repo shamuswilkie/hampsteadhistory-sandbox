@@ -1958,7 +1958,7 @@ async function photoDir(folder) {   // A folder under assets/images/, e.g. "phot
 async function photoPaths(dir, prefix) {
     const out = [];
     for await (const [name, handle] of dir.entries()) {
-        if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?)$/i.test(name)) out.push(prefix + name);
+        if (handle.kind === "file" && /\.(png|jpe?g|webp|tiff?|gif)$/i.test(name)) out.push(prefix + name);
         else if (handle.kind === "directory" && !(prefix === "" && (name === "screen" || name === "thumbs"))) {
             out.push(...await photoPaths(handle, prefix + name + "/"));
         }
@@ -2079,7 +2079,7 @@ async function pickPhotoFiles(folder) {
     const handles = await openPhotoPicker({
         id: "hampsteadHistoryPhotos",
         multiple: true,
-        types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
+        types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".gif"] } }]
     }, dir);
     if (!handles) return null;   // Cancelled
     const picked = [], copied = [], skipped = [];
@@ -2153,7 +2153,7 @@ function photoThumb(folder, file, longest) {
         }
         let cached = null;
         try { cached = await thumbStore("readonly", store => store.get(key)); } catch (err) { /* No store */ }
-        if (cached && cached.stamp === stamp && cached.blob) return (thumbUrls[key] = URL.createObjectURL(cached.blob));
+        if (cached && cached.stamp === stamp && cached.blob && !/\.gif$/i.test(file)) return (thumbUrls[key] = URL.createObjectURL(cached.blob));
         if (!source) {
             try {
                 const r = await fetch(new URL(`../../assets/images/${folder}/${String(file).split("/").map(encodeURIComponent).join("/")}`, import.meta.url));
@@ -2161,6 +2161,8 @@ function photoThumb(folder, file, longest) {
             } catch (err) { /* Not there */ }
         }
         if (!source) return null;
+        // An animation (GIF) is shown as it is, so it moves here too
+        if (/\.gif$/i.test(file)) return (thumbUrls[key] = URL.createObjectURL(source));
         let bitmap;
         try { bitmap = await createImageBitmap(source, { resizeWidth: longest, resizeQuality: "high" }); }
         catch (err) {
@@ -2463,7 +2465,7 @@ async function orphanCopies() {
         for await (const [name, handle] of dir.entries()) {
             if (handle.kind === "file") {
                 if (copyTop) { if (/\.webp$/i.test(name)) copies.push({ dir: dir, name: name, key: path + name.replace(/\.webp$/i, "") }); }
-                else if (/\.(png|jpe?g|webp|tiff?)$/i.test(name)) originals.add(path + name.replace(/\.[^.]+$/, ""));
+                else if (/\.(png|jpe?g|webp|tiff?|gif)$/i.test(name)) originals.add(path + name.replace(/\.[^.]+$/, ""));
             } else if (!path && ["screen", "thumbs"].includes(name)) await walk(handle, "", originals, copies, name);
             else if (!["backups", "NHDOT", "removed"].includes(name)) await walk(handle, path + name + "/", originals, copies, copyTop);
         }
@@ -2994,7 +2996,7 @@ async function tnClick(e) {
             try { dir = photosDir ? await photoDir(tn.folder) : undefined; } catch (err) { dir = undefined; }
             const handles = await openPhotoPicker({
                 id: "hampsteadHistoryPhotos",
-                types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"] } }]
+                types: [{ description: "Photos", accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".gif"] } }]
             }, dir);
             if (handles) {
                 tn.chosen[btn.dataset.which] = await handles[0].getFile();

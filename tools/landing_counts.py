@@ -16,7 +16,7 @@ PHOTOS = os.path.join(ROOT, "assets", "images", "photos")
 CAMERAS = os.path.join(ROOT, "app", "data", "PhotoLocations.geojson")
 PAGE = os.path.join(ROOT, "index.html")
 
-IMAGE = re.compile(r"\.(jpe?g|png|webp|tiff?)$", re.I)
+IMAGE = re.compile(r"\.(jpe?g|png|webp|tiff?|gif)$", re.I)
 PAIR = re.compile(r"^(.*)-(then\d*|now)(?:-(\d{4}s?))?\.(jpe?g|png|webp|tiff?)$", re.I)
 
 

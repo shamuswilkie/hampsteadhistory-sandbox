@@ -2780,6 +2780,12 @@
       "dateNotes": "Rounded-corner print, no caption.",
       "guessed": true
     },
+    "WestHampstead/Main552-556-OrdwaysStore-NoyesBook1899-TopShed-ThenandNow.gif": {
+      "title": "Ordway's Store, 1899 and today (animation)",
+      "source": "Noyes book (1899)",
+      "dateNotes": "An animation fading between the Noyes book photo (1899) and the same view today.",
+      "guessed": true
+    },
     "WestHampstead/Main556-GatesStore-Photo.jpg": {
       "title": "Gates General Store",
       "year": "c. 1970",
@@ -2788,7 +2794,7 @@
       "dateNotes": "Sign: GATES GENERAL STORE; cars about 1968-72.",
       "guessed": true
     },
-    "WestHampstead/Main556-Looking South-Postcard.jpg": {
+    "WestHampstead/Main556-LookingSouth-Postcard.jpg": {
       "title": "Main Street, West Hampstead, looking south",
       "type": "Postcard",
       "photographer": "McEvers",
