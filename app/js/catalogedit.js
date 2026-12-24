@@ -221,6 +221,18 @@ export function openCatalogEditor(path) {
     if (path) scrollToCurrent();
 }
 
+// For the Book pictures window (bookpictures.js): the photo details with unsaved changes,
+// and a new photo's details, made before its scan is in the photos folder (they wait under
+// the file name it will be saved as)
+export function catalogWorking() {
+    return working;
+}
+export function addCatalogEntry(path, details) {
+    working.photos[path] = Object.assign({}, details);
+    store();
+    if (el && !el.hidden) render();
+}
+
 export function closeCatalogEditor() {
     if (!el) return;
     el.hidden = true;
