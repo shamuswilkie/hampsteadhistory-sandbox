@@ -258,6 +258,7 @@ function renderForm() {
         ${d.guessed ? `<div class="cat-guessed">Guessed from the file name. Check it, then
             <button type="button" data-cat="checked">It's right</button></div>` : ""}
         <label>Title <input name="title" value="${esc(d.title)}"></label>
+        <label>Today's address <input name="address" value="${esc(d.address)}" placeholder="122 Main Street" title="Where what it shows is today: its street address"></label>
         <label>Year <input name="year" value="${esc(d.year)}" placeholder="1906, c. 1906, 1920s, 1909-1910, before 1899">
             <small class="cat-hint${span ? "" : " warn"}">${span ? "As exact as is known: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906" : "Not a year the browser understands (try 1906, c. 1906, 1920s, 1909-1910, before 1899)"}</small></label>
         <label>Type <select name="type">${optionsHtml(working.types, d.type, "—")}</select></label>

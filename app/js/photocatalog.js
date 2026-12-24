@@ -14,6 +14,7 @@
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (no. 225)
+//     address      today's street address of what it shows (122 Main Street)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
 //     publisher    who published the card or print (I. Randall, J. R. Frost...)
 //     photographer who took it, where known (McEvers, Goodrich Art Co....)
@@ -39,7 +40,7 @@ export const DEFAULT_TYPES = ["Photograph", "Postcard", "Book Scan", "Newspaper 
 export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, hand-colored", "Halftone, tinted", "Chromolithograph",
     "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
 // The fields every photo's details have (blank when not known)
-export const DETAIL_FIELDS = ["title", "year", "type", "source", "page", "contributor", "publisher", "photographer", "process",
+export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "contributor", "publisher", "photographer", "process",
     "cardNo", "printedText", "handwritten", "dateNotes", "description"];
 
 let catalog = null;
@@ -165,7 +166,7 @@ export function creditLine(d) {
 
 // The line under a photo's title: year · type · publisher · photographer · credit
 export function detailsLine(d) {
-    return [d.year, d.type, d.publisher && "Pub. " + d.publisher, d.photographer && "Photo by " + d.photographer, creditLine(d)]
+    return [d.year, d.type, d.address && "Today: " + d.address, d.publisher && "Pub. " + d.publisher, d.photographer && "Photo by " + d.photographer, creditLine(d)]
         .filter(Boolean).join(" · ");
 }
 
@@ -266,7 +267,7 @@ function titleCase(s) {
 export function guessDetails(path) {
     const folder = folderOf(path);
     const stem = fileOf(path).replace(/\.[^.]+$/, "");
-    const d = { title: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] };
+    const d = { title: "", address: "", year: "", type: "", source: "", page: "", contributor: "", description: "", tags: [] };
     const tokens = stem.split("-");
     const parts = [];
     let address = "";
@@ -341,8 +342,9 @@ export function guessDetails(path) {
 
     if (noyes) d.year = noyes;
     if (folder === "Portraits" && !d.type) d.type = "Portrait";
+    // The address goes in its own field (Today's address), not the title
+    d.address = address;
     let title = parts.join(" – ");
-    if (address) title = title ? `${title}, ${address}` : address;
     if (!title) title = guessFolderName(folder);
     d.title = title.charAt(0).toUpperCase() + title.slice(1);
     return d;
@@ -353,7 +355,7 @@ export function guessDetails(path) {
 // The text a photo is found by
 export function searchText(path) {
     const d = photoDetails(path);
-    return [d.title, d.year, d.type, d.source, d.page, d.contributor, d.publisher, d.photographer, d.process, d.cardNo,
+    return [d.title, d.address, d.year, d.type, d.source, d.page, d.contributor, d.publisher, d.photographer, d.process, d.cardNo,
             d.printedText, d.handwritten, d.dateNotes, d.description, (d.tags || []).join(" "),
             folderInfo(folderOf(path)).name, fileOf(path)].join(" ").toLowerCase();
 }
