@@ -3879,7 +3879,7 @@ const CATALOG_API = {
     // on the website yet shows too), else the website's copy. The window opens at once (a
     // pop-up blocker allows that) and gets the picture when it's read.
     openFull: async function (path) {
-        const win = window.open("", "_blank");
+        const win = window.open("about:blank", "_blank");
         let url = new URL("../../assets/images/photos/" + String(path).split("/").map(encodeURIComponent).join("/"), import.meta.url).href;
         if (photosDir) {
             try {
