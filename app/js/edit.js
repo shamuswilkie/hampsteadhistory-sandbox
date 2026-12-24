@@ -3875,6 +3875,22 @@ const CATALOG_API = {
     },
     saveDataFile: saveDataFile,
     files: () => photoFiles.photos || [],
+    // The original file, full size, in a window of its own: from the folder (so a photo not
+    // on the website yet shows too), else the website's copy. The window opens at once (a
+    // pop-up blocker allows that) and gets the picture when it's read.
+    openFull: async function (path) {
+        const win = window.open("about:blank", "_blank");
+        let url = new URL("../../assets/images/photos/" + String(path).split("/").map(encodeURIComponent).join("/"), import.meta.url).href;
+        if (photosDir) {
+            try {
+                const file = await (await photoFileHandle("photos", path)).getFile();
+                url = URL.createObjectURL(file);
+                setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+            } catch (err) { /* Not in the folder: the website's copy */ }
+        }
+        if (win) win.location.href = url;
+        else window.open(url, "_blank");
+    },
     imgAttrs: (file, longest, which) => `${photoSrc("landmarks", file, longest, which)} data-folder="photos" data-file="${esc(file)}"`,
     fillImages: root => fillLocalPhotos(root),
     usedBy: function (file) {

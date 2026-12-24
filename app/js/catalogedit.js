@@ -28,6 +28,7 @@ function esc(s) {
 
 // api: { readData(name) -> text or null, saveDataFile(name, text) -> what it did,
 //        files() -> the photo folder's paths, imgAttrs(path, longest, which),
+//        openFull(path) (the original, full size, in a window of its own),
 //        fillImages(root), usedBy(path) -> ["Old Meetinghouse (landmark)", ...],
 //        changed() (the panel's counts) }
 export async function setupCatalogEditor(theApi) {
@@ -289,7 +290,7 @@ function renderForm() {
     const contributors = [...new Set(Object.values(working.photos).map(p => p.contributor).filter(Boolean))].sort();
     const span = d.year ? yearSpan(d.year) : true;
     form.innerHTML = `
-        <div class="cat-preview"><img ${api.imgAttrs(path, 900, "screen")} alt=""></div>
+        <div class="cat-preview" data-full="${esc(path)}" title="Click to see it full size in its own window"><img ${api.imgAttrs(path, 900, "screen")} alt=""></div>
         <div class="cat-file">${esc(path)}</div>
         ${d.guessed ? `<div class="cat-guessed">Guessed from the file name. Check it, then
             <button type="button" data-cat="checked">It's right</button></div>` : ""}
@@ -453,6 +454,8 @@ function move(step) {
 }
 
 function onClick(e) {
+    const full = e.target.closest(".cat-preview[data-full]");
+    if (full) { api.openFull(full.dataset.full); return; }
     const tile = e.target.closest(".cat-tile");
     if (tile) {
         view.photo = tile.dataset.photo;
