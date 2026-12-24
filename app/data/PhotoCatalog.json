@@ -801,6 +801,15 @@
       "dateNotes": "After 1945 (World War II memorial). Same series as Public Library and Town Hall, Home of Hampstead Grange.",
       "guessed": true
     },
+    "KingsPond/KingsPond-1907-InezWilsonPostcardCollection.jpg": {
+      "title": "King's Pond",
+      "year": "1907",
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "contributor": "Inez Wilson collection",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
     "KingsPond/KingsPond-RandallBook1999.jpg": {
       "title": "Kings Pond",
       "source": "Randall book (1999)",
@@ -2722,6 +2731,241 @@
       "process": "Book or booklet reproduction",
       "printedText": "Train Wreck at West Hampstead",
       "dateNotes": "Snow on the ground and the locomotive still upright on the rails: possibly a different wreck from the 1911 photo.",
+      "guessed": true
+    },
+    "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899.jpg": {
+      "title": "Warren George House",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "RESIDENCE OF WARREN GEORGE.",
+      "guessed": true
+    },
+    "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899.jpg": {
+      "title": "I. William George House",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "RESIDENCE OF I. WILLIAM GEORGE.",
+      "guessed": true
+    },
+    "WestHampstead/Main534-OldGeorgeHomestead-NoyesBook1899.jpg": {
+      "title": "The Old George Homestead",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "THE OLD GEORGE HOMESTEAD.",
+      "guessed": true
+    },
+    "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899.jpg": {
+      "title": "John D. Ordway House",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "RESIDENCE OF JOHN D. ORDWAY.",
+      "guessed": true
+    },
+    "WestHampstead/Main545-LookingNorth-BlueTint-Postcard.jpg": {
+      "title": "Street View, West Hampstead, looking north",
+      "type": "Postcard",
+      "process": "Halftone, tinted",
+      "printedText": "Street View, Hampstead, N. H.",
+      "dateNotes": "Same blue-tinted series as the Library, Emerson's Shoe Factory, Academy and R. R. Station cards.",
+      "tags": [
+        "Blue tint"
+      ],
+      "guessed": true
+    },
+    "WestHampstead/Main545-LookingSouth-c1900-Postcard.jpg": {
+      "title": "Main Street, West Hampstead, looking south",
+      "year": "c. 1900",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Rounded-corner print, no caption.",
+      "guessed": true
+    },
+    "WestHampstead/Main556-GatesStore-Photo.jpg": {
+      "title": "Gates General Store",
+      "year": "c. 1970",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "dateNotes": "Sign: GATES GENERAL STORE; cars about 1968-72.",
+      "guessed": true
+    },
+    "WestHampstead/Main556-Looking South-Postcard.jpg": {
+      "title": "Main Street, West Hampstead, looking south",
+      "type": "Postcard",
+      "photographer": "McEvers",
+      "process": "Real photo postcard",
+      "printedText": "...ERS, HAMP... (photographer's stamp, cut off)",
+      "dateNotes": "Cut-corner print with a partly cut-off stamp reading \"...ERS, HAMP...\": almost certainly \"McEVERS, HAMPSTEAD\" (about 1906-1910).",
+      "guessed": true
+    },
+    "WestHampstead/Main556-OrdwaysStore-NoyesBook1899.jpg": {
+      "title": "Ordway's Store and Post Office",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "ORDWAY'S STORE, WEST HAMPSTEAD. (signs: JOHN D. ORDWAY & CO.; West Hampstead Post Office)",
+      "guessed": true
+    },
+    "WestHampstead/Main556-OrdwayStore-eBayPhoto.jpg": {
+      "title": "Ordway's Store, West Hampstead",
+      "process": "Real photo postcard",
+      "printedText": "WEST HAMPSTEAD N.H.",
+      "dateNotes": "Same building and angle as the Spollett's Store card; wagons, no cars.",
+      "guessed": true
+    },
+    "WestHampstead/Main556-SpollettsStore-Horse-Photo.jpg": {
+      "title": "Spollett's Store, man with horse in winter",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "guessed": true
+    },
+    "WestHampstead/Main556-SpollettsStore-Postcard.jpg": {
+      "title": "Spollett's Store and Post Office",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "Spollett's Store and Post Office, West Hampstead, N. H.",
+      "guessed": true
+    },
+    "WestHampstead/Main557-225thAnniversary-1974-Photo.jpg": {
+      "title": "John Ordway House, 225th anniversary",
+      "year": "1974",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "dateNotes": "Two color snapshots; bunting for the town's 225th anniversary, 1974.",
+      "guessed": true
+    },
+    "WestHampstead/Main557-FallenTree-Photo.jpg": {
+      "title": "John Ordway House, fallen tree",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "dateNotes": "Three color snapshots with white borders: about 1960s-70s.",
+      "guessed": true
+    },
+    "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899.jpg": {
+      "title": "Residence of the late John Ordway",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "RESIDENCE OF THE LATE JOHN ORDWAY. (Present Residence of Mrs. Clara Irving Davis.)",
+      "guessed": true
+    },
+    "WestHampstead/Main557-SpollettWagon-RandallBook1999.jpg": {
+      "title": "Spollett's store delivery wagon",
+      "source": "Randall book (1999)",
+      "process": "Book or booklet reproduction",
+      "printedText": "Spollett's store delivery wagon",
+      "guessed": true
+    },
+    "WestHampstead/Main557-Winter-1998-Photo.jpg": {
+      "title": "John Ordway House in winter",
+      "year": "1998",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "guessed": true
+    },
+    "WestHampstead/Main561-LookingSouth-Mailed1919-Postcard.jpg": {
+      "title": "Main Street west of the Overhead Bridge",
+      "year": "1919",
+      "type": "Postcard",
+      "publisher": "Wm. P. Clark",
+      "process": "Halftone",
+      "printedText": "Published by Wm. P. Clark / Main Street West of the Overhead Bridge, West Hampstead, N. H.",
+      "dateNotes": "Mailed 1919 (per the file name).",
+      "guessed": true
+    },
+    "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899.jpg": {
+      "title": "The Nelson Ordway Homestead",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "THE NELSON ORDWAY HOMESTEAD.",
+      "guessed": true
+    },
+    "WestHampstead/Main574-LookingNorth-1900-RandallBook1999.jpg": {
+      "title": "Main Street, West Hampstead, looking north",
+      "year": "1900",
+      "source": "Randall book (1999)",
+      "process": "Book or booklet reproduction",
+      "printedText": "Main Street, West Hampstead looking North - 1900",
+      "guessed": true
+    },
+    "WestHampstead/Main574-Photo.jpg": {
+      "title": "Abiel Ordway house",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "dateNotes": "Print on a large card mount: about 1880s-1900s.",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-AerialView-Photo.jpg": {
+      "title": "West Hampstead from above, Methodist Church steeple",
+      "type": "Photograph",
+      "process": "Real photo postcard",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo.jpg": {
+      "title": "Methodist Church from the bridge, looking north",
+      "year": "c. 1906",
+      "type": "Photograph",
+      "process": "Real photo postcard",
+      "dateNotes": "Rounded-corner print.",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-LookingNorth-Postcard.jpg": {
+      "title": "Main Street, M. E. Church and Ordway Hall",
+      "type": "Postcard",
+      "publisher": "Wm. P. Clark",
+      "process": "Halftone",
+      "printedText": "Published by Wm. P. Clark / Main Street, M. E. Church and Ordway Hall, West Hampstead, N. H.",
+      "dateNotes": "Car about 1910-15.",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-LookingSouth-Postcard.jpg": {
+      "title": "Main Street looking south, Methodist Church",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "MAIN STREET, LOOKING SOUTH, West Hampstead, N. H.",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-NoyesBook1899.jpg": {
+      "title": "Methodist Church and Good Templar Hall",
+      "source": "Noyes book (1899)",
+      "process": "Book or booklet reproduction",
+      "printedText": "METHODIST E. CHURCH, WEST HAMPSTEAD, AND GOOD TEMPLAR HALL.",
+      "guessed": true
+    },
+    "WestHampstead/Main594-MethodistChurch-Photo.jpg": {
+      "title": "Methodist Church and hall",
+      "type": "Photograph",
+      "process": "Real photo postcard",
+      "dateNotes": "Rounded-corner print.",
+      "guessed": true
+    },
+    "WestHampstead/Main623-ClarksStore-Postcard.jpg": {
+      "title": "Main Street, Post Office on the right",
+      "type": "Postcard",
+      "publisher": "Wm. P. Clark",
+      "process": "Halftone",
+      "printedText": "Published by Wm. P. Clark / Main Street, Post Office on the right, West Hampstead, N. H.",
+      "guessed": true
+    },
+    "WestHampstead/Main623-ClarksStore-PostOffice-Postcard.jpg": {
+      "title": "Post Office, West Hampstead",
+      "type": "Postcard",
+      "process": "Halftone",
+      "printedText": "POST OFFICE, West Hampstead, N. H.",
+      "dateNotes": "Model T era cars: about 1912-1920.",
+      "guessed": true
+    },
+    "WestHampstead/Main623-ClarksStore-Winter-Photo.jpg": {
+      "title": "Clark's Store in winter",
+      "type": "Photograph",
+      "process": "Photographic print",
+      "handwritten": "over",
+      "dateNotes": "Deckle-edged snapshot: about 1930s-50s. \"over\" written on the front: something is written on the back.",
+      "guessed": true
+    },
+    "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
+      "title": "Store and Post Office, 1919",
+      "source": "Randall book (1999)",
+      "process": "Book or booklet reproduction",
+      "printedText": "Store & Post Office at 615 Main St. - 1919",
+      "dateNotes": "Model T with a gas pump in front. The Randall book gives the address as 615 Main St.",
       "guessed": true
     }
   }
