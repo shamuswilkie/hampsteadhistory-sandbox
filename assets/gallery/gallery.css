@@ -899,3 +899,6 @@
 }
 .tn-chips button:hover { background: rgba(255, 255, 255, 0.15); }
 .tn-chips button.on { background: #fff; color: #111; }
+
+/* A long badge ("Google Street View") stays inside a small thumbnail */
+.gallery-tn-badge { max-width: calc(100% - 12px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

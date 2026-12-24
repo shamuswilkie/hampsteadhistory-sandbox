@@ -3,6 +3,7 @@
   "types": [
     "Photograph",
     "Postcard",
+    "Book Scan",
     "Newspaper clipping",
     "Portrait",
     "Drawing",
@@ -15,7 +16,6 @@
     "225th Anniversary Booklet (1974)",
     "Facebook",
     "Images of America",
-    "Noyes book (1889)",
     "Noyes book (1899)",
     "Noyes book (1902)",
     "Randall book (1999)",
@@ -104,6 +104,7 @@
   "photos": {
     "Central/Central118-RandallBook1999.jpg": {
       "title": "118 Central Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Scene on Central Street",
@@ -112,6 +113,7 @@
     "Central/Central156-200thBooklet1949.jpg": {
       "title": "156 Central Street",
       "year": "c. 1949",
+      "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "printedText": "THOMAS H. ROOT / Safes and Combination Locks Opened, Repaired And Changed / Tel. Newton 6644 / East Hampstead, N. H.",
@@ -119,6 +121,8 @@
     },
     "Central/Central182-SarahMaryClark-NoyesBook1899.jpg": {
       "title": "Sarah Mary Clark, 182 Central Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE MISSES MARY A. AND SARAH A. CLARK.",
@@ -153,6 +157,8 @@
     },
     "CongregationalChurch/Main61-CongregationalChurch-NoyesBook1902.jpg": {
       "title": "Congregational Church, 61 Main Street",
+      "year": "1902",
+      "type": "Book Scan",
       "source": "Noyes book (1902)",
       "process": "Book or booklet reproduction",
       "printedText": "CHURCH 1861-1901.",
@@ -214,14 +220,14 @@
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
       "title": "East Hampstead from the east",
       "source": "Images of America",
-      "page": "p. 199",
+      "page": "no. 199",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
       "title": "East Hampstead from the east",
       "source": "Images of America",
-      "page": "p. 303",
+      "page": "no. 303",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -272,6 +278,7 @@
     "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
       "title": "East Hampstead Post Office",
       "year": "1917",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Post Office in East Hampstead - about 1917",
@@ -308,6 +315,7 @@
     },
     "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
       "title": "East Hampstead Store Post Office, 187 East Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 187 East Main Street - 1930",
@@ -405,7 +413,7 @@
       "title": "Hotel Winthrop, 220 East Main Street",
       "year": "1935",
       "source": "Images of America",
-      "page": "p. 8",
+      "page": "no. 8",
       "process": "Halftone, hand-colored",
       "printedText": "Hotel Winthrop, East Hampstead, N. H. / Hand Colored",
       "dateNotes": "A hand-colored postcard in the J. R. Frost style, reproduced in Images of America; the publisher line isn't shown.",
@@ -414,6 +422,7 @@
     "EastMain/EastMain220-WinthropInn-1935-RandallBook1999.jpg": {
       "title": "Winthrop Inn, 220 East Main Street",
       "year": "1935",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "WINTHROP INN EAST HAMPSTEAD N.H. (on the card) / Winthrop Inn, 220 East Main St. - about 1935 - now Squire Roper's Tavern (book caption)",
@@ -455,6 +464,7 @@
     },
     "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999.jpg": {
       "title": "Union Evangelical Church, 225 East Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Union Evangelical Church - About 1915",
@@ -463,19 +473,21 @@
     "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
       "title": "Union Church from the west",
       "source": "Images of America",
-      "page": "p. 306",
+      "page": "no. 306",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica308.jpg": {
       "title": "Union Church from the west",
       "source": "Images of America",
-      "page": "p. 308",
+      "page": "no. 308",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
       "title": "Garlands Corner, East Road",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "\"GARLAND'S CORNER.\"",
@@ -491,15 +503,18 @@
       "dateNotes": "Same hand-lettered series as Emerson Avenue 144, Main Street 4, Soldiers Monument 24; car about 1915-20.",
       "guessed": true
     },
-    "EastRoad/East180-TristramLittleHouse-NoyesBook1889.jpg": {
+    "EastRoad/East180-TristramLittleHouse-NoyesBook1899.jpg": {
       "title": "Tristram Little House, 180 East Road",
-      "source": "Noyes book (1889)",
+      "year": "1899",
+      "type": "Book Scan",
+      "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF TRISTRAM LITTLE.",
       "guessed": true
     },
     "EastRoad/East213-HillStockFarm-200thBooklet1949.jpg": {
       "title": "Hill Stock Farm, 213 East Road",
+      "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "printedText": "HILL STOCK FARM",
@@ -522,6 +537,8 @@
     },
     "EastRoad/East250-EdwardNoyes-EzekiahHutchens-NoyesBook1899.jpg": {
       "title": "Edward Noyes – Ezekiah Hutchens, 250 East Road",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF EDWARD F. NOYES. (HUTCHEN'S HOME.)",
@@ -550,13 +567,14 @@
     "Emerson/Emerson-FireStation-200thCelebration-ImagesOfAmerica246.jpg": {
       "title": "Fire Station – 200th Celebration, Emerson Avenue",
       "source": "Images of America",
-      "page": "p. 246",
+      "page": "no. 246",
       "process": "Book or booklet reproduction",
       "dateNotes": "Bunting and a WELCOME banner: the 1949 bicentennial.",
       "guessed": true
     },
     "Emerson/Emerson-FireStation-TownReport1967.jpg": {
       "title": "Fire Station, Emerson Avenue",
+      "type": "Book Scan",
       "source": "Town Report (1967)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -573,6 +591,7 @@
     "Emerson/Emerson-OldFireStation-1948-RandallBook1999.jpg": {
       "title": "Old Fire Station, Emerson Avenue",
       "year": "1948",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Fire Dept. - About 1948",
@@ -580,12 +599,14 @@
     },
     "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
       "title": "Old Fire Station, Emerson Avenue",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "Emerson/Emerson-OldPoliceStation-RandallBook1999.jpg": {
       "title": "Old Police Station, Emerson Avenue",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Police Station - Emerson Ave.",
@@ -611,6 +632,7 @@
     "Emerson/Emerson106-1910-RandallBook1999.jpg": {
       "title": "106 Emerson Avenue",
       "year": "1910",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Emerson Ave. - About 1910",
@@ -635,6 +657,8 @@
     },
     "Emerson/Emerson111-AlfredPEmerson-NoyesBook1899.jpg": {
       "title": "Alfred P. Emerson, 111 Emerson Avenue",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF ALFRED P. EMERSON.",
@@ -643,7 +667,7 @@
     "Emerson/Emerson111-PineGroveFarm-AFEmerson-ImagesOfAmerica222.jpg": {
       "title": "Pine Grove Farm – AF Emerson, 111 Emerson Avenue",
       "source": "Images of America",
-      "page": "p. 222",
+      "page": "no. 222",
       "process": "Book or booklet reproduction",
       "dateNotes": "Barn sign: A. F. EMERSON PINE GROVE FARM.",
       "guessed": true
@@ -675,13 +699,14 @@
       "title": "High School – 175th Hampstead Anniversary",
       "year": "1924",
       "source": "Images of America",
-      "page": "p. 225",
+      "page": "no. 225",
       "process": "Book or booklet reproduction",
       "dateNotes": "Flags and bunting: the 175th anniversary, 1924."
     },
     "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999.jpg": {
       "title": "High School – Students",
       "year": "1880",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Hampstead High School-about 1880",
@@ -763,6 +788,8 @@
     },
     "HighSchool-TownHall/HighSchool-NoyesBook1899.jpg": {
       "title": "High School",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "HIGH SCHOOL AND GROUNDS.",
@@ -778,6 +805,8 @@
     },
     "HighSchool-TownHall/HighSchool-Students-NoyesBook1899.jpg": {
       "title": "High School – Students",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "HIGH SCHOOL.",
@@ -812,6 +841,7 @@
     },
     "KingsPond/KingsPond-RandallBook1999.jpg": {
       "title": "Kings Pond",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "King's Pond - Route 111 built on dam at left",
@@ -857,7 +887,7 @@
       "title": "Library – 175th",
       "year": "1924",
       "source": "Images of America",
-      "page": "p. 226",
+      "page": "no. 226",
       "process": "Book or booklet reproduction",
       "dateNotes": "PUBLIC LIBRARY, WELCOME banner and bunting: the 175th anniversary, 1924.",
       "guessed": true
@@ -865,7 +895,7 @@
     "Library-Museum/Library-BoyScouts-ImagesOfAmerica141.jpg": {
       "title": "Library – Boy Scouts",
       "source": "Images of America",
-      "page": "p. 141",
+      "page": "no. 141",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -954,12 +984,14 @@
     "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
       "title": "Library – Memorial Day",
       "source": "Images of America",
-      "page": "p. 142",
+      "page": "no. 142",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "Library-Museum/Library-NoyesBook1899.jpg": {
       "title": "Library",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "HAMPSTEAD PUBLIC LIBRARY.",
@@ -975,6 +1007,7 @@
     },
     "Library-Museum/LibraryInterior-RandallBook1999.jpg": {
       "title": "Library Interior",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Interior of Old Library - 1900",
@@ -983,6 +1016,7 @@
     "MainStreet/Main-1900-RandallBook1999.jpg": {
       "title": "Main Street",
       "year": "1900",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Main St. Hampstead - 1900",
@@ -991,6 +1025,7 @@
     "MainStreet/Main-1905-RandallBook1999.jpg": {
       "title": "Main Street",
       "year": "1905",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street in front of cemetery - about 1905",
@@ -1012,6 +1047,7 @@
     "MainStreet/Main-1920-RandallBook1999.jpg": {
       "title": "Main Street",
       "year": "1920",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street - about 1920",
@@ -1019,6 +1055,7 @@
     },
     "MainStreet/Main-3SarahsWay-ColbyTavern-RandallBook1999.jpg": {
       "title": "3 Sarahs Way – Colby Tavern, Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Colby Tavern, 441 Main St.",
@@ -1034,13 +1071,14 @@
     "MainStreet/Main-CongregationalChurch-Library-ImagesOfAmerica300.jpg": {
       "title": "Congregational Church – Library, Main Street",
       "source": "Images of America",
-      "page": "No. 300",
+      "page": "no. 300",
       "process": "Book or booklet reproduction",
       "dateNotes": "Gas sign and car: about 1946-1950.",
       "guessed": true
     },
     "MainStreet/Main-Cows-RandallBook1999.jpg": {
       "title": "Cows, Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street - Turn of the Century",
@@ -1049,12 +1087,14 @@
     "MainStreet/Main-DrJosiahCEastman-ImagesOfAmerica338.jpg": {
       "title": "Dr Josiah C. Eastman, Main Street",
       "source": "Images of America",
-      "page": "No. 338",
+      "page": "no. 338",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "MainStreet/Main-DrJosiahCEastman-NoyesBook1899.jpg": {
       "title": "Dr Josiah C. Eastman, Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE DR. JOSIAH C. EASTMAN.",
@@ -1062,6 +1102,7 @@
     },
     "MainStreet/Main-EastmanFarm-200thBooklet1949.jpg": {
       "title": "Eastman Farm, Main Street",
+      "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -1069,6 +1110,7 @@
     "MainStreet/Main-FooteStore-1884-RandallBook1999.jpg": {
       "title": "Foote Store, Main Street",
       "year": "1884",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "A.W. Foote's store across from Congregational Church - 1884",
@@ -1077,6 +1119,7 @@
     "MainStreet/Main-FooteStore-1889-RandallBook1999.jpg": {
       "title": "Foote Store, Main Street",
       "year": "1889",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "A.W. Foote's Store across from Congregational Church - 1889",
@@ -1085,6 +1128,7 @@
     "MainStreet/Main-FrostStore-1920-RandallBook1999.jpg": {
       "title": "Frost Store, Main Street",
       "year": "1920",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Joseph Frost's Store & Post Office across from Congregational Church - About 1920",
@@ -1147,6 +1191,7 @@
     "MainStreet/Main-RandallStore-1898-RandallBook1999.jpg": {
       "title": "Randall Store, Main Street",
       "year": "1898",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Isaac Randall's Store - Main St. across from Congregational Church - 1898",
@@ -1174,7 +1219,7 @@
     "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315.jpg": {
       "title": "Randall Store Church Library looking north, Main Street",
       "source": "Images of America",
-      "page": "No. 315",
+      "page": "no. 315",
       "process": "Real photo postcard",
       "cardNo": "No 30",
       "printedText": "THE SQUARE HAMPSTEAD, N.H. No 30.",
@@ -1253,7 +1298,7 @@
       "title": "Center Market, 10 Main Street",
       "year": "c. 1960",
       "source": "Images of America",
-      "page": "No. 313",
+      "page": "no. 313",
       "process": "Book or booklet reproduction",
       "dateNotes": "Post Office and ESSO signs; cars 1957-59: about 1960.",
       "guessed": true
@@ -1285,6 +1330,7 @@
     },
     "MainStreet/Main111-225thBooklet1974.jpg": {
       "title": "111 Main Street",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -1292,7 +1338,7 @@
     "MainStreet/Main111-DustonHouseGilmanInn-ImagesOfAmerica114.jpg": {
       "title": "Duston House Gilman Inn, 111 Main Street",
       "source": "Images of America",
-      "page": "No. 114",
+      "page": "no. 114",
       "process": "Book or booklet reproduction",
       "dateNotes": "Car about 1940-41.",
       "guessed": true
@@ -1301,7 +1347,7 @@
       "title": "Frank and Beatrice Howard, 130 Main Street",
       "year": "c. 1950",
       "source": "Images of America",
-      "page": "No. 102",
+      "page": "no. 102",
       "process": "Book or booklet reproduction",
       "dateNotes": "Lawn sign for Powell for U.S. Senator (Wesley Powell's 1950 Senate run): about 1950.",
       "guessed": true
@@ -1394,7 +1440,7 @@
     "MainStreet/Main185-CobbPlace-ImagesOfAmerica347.jpg": {
       "title": "Cobb Place, 185 Main Street",
       "source": "Images of America",
-      "page": "No. 347",
+      "page": "no. 347",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -1408,6 +1454,7 @@
     "MainStreet/Main185-MarshallTavern-1936-RandallBook1999.jpg": {
       "title": "Marshall Tavern, 185 Main Street",
       "year": "1936",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Marshall Tavern, Roger's Tavern, Holly Manor. 195 Main St. Picture taken in 1936",
@@ -1415,6 +1462,8 @@
     },
     "MainStreet/Main19-DrIsaacTewksbury-NoyesBook1899.jpg": {
       "title": "Dr Isaac Tewksbury, 19 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE DR. ISAAC TEWKSBURY.",
@@ -1439,6 +1488,8 @@
     },
     "MainStreet/Main196-CharlesWPressey-NoyesBook1899.jpg": {
       "title": "Charles W. Pressey, 196 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF CHARLES W. PRESSEY.",
@@ -1462,6 +1513,7 @@
     },
     "MainStreet/Main287-GreenAcres-200thBooklet1949.jpg": {
       "title": "Green Acres, 287 Main Street",
+      "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -1484,6 +1536,7 @@
     },
     "MainStreet/Main316-MuzzeyTavern-225thBooklet1974.jpg": {
       "title": "Muzzey Tavern, 316 Main Street",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "MAURICE WORTHEN & FAMILY (Old Muzzy Tavern)",
@@ -1496,6 +1549,7 @@
     },
     "MainStreet/Main316-MuzzeyTavern-RandallBook1999.jpg": {
       "title": "Muzzey Tavern, 316 Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Muzzy Tavern, 316 Main St.",
@@ -1524,6 +1578,8 @@
     },
     "MainStreet/Main33-RoyalOak-NoyesBook1899.jpg": {
       "title": "Royal Oak, 33 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "\"ROYAL OAK.\" RESIDENCE OF FRANCIS H. SAWYER.",
@@ -1560,6 +1616,7 @@
     },
     "MainStreet/Main349-225thBooklet1974.jpg": {
       "title": "349 Main Street",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Compliments of TALLYMEAD FARM (Old Stage Coach Inn)",
@@ -1583,6 +1640,7 @@
     },
     "MainStreet/Main349-RandallBook1999.jpg": {
       "title": "349 Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Coggswell Tavern, Huntoon House, 349 Main St.",
@@ -1613,6 +1671,8 @@
     },
     "MainStreet/Main408-CharlesOsgood-NoyesBook1899.jpg": {
       "title": "Charles Osgood, 408 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF CHARLES OSGOOD.",
@@ -1659,6 +1719,7 @@
     "MainStreet/Main49-Plowing-1925-RandallBook1999.jpg": {
       "title": "Plowing, 49 Main Street",
       "year": "1925",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Plowing Snow - About 1925 on Main St.",
@@ -1725,14 +1786,14 @@
     "MainStreet/Main707-StakeStoneFarm-ImagesOfAmerica217.jpg": {
       "title": "Stake Stone Farm, 707 Main Street",
       "source": "Images of America",
-      "page": "No. 217",
+      "page": "no. 217",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "MainStreet/Main78-ImagesOfAmerica187.jpg": {
       "title": "78 Main Street",
       "source": "Images of America",
-      "page": "No. 187",
+      "page": "no. 187",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -1746,6 +1807,8 @@
     },
     "MainStreet/Main87-Lakeview-NoyesBook1899.jpg": {
       "title": "Lakeview, 87 Main Street",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "\"LAKEVIEW.\" RESIDENCE OF GEO. R. BENNETTE, M. D.",
@@ -1818,6 +1881,7 @@
     },
     "Monuments/CivilWarMonumentBoulderMove-RandallBook1999.jpg": {
       "title": "Civil War Monument Boulder Move",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Moving Civil War Monument boulder down Main Street - 1906",
@@ -1825,6 +1889,7 @@
     },
     "Monuments/CivilWarMonumentBoulderSetting-RandallBook1999.jpg": {
       "title": "Civil War Monument Boulder Setting",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Setting the boulder for the Civil War Monument - 1906",
@@ -1832,6 +1897,7 @@
     },
     "Monuments/CivilWarMonumentDedication-RandallBook1999.jpg": {
       "title": "Civil War Monument Dedication",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dedication of Soldiers' Monument, May 30, 1906",
@@ -1852,6 +1918,7 @@
     "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999.jpg": {
       "title": "Old Meetinghouse",
       "year": "1917",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Old Meeting House - 1917",
@@ -1936,6 +2003,7 @@
     },
     "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999.jpg": {
       "title": "Old Meetinghouse – Sandown Pulpit",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -1949,6 +2017,7 @@
     },
     "SandownRoad/SandownRoad285-PentucketBaptistChurch-225thBooklet1974.jpg": {
       "title": "Sandown Road 285 – Pentucket Baptist Church",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Pentucket Baptist Church",
@@ -1973,6 +2042,7 @@
     "Schools/CentralSchool-Emerson21-1932-RandallBook1999.jpg": {
       "title": "Central School – Emerson 21",
       "year": "1932",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - 1932",
@@ -1982,7 +2052,7 @@
       "title": "Central School – Emerson 21",
       "year": "1946",
       "source": "Images of America",
-      "page": "No. 71",
+      "page": "no. 71",
       "process": "Book or booklet reproduction",
       "dateNotes": "Deckle-edged snapshot.",
       "guessed": true
@@ -1990,6 +2060,7 @@
     "Schools/CentralSchool-Emerson21-1946-RandallBook1999.jpg": {
       "title": "Central School – Emerson 21",
       "year": "1946",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Hampstead Central School - 1946",
@@ -1998,6 +2069,7 @@
     "Schools/CentralSchool-Emerson21-1999-RandallBook1999.jpg": {
       "title": "Central School – Emerson 21",
       "year": "1999",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - 1999",
@@ -2021,6 +2093,7 @@
     "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999.jpg": {
       "title": "Central School – Emerson 21 – Fire",
       "year": "1944",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Central School - burned March 3, 1944",
@@ -2037,6 +2110,7 @@
     },
     "Schools/District2-Stage1-225thBooklet1974.jpg": {
       "title": "District – Stage",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "DISTRICT #2 SCHOOL Part of Present Gym",
@@ -2045,6 +2119,7 @@
     "Schools/District2-Stage1-MemorialGym-1999-RandallBook1999.jpg": {
       "title": "District – Stage – Memorial Gym",
       "year": "1999",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #2 School-now Memorial Gym",
@@ -2052,6 +2127,8 @@
     },
     "Schools/District2-Stage1-NoyesBook1899.jpg": {
       "title": "District – Stage",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 2.",
@@ -2059,6 +2136,7 @@
     },
     "Schools/District2-Stage1-RandallBook1999.jpg": {
       "title": "District – Stage",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #2 School-then",
@@ -2077,13 +2155,15 @@
     "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255.jpg": {
       "title": "District – Main 219 – Harold E. Brickett IGA",
       "source": "Images of America",
-      "page": "No. 255",
+      "page": "no. 255",
       "process": "Book or booklet reproduction",
       "dateNotes": "Signs: HAROLD E. BRICKETT I.G.A. STORES; SOCONY; Metro; car about 1932-35.",
       "guessed": true
     },
     "Schools/District3-Main219-NoyesBook1899.jpg": {
       "title": "District – Main 219",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 3.",
@@ -2091,6 +2171,7 @@
     },
     "Schools/District3-Main219-RandallBook1999.jpg": {
       "title": "District – Main 219",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #3 School-then",
@@ -2099,6 +2180,7 @@
     "Schools/District4-Main412-1999-RandallBook1999.jpg": {
       "title": "District – Main 412",
       "year": "1999",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #4 School now 512 Main St.",
@@ -2106,6 +2188,7 @@
     },
     "Schools/District4-Main412-RandallBook1999.jpg": {
       "title": "District – Main 412",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #4 School - then",
@@ -2113,6 +2196,8 @@
     },
     "Schools/District4-Main512-NoyesBook1899.jpg": {
       "title": "District – Main 512",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "NEW AND OLD SCHOOLHOUSES. DISTRICT NO. 4.",
@@ -2128,6 +2213,8 @@
     },
     "Schools/District5-KentFarm259-NoyesBook1902.jpg": {
       "title": "District – Kent Farm 259",
+      "year": "1902",
+      "type": "Book Scan",
       "source": "Noyes book (1902)",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 5.",
@@ -2135,6 +2222,7 @@
     },
     "Schools/District6-Central-CommunityBuilding-225thBooklet1974.jpg": {
       "title": "District – Central – Community Building",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Community Hall, East Hampstead",
@@ -2143,12 +2231,14 @@
     "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311.jpg": {
       "title": "District – Central – Community Building",
       "source": "Images of America",
-      "page": "No. 311",
+      "page": "no. 311",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
     "Schools/District6-Central-NoyesBook1902.jpg": {
       "title": "District – Central",
+      "year": "1902",
+      "type": "Book Scan",
       "source": "Noyes book (1902)",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 6.",
@@ -2156,6 +2246,7 @@
     },
     "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974.jpg": {
       "title": "District – Munroe 10 – Community Building",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Community Hall, East Hampstead",
@@ -2163,6 +2254,8 @@
     },
     "Schools/District6-Munroe10-NoyesBook1902.jpg": {
       "title": "District – Munroe 10",
+      "year": "1902",
+      "type": "Book Scan",
       "source": "Noyes book (1902)",
       "process": "Book or booklet reproduction",
       "printedText": "NO. 6.",
@@ -2171,6 +2264,7 @@
     "Schools/District7-Danville14-1999-RandallBook1999.jpg": {
       "title": "District – Danville 14",
       "year": "1999",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. School #7 now 14 Danville Rd.",
@@ -2178,6 +2272,7 @@
     },
     "Schools/District7-Danville14-RandallBook1999.jpg": {
       "title": "District – Danville 14",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. School #7-then",
@@ -2186,6 +2281,7 @@
     "Schools/District7-EastMain216-1999-RandallBook1999.jpg": {
       "title": "District – East Main 216",
       "year": "1999",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #7 now 212 East Main St.",
@@ -2200,6 +2296,7 @@
     },
     "Schools/District7-EastMain216-RandallBook1999.jpg": {
       "title": "District – East Main 216",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Dist. #7 Old Brick School - then",
@@ -2222,6 +2319,7 @@
     },
     "ShoeShops/EmersonShoeFactory-225thBooklet1974.jpg": {
       "title": "Emerson Shoe Factory",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "photographer": "Goodrich Art Co.",
       "process": "Book or booklet reproduction",
@@ -2262,7 +2360,7 @@
     "ShoeShops/EmersonShoeFactory-ImagesOfAmerica186.jpg": {
       "title": "Emerson Shoe Factory",
       "source": "Images of America",
-      "page": "No. 186",
+      "page": "no. 186",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -2287,6 +2385,8 @@
     },
     "ShoeShops/EmersonShoeFactory-NoyesBook1899.jpg": {
       "title": "Emerson Shoe Factory",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "WM. A. EMERSON AND SONS SHOE FACTORY.",
@@ -2302,7 +2402,7 @@
     "ShoeShops/EmersonShoeFactory-Reflection-ImagesOfAmerica267.jpg": {
       "title": "Emerson Shoe Factory – Reflection",
       "source": "Images of America",
-      "page": "No. 267",
+      "page": "no. 267",
       "process": "Book or booklet reproduction",
       "guessed": true
     },
@@ -2317,6 +2417,7 @@
     },
     "ShoeShops/Main66-SmithBrickettShoeFactory-RandallBook1999.jpg": {
       "title": "Smith & Brickett Shoe Factory, 66 Main Street",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Smith & Brickett Shoe Factory - 66 Main Street - 1881",
@@ -2324,6 +2425,8 @@
     },
     "SunsetLake/150thSpeakersStand-NoyesBook1899.jpg": {
       "title": "150th Speakers Stand",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "HAMPSTEAD 1749 1899 (banner) / SPEAKERS STAND, BRICKETT'S GROVE, JULY 4, 1899.",
@@ -2431,6 +2534,7 @@
     },
     "SunsetLake/SunsetLake-LowWater-RandallBook1999.jpg": {
       "title": "Sunset Lake – Low Water",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Low Water, Sunset Lake (Wash Pond) - 1936",
@@ -2474,6 +2578,7 @@
     },
     "SunsetLake/SunsetLakeCows-200thBooklet1949.jpg": {
       "title": "Sunset Lake Cows",
+      "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -2547,6 +2652,8 @@
     },
     "SunsetLake/WashPond-BoatsOutlet-NoyesBook1899.jpg": {
       "title": "Wash Pond – Boats Outlet",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -2589,6 +2696,7 @@
     },
     "SunsetLake/WashPondRoad-225thBooklet1974.jpg": {
       "title": "Wash Pond Road",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -2619,6 +2727,7 @@
     "SunsetLake/WashPondRoad-Winter1956-RandallBook1999.jpg": {
       "title": "Wash Pond Road – Winter",
       "year": "1956",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "guessed": true
@@ -2674,6 +2783,7 @@
     "Trains/TrainDepotOriginal-1909-RandallBook1999.jpg": {
       "title": "Original railroad depot, off Depot Road",
       "year": "1909",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Railroad Station off Depot Road - 1909. Burned in 1913.",
@@ -2727,6 +2837,7 @@
     },
     "Trains/TrainWreck-225thBooklet1974.jpg": {
       "title": "Train wreck at West Hampstead",
+      "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Train Wreck at West Hampstead",
@@ -2735,6 +2846,8 @@
     },
     "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899.jpg": {
       "title": "Warren George House",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF WARREN GEORGE.",
@@ -2742,6 +2855,8 @@
     },
     "WestHampstead/Main534-IWilliamGeorgeHouse-NoyesBook1899.jpg": {
       "title": "I. William George House",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF I. WILLIAM GEORGE.",
@@ -2749,6 +2864,8 @@
     },
     "WestHampstead/Main534-OldGeorgeHomestead-NoyesBook1899.jpg": {
       "title": "The Old George Homestead",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "THE OLD GEORGE HOMESTEAD.",
@@ -2756,6 +2873,8 @@
     },
     "WestHampstead/Main545-JohnDOrdwayResidence-NoyesBook1899.jpg": {
       "title": "John D. Ordway House",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF JOHN D. ORDWAY.",
@@ -2805,6 +2924,8 @@
     },
     "WestHampstead/Main556-OrdwaysStore-NoyesBook1899.jpg": {
       "title": "Ordway's Store and Post Office",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "ORDWAY'S STORE, WEST HAMPSTEAD. (signs: JOHN D. ORDWAY & CO.; West Hampstead Post Office)",
@@ -2847,6 +2968,8 @@
     },
     "WestHampstead/Main557-JohnOrdwayHouse-NoyesBook1899.jpg": {
       "title": "Residence of the late John Ordway",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "RESIDENCE OF THE LATE JOHN ORDWAY. (Present Residence of Mrs. Clara Irving Davis.)",
@@ -2854,6 +2977,7 @@
     },
     "WestHampstead/Main557-SpollettWagon-RandallBook1999.jpg": {
       "title": "Spollett's store delivery wagon",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Spollett's store delivery wagon",
@@ -2878,6 +3002,8 @@
     },
     "WestHampstead/Main561-NelsonOrdwaysHomestead-NoyesBook1899.jpg": {
       "title": "The Nelson Ordway Homestead",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "THE NELSON ORDWAY HOMESTEAD.",
@@ -2886,6 +3012,7 @@
     "WestHampstead/Main574-LookingNorth-1900-RandallBook1999.jpg": {
       "title": "Main Street, West Hampstead, looking north",
       "year": "1900",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Main Street, West Hampstead looking North - 1900",
@@ -2930,6 +3057,8 @@
     },
     "WestHampstead/Main594-MethodistChurch-NoyesBook1899.jpg": {
       "title": "Methodist Church and Good Templar Hall",
+      "year": "1899",
+      "type": "Book Scan",
       "source": "Noyes book (1899)",
       "process": "Book or booklet reproduction",
       "printedText": "METHODIST E. CHURCH, WEST HAMPSTEAD, AND GOOD TEMPLAR HALL.",
@@ -2968,6 +3097,7 @@
     },
     "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
       "title": "Store and Post Office, 1919",
+      "type": "Book Scan",
       "source": "Randall book (1999)",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 615 Main St. - 1919",
