@@ -85,10 +85,10 @@ export function streetViewGalleryItem(lat, lng, heading, found) {
     const when = found && streetViewDate(found.date);
     return {
         src: PICTURE, thumb: streetViewStaticUrl(lat, lng, heading), thumbFallback: PICTURE, width: 4, height: 3,
-        caption: when ? `Street View, ${when} (Google)` : "Street View today (Google)",
+        caption: when ? `Google Street View, ${when}` : "Google Street View today",
         original: streetViewMapsUrl(lat, lng, heading),
         originalTitle: "Open it in Google Maps, in a new tab",
         embed: { url: streetViewEmbedUrl(lat, lng, heading, found && found.pano), title: "Google Street View" },
-        badge: "Street View"
+        badge: "Google Street View"
     };
 }

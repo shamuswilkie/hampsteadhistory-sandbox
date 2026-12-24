@@ -133,10 +133,15 @@ function build() {
             <div class="browse-groups" role="group" aria-label="Group by">
                 ${GROUPS[kind].map(g => `<button type="button" data-group="${g.key}">${g.label}</button>`).join("")}
             </div>
+            <select class="browse-group-select" aria-label="Group by">
+                ${GROUPS[kind].map(g => `<option value="${g.key}">${g.label}</option>`).join("")}
+            </select>
         </div>
         <label class="browse-pairs"><input type="checkbox"> Show only Then &amp; Now images</label>
         <div class="browse-list"></div>
-        <div class="browse-foot"></div>`;
+        <div class="browse-foot"></div>
+        <div class="browse-resize" role="separator" aria-orientation="vertical" aria-label="Resize the browser"
+            title="Drag to make the browser wider or narrower (double-click: back to its usual width)"></div>`;
     document.body.appendChild(panel);
     L.DomEvent.disableClickPropagation(panel);
     L.DomEvent.disableScrollPropagation(panel);
@@ -181,20 +186,15 @@ function build() {
         regroup();
     });
 
+    panel.querySelector(".browse-group-select").addEventListener("change", function (e) { chooseGroup(e.target.value); });
+    document.documentElement.style.setProperty("--browse-width", Math.min(prefs.width || USUAL_WIDTH, maxWidth()) + "px");
+    setupResize();
+
     panel.addEventListener("click", function (e) {
         const view = e.target.closest("[data-view]");
         if (view) { setView(view.dataset.view); return; }
         const g = e.target.closest("[data-group]");
-        if (g) {
-            prefs.group = g.dataset.group;
-            savePrefs();
-            regroup();
-            // The gallery follows: the first group's first photo (else it shows a group no longer listed)
-            // (Not on phones, where the gallery would cover the browser)
-            if (kind === "photos" && groups.length && prefs.view !== "map" && !smallScreen.matches && galleryKey()) openItem(0, 0);
-            panel.querySelector(".browse-list").scrollTop = 0;
-            return;
-        }
+        if (g) { chooseGroup(g.dataset.group); return; }
         const head = e.target.closest(".browse-cat-head");
         if (head) { toggleGroup(head.dataset.cat); return; }
         const item = e.target.closest("[data-item]");
@@ -202,6 +202,78 @@ function build() {
             const gi = groups.findIndex(x => x.key === item.closest(".browse-cat").dataset.cat);
             openItem(gi, Number(item.dataset.item));
         }
+    });
+}
+
+function chooseGroup(key) {
+    prefs.group = key;
+    savePrefs();
+    regroup();
+    // The gallery follows: the first group's first photo (else it shows a group no longer listed)
+    // (Not on phones, where the gallery would cover the browser)
+    if (kind === "photos" && groups.length && prefs.view !== "map" && !smallScreen.matches && galleryKey()) openItem(0, 0);
+    panel.querySelector(".browse-list").scrollTop = 0;
+}
+
+// "Group by": its buttons when they fit across the panel, else a drop-down list
+function fitGroups() {
+    if (!panel || panel.hidden) return;
+    panel.classList.remove("browse-groups-compact");
+    const row = panel.querySelector(".browse-groups");
+    if (row.scrollWidth > row.clientWidth + 1) panel.classList.add("browse-groups-compact");
+}
+
+// The panel's width: dragged at its right edge, kept for next time (wide screens only)
+const MIN_WIDTH = 260, USUAL_WIDTH = 320;
+function maxWidth() { return Math.max(MIN_WIDTH, Math.min(900, Math.round(window.innerWidth * 0.6))); }
+function applyWidth(w, settle) {
+    w = Math.round(Math.min(maxWidth(), Math.max(MIN_WIDTH, w || USUAL_WIDTH)));
+    document.documentElement.style.setProperty("--browse-width", w + "px");
+    if (!panel.hidden && !smallScreen.matches) document.documentElement.style.setProperty("--browse-dock", panel.offsetWidth + "px");
+    fitGroups();
+    if (settle) {
+        placeStage();
+        map.invalidateSize({ pan: false });
+        window.dispatchEvent(new Event("resize"));
+    }
+    return w;
+}
+function setupResize() {
+    const grip = panel.querySelector(".browse-resize");
+    let frame = 0;
+    grip.addEventListener("pointerdown", function (e) {
+        if (smallScreen.matches || e.button !== 0) return;
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        document.body.classList.add("browse-resizing");
+        const move = function (ev) {
+            const x = ev.clientX;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(function () { prefs.width = applyWidth(x); window.dispatchEvent(new Event("resize")); });
+        };
+        const up = function () {
+            grip.removeEventListener("pointermove", move);
+            grip.removeEventListener("pointerup", up);
+            grip.removeEventListener("pointercancel", up);
+            document.body.classList.remove("browse-resizing");
+            cancelAnimationFrame(frame);
+            savePrefs();
+            applyWidth(prefs.width, true);
+        };
+        grip.addEventListener("pointermove", move);
+        grip.addEventListener("pointerup", up);
+        grip.addEventListener("pointercancel", up);
+    });
+    grip.addEventListener("dblclick", function () {
+        prefs.width = USUAL_WIDTH;
+        savePrefs();
+        applyWidth(USUAL_WIDTH, true);
+    });
+    window.addEventListener("resize", function () {
+        if (document.body.classList.contains("browse-resizing")) return;
+        const w = Math.min(prefs.width || USUAL_WIDTH, maxWidth());
+        document.documentElement.style.setProperty("--browse-width", w + "px");
+        fitGroups();
     });
 }
 
@@ -224,6 +296,7 @@ function setView(view, quiet) {
     const search = document.querySelector(".search-control");
     if (search) search.classList.toggle("browse-hidden", open && !smallScreen.matches);
     if (!quiet || open) regroup();
+    fitGroups();
     placeStage();
     map.invalidateSize({ pan: false });
     window.dispatchEvent(new Event("resize"));
@@ -306,6 +379,7 @@ function regroup() {
     if (!panel || panel.hidden) return;
     groups = kind === "photos" ? photoGroups() : landmarkGroups();
     panel.querySelectorAll("[data-group]").forEach(b => b.classList.toggle("on", b.dataset.group === prefs.group));
+    panel.querySelector(".browse-group-select").value = prefs.group;
     const opened = new Set(query ? groups.map(g => g.key) : prefs.open);   // A search opens them all
     panel.querySelector(".browse-list").innerHTML = groups.map(g => `
         <div class="browse-cat${opened.has(g.key) ? " open" : ""}" data-cat="${esc(g.key)}">

@@ -13,7 +13,7 @@
 //                    contributor, description, tags: [...], guessed } }
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
-//     page         where in the source: a page (p. 42) or an index number (No. 225)
+//     page         where in the source: a page (p. 42) or an index number (no. 225)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
 //     publisher    who published the card or print (I. Randall, J. R. Frost...)
 //     photographer who took it, where known (McEvers, Goodrich Art Co....)
@@ -35,7 +35,7 @@ import { isPairPhoto } from "./photopairs.js";
 
 export const CATALOG_FILE = "PhotoCatalog.json";
 
-export const DEFAULT_TYPES = ["Photograph", "Postcard", "Newspaper clipping", "Portrait", "Drawing", "Map", "Document"];
+export const DEFAULT_TYPES = ["Photograph", "Postcard", "Book Scan", "Newspaper clipping", "Portrait", "Drawing", "Map", "Document"];
 export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, hand-colored", "Halftone, tinted", "Chromolithograph",
     "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
 // The fields every photo's details have (blank when not known)
@@ -272,6 +272,7 @@ export function guessDetails(path) {
     let address = "";
     let m;
     let lastName = null;   // The part just before (a name, maybe the contributor)
+    let noyes = "";        // A Noyes book's year
 
     for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i];
@@ -310,11 +311,14 @@ export function guessDetails(path) {
         if (/^InezWilsonPostcardCollection$/i.test(t)) {
             d.source = "Hampstead Historical Museum"; d.contributor = "Inez Wilson collection"; d.type = d.type || "Postcard"; continue;
         }
-        if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; continue; }
-        if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; continue; }
-        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "No. " + m[1]; continue; }   // Its index number (not a page)
-        if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) { d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; continue; }
-        if ((m = /^TownReport(\d{4})$/i.exec(t))) { d.source = `Town Report (${m[1]})`; continue; }
+        // From a book: a Book Scan (Noyes's books: the year of the book, as their pictures are dated by it)
+        if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; d.type = "Book Scan"; continue; }
+        if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; d.type = "Book Scan"; noyes = m[1]; continue; }
+        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "no. " + m[1]; continue; }   // Its index number (not a page)
+        if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) {
+            d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; if (/booklet/i.test(m[2])) d.type = "Book Scan"; continue;
+        }
+        if ((m = /^TownReport(\d{4})$/i.exec(t))) { d.source = `Town Report (${m[1]})`; d.type = "Book Scan"; continue; }
         if ((m = /^([A-Z][a-z]+[A-Z][a-z]+)Photo$/.exec(t))) { d.contributor = words(m[1]); d.type = "Photograph"; continue; }
         // The first part can be an address: EastMain203, Central118, 66Main
         if (!parts.length && !address) {
@@ -335,6 +339,7 @@ export function guessDetails(path) {
         lastName = w ? { text: w } : null;
     }
 
+    if (noyes) d.year = noyes;
     if (folder === "Portraits" && !d.type) d.type = "Portrait";
     let title = parts.join(" – ");
     if (address) title = title ? `${title}, ${address}` : address;
