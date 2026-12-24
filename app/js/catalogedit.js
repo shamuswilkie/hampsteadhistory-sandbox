@@ -23,16 +23,44 @@ let el = null;           // The window, while open
 let view = { folder: "", show: "all", q: "", photo: null, folderForm: false, group: "folder" };
 
 // "Group by": the field the photos are grouped by (and what a group with none is called)
+// (its "all" choice in the list beside it, which shows just one of them)
 const GROUP_BY = [
-    { key: "folder", label: "Folder" },
-    { key: "source", label: "Source", none: "No source" },
-    { key: "type", label: "Type", none: "No type" },
-    { key: "decade", label: "Decade", none: "No year" },
-    { key: "publisher", label: "Publisher", none: "No publisher" },
-    { key: "photographer", label: "Photographer", none: "No photographer" },
-    { key: "process", label: "Process", none: "No process" },
-    { key: "contributor", label: "Contributor", none: "No contributor" }
+    { key: "folder", label: "Folder", all: "All folders" },
+    { key: "source", label: "Source", all: "All sources", none: "No source" },
+    { key: "type", label: "Type", all: "All types", none: "No type" },
+    { key: "decade", label: "Decade", all: "All decades", none: "No year" },
+    { key: "publisher", label: "Publisher", all: "All publishers", none: "No publisher" },
+    { key: "photographer", label: "Photographer", all: "All photographers", none: "No photographer" },
+    { key: "process", label: "Process", all: "All processes", none: "No process" },
+    { key: "contributor", label: "Contributor", all: "All contributors", none: "No contributor" }
 ];
+const NONE = "__none__";   // That list's choice for photos with nothing in the field
+
+// Whether a photo is in the group chosen in that list (view.folder: "" for all)
+function inChosen(path) {
+    if (!view.folder) return true;
+    const v = groupOf(path);
+    return view.folder === NONE ? v === "" : v === view.folder;
+}
+
+// The list beside Group by: the groups of the field chosen there, with how many photos each has
+function renderFilter() {
+    const by = GROUP_BY.find(g => g.key === view.group) || GROUP_BY[0];
+    el.querySelector(".cat-filter-label").textContent = by.label;
+    const sel = el.querySelector('[data-cat="folder"]');
+    let opts;
+    if (by.key === "folder") {
+        opts = folders().map(f => `<option value="${esc(f)}">${esc(folderInfo(f).name)}</option>`).join("");
+    } else {
+        const counts = {};
+        allPhotos().forEach(p => { const v = groupOf(p); counts[v] = (counts[v] || 0) + 1; });
+        const keys = Object.keys(counts).sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, undefined, { numeric: true }));
+        opts = keys.map(k => `<option value="${esc(k || NONE)}">${esc(k || by.none)} (${counts[k]})</option>`).join("");
+    }
+    sel.innerHTML = `<option value="">${esc(by.all)}</option>` + opts;
+    sel.value = view.folder;
+    if (sel.value !== view.folder) { view.folder = ""; sel.value = ""; }
+}
 
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -173,7 +201,7 @@ function problemOf(d, show) {
 function listed() {
     const q = view.q.toLowerCase().split(/\s+/).filter(Boolean);
     return allPhotos().filter(function (p) {
-        if (view.folder && folderOf(p) !== view.folder) return false;
+        if (!inChosen(p)) return false;
         if (!problemOf(photoDetails(p), view.show)) return false;
         if (q.length) { const t = searchText(p); if (!q.every(w => t.includes(w))) return false; }
         return true;
@@ -187,7 +215,7 @@ export function openCatalogEditor(path) {
     if (!el) build();
     el.hidden = false;
     document.body.classList.add("cat-open");
-    if (path) { view.photo = path; view.folderForm = false; if (view.folder && folderOf(path) !== view.folder) view.folder = ""; }
+    if (path) { view.photo = path; view.folderForm = false; if (el && !inChosen(path)) view.folder = ""; }
     render();
     if (path) scrollToCurrent();
 }
@@ -207,7 +235,7 @@ function build() {
         <div class="cat-bar">
             <b class="cat-heading">Photo details</b>
             <label>Group by <select data-cat="group">${GROUP_BY.map(g => `<option value="${g.key}">${g.label}</option>`).join("")}</select></label>
-            <label>Folder <select data-cat="folder"></select></label>
+            <label><span class="cat-filter-label">Folder</span> <select data-cat="folder"></select></label>
             <label>Show <select data-cat="show">
                 <option value="all">All photos</option>
                 <option value="check">Not checked yet</option>
@@ -240,10 +268,8 @@ function build() {
 }
 
 function render() {
-    const fs = folders();
-    const folderSel = el.querySelector('[data-cat="folder"]');
-    folderSel.innerHTML = `<option value="">All folders</option>` + fs.map(f => `<option value="${esc(f)}">${esc(folderInfo(f).name)}</option>`).join("");
-    folderSel.value = view.folder;
+    el.querySelector('[data-cat="group"]').value = view.group;
+    renderFilter();
     el.querySelector('[data-cat="show"]').value = view.show;
     el.querySelector('[data-cat="group"]').value = view.group;
     el.querySelector('[data-cat="q"]').value = view.q;
@@ -252,6 +278,7 @@ function render() {
 }
 
 function renderGrid() {
+    renderFilter();   // Its counts follow edits
     const list = listed();
     const all = allPhotos();
     const toCheck = all.filter(p => photoDetails(p).guessed).length;
@@ -469,7 +496,7 @@ function onInput(e) {
 function onChange(e) {
     const t = e.target;
     if (t.dataset.cat === "folder") { view.folder = t.value; renderGrid(); return; }
-    if (t.dataset.cat === "group") { view.group = t.value; renderGrid(); scrollToCurrent(); return; }
+    if (t.dataset.cat === "group") { view.group = t.value; view.folder = ""; renderFilter(); renderGrid(); scrollToCurrent(); return; }
     if (t.dataset.cat === "show") { view.show = t.value; renderGrid(); return; }
     if (t.tagName !== "SELECT" || !t.name) return;
     if (t.value === "+") {
