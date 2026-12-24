@@ -49,7 +49,7 @@ import { compareFor, pairFadeHtml } from "./photopairs.js";
 import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
-import { loadCatalog, photoDetails, photoTitle, detailsLine, pairLabel } from "./photocatalog.js";
+import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
 
 // ---------- Types ----------
 
@@ -197,7 +197,7 @@ export function landmarkGalleryItem(file) {
     const u = landmarkPhotoUrls(file);
     const d = photoDetails(file), title = photoTitle(file);
     return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: title,
-             info: { title: title, line: detailsLine(d) }, file: file,
+             info: { title: title, line: detailsLine(d), parts: detailsParts(d) }, file: file,
              compare: compareFor(file, photoSizes, landmarkPhotoUrls, (tag, inNames) => pairLabel(file, tag, inNames)) };
 }
 loadCatalog();

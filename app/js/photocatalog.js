@@ -14,6 +14,8 @@
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
 //     page         where in the source: a page (p. 42) or an index number (no. 225)
+//     onlinePage   where an online copy of the source shows it, when the page above
+//                  isn't how the copy finds it: its page (n119, 741) or a whole link
 //     address      today's street address of what it shows (122 Main Street)
 //     contributor  who it came from (a lender, a donor, "Inez Wilson collection")
 //     publisher    who published the card or print (I. Randall, J. R. Frost...)
@@ -40,7 +42,7 @@ export const DEFAULT_TYPES = ["Photograph", "Postcard", "Book Scan", "Newspaper 
 export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, hand-colored", "Halftone, tinted", "Chromolithograph",
     "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
 // The fields every photo's details have (blank when not known)
-export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "contributor", "publisher", "photographer", "process",
+export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "onlinePage", "contributor", "publisher", "photographer", "process",
     "cardNo", "printedText", "handwritten", "dateNotes", "description"];
 
 let catalog = null;
@@ -156,18 +158,53 @@ export function photoTitle(path) {
     return photoDetails(path).title || fileOf(path).replace(/\.[^.]+$/, "");
 }
 
+// Sources with a copy online, to link to: where it is, and how to go to a
+// page in it (archive.org: /page/741 for printed page 741, /page/n119 for
+// the 119th scanned page, which also finds unnumbered plates)
+export const SOURCE_LINKS = {
+    "Noyes book (1899)": "https://archive.org/details/memorialoftownof01noye",
+    "Noyes book (1902)": "https://archive.org/details/memorialoftown02noye"
+};
+
+// The online copy of a photo's source, at its page: its Online page (n119,
+// 741, or a whole link), else the last number in its Page ("p. 741",
+// "Following p. 80"); "" when its source has no copy online
+export function sourceLink(d) {
+    const online = (d.onlinePage || "").trim();
+    if (/^https?:\/\//i.test(online)) return online;
+    const base = SOURCE_LINKS[d.source];
+    if (!base) return "";
+    const at = online.replace(/^.*\/page\//i, "").replace(/^p(age)?\.?\s*/i, "");
+    const page = /^n?\d+$/i.test(at) ? at.toLowerCase() : ((/(\d+)\D*$/.exec(d.page || "") || [])[1] || "");
+    return page ? `${base}/page/${page}` : base;
+}
+
 // "Randall book (1999), p. 42" / "Hampstead Historical Museum, courtesy of Jane Smith"
 export function creditLine(d) {
+    return creditParts(d).map(x => x.text || x).join("");
+}
+// The same in parts, its source and page as { text, href } when it's online
+function creditParts(d) {
     const source = [d.source, d.page].filter(Boolean).join(", ");
-    if (source && d.contributor) return `${source}, courtesy of ${d.contributor}`;
-    if (d.contributor) return `Courtesy of ${d.contributor}`;
-    return source;
+    const href = source && sourceLink(d);
+    const linked = href ? { text: source, href: href, title: "Open the book online at this page (in a new tab)" } : source;
+    if (source && d.contributor) return [linked, `, courtesy of ${d.contributor}`];
+    if (d.contributor) return [`Courtesy of ${d.contributor}`];
+    return source ? [linked] : [];
 }
 
 // The line under a photo's title: year · type · publisher · photographer · credit
 export function detailsLine(d) {
-    return [d.year, d.type, d.address && "Today: " + d.address, d.publisher && "Pub. " + d.publisher, d.photographer && "Photo by " + d.photographer, creditLine(d)]
-        .filter(Boolean).join(" · ");
+    return detailsParts(d).map(x => x.text || x).join("");
+}
+// The same in parts, for the gallery: text, and { text, href } for a link
+export function detailsParts(d) {
+    const out = [];
+    [d.year, d.type, d.address && "Today: " + d.address, d.publisher && "Pub. " + d.publisher, d.photographer && "Photo by " + d.photographer]
+        .filter(Boolean).forEach(t => out.push(out.length ? " · " + t : t));
+    const credit = creditParts(d);
+    if (credit.length && out.length) out.push(" · ");
+    return out.concat(credit);
 }
 
 // The photos a set of files holds (without Then & Now halves)

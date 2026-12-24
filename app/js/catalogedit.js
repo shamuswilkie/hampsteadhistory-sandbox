@@ -12,7 +12,8 @@
 // app/data/PhotoCatalog.json (the old one kept in backups/), like the rest.
 
 import { CATALOG_FILE, normalize, catalogText, setCatalog, photoDetails, guessDetails, folderOf, fileOf, folderInfo,
-         guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText, decadeOf } from "./photocatalog.js";
+         guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText, decadeOf,
+         SOURCE_LINKS, sourceLink } from "./photocatalog.js";
 
 const STORE_KEY = "hampsteadHistory.edit.catalog";   // Unsaved: { base, data }
 
@@ -374,6 +375,12 @@ function renderForm() {
             <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
             <label class="cat-page">Page or no. <input name="page" value="${esc(d.page)}" placeholder="p. 42 / no. 7" title="Where in the source: a page (p. 42) or an index number (no. 225)"></label>
         </div>
+        <div class="cat-online"${SOURCE_LINKS[d.source] || d.onlinePage ? "" : " hidden"}>
+            <label>Online page <input name="onlinePage" value="${esc(d.onlinePage)}" placeholder="n119, or paste the page's link"
+                title="Where the online copy shows it, when that isn't the page number above: n119 (its scanned page), or the whole link. Not shown on the site; the page above is what readers see."></label>
+            <small class="cat-hint">Readers see the page above, linked to the online copy. Blank: links to the page number above. For pages with no number, open the book online, find the picture and paste its link here (or just n119).
+                <a class="cat-online-link" target="_blank" rel="noopener"${sourceLink(d) ? ` href="${esc(sourceLink(d))}"` : " hidden"}>Check the link ↗</a></small>
+        </div>
         <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">
             <datalist id="cat-contributors">${contributors.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
         <div class="cat-row">
@@ -461,9 +468,29 @@ function folderEntry(f) {
 function setField(name, value) {
     const e = entry(view.photo);
     if (name === "tags") e.tags = value.split(",").map(s => s.trim()).filter(Boolean);
+    else if (name === "onlinePage") e.onlinePage = shortOnlinePage(value, e.source);
     else e[name] = value;
     delete e.guessed;   // Looked at
     store();
+    if (name === "source" || name === "page" || name === "onlinePage") showOnlineLink(e);
+}
+
+// A link pasted into Online page kept as just its page (n119) when it's to the source's own online copy
+function shortOnlinePage(value, source) {
+    const v = value.trim(), base = SOURCE_LINKS[source];
+    const m = base && /\/page\/(n?\d+)(?:[\/?#].*)?$/i.exec(v);
+    return m && v.toLowerCase().startsWith(base.toLowerCase() + "/") ? m[1].toLowerCase() : v;
+}
+
+// Online page and its Check the link, for a source with a copy online
+function showOnlineLink(e) {
+    const box = el.querySelector(".cat-online");
+    if (!box) return;
+    const d = Object.assign({}, e);
+    box.hidden = !(SOURCE_LINKS[d.source] || d.onlinePage);
+    const a = box.querySelector(".cat-online-link"), href = sourceLink(d);
+    a.hidden = !href;
+    if (href) a.href = href; else a.removeAttribute("href");
 }
 
 function onInput(e) {
