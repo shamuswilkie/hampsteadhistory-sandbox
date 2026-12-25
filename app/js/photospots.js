@@ -118,11 +118,18 @@ function typeLabel(props) {
     return props.Type && TYPES[props.Type] ? TYPES[props.Type].label : null;
 }
 
+// How many photos it has, beside the camera when there's more than one (shown
+// only zoomed well in: photospots.css, ps-counts on the map)
+function countHtml(props) {
+    const n = photoSpotPhotos(props).length;
+    return n > 1 ? `<span class="ps-count" title="${n} photos">${n}</span>` : "";
+}
+
 function iconFor(props, look) {
     return L.divIcon({
         className: "ps-icon" + (hasPair(props) ? " ps-video" : "") + (look && look.on ? " ps-on" : "") + (look && look.edit ? " ps-edit" : "") +
             (look && look.search ? " ps-" + look.search : ""),
-        html: photoSpotIconSvg(props),
+        html: photoSpotIconSvg(props) + countHtml(props),
         iconSize: [SIZE, SIZE],
         iconAnchor: [MID, MID]
     });
@@ -155,8 +162,10 @@ function scaleFor(zoom) {
     if (zoom >= 16) return 0.68;
     return 0.56;
 }
+const COUNTS_ZOOM = 18;   // The number of photos shows from here in
 function updateScale() {
     map.getContainer().style.setProperty("--ps-scale", scaleFor(map.getZoom()));
+    map.getContainer().classList.toggle("ps-counts", map.getZoom() >= COUNTS_ZOOM);
 }
 map.on("zoomend", updateScale);
 updateScale();
