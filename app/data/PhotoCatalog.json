@@ -232,6 +232,7 @@
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
       "title": "East Hampstead from the East",
       "year": "1940s",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "19",
       "process": "Book or booklet reproduction",
@@ -240,6 +241,7 @@
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
       "title": "East Hampstead from the East",
       "year": "1940s",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "20",
       "process": "Book or booklet reproduction",
@@ -1006,7 +1008,9 @@
     "Library-Museum/Library-BoyScouts-ImagesOfAmerica141.jpg": {
       "title": "Public Library – Boy Scouts on Memorial Day",
       "address": "67 Main Street",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
+      "page": "112",
       "process": "Book or booklet reproduction",
       "itemNo": "141"
     },
@@ -1504,6 +1508,7 @@
     "MainStreet/Main111-DustonHouseGilmanInn-ImagesOfAmerica114.jpg": {
       "title": "Duston House / Gilman Inn",
       "address": "111 Main Street",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "86",
       "contributor": "Katherine Brick",
@@ -1515,8 +1520,10 @@
       "title": "Frank and Beatrice Howard House",
       "address": "130 Main Street",
       "year": "c. 1950",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "31",
+      "contributor": "Bonnie Howard Knox",
       "process": "Book or booklet reproduction",
       "itemNo": "102",
       "dateNotes": "Lawn sign for Powell for U.S. Senator (Wesley Powell's 1950 Senate run): about 1950."
@@ -1619,6 +1626,7 @@
     "MainStreet/Main185-CobbPlace-ImagesOfAmerica347.jpg": {
       "title": "Cobb Place",
       "address": "185 Main Street",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "87",
       "process": "Book or booklet reproduction",
@@ -2038,6 +2046,7 @@
     "MainStreet/Main78-ImagesOfAmerica187.jpg": {
       "title": "Congregational Church Parsonage",
       "address": "78 Main Street",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "27",
       "process": "Book or booklet reproduction",
@@ -2321,6 +2330,7 @@
       "title": "Central School",
       "address": "21 Emerson Avenue",
       "year": "1946",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "70",
       "process": "Book or booklet reproduction",
@@ -2438,8 +2448,10 @@
     "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255.jpg": {
       "title": "District 3 School House converted to Harold E. Brickett IGA",
       "address": "219 Main Street",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "98",
+      "contributor": "The Brickett Family",
       "process": "Book or booklet reproduction",
       "itemNo": "255",
       "dateNotes": "Signs: HAROLD E. BRICKETT I.G.A. STORES; SOCONY; Metro; car about 1932-35."
@@ -2531,6 +2543,7 @@
       "title": "District 6 School House converted to Community Building",
       "address": "Central Street",
       "year": "After 1919",
+      "type": "Photograph",
       "source": "Images of America book (2024)",
       "page": "72",
       "process": "Book or booklet reproduction",
