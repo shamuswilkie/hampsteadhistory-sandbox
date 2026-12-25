@@ -70,6 +70,7 @@ export function normalize(data) {
         note: data.note || "",
         types: Array.isArray(data.types) && data.types.length ? data.types.slice() : DEFAULT_TYPES.slice(),
         sources: Array.isArray(data.sources) ? data.sources.slice() : [],
+        sourceLinks: Object.assign({}, data.sourceLinks || {}),
         processes: Array.isArray(data.processes) && data.processes.length ? data.processes.slice() : DEFAULT_PROCESSES.slice(),
         folders: Array.isArray(data.folders) ? data.folders.map(f => Object.assign({ folder: "", name: "", description: "", cover: "" }, f)) : [],
         photos: Object.assign({}, data.photos || {})
@@ -110,6 +111,7 @@ export function catalogText(data) {
         note: "Photo details (app/js/photocatalog.js says what each field is). Edit them in the editor: Photo details.",
         types: data.types,
         sources: data.sources,
+        sourceLinks: Object.fromEntries(Object.keys(data.sourceLinks || {}).filter(k => data.sourceLinks[k]).sort().map(k => [k, data.sourceLinks[k]])),
         processes: data.processes,
         folders: data.folders.map(f => ({ folder: f.folder, name: f.name || "", description: f.description || "", cover: f.cover || "" })),
         photos: photos
@@ -159,25 +161,45 @@ export function photoTitle(path) {
     return photoDetails(path).title || fileOf(path).replace(/\.[^.]+$/, "");
 }
 
-// Sources with a copy online, to link to: where it is, and how to go to a
-// page in it (archive.org: /page/741 for printed page 741, /page/n119 for
-// the 119th scanned page, which also finds unnumbered plates)
+// Sources with a copy online, to link to: where it is. Set in the editor (the
+// catalog's sourceLinks: a town report's PDF, say), or these built in. How a
+// page is found in it depends on the kind of copy:
+//   archive.org book: /page/741 for printed page 741, /page/n119 for the 119th
+//     scanned page (which also finds unnumbered plates)
+//   a PDF (or any other link): #page=5, the PDF's own page number, which can
+//     differ from the printed page
 export const SOURCE_LINKS = {
     "Noyes book (1899)": "https://archive.org/details/memorialoftownof01noye",
     "Noyes book (1902)": "https://archive.org/details/memorialoftown02noye"
 };
 
-// The online copy of a photo's source, at its page: its Online page (n119,
-// 741, or a whole link), else the last number in its Page ("p. 741",
-// "Following p. 80"); "" when its source has no copy online
+// The online copy of a source ("" if none)
+export function sourceBase(source) {
+    if (!source) return "";
+    const own = catalog && catalog.sourceLinks ? catalog.sourceLinks[source] : "";
+    return String(own || SOURCE_LINKS[source] || "").trim();
+}
+
+export function isArchiveBook(url) {
+    return /archive\.org\/details\//i.test(url || "");
+}
+
+// The online copy of a photo's source, at its page: its Online page (n119 or
+// 741 in an archive.org book, the PDF page in a PDF, or a whole link), else in
+// an archive.org book the last number in its Page ("p. 741", "Following p. 80");
+// "" when its source has no copy online
 export function sourceLink(d) {
     const online = (d.onlinePage || "").trim();
     if (/^https?:\/\//i.test(online)) return online;
-    const base = SOURCE_LINKS[d.source];
+    const base = sourceBase(d.source);
     if (!base) return "";
-    const at = online.replace(/^.*\/page\//i, "").replace(/^p(age)?\.?\s*/i, "");
-    const page = /^n?\d+$/i.test(at) ? at.toLowerCase() : ((/(\d+)\D*$/.exec(d.page || "") || [])[1] || "");
-    return page ? `${base}/page/${page}` : base;
+    const at = online.replace(/^.*\/page\//i, "").replace(/^(pdf\s*)?p(age)?\.?\s*/i, "");
+    if (isArchiveBook(base)) {
+        const page = /^n?\d+$/i.test(at) ? at.toLowerCase() : ((/(\d+)\D*$/.exec(d.page || "") || [])[1] || "");
+        return page ? `${base.replace(/\/+$/, "")}/page/${page}` : base;
+    }
+    // A PDF: its own page numbers, which the printed page doesn't give
+    return /^\d+$/.test(at) ? `${base.replace(/#.*$/, "")}#page=${at}` : base;
 }
 
 // "Randall book (1999), p. 42" / "Hampstead Historical Museum, courtesy of Jane Smith"

@@ -21,6 +21,9 @@
     "Randall book (1999)",
     "Town Report (1967)"
   ],
+  "sourceLinks": {
+    "Town Report (1967)": "https://scholars.unh.edu/cgi/viewcontent.cgi?article=1042&context=hampstead_nh_reports"
+  },
   "processes": [
     "Real photo postcard",
     "Halftone",
@@ -103,21 +106,22 @@
   ],
   "photos": {
     "Central/Central118-RandallBook1999.jpg": {
-      "title": "Scene on Central Street",
+      "title": "Looking Northwest on Central Street",
       "address": "118 Central Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Scene on Central Street",
-      "guessed": true
+      "printedText": "Scene on Central Street"
     },
     "Central/Central156-200thBooklet1949.jpg": {
       "title": "Thomas H. Root advertisement",
       "address": "156 Central Street",
-      "year": "c. 1949",
+      "year": "1949",
       "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
+      "page": "p. 13",
       "process": "Book or booklet reproduction",
       "printedText": "THOMAS H. ROOT / Safes and Combination Locks Opened, Repaired And Changed / Tel. Newton 6644 / East Hampstead, N. H.",
       "dateNotes": "Advertisement in the 1949 bicentennial booklet; car about 1940."
@@ -139,31 +143,27 @@
       "address": "68 Central Street",
       "year": "1908",
       "source": "Facebook",
-      "guessed": true
+      "dateNotes": "Frin"
     },
     "Central/Central68-Photo.jpg": {
-      "title": "House on Central Street",
+      "title": "Myra Chase Farm",
       "address": "68 Central Street",
       "year": "before 1907",
-      "type": "Photograph",
+      "type": "Postcard",
       "process": "Real photo postcard",
       "handwritten": "(a message on the right edge, mostly unreadable)",
-      "dateNotes": "A mailed postcard, filed as a photo. Room for a message on the picture side: undivided-back card, before March 1907.",
-      "guessed": true
+      "dateNotes": "A mailed postcard. Room for a message on the picture side: undivided-back card, before March 1907. Facebook post of framed photo indicates Myra Chase 1908."
     },
     "CongregationalChurch/Main-ChurchLibraryFromWest-Photo.jpg": {
-      "title": "Church Library from the west",
-      "address": "Main Street",
+      "title": "Congregational Church & Library from the West",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "CongregationalChurch/Main61-CongregationalChurch-NelliePhillipsWagon-Photo.jpg": {
-      "title": "Congregational Church – Nellie Phillips Wagon",
+      "title": "Congregational Church – Nellie Phillips in Wagon",
       "address": "61 Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "CongregationalChurch/Main61-CongregationalChurch-NoyesBook1902.jpg": {
       "title": "Congregational Church",
@@ -174,11 +174,10 @@
       "page": "p. 23",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "CHURCH 1861-1901.",
-      "guessed": true
+      "printedText": "CHURCH 1861-1901."
     },
     "CongregationalChurch/Main61-CongregationalChurchNorth-InezWilsonPostcardCollection.jpg": {
-      "title": "Congregational Church North",
+      "title": "Congregational Church",
       "address": "61 Main Street",
       "year": "before 1907",
       "type": "Postcard",
@@ -188,24 +187,21 @@
       "process": "Halftone",
       "printedText": "CONGREGATIONAL CHURCH, Hamstead N.H. / Pub. by I. RANDALL, Hamstead, N.H.",
       "handwritten": "Pleasant Memories \"Gertrude\"",
-      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
-      "guessed": true
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16)."
     },
     "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard.jpg": {
-      "title": "Congregational Church North",
+      "title": "Main Street looking South by Congregational Church",
       "address": "61 Main Street",
       "type": "Postcard",
-      "process": "Halftone",
-      "guessed": true
+      "process": "Halftone"
     },
     "CongregationalChurch/Main61-CongregationalChurchSouth-Postcard.jpg": {
-      "title": "Congregational Church South",
+      "title": "Congregational Church",
       "address": "61 Main Street",
       "type": "Postcard",
       "process": "Halftone",
       "printedText": "Congregational Church, Hampstead, N. H.",
-      "dateNotes": "White border: about 1915-1930.",
-      "guessed": true
+      "dateNotes": "White border: about 1915-1930."
     },
     "EastMain/EastHampstead-MillPond-Postcard.jpg": {
       "title": "East Hampstead – Mill Pond",
@@ -292,13 +288,13 @@
     },
     "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
       "title": "East Hampstead Post Office",
-      "year": "1917",
+      "year": "c. 1917",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Post Office in East Hampstead - about 1917",
-      "guessed": true
+      "printedText": "Post Office in East Hampstead - about 1917"
     },
     "EastMain/EastMain187-CooksStore-Postcard.jpg": {
       "title": "Cooks Store",
@@ -333,15 +329,16 @@
       "guessed": true
     },
     "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
-      "title": "East Hampstead Store Post Office",
+      "title": "East Hampstead Store & Post Office",
       "address": "187 East Main Street",
+      "year": "1930",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 97",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 187 East Main Street - 1930",
-      "dateNotes": "Same photo as the E. W. Cook postcard (Post Office and General Store of E. W. Cook).",
-      "guessed": true
+      "dateNotes": "Same photo as the E. W. Cook postcard (Post Office and General Store of E. W. Cook)."
     },
     "EastMain/EastMain196-BlacksmithShop-Photo.jpg": {
       "title": "Blacksmith Shop",
@@ -351,13 +348,12 @@
       "guessed": true
     },
     "EastMain/EastMain203-CBMorseShop-Postcard.jpg": {
-      "title": "CB Morse Shop",
+      "title": "C.B. Morse Shop",
       "address": "203 East Main Street",
       "year": "1905-1910",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "dateNotes": "Picture on the left with a blank message area: early real photo card, about 1905-1910.",
-      "guessed": true
+      "dateNotes": "Picture on the left with a blank message area: early real photo card, about 1905-1910."
     },
     "EastMain/EastMain203-MorseHouseF1-Photo.jpg": {
       "title": "Morse House F1",
@@ -456,16 +452,16 @@
       "guessed": true
     },
     "EastMain/EastMain220-WinthropInn-1935-RandallBook1999.jpg": {
-      "title": "Winthrop Inn",
+      "title": "Winthrop Inn, later Squire Roger's Tavern",
       "address": "220 East Main Street",
       "year": "1935",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 106",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "WINTHROP INN EAST HAMPSTEAD N.H. (on the card) / Winthrop Inn, 220 East Main St. - about 1935 - now Squire Roper's Tavern (book caption)",
-      "dateNotes": "A real photo postcard reproduced in the book. Signs: Dining Room; Dinner, Chicken, Steak, Lobster.",
-      "guessed": true
+      "dateNotes": "A real photo postcard reproduced in the book. Signs: Dining Room; Dinner, Chicken, Steak, Lobster."
     },
     "EastMain/EastMain220-WinthropInn-Postcard.jpg": {
       "title": "Winthrop Inn",
@@ -483,8 +479,7 @@
       "year": "before 1907",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
-      "guessed": true
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back)."
     },
     "EastMain/EastMain225-UnionChurch2-PostCard.jpg": {
       "title": "Union Church",
@@ -494,8 +489,7 @@
       "publisher": "C. F. Ruee",
       "process": "Halftone",
       "printedText": "UNION CHURCH, E. HAMPSTEAD, N. H. / C. F. RUEE, PUB'R",
-      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Publisher's name as printed; who C. F. Ruee was is still to be found.",
-      "guessed": true
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). Publisher's name as printed; who C. F. Ruee was is still to be found."
     },
     "EastMain/EastMain225-UnionEvangelicalChurch-Photo.jpg": {
       "title": "Union Evangelical Church",
@@ -507,12 +501,13 @@
     "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999.jpg": {
       "title": "Union Evangelical Church",
       "address": "225 East Main Street",
+      "year": "c. 1915",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 46",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Union Evangelical Church - About 1915",
-      "guessed": true
+      "printedText": "Union Evangelical Church - About 1915"
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
       "title": "Union Church from the west",
@@ -613,6 +608,14 @@
       "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
       "guessed": true
     },
+    "EastRoad/East56-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
+      "title": "Blake/French Farmhouse",
+      "address": "56 East Road",
+      "year": "c. 1908",
+      "type": "Photograph",
+      "source": "Facebook",
+      "contributor": "Trudy McKenney Martin"
+    },
     "EastRoad/EastRoad-InezWilsonPostcardCollection.jpg": {
       "title": "East Road",
       "year": "1915-1920",
@@ -635,12 +638,13 @@
       "guessed": true
     },
     "Emerson/Emerson-FireStation-TownReport1967.jpg": {
-      "title": "Fire Station",
+      "title": "Old Fire Station w/fire trucks",
       "address": "Emerson Avenue",
       "type": "Book Scan",
       "source": "Town Report (1967)",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "page": "p. 3",
+      "onlinePage": "5",
+      "process": "Book or booklet reproduction"
     },
     "Emerson/Emerson-LookingEast-Postcard.jpg": {
       "title": "Looking east",
@@ -658,10 +662,10 @@
       "year": "1948",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 79",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Fire Dept. - About 1948",
-      "guessed": true
+      "printedText": "Fire Dept. - About 1948"
     },
     "Emerson/Emerson-OldFireStation-225thBooklet1974.jpg": {
       "title": "Old Fire Station",
@@ -674,12 +678,13 @@
     "Emerson/Emerson-OldPoliceStation-RandallBook1999.jpg": {
       "title": "Old Police Station",
       "address": "Emerson Avenue",
+      "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 75",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Police Station - Emerson Ave.",
-      "guessed": true
+      "printedText": "Police Station - Emerson Ave."
     },
     "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto.jpg": {
       "title": "Nelson Rockefeller",
@@ -701,15 +706,15 @@
       "guessed": true
     },
     "Emerson/Emerson106-1910-RandallBook1999.jpg": {
-      "title": "Emerson Avenue, about 1910",
+      "title": "Emerson Avenue looking West",
       "address": "106 Emerson Avenue",
-      "year": "1910",
+      "year": "c. 1910",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 60",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Emerson Ave. - About 1910",
-      "guessed": true
+      "printedText": "Emerson Ave. - About 1910"
     },
     "Emerson/Emerson106-1910-RobMorrisPhoto.jpg": {
       "title": "Emerson Avenue, about 1910",
@@ -727,8 +732,8 @@
       "address": "106 Emerson Avenue",
       "type": "Photograph",
       "source": "Facebook",
-      "process": "Photographic print",
-      "guessed": true
+      "contributor": "Joyce Buckland",
+      "process": "Photographic print"
     },
     "Emerson/Emerson111-AlfredPEmerson-NoyesBook1899.jpg": {
       "title": "Alfred P. Emerson",
@@ -787,14 +792,15 @@
       "dateNotes": "Flags and bunting: the 175th anniversary, 1924."
     },
     "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999.jpg": {
-      "title": "High School – Students",
-      "year": "1880",
+      "title": "High School with students",
+      "address": "11 Main Street",
+      "year": "c. 1880",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 34",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Hampstead High School-about 1880",
-      "guessed": true
+      "printedText": "Hampstead High School-about 1880"
     },
     "HighSchool-TownHall/HighSchool-1906-Postcard.jpg": {
       "title": "High School",
@@ -930,13 +936,14 @@
       "guessed": true
     },
     "KingsPond/KingsPond-RandallBook1999.jpg": {
-      "title": "Kings Pond",
+      "title": "Farmhouse on Kings Pond Road",
+      "address": "Route 111",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 65",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "King's Pond - Route 111 built on dam at left",
-      "guessed": true
+      "printedText": "King's Pond - Route 111 built on dam at left"
     },
     "KingsPond/KingsPondRt111-LookingEast-6-1-1958-Photo.jpg": {
       "title": "Kings Pond Rt 111 – looking east – 6 – 1",
@@ -1101,34 +1108,36 @@
     },
     "Library-Museum/LibraryInterior-RandallBook1999.jpg": {
       "title": "Library Interior",
+      "address": "67 Main Street",
+      "year": "1900",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 70",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Interior of Old Library - 1900",
-      "guessed": true
+      "printedText": "Interior of Old Library - 1900"
     },
     "MainStreet/Main-1900-RandallBook1999.jpg": {
-      "title": "Main Street",
+      "title": "Main Street looking South",
       "address": "Main Street",
       "year": "1900",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 56",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Main St. Hampstead - 1900",
-      "guessed": true
+      "printedText": "Main St. Hampstead - 1900"
     },
     "MainStreet/Main-1905-RandallBook1999.jpg": {
-      "title": "Main Street",
+      "title": "Main Street Looking North by Center Cemetery",
       "address": "Main Street",
       "year": "1905",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Main Street in front of cemetery - about 1905",
-      "guessed": true
+      "printedText": "Main Street in front of cemetery - about 1905"
     },
     "MainStreet/Main-1906-InezWilsonPostcardCollection.jpg": {
       "title": "Main Street",
@@ -1145,25 +1154,26 @@
       "guessed": true
     },
     "MainStreet/Main-1920-RandallBook1999.jpg": {
-      "title": "Main Street",
+      "title": "Main Street looking North by Frost Store",
       "address": "Main Street",
       "year": "1920",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Main Street - about 1920",
-      "guessed": true
+      "printedText": "Main Street - about 1920"
     },
     "MainStreet/Main-3SarahsWay-ColbyTavern-RandallBook1999.jpg": {
       "title": "Colby Tavern",
-      "address": "3 Sarahs Way",
+      "address": "3 Sarah's Way",
+      "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 112",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Colby Tavern, 441 Main St.",
-      "guessed": true
+      "printedText": "Colby Tavern, 441 Main St."
     },
     "MainStreet/Main-AerialView.jpg": {
       "title": "Aerial View",
@@ -1183,14 +1193,14 @@
       "guessed": true
     },
     "MainStreet/Main-Cows-RandallBook1999.jpg": {
-      "title": "Cows",
+      "title": "Cows on Main Street",
       "address": "Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 62",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Main Street - Turn of the Century",
-      "guessed": true
+      "printedText": "Main Street - Turn of the Century"
     },
     "MainStreet/Main-DrJosiahCEastman-ImagesOfAmerica338.jpg": {
       "title": "Dr Josiah C. Eastman",
@@ -1222,38 +1232,38 @@
       "guessed": true
     },
     "MainStreet/Main-FooteStore-1884-RandallBook1999.jpg": {
-      "title": "Foote Store",
+      "title": "A. W. Foote Store",
       "address": "Main Street",
       "year": "1884",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "A.W. Foote's store across from Congregational Church - 1884",
-      "guessed": true
+      "printedText": "A.W. Foote's store across from Congregational Church - 1884"
     },
     "MainStreet/Main-FooteStore-1889-RandallBook1999.jpg": {
-      "title": "Foote Store",
+      "title": "A. W. Foote Store",
       "address": "Main Street",
       "year": "1889",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 103",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "A.W. Foote's Store across from Congregational Church - 1889",
-      "guessed": true
+      "printedText": "A.W. Foote's Store across from Congregational Church - 1889"
     },
     "MainStreet/Main-FrostStore-1920-RandallBook1999.jpg": {
-      "title": "Frost Store",
+      "title": "Joseph Frost Store & Post Office",
       "address": "Main Street",
       "year": "1920",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 101",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Joseph Frost's Store & Post Office across from Congregational Church - About 1920",
-      "dateNotes": "Store sign: Groceries, JOSEPH R. FROST, Provisions; Post Office; McLean Furniture Co. This is the J. R. Frost who published Hampstead postcards.",
-      "guessed": true
+      "dateNotes": "Store sign: Groceries, JOSEPH R. FROST, Provisions; Post Office; McLean Furniture Co. This is the J. R. Frost who published Hampstead postcards."
     },
     "MainStreet/Main-FrostStore-LookingNorth-Postcard.jpg": {
       "title": "Frost Store – looking north",
@@ -1315,16 +1325,16 @@
       "guessed": true
     },
     "MainStreet/Main-RandallStore-1898-RandallBook1999.jpg": {
-      "title": "Randall Store",
+      "title": "Isaac Randall Store",
       "address": "Main Street",
       "year": "1898",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 104",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Isaac Randall's Store - Main St. across from Congregational Church - 1898",
-      "dateNotes": "Store sign: ISAAC RANDALL.",
-      "guessed": true
+      "dateNotes": "Store sign: ISAAC RANDALL."
     },
     "MainStreet/Main-RandallStore-Postcard.jpg": {
       "title": "Randall Store",
@@ -1369,13 +1379,12 @@
       "guessed": true
     },
     "MainStreet/Main-ShopPondLookingNorth-Postcard.jpg": {
-      "title": "Shop Pond looking north",
+      "title": "Main Street looking North by Shop Pond",
       "address": "Main Street",
       "year": "before 1907",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back).",
-      "guessed": true
+      "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back)."
     },
     "MainStreet/Main-StandLookingNorth1-Photo.jpg": {
       "title": "Stand looking north",
@@ -1423,15 +1432,23 @@
       "guessed": true
     },
     "MainStreet/Main10-CenterMarket-1950s-MicheleBirkner-FacebookPhoto.jpg": {
-      "title": "Center Market",
+      "title": "L. C. Darling General Store & Post Office",
       "address": "10 Main Street",
       "year": "1950s",
       "type": "Photograph",
       "source": "Facebook",
       "contributor": "Michele Birkner",
       "process": "Photographic print",
-      "dateNotes": "Signs: L. C. DARLING Groceries Provisions; United States Post Office, Hampstead N.H.",
-      "guessed": true
+      "dateNotes": "Signs: L. C. DARLING Groceries Provisions; United States Post Office, Hampstead N.H."
+    },
+    "MainStreet/Main10-CenterMarket-200thBooklet1949.jpg": {
+      "title": "Lewis C. Darling Post Office & General Store",
+      "address": "10 Main Street",
+      "year": "1949",
+      "type": "Book Scan",
+      "source": "200th Anniversary Booklet (1949)",
+      "page": "p. 5",
+      "description": "Full text in booklet: Compliments of LEWIS C. DARLING\nPOST OFFICE AND GENERAL STORE\nTel. Hampstead 24\nHAMPSTEAD N.H."
     },
     "MainStreet/Main10-CenterMarket-ImagesOfAmerica313.jpg": {
       "title": "Center Market",
@@ -1610,15 +1627,15 @@
       "guessed": true
     },
     "MainStreet/Main185-MarshallTavern-1936-RandallBook1999.jpg": {
-      "title": "Marshall Tavern",
+      "title": "Marshall Tavern / Roger's Tavern / Holly Manor",
       "address": "185 Main Street",
       "year": "1936",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 114",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Marshall Tavern, Roger's Tavern, Holly Manor. 195 Main St. Picture taken in 1936",
-      "guessed": true
+      "printedText": "Marshall Tavern, Roger's Tavern, Holly Manor. 195 Main St. Picture taken in 1936"
     },
     "MainStreet/Main19-DrIsaacTewksbury-NoyesBook1899.jpg": {
       "title": "Dr Isaac Tewksbury",
@@ -1736,12 +1753,13 @@
     "MainStreet/Main316-MuzzeyTavern-RandallBook1999.jpg": {
       "title": "Muzzey Tavern",
       "address": "316 Main Street",
+      "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 111",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Muzzy Tavern, 316 Main St.",
-      "guessed": true
+      "printedText": "Muzzy Tavern, 316 Main St."
     },
     "MainStreet/Main33-1907-InezWilsonPostcardCollection.jpg": {
       "title": "Royal Oak",
@@ -1839,14 +1857,14 @@
       "guessed": true
     },
     "MainStreet/Main349-RandallBook1999.jpg": {
-      "title": "Coggswell Tavern, Huntoon House",
+      "title": "Coggswell Tavern / Huntoon House",
       "address": "349 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 113",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Coggswell Tavern, Huntoon House, 349 Main St.",
-      "guessed": true
+      "printedText": "Coggswell Tavern, Huntoon House, 349 Main St."
     },
     "MainStreet/Main361-TaylorTavern-1983-Photo.jpg": {
       "title": "Taylor Tavern",
@@ -1931,15 +1949,15 @@
       "guessed": true
     },
     "MainStreet/Main49-Plowing-1925-RandallBook1999.jpg": {
-      "title": "Plowing",
+      "title": "Snow Plowing behind horses",
       "address": "49 Main Street",
       "year": "1925",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 61",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Plowing Snow - About 1925 on Main St.",
-      "guessed": true
+      "printedText": "Plowing Snow - About 1925 on Main St."
     },
     "MainStreet/Main57-1906-InezWilsonPostcardCollection.jpg": {
       "title": "Main Street",
@@ -1977,24 +1995,22 @@
       "guessed": true
     },
     "MainStreet/Main66-70-c1913-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
-      "title": "Houses on Main Street",
+      "title": "Houses on Main Street in Winter",
       "address": "66 & 70 Main Street",
       "year": "c. 1913",
       "type": "Photograph",
       "source": "Facebook",
       "contributor": "Trudy McKenney Martin",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "MainStreet/Main66-c1913-EdwinFrench-RubyOtis-LeonaAllen-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
-      "title": "Edwin French – Ruby Otis – Leona Allen",
+      "title": "Edwin French, Ruby Otis, & Leona Allen in front of original library",
       "address": "66 Main Street",
       "year": "c. 1913",
       "type": "Photograph",
       "source": "Facebook",
       "contributor": "Trudy McKenney Martin",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "MainStreet/Main70-78-Spring1943-Fire-CongregationalChurchPhoto.jpg": {
       "title": "House destroyed by fire, spring 1943",
@@ -2113,30 +2129,36 @@
     },
     "Monuments/CivilWarMonumentBoulderMove-RandallBook1999.jpg": {
       "title": "Civil War Monument Boulder Move",
+      "address": "Main Street",
+      "year": "1906",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Moving Civil War Monument boulder down Main Street - 1906",
-      "guessed": true
+      "printedText": "Moving Civil War Monument boulder down Main Street - 1906"
     },
     "Monuments/CivilWarMonumentBoulderSetting-RandallBook1999.jpg": {
       "title": "Civil War Monument Boulder Setting",
+      "address": "Main Street",
+      "year": "1906",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Setting the boulder for the Civil War Monument - 1906",
-      "guessed": true
+      "printedText": "Setting the boulder for the Civil War Monument - 1906"
     },
     "Monuments/CivilWarMonumentDedication-RandallBook1999.jpg": {
-      "title": "Civil War Monument Dedication",
+      "title": "Civil War Soldiers' Monument Dedication",
+      "address": "Main Street",
+      "year": "5/30/1906",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 119",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dedication of Soldiers' Monument, May 30, 1906",
-      "guessed": true
+      "printedText": "Dedication of Soldiers' Monument, May 30, 1906"
     },
     "OldMeetingHouse/OldMeetingHouse-1906-Postcard.jpg": {
       "title": "Old Meetinghouse",
@@ -2152,21 +2174,22 @@
     },
     "OldMeetingHouse/OldMeetingHouse-1917-RandallBook1999.jpg": {
       "title": "Old Meetinghouse",
+      "address": "Emerson Avenue",
       "year": "1917",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 131",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Old Meeting House - 1917",
-      "guessed": true
+      "printedText": "Old Meeting House - 1917"
     },
     "OldMeetingHouse/OldMeetingHouse-1924-Postcard.jpg": {
-      "title": "Old Meetinghouse",
+      "title": "Old Meetinghouse decorated for 175th Hampstead Anniversary",
+      "address": "Emerson Avenue",
       "year": "1924",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "dateNotes": "Bunting and WELCOME: probably the 175th anniversary, 1924.",
-      "guessed": true
+      "dateNotes": "Bunting and WELCOME: probably the 175th anniversary, 1924."
     },
     "OldMeetingHouse/OldMeetingHouse-3qtrView-1909-10-Photo.jpg": {
       "title": "Old Meetinghouse – Three-Quarter View",
@@ -2238,12 +2261,13 @@
       "guessed": true
     },
     "OldMeetingHouse/OldMeetingHouse-SandownPulpit-RandallBook1999.jpg": {
-      "title": "Old Meetinghouse – Sandown Pulpit",
+      "title": "Old Meetinghouse Pulpit",
+      "address": "Emerson Avenue",
       "type": "Book Scan",
       "source": "Randall book (1999)",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "description": "Photo is from Sandown Meetinghouse which is identical to what Hampstead once had. Hampstead 2nd floor was added and pulpit removed before modern photography."
     },
     "Portraits/CharlesHenryGrover.jpg": {
       "title": "Charles Henry Grover",
@@ -2277,14 +2301,15 @@
       "guessed": true
     },
     "Schools/CentralSchool-Emerson21-1932-RandallBook1999.jpg": {
-      "title": "Central School – Emerson 21",
+      "title": "Central School",
+      "address": "21 Emerson Avenue",
       "year": "1932",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 29",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Central School - 1932",
-      "guessed": true
+      "printedText": "Central School - 1932"
     },
     "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71.jpg": {
       "title": "Central School – Emerson 21",
@@ -2296,24 +2321,26 @@
       "guessed": true
     },
     "Schools/CentralSchool-Emerson21-1946-RandallBook1999.jpg": {
-      "title": "Central School – Emerson 21",
+      "title": "Central School",
+      "address": "21 Emerson Avenue",
       "year": "1946",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 30",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Hampstead Central School - 1946",
-      "guessed": true
+      "printedText": "Hampstead Central School - 1946"
     },
     "Schools/CentralSchool-Emerson21-1999-RandallBook1999.jpg": {
-      "title": "Central School – Emerson 21",
+      "title": "Central School",
+      "address": "21 Emerson Avenue",
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 30",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Central School - 1999",
-      "guessed": true
+      "printedText": "Central School - 1999"
     },
     "Schools/CentralSchool-Emerson21-Colorized-1940-InezWilsonPostcardCollection.jpg": {
       "title": "Central School – Emerson 21",
@@ -2331,14 +2358,15 @@
       "guessed": true
     },
     "Schools/CentralSchool-Emerson21-Fire-1944-RandallBook1999.jpg": {
-      "title": "Central School – Emerson 21 – Fire",
-      "year": "1944",
+      "title": "Central School Fire",
+      "address": "21 Emerson Avenue",
+      "year": "3/3/1944",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 29",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Central School - burned March 3, 1944",
-      "guessed": true
+      "printedText": "Central School - burned March 3, 1944"
     },
     "Schools/District1-East187-LittleBarn-1910-Photo.jpg": {
       "title": "District – East 187 – Little Barn",
@@ -2358,14 +2386,15 @@
       "guessed": true
     },
     "Schools/District2-Stage1-MemorialGym-1999-RandallBook1999.jpg": {
-      "title": "District – Stage – Memorial Gym",
+      "title": "District 2 School House converted to Memorial Gym",
+      "address": "1 Stage Road",
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 21",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #2 School-now Memorial Gym",
-      "guessed": true
+      "printedText": "Dist. #2 School-now Memorial Gym"
     },
     "Schools/District2-Stage1-NoyesBook1899.jpg": {
       "title": "District 2 School House",
@@ -2380,23 +2409,24 @@
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 2."
     },
     "Schools/District2-Stage1-RandallBook1999.jpg": {
-      "title": "District – Stage",
+      "title": "District 2 School House",
+      "address": "1 Stage Road",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 21",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #2 School-then",
-      "guessed": true
+      "printedText": "Dist. #2 School-then"
     },
     "Schools/District3-Main219-BostonBeefCoIGA-1950s-MicheleBirkner-FacebookPhoto.jpg": {
-      "title": "District – Main 219 – Boston Beef Co IGA",
+      "title": "District 3 School House converted to Boston Beef Co./IGA",
+      "address": "219 Main Street",
       "year": "1950s",
       "type": "Photograph",
       "source": "Facebook",
       "contributor": "Michele Birkner",
       "process": "Photographic print",
-      "dateNotes": "Sign: BOSTON BEEF CO. I.G.A. STORES; cars about 1949-50.",
-      "guessed": true
+      "dateNotes": "Sign: BOSTON BEEF CO. I.G.A. STORES; cars about 1949-50."
     },
     "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255.jpg": {
       "title": "District – Main 219 – Harold E. Brickett IGA",
@@ -2419,32 +2449,35 @@
       "printedText": "SCHOOL HOUSE, DISTRICT NO. 3."
     },
     "Schools/District3-Main219-RandallBook1999.jpg": {
-      "title": "District – Main 219",
+      "title": "District 3 School House",
+      "address": "219 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 22",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #3 School-then",
-      "guessed": true
+      "printedText": "Dist. #3 School-then"
     },
     "Schools/District4-Main412-1999-RandallBook1999.jpg": {
-      "title": "District – Main 412",
+      "title": "District 4 School House converted to residence",
+      "address": "412 Main Street",
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 23",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #4 School now 512 Main St.",
-      "guessed": true
+      "printedText": "Dist. #4 School now 512 Main St."
     },
     "Schools/District4-Main412-RandallBook1999.jpg": {
-      "title": "District – Main 412",
+      "title": "District 4 School House",
+      "address": "412 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 23",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #4 School - then",
-      "guessed": true
+      "printedText": "Dist. #4 School - then"
     },
     "Schools/District4-Main512-NoyesBook1899.jpg": {
       "title": "District – Main 512",
@@ -2478,12 +2511,13 @@
       "printedText": "NO. 5."
     },
     "Schools/District6-Central-CommunityBuilding-225thBooklet1974.jpg": {
-      "title": "District – Central – Community Building",
+      "title": "District 6 School House converted to Community Building",
+      "address": "Central Street",
+      "year": "1974",
       "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
-      "printedText": "Community Hall, East Hampstead",
-      "guessed": true
+      "printedText": "Community Hall, East Hampstead"
     },
     "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311.jpg": {
       "title": "District – Central – Community Building",
@@ -2493,63 +2527,67 @@
       "guessed": true
     },
     "Schools/District6-Central-NoyesBook1902.jpg": {
-      "title": "District – Central",
+      "title": "District 6 School House",
+      "address": "Central Street",
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
       "page": "p. 741",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "NO. 6.",
-      "guessed": true
+      "printedText": "NO. 6."
     },
     "Schools/District6-Munroe10-CommunityBuilding-225thBooklet1974.jpg": {
-      "title": "District – Munroe 10 – Community Building",
+      "title": "District 6 School House/Community Building moved and converted to residence",
+      "address": "10 Monroe Drive",
+      "year": "1974",
       "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
-      "printedText": "Community Hall, East Hampstead",
-      "guessed": true
+      "printedText": "Community Hall, East Hampstead"
     },
     "Schools/District6-Munroe10-NoyesBook1902.jpg": {
-      "title": "District – Munroe 10",
+      "title": "District 6 School House moved and converted to residence",
+      "address": "10 Monroe Drive",
       "year": "1902",
       "type": "Book Scan",
       "source": "Noyes book (1902)",
       "page": "p. 741",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "NO. 6.",
-      "guessed": true
+      "printedText": "NO. 6."
     },
     "Schools/District7-Danville14-1999-RandallBook1999.jpg": {
-      "title": "District – Danville 14",
+      "title": "District 7 School House converted to residence",
+      "address": "14 Danville Road",
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 26",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. School #7 now 14 Danville Rd.",
-      "guessed": true
+      "printedText": "Dist. School #7 now 14 Danville Rd."
     },
     "Schools/District7-Danville14-RandallBook1999.jpg": {
-      "title": "District – Danville 14",
+      "title": "District 7 School House",
+      "address": "14 Danville Road",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 26",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. School #7-then",
-      "guessed": true
+      "printedText": "Dist. School #7-then"
     },
     "Schools/District7-EastMain216-1999-RandallBook1999.jpg": {
-      "title": "District – East Main 216",
+      "title": "District 7 Brick School House converted to residence",
+      "address": "216 East Main Street",
       "year": "1999",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 25",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #7 now 212 East Main St.",
-      "guessed": true
+      "printedText": "Dist. #7 now 212 East Main St."
     },
     "Schools/District7-EastMain216-Photo.jpg": {
       "title": "District – East Main 216",
@@ -2559,13 +2597,14 @@
       "guessed": true
     },
     "Schools/District7-EastMain216-RandallBook1999.jpg": {
-      "title": "District – East Main 216",
+      "title": "District 7 Brick School House",
+      "address": "216 East Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 25",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Dist. #7 Old Brick School - then",
-      "guessed": true
+      "printedText": "Dist. #7 Old Brick School - then"
     },
     "ShoeShops/EmersonCobblerShopMove-Photo.jpg": {
       "title": "Emerson Cobbler Shop Move",
@@ -2639,14 +2678,14 @@
       "guessed": true
     },
     "ShoeShops/EmersonShoeFactory-MillShoreRoad2-Postcard.jpg": {
-      "title": "Emerson Shoe Factory – Mill Shore Road",
+      "title": "Emerson's Shoe Factory",
+      "address": "Mills Shore Drive",
       "year": "1905-1912",
       "type": "Postcard",
       "publisher": "I. Randall",
       "process": "Halftone",
       "printedText": "Emerson's Shoe Factory, Hampstead, N. H. / Published by I. Randall.",
-      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
-      "guessed": true
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16)."
     },
     "ShoeShops/EmersonShoeFactory-NoyesBook1899.jpg": {
       "title": "Emerson Shoe Factory",
@@ -2689,21 +2728,22 @@
       "year": "1881",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 95",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Smith & Brickett Shoe Factory - 66 Main Street - 1881"
     },
     "SunsetLake/150thSpeakersStand-NoyesBook1899.jpg": {
-      "title": "150th Speakers Stand",
-      "year": "1899",
+      "title": "Hampstead's 150th Anniversary Speakers Stand, Brickett's Grove",
+      "address": "Abbie Lane",
+      "year": "7/4/1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
       "page": "Following p. 168",
       "onlinePage": "n241",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "HAMPSTEAD 1749 1899 (banner) / SPEAKERS STAND, BRICKETT'S GROVE, JULY 4, 1899.",
-      "guessed": true
+      "printedText": "HAMPSTEAD 1749 1899 (banner) / SPEAKERS STAND, BRICKETT'S GROVE, JULY 4, 1899."
     },
     "SunsetLake/Edgewater2-1983-Photo.jpg": {
       "title": "Edgewater",
@@ -2807,12 +2847,13 @@
     },
     "SunsetLake/SunsetLake-LowWater-RandallBook1999.jpg": {
       "title": "Sunset Lake – Low Water",
+      "year": "1936",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 126",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Low Water, Sunset Lake (Wash Pond) - 1936",
-      "guessed": true
+      "printedText": "Low Water, Sunset Lake (Wash Pond) - 1936"
     },
     "SunsetLake/SunsetLake-NorthShore-1946-Pre1941-Postcard.jpg": {
       "title": "Sunset Lake – North Shore – Pre",
@@ -2919,15 +2960,14 @@
       "guessed": true
     },
     "SunsetLake/WashPond-BoatsOutlet-NoyesBook1899.jpg": {
-      "title": "Wash Pond – Boats Outlet",
+      "title": "Wash Pond – Boats at outlet to pond",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
       "page": "Following p. 320",
       "onlinePage": "n460",
       "publisher": "Harriette E. Noyes",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "process": "Book or booklet reproduction"
     },
     "SunsetLake/WashPond-Flume-c1909-Postcard.jpg": {
       "title": "Wash Pond – Flume",
@@ -2936,8 +2976,7 @@
       "publisher": "I. Randall",
       "process": "Halftone",
       "printedText": "Flume at Wash Pond, Hampstead, N. H. / Published by I. Randall.",
-      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16).",
-      "guessed": true
+      "dateNotes": "I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16)."
     },
     "SunsetLake/WashPond-Rowboat-1910-Postcard.jpg": {
       "title": "Wash Pond – Rowboat",
@@ -2989,23 +3028,23 @@
       "guessed": true
     },
     "SunsetLake/WashPondRoad-Winter1956-RandallBook1999.jpg": {
-      "title": "Wash Pond Road – Winter",
+      "title": "Wash Pond Road in Winter",
+      "address": "Wash Pond Road",
       "year": "1956",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 65",
       "publisher": "Maurice I. Randall",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "process": "Book or booklet reproduction"
     },
     "Trains/TrainDepotNew-1916-Postcard.jpg": {
-      "title": "B. & M. Railroad Station (new depot)",
+      "title": "Boston & Maine Station, West Hampstead (new depot)",
       "year": "1916",
       "type": "Postcard",
       "process": "Real photo postcard",
       "cardNo": "No 4",
       "printedText": "B & M R.R. STATION   HAMPSTEAD, N.H.   No 4",
-      "dateNotes": "Black hand-lettered caps with a view number, the same style as Garland Square 105, Emerson Avenue 144 and Main Street 4 (though Main Street is also No. 4).",
-      "guessed": true
+      "dateNotes": "Black hand-lettered caps with a view number, the same style as Garland Square 105, Emerson Avenue 144 and Main Street 4 (though Main Street is also No. 4)."
     },
     "Trains/TrainDepotNew-Postcard.jpg": {
       "title": "Boston & Maine Station, West Hampstead (new depot)",
@@ -3013,51 +3052,51 @@
       "publisher": "Clark Bros.",
       "process": "Halftone",
       "printedText": "Published by Clark Bros. / Boston & Maine Station, West Hampstead, N. H.",
-      "dateNotes": "White border: about 1915-1930. A new publisher for the catalog.",
-      "guessed": true
+      "dateNotes": "White border: about 1915-1930. A new publisher for the catalog."
     },
     "Trains/TrainDepotNew-Sent1926-Postcard.jpg": {
-      "title": "Railroad Station (new depot)",
+      "title": "Boston & Maine Station, West Hampstead (new depot)",
       "year": "1926",
       "type": "Postcard",
       "process": "Halftone",
       "printedText": "RAILROAD STATION, Hampstead, N. H.",
-      "dateNotes": "Postmarked 1926 (per the file name); white border, about 1915-1930.",
-      "guessed": true
+      "dateNotes": "Postmarked 1926 (per the file name); white border, about 1915-1930."
     },
     "Trains/TrainDepotOriginal-1906-Postcard.jpg": {
-      "title": "Original depot with locomotive 341",
+      "title": "Original railroad depot with locomotive 341",
+      "address": "Geoff's Way",
       "year": "1906",
       "type": "Postcard",
       "process": "Real photo postcard",
       "handwritten": "Depot - Hampstead N.H.",
-      "dateNotes": "Boston & Maine locomotive 341 at the depot.",
-      "guessed": true
+      "dateNotes": "Boston & Maine locomotive 341 at the depot."
     },
     "Trains/TrainDepotOriginal-1907-InezWilsonPostcardCollection.jpg": {
       "title": "Original railroad depot",
+      "address": "Geoff's Way",
       "year": "1907",
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
       "process": "Real photo postcard",
       "handwritten": "(a message on both edges, signed; partly readable)",
-      "dateNotes": "Message written on the picture side: undivided-back card, before March 1907.",
-      "guessed": true
+      "dateNotes": "Message written on the picture side: undivided-back card, before March 1907."
     },
     "Trains/TrainDepotOriginal-1909-RandallBook1999.jpg": {
-      "title": "Original railroad depot, off Depot Road",
+      "title": "Original railroad depot with locomotive 341",
+      "address": "Geoff's Way",
       "year": "1909",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 58",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Railroad Station off Depot Road - 1909. Burned in 1913.",
-      "dateNotes": "The original depot burned in 1913 (Randall book).",
-      "guessed": true
+      "dateNotes": "The original depot burned in 1913 (Randall book)."
     },
     "Trains/TrainDepotOriginal-BlueTint-Postcard.jpg": {
-      "title": "R. R. Station (original depot)",
+      "title": "Original railroad depot",
+      "address": "Geoff's Way",
       "year": "before 1913",
       "type": "Postcard",
       "process": "Halftone, tinted",
@@ -3065,50 +3104,50 @@
       "dateNotes": "Same blue-tinted series as the Library, Emerson's Shoe Factory and Academy and Town Hall cards; before the 1913 fire.",
       "tags": [
         "Blue tint"
-      ],
-      "guessed": true
+      ]
     },
     "Trains/TrainDepotOriginal-Photo.jpg": {
-      "title": "West Hampstead R.R. Station (original depot)",
+      "title": "Original railroad depot",
+      "address": "Geoff's Way",
       "year": "before 1913",
       "type": "Photograph",
       "process": "Photographic print",
       "handwritten": "West Hampstead RR Station burned (Struck by Lightning)",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Emerson and J. T. Little 1910 photos. Before the 1913 fire.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Emerson and J. T. Little 1910 photos. Before the 1913 fire."
     },
     "Trains/TrainDepotOriginal-RochesterFair-Bear-1913-Photo.jpg": {
       "title": "Bear at the depot, Rochester Fair crowd",
-      "year": "1913",
-      "type": "Photograph",
-      "process": "Real photo postcard",
-      "dateNotes": "A bear on the platform among a crowd, apparently on the way to the Rochester Fair (per the file name), 1913: the year the depot burned.",
-      "guessed": true
-    },
-    "Trains/TrainDepotOriginal-RochesterFair-BearPetting-1913-Postcard.jpg": {
-      "title": "Crowd at the depot, Rochester Fair day",
+      "address": "Geoff's Way",
       "year": "1913",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "dateNotes": "Same crowd and day as the bear photo.",
-      "guessed": true
+      "dateNotes": "A bear on the platform among a crowd, apparently on the way to the Rochester Fair (per the file name), 1913: the year the depot burned."
+    },
+    "Trains/TrainDepotOriginal-RochesterFair-BearPetting-1913-Postcard.jpg": {
+      "title": "Bear petting at the depot, Rochester Fair crowd",
+      "address": "Geoff's Way",
+      "year": "1913",
+      "type": "Postcard",
+      "process": "Real photo postcard",
+      "dateNotes": "Same crowd and day as the bear photo."
     },
     "Trains/TrainWreck-1911-Photo.jpg": {
       "title": "Train wreck at the culvert",
+      "address": "Derry",
       "year": "1911",
       "type": "Photograph",
       "process": "Photographic print",
-      "dateNotes": "Wreck piled below a stone culvert into water.",
-      "guessed": true
+      "dateNotes": "Wreck piled below a stone culvert into water."
     },
     "Trains/TrainWreck-225thBooklet1974.jpg": {
-      "title": "Train wreck at West Hampstead",
+      "title": "Train wreck at West Hampstead (Derry)",
+      "address": "Derry",
+      "year": "1911",
       "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
       "process": "Book or booklet reproduction",
       "printedText": "Train Wreck at West Hampstead",
-      "dateNotes": "Snow on the ground and the locomotive still upright on the rails: possibly a different wreck from the 1911 photo.",
-      "guessed": true
+      "dateNotes": "Snow on the ground and the locomotive still upright on the rails: possibly a different wreck from the 1911 photo."
     },
     "WestHampstead/Main492-WarrenGeorgeHouse-NoyesBook1899.jpg": {
       "title": "Warren George House",
@@ -3276,14 +3315,14 @@
       "guessed": true
     },
     "WestHampstead/Main557-SpollettWagon-RandallBook1999.jpg": {
-      "title": "Spollett's store delivery wagon",
+      "title": "Spollett's Store delivery wagon",
       "address": "557 Main Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "Following p. 73",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Spollett's store delivery wagon",
-      "guessed": true
+      "printedText": "Spollett's store delivery wagon"
     },
     "WestHampstead/Main557-Winter-1998-Photo.jpg": {
       "title": "John Ordway House in winter",
@@ -3318,15 +3357,15 @@
       "guessed": true
     },
     "WestHampstead/Main574-LookingNorth-1900-RandallBook1999.jpg": {
-      "title": "Main Street, West Hampstead, looking north",
+      "title": "West Hampstead looking North",
       "address": "574 Main Street",
       "year": "1900",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 57",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
-      "printedText": "Main Street, West Hampstead looking North - 1900",
-      "guessed": true
+      "printedText": "Main Street, West Hampstead looking North - 1900"
     },
     "WestHampstead/Main574-Photo.jpg": {
       "title": "Abiel Ordway house",
@@ -3337,11 +3376,10 @@
       "guessed": true
     },
     "WestHampstead/Main594-MethodistChurch-AerialView-Photo.jpg": {
-      "title": "West Hampstead from above, Methodist Church steeple",
-      "address": "594 Main Street",
-      "type": "Photograph",
-      "process": "Real photo postcard",
-      "guessed": true
+      "title": "West Hampstead looking South from Captain James Smith house",
+      "address": "598 Main Street",
+      "type": "Postcard",
+      "process": "Real photo postcard"
     },
     "WestHampstead/Main594-MethodistChurch-LookingNorth-c1906-Photo.jpg": {
       "title": "Methodist Church from the bridge, looking north",
@@ -3419,11 +3457,12 @@
       "guessed": true
     },
     "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
-      "title": "Store and Post Office",
+      "title": "West Hampstead Store and Post Office",
       "address": "623 Main Street",
       "year": "1919",
       "type": "Book Scan",
       "source": "Randall book (1999)",
+      "page": "p. 99",
       "publisher": "Maurice I. Randall",
       "process": "Book or booklet reproduction",
       "printedText": "Store & Post Office at 615 Main St. - 1919",
