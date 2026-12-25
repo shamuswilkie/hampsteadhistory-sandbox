@@ -23,6 +23,8 @@
 //     photographer who took it, where known (McEvers, Goodrich Art Co....)
 //     process      how it was made: Real photo postcard, Halftone... (processes)
 //     cardNo       a number on it: a publisher's card or series number (S 196, 403)
+//     itemNo       its ID number in the source's collection (Images of America: 315), apart
+//                  from the page it's printed on and any number on the card
 //     printedText  the words printed on it (its caption, publisher line...)
 //     handwritten  what's written on it by hand (a message, a name, a date)
 //     dateNotes    how its date was worked out (postmark, message, cars, signs...)
@@ -44,7 +46,7 @@ export const DEFAULT_PROCESSES = ["Real photo postcard", "Halftone", "Halftone, 
     "Collotype", "Photochrome (modern color)", "Photographic print", "Cyanotype", "Book or booklet reproduction"];
 // The fields every photo's details have (blank when not known)
 export const DETAIL_FIELDS = ["title", "address", "year", "type", "source", "page", "onlinePage", "bookItem", "contributor", "publisher", "photographer", "process",
-    "cardNo", "printedText", "handwritten", "dateNotes", "description"];
+    "cardNo", "itemNo", "printedText", "handwritten", "dateNotes", "description"];
 
 let catalog = null;
 let loading = null;
@@ -375,7 +377,7 @@ export function guessDetails(path) {
         // From a book: a Book Scan (Noyes's books: the year of the book, as their pictures are dated by it)
         if ((m = /^RandallBook(\d{4})$/i.exec(t))) { d.source = `Randall book (${m[1]})`; d.type = "Book Scan"; d.publisher = "Maurice I. Randall"; continue; }
         if ((m = /^NoyesBook(\d{4})$/i.exec(t))) { d.source = `Noyes book (${m[1]})`; d.type = "Book Scan"; d.publisher = "Harriette E. Noyes"; noyes = m[1]; continue; }
-        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America"; if (m[1]) d.page = "no. " + m[1]; continue; }   // Its index number (not a page)
+        if ((m = /^ImagesOfAmerica(\d*)$/i.exec(t))) { d.source = "Images of America Collection"; if (m[1]) d.itemNo = m[1]; continue; }   // Its collection ID (not a page): the book's own photos get their source and page by hand
         if ((m = /^(\d+)(?:st|nd|rd|th)(Booklet|Celebration)(\d{4})$/i.exec(t))) {
             d.source = `${m[1]}th Anniversary Booklet (${m[3]})`; if (/booklet/i.test(m[2])) d.type = "Book Scan"; continue;
         }
@@ -415,7 +417,7 @@ export function guessDetails(path) {
 // The text a photo is found by
 export function searchText(path) {
     const d = photoDetails(path);
-    return [d.title, d.address, d.year, d.type, d.source, d.page, d.contributor, d.publisher, d.photographer, d.process, d.cardNo,
+    return [d.title, d.address, d.year, d.type, d.source, d.page, d.contributor, d.publisher, d.photographer, d.process, d.cardNo, d.itemNo && "ID " + d.itemNo,
             d.printedText, d.handwritten, d.dateNotes, d.description, (d.tags || []).join(" "),
             folderInfo(folderOf(path)).name, fileOf(path)].join(" ").toLowerCase();
 }

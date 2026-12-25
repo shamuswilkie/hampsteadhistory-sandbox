@@ -15,11 +15,12 @@
     "200th Anniversary Booklet (1949)",
     "225th Anniversary Booklet (1974)",
     "Facebook",
-    "Images of America",
+    "Images of America book (2024)",
     "Noyes book (1899)",
     "Noyes book (1902)",
     "Randall book (1999)",
-    "Town Report (1967)"
+    "Town Report (1967)",
+    "Images of America Collection"
   ],
   "sourceLinks": {
     "Town Report (1967)": "https://scholars.unh.edu/cgi/viewcontent.cgi?article=1042&context=hampstead_nh_reports"
@@ -229,18 +230,20 @@
       "guessed": true
     },
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
-      "title": "East Hampstead from the east",
-      "source": "Images of America",
-      "page": "no. 199",
+      "title": "East Hampstead from the East",
+      "year": "1940s",
+      "source": "Images of America book (2024)",
+      "page": "p. 19",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "199"
     },
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
-      "title": "East Hampstead from the east",
-      "source": "Images of America",
-      "page": "no. 303",
+      "title": "East Hampstead from the East",
+      "year": "1940s",
+      "source": "Images of America book (2024)",
+      "page": "p. 20",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "303"
     },
     "EastMain/EastHampsteadFromEast-Photo.jpg": {
       "title": "East Hampstead from the east",
@@ -268,23 +271,23 @@
       "guessed": true
     },
     "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
-      "title": "East Hampstead from the west",
+      "title": "East Hampstead from the West",
+      "address": "East Main Street",
       "year": "1924",
       "type": "Postcard",
       "process": "Halftone, tinted",
       "printedText": "Union Church, East Hampstead, N. H.",
       "tags": [
         "Color"
-      ],
-      "guessed": true
+      ]
     },
     "EastMain/EastHampsteadFromWest-1924-Postcard.jpg": {
-      "title": "East Hampstead from the west",
+      "title": "East Hampstead from the West",
+      "address": "East Main Street",
       "year": "1924",
       "type": "Postcard",
       "process": "Halftone",
-      "printedText": "Union Church, East Hampstead, N. H.",
-      "guessed": true
+      "printedText": "Union Church, East Hampstead, N. H."
     },
     "EastMain/EastHampsteadPostOffice-1917-RandallBook1999.jpg": {
       "title": "East Hampstead Post Office",
@@ -304,8 +307,7 @@
       "process": "Real photo postcard",
       "cardNo": "7204",
       "printedText": "COOK'S STORE EAST HAMPSTEAD N.H.",
-      "dateNotes": "Cars about 1933-36; signs for Edgeworth and Domino cigarettes.",
-      "guessed": true
+      "dateNotes": "Cars about 1933-36; signs for Edgeworth and Domino cigarettes."
     },
     "EastMain/EastMain187-CooksStore-RandallPhotoCollection.jpg": {
       "title": "Cooks Store",
@@ -318,15 +320,15 @@
       "dateNotes": "Signs: COOK'S General Merchandise, Ice Cream, Cigars; SOCONY; East Hampstead Post Office. Same store and day as the E. W. Cook postcard; the Randall book dates it 1930."
     },
     "EastMain/EastMain187-EastHampsteadStorePostOffice-Postcard-RandallPhotoCollection.jpg": {
-      "title": "East Hampstead Store Post Office",
+      "title": "East Hampstead Store & Post Office",
       "address": "187 East Main Street",
       "year": "c. 1930",
       "type": "Postcard",
+      "source": "Hampstead Historical Museum",
       "contributor": "Randall Photo Collection",
       "process": "Halftone",
       "printedText": "Post Office and General Store of E. W. Cook, East Hampstead, N. H.",
-      "dateNotes": "Same scene and day as the Randall book photo captioned \"Store & Post Office at 187 East Main Street - 1930\".",
-      "guessed": true
+      "dateNotes": "Same scene and day as the Randall book photo captioned \"Store & Post Office at 187 East Main Street - 1930\"."
     },
     "EastMain/EastMain187-EastHampsteadStorePostOffice-RandallBook1999.jpg": {
       "title": "East Hampstead Store & Post Office",
@@ -444,12 +446,13 @@
       "title": "Hotel Winthrop",
       "address": "220 East Main Street",
       "year": "1935",
-      "source": "Images of America",
-      "page": "no. 8",
+      "type": "Postcard",
+      "source": "Images of America book (2024)",
+      "page": "p. 91",
       "process": "Halftone, hand-colored",
+      "itemNo": "8",
       "printedText": "Hotel Winthrop, East Hampstead, N. H. / Hand Colored",
-      "dateNotes": "A hand-colored postcard in the J. R. Frost style, reproduced in Images of America; the publisher line isn't shown.",
-      "guessed": true
+      "dateNotes": "A hand-colored postcard in the J. R. Frost style, reproduced in Images of America; the publisher line isn't shown."
     },
     "EastMain/EastMain220-WinthropInn-1935-RandallBook1999.jpg": {
       "title": "Winthrop Inn, later Squire Roger's Tavern",
@@ -470,8 +473,7 @@
       "type": "Postcard",
       "process": "Real photo postcard",
       "printedText": "WINTHROP INN, E. HAMPSTEAD, N.H.",
-      "dateNotes": "Cars about 1928-32.",
-      "guessed": true
+      "dateNotes": "Cars about 1928-32."
     },
     "EastMain/EastMain225-UnionChurch1-PostCard.jpg": {
       "title": "Union Church",
@@ -510,18 +512,20 @@
       "printedText": "Union Evangelical Church - About 1915"
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
-      "title": "Union Church from the west",
-      "source": "Images of America",
-      "page": "no. 306",
+      "title": "Union Church from the West",
+      "address": "East Main Street",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "306"
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica308.jpg": {
-      "title": "Union Church from the west",
-      "source": "Images of America",
-      "page": "no. 308",
+      "title": "East Hampstead from the West",
+      "address": "East Main Street",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "308"
     },
     "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
       "title": "Garlands Corner",
@@ -629,13 +633,16 @@
       "guessed": true
     },
     "Emerson/Emerson-FireStation-200thCelebration-ImagesOfAmerica246.jpg": {
-      "title": "Fire Station – 200th Celebration",
+      "title": "Fire Station – 200th Hampstead Anniversary",
       "address": "Emerson Avenue",
-      "source": "Images of America",
-      "page": "no. 246",
+      "year": "1949",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 120",
+      "contributor": "Eric Howard",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Bunting and a WELCOME banner: the 1949 bicentennial.",
-      "guessed": true
+      "itemNo": "246",
+      "dateNotes": "Bunting and a WELCOME banner: the 1949 bicentennial."
     },
     "Emerson/Emerson-FireStation-TownReport1967.jpg": {
       "title": "Old Fire Station w/fire trucks",
@@ -749,13 +756,14 @@
       "guessed": true
     },
     "Emerson/Emerson111-PineGroveFarm-AFEmerson-ImagesOfAmerica222.jpg": {
-      "title": "Pine Grove Farm – AF Emerson",
+      "title": "Pine Grove Farm - Emerson Family Farm",
       "address": "111 Emerson Avenue",
-      "source": "Images of America",
-      "page": "no. 222",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 100",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Barn sign: A. F. EMERSON PINE GROVE FARM.",
-      "guessed": true
+      "itemNo": "222",
+      "dateNotes": "Barn sign: A. F. EMERSON PINE GROVE FARM."
     },
     "Emerson/Emerson9-JamesHEmerson1-Photo.jpg": {
       "title": "James H. Emerson",
@@ -784,11 +792,14 @@
       "guessed": true
     },
     "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225.jpg": {
-      "title": "High School – 175th Hampstead Anniversary",
+      "title": "High School – 175th Hampstead Anniversary Proceedings",
+      "address": "11 Main Street",
       "year": "1924",
-      "source": "Images of America",
-      "page": "no. 225",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 108",
       "process": "Book or booklet reproduction",
+      "itemNo": "225",
       "dateNotes": "Flags and bunting: the 175th anniversary, 1924."
     },
     "HighSchool-TownHall/HighSchool-1880-Students-RandallBook1999.jpg": {
@@ -982,20 +993,22 @@
       "guessed": true
     },
     "Library-Museum/Library-175th-1924-ImagesOfAmerica226.jpg": {
-      "title": "Library – 175th",
+      "title": "Library decorated for 175th Hampstead Anniversary",
+      "address": "67 Main Street",
       "year": "1924",
-      "source": "Images of America",
-      "page": "no. 226",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 107",
       "process": "Book or booklet reproduction",
-      "dateNotes": "PUBLIC LIBRARY, WELCOME banner and bunting: the 175th anniversary, 1924.",
-      "guessed": true
+      "itemNo": "226",
+      "dateNotes": "PUBLIC LIBRARY, WELCOME banner and bunting: the 175th anniversary, 1924."
     },
     "Library-Museum/Library-BoyScouts-ImagesOfAmerica141.jpg": {
-      "title": "Library – Boy Scouts",
-      "source": "Images of America",
-      "page": "no. 141",
+      "title": "Public Library – Boy Scouts on Memorial Day",
+      "address": "67 Main Street",
+      "source": "Images of America book (2024)",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "141"
     },
     "Library-Museum/Library-c1900-Front-BlueTint-Postcard.jpg": {
       "title": "Library – Front",
@@ -1080,11 +1093,13 @@
       "guessed": true
     },
     "Library-Museum/Library-MemorialDay-ImagesOfAmerica142.jpg": {
-      "title": "Library – Memorial Day",
-      "source": "Images of America",
-      "page": "no. 142",
+      "title": "Public Library – Memorial Day Service",
+      "address": "67 Main Street",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 112",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "142"
     },
     "Library-Museum/Library-NoyesBook1899.jpg": {
       "title": "Library",
@@ -1184,13 +1199,13 @@
       "guessed": true
     },
     "MainStreet/Main-CongregationalChurch-Library-ImagesOfAmerica300.jpg": {
-      "title": "Congregational Church – Library",
+      "title": "Congregational Church & Public Library",
       "address": "Main Street",
-      "source": "Images of America",
-      "page": "no. 300",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Gas sign and car: about 1946-1950.",
-      "guessed": true
+      "itemNo": "300",
+      "dateNotes": "Gas sign and car: about 1946-1950."
     },
     "MainStreet/Main-Cows-RandallBook1999.jpg": {
       "title": "Cows on Main Street",
@@ -1203,12 +1218,13 @@
       "printedText": "Main Street - Turn of the Century"
     },
     "MainStreet/Main-DrJosiahCEastman-ImagesOfAmerica338.jpg": {
-      "title": "Dr Josiah C. Eastman",
+      "title": "Dr Josiah C. Eastman Farm",
       "address": "Main Street",
-      "source": "Images of America",
-      "page": "no. 338",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 104",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "338"
     },
     "MainStreet/Main-DrJosiahCEastman-NoyesBook1899.jpg": {
       "title": "Dr Josiah C. Eastman",
@@ -1357,15 +1373,15 @@
       "guessed": true
     },
     "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315.jpg": {
-      "title": "Randall Store Church Library looking north",
+      "title": "Randall Store, Congregational Church, & Public Library looking North",
       "address": "Main Street",
-      "source": "Images of America",
-      "page": "no. 315",
+      "type": "Postcard",
+      "source": "Images of America Collection",
       "process": "Real photo postcard",
       "cardNo": "No 30",
+      "itemNo": "315",
       "printedText": "THE SQUARE HAMPSTEAD, N.H. No 30.",
-      "dateNotes": "A postcard reproduced in Images of America; same hand-lettered numbered series as Lake View No. 50.",
-      "guessed": true
+      "dateNotes": "A postcard reproduced in Images of America; same hand-lettered numbered series as Lake View No. 50."
     },
     "MainStreet/Main-RandallStoreWagon-c1910-Postcard.jpg": {
       "title": "Randall Store Wagon",
@@ -1440,14 +1456,14 @@
       "description": "Full text in booklet: Compliments of LEWIS C. DARLING\nPOST OFFICE AND GENERAL STORE\nTel. Hampstead 24\nHAMPSTEAD N.H."
     },
     "MainStreet/Main10-CenterMarket-ImagesOfAmerica313.jpg": {
-      "title": "Center Market",
+      "title": "L. C. Darling Store & Post Office",
       "address": "10 Main Street",
       "year": "c. 1960",
-      "source": "Images of America",
-      "page": "no. 313",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Post Office and ESSO signs; cars 1957-59: about 1960.",
-      "guessed": true
+      "itemNo": "313",
+      "dateNotes": "Post Office and ESSO signs; cars 1957-59: about 1960."
     },
     "MainStreet/Main10-CenterMarket-NelsonRockefeller-1964-MaurieWorthenPhoto.jpg": {
       "title": "Center Market – Nelson Rockefeller",
@@ -1486,23 +1502,24 @@
       "guessed": true
     },
     "MainStreet/Main111-DustonHouseGilmanInn-ImagesOfAmerica114.jpg": {
-      "title": "Duston House Gilman Inn",
+      "title": "Duston House / Gilman Inn",
       "address": "111 Main Street",
-      "source": "Images of America",
-      "page": "no. 114",
+      "source": "Images of America book (2024)",
+      "page": "p. 86",
+      "contributor": "Katherine Brick",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Car about 1940-41.",
-      "guessed": true
+      "itemNo": "114",
+      "dateNotes": "Car about 1940-41."
     },
     "MainStreet/Main130-FrankAndBeatriceHoward-ImagesOfAmerica102.jpg": {
-      "title": "Frank and Beatrice Howard",
+      "title": "Frank and Beatrice Howard House",
       "address": "130 Main Street",
       "year": "c. 1950",
-      "source": "Images of America",
-      "page": "no. 102",
+      "source": "Images of America book (2024)",
+      "page": "p. 31",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Lawn sign for Powell for U.S. Senator (Wesley Powell's 1950 Senate run): about 1950.",
-      "guessed": true
+      "itemNo": "102",
+      "dateNotes": "Lawn sign for Powell for U.S. Senator (Wesley Powell's 1950 Senate run): about 1950."
     },
     "MainStreet/Main135-3qrts1-1980s-RichardNoel-AIEnhancedPhoto.jpg": {
       "title": "Three-Quarter View",
@@ -1602,10 +1619,10 @@
     "MainStreet/Main185-CobbPlace-ImagesOfAmerica347.jpg": {
       "title": "Cobb Place",
       "address": "185 Main Street",
-      "source": "Images of America",
-      "page": "no. 347",
+      "source": "Images of America book (2024)",
+      "page": "p. 87",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "347"
     },
     "MainStreet/Main185-HollyManor-Photo.jpg": {
       "title": "Holly Manor",
@@ -2013,18 +2030,18 @@
     "MainStreet/Main707-StakeStoneFarm-ImagesOfAmerica217.jpg": {
       "title": "Stake Stone Farm",
       "address": "707 Main Street",
-      "source": "Images of America",
-      "page": "no. 217",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "217"
     },
     "MainStreet/Main78-ImagesOfAmerica187.jpg": {
-      "title": "House on Main Street",
+      "title": "Congregational Church Parsonage",
       "address": "78 Main Street",
-      "source": "Images of America",
-      "page": "no. 187",
+      "source": "Images of America book (2024)",
+      "page": "p. 27",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "187"
     },
     "MainStreet/Main87-Lakeview-eBay.jpg": {
       "title": "Lakeview – e Bay",
@@ -2301,13 +2318,14 @@
       "printedText": "Central School - 1932"
     },
     "Schools/CentralSchool-Emerson21-1946-ImagesOfAmerica71.jpg": {
-      "title": "Central School – Emerson 21",
+      "title": "Central School",
+      "address": "21 Emerson Avenue",
       "year": "1946",
-      "source": "Images of America",
-      "page": "no. 71",
+      "source": "Images of America book (2024)",
+      "page": "p. 70",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Deckle-edged snapshot.",
-      "guessed": true
+      "itemNo": "71",
+      "dateNotes": "Deckle-edged snapshot."
     },
     "Schools/CentralSchool-Emerson21-1946-RandallBook1999.jpg": {
       "title": "Central School",
@@ -2418,12 +2436,13 @@
       "dateNotes": "Sign: BOSTON BEEF CO. I.G.A. STORES; cars about 1949-50."
     },
     "Schools/District3-Main219-HaroldEBrickettIGA-ImagesOfAmerica255.jpg": {
-      "title": "District – Main 219 – Harold E. Brickett IGA",
-      "source": "Images of America",
-      "page": "no. 255",
+      "title": "District 3 School House converted to Harold E. Brickett IGA",
+      "address": "219 Main Street",
+      "source": "Images of America book (2024)",
+      "page": "p. 98",
       "process": "Book or booklet reproduction",
-      "dateNotes": "Signs: HAROLD E. BRICKETT I.G.A. STORES; SOCONY; Metro; car about 1932-35.",
-      "guessed": true
+      "itemNo": "255",
+      "dateNotes": "Signs: HAROLD E. BRICKETT I.G.A. STORES; SOCONY; Metro; car about 1932-35."
     },
     "Schools/District3-Main219-NoyesBook1899.jpg": {
       "title": "District 3 School House",
@@ -2509,11 +2528,13 @@
       "printedText": "Community Hall, East Hampstead"
     },
     "Schools/District6-Central-CommunityBuilding-ImagesOfAmerica311.jpg": {
-      "title": "District – Central – Community Building",
-      "source": "Images of America",
-      "page": "no. 311",
+      "title": "District 6 School House converted to Community Building",
+      "address": "Central Street",
+      "year": "After 1919",
+      "source": "Images of America book (2024)",
+      "page": "p. 72",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "311"
     },
     "Schools/District6-Central-NoyesBook1902.jpg": {
       "title": "District 6 School House",
@@ -2652,10 +2673,11 @@
     },
     "ShoeShops/EmersonShoeFactory-ImagesOfAmerica186.jpg": {
       "title": "Emerson Shoe Factory",
-      "source": "Images of America",
-      "page": "no. 186",
+      "address": "Mills Shore Drive",
+      "type": "Photograph",
+      "source": "Images of America Collection",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "186"
     },
     "ShoeShops/EmersonShoeFactory-MillShoreRoad1-Postcard.jpg": {
       "title": "Emerson Shoe Factory – Mill Shore Road",
@@ -2696,11 +2718,13 @@
       "guessed": true
     },
     "ShoeShops/EmersonShoeFactory-Reflection-ImagesOfAmerica267.jpg": {
-      "title": "Emerson Shoe Factory – Reflection",
-      "source": "Images of America",
-      "page": "no. 267",
+      "title": "Emerson Shoe Factory",
+      "address": "Mills Shore Drive",
+      "type": "Photograph",
+      "source": "Images of America book (2024)",
+      "page": "p. 94",
       "process": "Book or booklet reproduction",
-      "guessed": true
+      "itemNo": "267"
     },
     "ShoeShops/EmersonShoeFactory-ShopPond-Postcard.jpg": {
       "title": "Emerson Shoe Factory – Shop Pond",
@@ -3440,10 +3464,10 @@
       "title": "Clark's Store in winter",
       "address": "623 Main Street",
       "type": "Photograph",
+      "source": "Hampstead Historical Museum",
       "process": "Photographic print",
       "handwritten": "over",
-      "dateNotes": "Deckle-edged snapshot: about 1930s-50s. \"over\" written on the front: something is written on the back.",
-      "guessed": true
+      "dateNotes": "Deckle-edged snapshot: about 1930s-50s. \"over\" written on the front: something is written on the back."
     },
     "WestHampstead/Main623-WestHampsteadStorePostOffice-RandallBook1999.jpg": {
       "title": "West Hampstead Store and Post Office",
@@ -3466,8 +3490,7 @@
       "page": "Following p. 80",
       "onlinePage": "n122",
       "publisher": "Harriette E. Noyes",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "process": "Book or booklet reproduction"
     },
     "WestRoad/WestRoad270-JosephGBrownHouse-NoyesBook1899.jpg": {
       "title": "Joseph G. Brown Residence",
@@ -3478,8 +3501,7 @@
       "page": "Following p. 80",
       "onlinePage": "n130",
       "publisher": "Harriette E. Noyes",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "process": "Book or booklet reproduction"
     }
   }
 }

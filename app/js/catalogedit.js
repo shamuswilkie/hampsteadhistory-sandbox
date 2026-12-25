@@ -196,7 +196,7 @@ function problemOf(d, show) {
     if (show === "type") return !d.type;
     if (show === "source") return !d.source && !d.contributor;
     if (show === "publisher") return d.type === "Postcard" && !d.publisher;
-    if (show === "page") return /book|booklet|report|images of america/i.test(d.source || "") && !d.page;
+    if (show === "page") return /book|booklet|report/i.test(d.source || "") && !d.page;
     return true;
 }
 
@@ -387,6 +387,7 @@ function renderForm() {
         <div class="cat-row">
             <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
             <label class="cat-page">Page or no. <input name="page" value="${esc(d.page)}" placeholder="p. 42 / no. 7" title="Where in the source: a page (p. 42) or an index number (no. 225)"></label>
+            <label class="cat-page">Collection ID no. <input name="itemNo" value="${esc(d.itemNo)}" placeholder="315" title="Its ID number in the source's collection (Images of America), apart from its page and any number on the card"></label>
         </div>
         <div class="cat-online"${d.source || d.onlinePage ? "" : " hidden"}>${onlineHtml(d)}</div>
         <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">
