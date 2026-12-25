@@ -13,7 +13,7 @@
 
 import { CATALOG_FILE, normalize, catalogText, setCatalog, photoDetails, guessDetails, folderOf, fileOf, folderInfo,
          guessFolderName, orderedFolders, yearSpan, yearSortKey, catalogPhotos, searchText, decadeOf,
-         sourceBase, isArchiveBook, sourceLink } from "./photocatalog.js";
+         sourceBase, isArchiveBook, sourceLink, pageLabel } from "./photocatalog.js";
 
 const STORE_KEY = "hampsteadHistory.edit.catalog";   // Unsaved: { base, data }
 
@@ -312,7 +312,7 @@ function renderGrid() {
         const by = GROUP_BY.find(g => g.key === view.group);
         // A–Z (numbers in order: 1900s before 1910s), with "none" last
         const keys = Object.keys(groups).sort((a, b) => (a === "") - (b === "") || a.localeCompare(b, undefined, { numeric: true }));
-        // In a source, by page or number (so going through a book follows it); else oldest first
+        // In a source, by page (so going through a book follows it); else oldest first
         const sort = view.group === "source" ? byPage : byYear;
         html = keys.map(k => `
         <div class="cat-group">
@@ -331,7 +331,7 @@ function groupOf(path) {
     return String(d[view.group] || "").trim();
 }
 
-// By page or number ("p. 42", "no. 225"; none last), then oldest first
+// By page (42, "Following p. 80"; none last), then oldest first
 function byPage(a, b) {
     const num = p => { const m = /(\d+)/.exec(photoDetails(p).page || ""); return m ? Number(m[1]) : Infinity; };
     const na = num(a), nb = num(b);
@@ -348,7 +348,7 @@ function tileHtml(path) {
     return `<button type="button" class="cat-tile${path === view.photo && !view.folderForm ? " current" : ""}" data-photo="${esc(path)}" title="${esc(fileOf(path))}">
         <img ${api.imgAttrs(path, 300, "thumb")} alt="">
         <span class="cat-tile-title">${d.guessed ? `<i class="cat-dot" title="Guessed from the file name: not checked yet"></i>` : ""}${esc(d.title || fileOf(path))}</span>
-        <span class="cat-tile-line">${esc((view.group === "source" ? [d.page || "no page yet", d.year] : [d.year, d.type, d.source]).filter(Boolean).join(" · ") || "—")}</span>
+        <span class="cat-tile-line">${esc((view.group === "source" ? [pageLabel(d.page) || "no page yet", d.year] : [d.year, d.type, d.source]).filter(Boolean).join(" · ") || "—")}</span>
     </button>`;
 }
 
@@ -386,8 +386,8 @@ function renderForm() {
         <label>Type <select name="type">${optionsHtml(working.types, d.type, "—")}</select></label>
         <div class="cat-row">
             <label class="cat-grow">Source <select name="source">${optionsHtml(working.sources, d.source, "— (none)")}</select></label>
-            <label class="cat-page">Page or no. <input name="page" value="${esc(d.page)}" placeholder="p. 42 / no. 7" title="Where in the source: a page (p. 42) or an index number (no. 225)"></label>
-            <label class="cat-page">Collection ID no. <input name="itemNo" value="${esc(d.itemNo)}" placeholder="315" title="Its ID number in the source's collection (Images of America), apart from its page and any number on the card"></label>
+            <label class="cat-num">Page # <input name="page" value="${esc(d.page)}" placeholder="42" title="Its page in the source: just the number (shown as p. 42), or where it is when the page has no number (Following p. 80)"></label>
+            <label class="cat-num">ID # <input name="itemNo" value="${esc(d.itemNo)}" placeholder="315" title="Its ID number in the source's collection (Images of America), apart from its page and any number on the card. Not shown on the site"></label>
         </div>
         <div class="cat-online"${d.source || d.onlinePage ? "" : " hidden"}>${onlineHtml(d)}</div>
         <label>Contributor <input name="contributor" value="${esc(d.contributor)}" list="cat-contributors" placeholder="Who lent or gave it, e.g. Inez Wilson collection, donated by…">

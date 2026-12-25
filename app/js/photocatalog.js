@@ -13,7 +13,8 @@
 //                    contributor, description, tags: [...], guessed } }
 //     year         text: 1906, c. 1906, 1920s, 1909-1910, before 1899, 6/8/1906
 //     source       where it comes from: a book, the museum, Facebook...
-//     page         where in the source: a page (p. 42) or an index number (no. 225)
+//     page         its page in the source: just the number (42), or where it is when its
+//                  page has no number (Following p. 80); shown as "p. 42" (pageLabel)
 //     bookItem     the picture in the book index this came from (app/data/BookPictures.json: 1899-n57-1)
 //     onlinePage   where an online copy of the source shows it, when the page above
 //                  isn't how the copy finds it: its page (n119, 741) or a whole link
@@ -204,13 +205,19 @@ export function sourceLink(d) {
     return /^\d+$/.test(at) ? `${base.replace(/#.*$/, "")}#page=${at}` : base;
 }
 
+// A page as readers see it: "p. 42" for page 42 (as saved), else as written ("Following p. 80")
+export function pageLabel(page) {
+    const p = String(page || "").trim();
+    return /^\d+$/.test(p) ? "p. " + p : p;
+}
+
 // "Randall book (1999), p. 42" / "Hampstead Historical Museum, courtesy of Jane Smith"
 export function creditLine(d) {
     return creditParts(d).map(x => x.text || x).join("");
 }
 // The same in parts, its source and page as { text, href } when it's online
 function creditParts(d) {
-    const source = [d.source, d.page].filter(Boolean).join(", ");
+    const source = [d.source, pageLabel(d.page)].filter(Boolean).join(", ");
     const href = source && sourceLink(d);
     const linked = href ? { text: source, href: href, title: "Open the source online at this page (in a new tab)" } : source;
     if (source && d.contributor) return [linked, `, courtesy of ${d.contributor}`];

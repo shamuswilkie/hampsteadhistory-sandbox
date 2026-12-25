@@ -13,7 +13,7 @@
 // The small copies (assets/images/book-pictures/) are for finding a picture
 // only: the photo itself is scanned from the book. Editor only, not published.
 
-import { photoDetails, sourceLink, folderInfo, orderedFolders, folderOf } from "./photocatalog.js";
+import { photoDetails, sourceLink, folderInfo, orderedFolders, folderOf, pageLabel } from "./photocatalog.js";
 import { catalogWorking, addCatalogEntry, openCatalogEditor } from "./catalogedit.js";
 
 const INDEX_FILE = "BookPictures.json";
@@ -169,7 +169,7 @@ function tileHtml(it) {
     return `<button type="button" class="cat-tile${it.id === view.item ? " current" : ""}" data-item="${esc(it.id)}" title="${esc(it.caption)}">
         <img src="${esc(imgUrl(it))}" alt="" loading="lazy" class="bp-thumb">
         <span class="cat-tile-title">${mark}${esc(it.title)}</span>
-        <span class="cat-tile-line">${esc([it.page, it.category].join(" · "))}</span>
+        <span class="cat-tile-line">${esc([pageLabel(it.page), it.category].join(" · "))}</span>
     </button>`;
 }
 
@@ -201,7 +201,7 @@ function renderForm() {
         <div class="bp-caption">${esc(it.caption)}</div>
         <div class="bp-facts">
             <div><b>Book</b> ${esc(it.book)}${book.title ? ` <span class="cat-hint">${esc(book.title)}</span>` : ""}</div>
-            <div><b>Page</b> ${esc(it.page)}${it.onlinePage ? ` <span class="cat-hint">(online: ${esc(it.onlinePage)})</span>` : ""}
+            <div><b>Page</b> ${esc(pageLabel(it.page))}${it.onlinePage ? ` <span class="cat-hint">(online: ${esc(it.onlinePage)})</span>` : ""}
                 ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Open the book at this page ↗</a>` : ""}</div>
             <div><b>Category</b> ${esc(it.category)}</div>
         </div>
@@ -267,7 +267,7 @@ function startEntry() {
         bookItem: it.id,
         guessed: true
     };
-    if (it.onlinePage && !/^p\. /.test(it.page)) details.onlinePage = it.onlinePage;
+    if (it.onlinePage && !/^\d+$/.test(it.page)) details.onlinePage = it.onlinePage;
     Object.keys(details).forEach(k => { if (details[k] === "") delete details[k]; });
     addCatalogEntry(path, details);
     renderGrid();
