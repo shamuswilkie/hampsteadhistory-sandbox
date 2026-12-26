@@ -10,6 +10,10 @@
 // A guessed photo stays "not checked yet" until its "It's right" is pressed,
 // even after changes; "Needs review" is set and cleared only by hand.
 //
+// "Delete photo…" says what shows the photo (landmarks, cameras, histories,
+// a folder cover, its Then & Now photos), then takes it off all of them and
+// moves its files to "Deleted photos" in the website folder.
+//
 // Changes are kept in this browser until the editor's Save, which writes
 // app/data/PhotoCatalog.json (the old one kept in backups/), like the rest.
 
@@ -440,8 +444,47 @@ function renderForm() {
             <span class="cat-grow"></span>
             <button type="button" data-cat="cover" title="Show this photo for its folder in the browser">${folderInfo(folderOf(path)).cover === path ? "Folder's cover ✓" : "Use as folder cover"}</button>
             <button type="button" data-cat="guess" title="Fill in the details again from the file name (replaces what's here)">From file name</button>
+            <button type="button" data-cat="delete" class="cat-delete" title="Delete this photo from the website, and from every landmark, camera and history showing it (says what first)">Delete photo…</button>
         </div>`;
     api.fillImages(form);
+}
+
+// ---------- Deleting a photo ----------
+// Says everything that shows it first; then the editor takes it off them and
+// moves its files out of the website (edit.js deletePhotoEverywhere), and its
+// details go from the catalog. The files can be had back from "Deleted photos"
+// in the website folder; the rest are unsaved changes until Save.
+async function deletePhoto(path) {
+    if (!path) return;
+    const refs = await api.references(path);
+    const covers = working.folders.filter(f => f.cover === path).map(f => f.name || f.folder || "(top folder)");
+    const list = (label, items) => items.length ? `\n${label}:\n${items.map(x => "   • " + x).join("\n")}\n` : "";
+    const shown = refs.landmarks.length + refs.cameras.length + refs.histories.length + covers.length;
+    const text = `Delete this photo?\n\n${path}\n` +
+        (shown ? "\nIt's taken off everything that shows it:\n" : "\nNothing else shows it.\n") +
+        list("Landmarks", refs.landmarks) + list("Cameras", refs.cameras) + list("Written histories (the picture or link to it)", refs.histories) +
+        list("Folder cover of", covers) +
+        list("Its Then & Now photos, deleted with it", refs.pair) +
+        "\nIts photo details are deleted. Its file" + (refs.pair.length ? "s go" : " goes") +
+        " to \"Deleted photos\" in your website folder (get it back from there if need be). The rest are unsaved changes until you Save.";
+    if (!api.canDelete()) {
+        alert(text.replace("Delete this photo?", "To delete this photo, choose your website folder first (Folder… in the editor panel): its file is moved out of the website.\n\nWhat deleting it would do:"));
+        return;
+    }
+    if (!confirm(text)) return;
+    const list2 = [...el.querySelectorAll(".cat-tile")].map(b => b.dataset.photo);
+    const next = list2[list2.indexOf(path) + 1] || list2[list2.indexOf(path) - 1] || null;
+    let problem = "";
+    try { problem = await api.deletePhoto(path); } catch (err) { alert(err.message); return; }
+    [path].concat(refs.pair).forEach(p => delete working.photos[p]);
+    working.folders.forEach(f => { if (f.cover === path) f.cover = ""; });
+    store();
+    view.photo = next;
+    renderGrid();
+    renderForm();
+    scrollToCurrent();
+    api.changed();
+    if (problem) alert(problem);
 }
 
 // ---------- A photo's Then & Now years (the editor's Then & Now window) ----------
@@ -715,6 +758,7 @@ function onClick(e) {
         renderForm();
         scrollToCurrent();
     }
+    if (act === "delete") deletePhoto(view.photo);
     if (act === "guess") {
         if (!confirm("Fill this photo's details in again from its file name? What's here now is replaced.")) return;
         working.photos[view.photo] = Object.assign(guessDetails(view.photo), { guessed: true });
