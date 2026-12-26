@@ -168,7 +168,7 @@ function build() {
             </select>
         </div>
         <label class="browse-pairs"><input type="checkbox"> Show only Then &amp; Now images</label>
-        ${kind === "photos" ? `<button type="button" class="browse-contribute" title="Send us an old photo or postcard of Hampstead">＋ Share a photo or postcard</button>` : ""}
+        ${kind === "photos" ? `<button type="button" class="browse-contribute" title="Send us an old photo or postcard of Hampstead">＋ Contribute a photo or postcard</button>` : ""}
         <div class="browse-list"></div>
         <div class="browse-foot"></div>
         <div class="browse-resize" role="separator" aria-orientation="vertical" aria-label="Resize the browser"
@@ -199,7 +199,7 @@ function build() {
     });
     mapButton = new Control().addTo(map);
 
-    // "Share a photo or postcard": the site's Contribute form
+    // "Contribute a photo or postcard": the site's Contribute form
     panel.querySelector(".browse-contribute")?.addEventListener("click", () => openContribute({ kind: "photo" }));
 
     const input = panel.querySelector(".browse-search input");
