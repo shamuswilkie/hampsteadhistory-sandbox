@@ -169,7 +169,7 @@
     position: absolute;
     left: 154px;
     top: 10px;
-    z-index: 2;                    /* Its bubble and suggestions over the buttons beside it */
+    z-index: 850;                  /* Over the buttons beside it (Leaflet gives controls 800); under the open Share box */
 }
 .top-left .search-below { left: 0; right: auto; }
 .top-left .search-float { align-self: flex-start; }
