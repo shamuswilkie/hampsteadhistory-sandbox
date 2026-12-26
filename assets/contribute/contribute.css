@@ -26,7 +26,8 @@ dialog.contribute::backdrop { background: rgba(20, 20, 20, 0.55); }
 
 .contribute fieldset { border: none; margin: 0 0 12px; padding: 0; }
 .contribute legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
-.contribute label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; font-size: 14px; }
+.contribute label { display: block; margin-bottom: 10px; font-size: 14px; }
+.contribute label > input, .contribute label > select, .contribute label > textarea { display: block; margin-top: 3px; }
 .contribute input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 .contribute select,
 .contribute textarea {
@@ -47,7 +48,8 @@ dialog.contribute::backdrop { background: rgba(20, 20, 20, 0.55); }
 .contribute-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
 @media (max-width: 520px) { .contribute-you, .contribute-row { grid-template-columns: 1fr; } }
 
-.contribute .contribute-choice, .contribute .contribute-check { flex-direction: row; align-items: flex-start; gap: 8px; font-size: 15px; cursor: pointer; }
+.contribute .contribute-choice, .contribute .contribute-check { display: flex; align-items: flex-start; gap: 8px; font-size: 15px; cursor: pointer; }
+.contribute .contribute-choice > input, .contribute .contribute-check > input { display: inline-block; margin-top: 4px; }
 .contribute-choice input, .contribute-check input { margin-top: 4px; }
 .contribute .req { color: #b3261e; }
 .contribute .opt { color: #6b6760; font-size: 13px; }
