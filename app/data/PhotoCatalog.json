@@ -80,9 +80,21 @@
       "cover": ""
     },
     {
+      "folder": "KingsPond",
+      "name": "Kings Pond Road",
+      "description": "",
+      "cover": ""
+    },
+    {
       "folder": "Library-Museum",
       "name": "Library & Museum",
       "description": "Photos of the Hampstead Public Library, today's Hampstead Historical Museum",
+      "cover": ""
+    },
+    {
+      "folder": "MainStreet",
+      "name": "Main Street",
+      "description": "",
       "cover": ""
     },
     {
@@ -104,9 +116,45 @@
       "cover": ""
     },
     {
+      "folder": "SandownRoad",
+      "name": "Sandown Road",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Schools",
+      "name": "Schools",
+      "description": "",
+      "cover": ""
+    },
+    {
       "folder": "ShoeShops",
       "name": "Shoe Shops",
       "description": "Photos of Shoe Shops and Factories in Hampstead",
+      "cover": ""
+    },
+    {
+      "folder": "SunsetLake",
+      "name": "Sunset Lake",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "Trains",
+      "name": "Trains",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "WestHampstead",
+      "name": "West Hampstead",
+      "description": "",
+      "cover": ""
+    },
+    {
+      "folder": "WestRoad",
+      "name": "West Road",
+      "description": "",
       "cover": ""
     }
   ],
@@ -1896,10 +1944,10 @@
       "address": "408 Main Street",
       "year": "before 1899",
       "type": "Photograph",
+      "source": "Individual Contributor",
       "contributor": "Deanna Anthony",
       "process": "Photographic print",
-      "dateNotes": "Original mounted print of the photo used in the Noyes book (1899): before 1899.",
-      "guessed": true
+      "dateNotes": "Original mounted print of the photo used in the Noyes book (1899): before 1899."
     },
     "MainStreet/Main408-CharlesOsgoodHouse-MuseumPhoto.jpg": {
       "title": "Charles Osgood House",
@@ -2642,16 +2690,18 @@
       "guessed": true
     },
     "ShoeShops/EmersonShoeFactory-Fire-Photo.jpg": {
-      "title": "Emerson Shoe Factory – Fire",
+      "title": "Emerson Shoe Factory Fire",
+      "address": "Mills Shore Drive",
+      "year": "4/22/1960",
       "type": "Photograph",
+      "source": "Hampstead Historical Museum",
       "process": "Photographic print",
       "dateNotes": "Hand-tinted print of the factory burning at night.",
       "pairYears": {
         "Then": "c.1900",
         "Then2": "1960",
         "Now": "2024"
-      },
-      "guessed": true
+      }
     },
     "ShoeShops/EmersonShoeFactory-Fishing-Photo.jpg": {
       "title": "Emerson Shoe Factory – Fishing",

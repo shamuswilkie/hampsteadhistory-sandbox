@@ -1153,8 +1153,10 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 .cat-folder-cover span { display: block; font-size: 11px; color: #999; }
 .cat-folder-fields { flex: 1 1 auto; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .cat-folder-fields small { color: #999; font-size: 11px; }
-.cat-folder-move { display: flex; flex-direction: column; gap: 4px; }
-.cat-folder-move button { padding: 3px 8px; }
+.cat-folder-grip { flex: 0 0 auto; align-self: stretch; width: 28px; padding: 0; border: none; border-radius: 4px; background: transparent; color: #888; font-size: 16px; letter-spacing: -3px; cursor: grab; touch-action: none; }
+.cat-folder-grip:hover, .cat-folder-grip:focus-visible { background: #3a3a3a; color: #ddd; }
+.cat-folder.dragging { background: #2d3f5c; box-shadow: 0 4px 14px rgba(0,0,0,.5); position: relative; z-index: 1; }
+.cat-folder.dragging .cat-folder-grip { cursor: grabbing; }
 .edit-sorter-info { border: 0; background: none; color: #ccc; cursor: pointer; font-size: 14px; padding: 0 3px; }
 
 /* The history writer stops short of a docked photos panel or gallery on the right */

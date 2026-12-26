@@ -270,12 +270,21 @@ function build() {
         </div>`;
     document.body.appendChild(el);
     el.addEventListener("click", onClick);
+    el.addEventListener("pointerdown", onGripDown);
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
     document.addEventListener("keydown", function (e) {
         if (!el || el.hidden) return;
         if (e.key === "Escape") { closeCatalogEditor(); e.stopPropagation(); }
         if (e.target.closest("input, textarea, select")) return;
+        const grip = e.target.closest(".cat-folder-grip");
+        if (grip && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+            const f = grip.closest("[data-folder]").dataset.folder;
+            const order = folders(), i = order.indexOf(f), j = i + (e.key === "ArrowUp" ? -1 : 1);
+            if (j >= 0 && j < order.length) { order.splice(i, 1); order.splice(j, 0, f); setFolderOrder(order, f); }
+            e.preventDefault();
+            return;
+        }
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
     }, true);
@@ -438,7 +447,7 @@ export function setCatalogPairYears(path, years) {
 
 function foldersFormHtml() {
     const fs = folders();
-    return `<h3 class="cat-folders-head">Folders <small>in the order the photo browser lists them</small></h3>` + fs.map((f, i) => {
+    return `<h3 class="cat-folders-head">Folders <small>in the order the photo browser lists them; drag ⋮⋮ to move one</small></h3>` + fs.map((f) => {
         const info = folderInfo(f);
         return `<div class="cat-folder" data-folder="${esc(f)}">
             <div class="cat-folder-cover">${info.cover ? `<img ${api.imgAttrs(info.cover, 200, "thumb")} alt="">` : `<span>No cover: the first photo shows</span>`}</div>
@@ -447,12 +456,59 @@ function foldersFormHtml() {
                 <label>Description <textarea name="fdesc" rows="2">${esc(info.description)}</textarea></label>
                 <small>Folder: ${esc(f || "(top folder)")}</small>
             </div>
-            <div class="cat-folder-move">
-                <button type="button" data-cat="up" ${i ? "" : "disabled"} title="Earlier in the list" aria-label="Move up">▲</button>
-                <button type="button" data-cat="down" ${i < fs.length - 1 ? "" : "disabled"} title="Later in the list" aria-label="Move down">▼</button>
-            </div>
+            <button type="button" class="cat-folder-grip" title="Drag up or down to move it in the list (or use the ↑ ↓ keys)" aria-label="Move ${esc(info.name || f)}: drag, or press up or down">⋮⋮</button>
         </div>`;
     }).join("");
+}
+
+// Puts the folders in this order (every folder, as folders() lists them) and
+// redraws; `focus` is the folder whose drag handle gets the keyboard focus after
+function setFolderOrder(order, focus) {
+    order.forEach(f => folderEntry(f));
+    working.folders.sort((a, b) => order.indexOf(a.folder) - order.indexOf(b.folder));
+    store(); renderForm(); renderGrid();
+    if (focus) el.querySelector(`.cat-folder[data-folder="${CSS.escape(focus)}"] .cat-folder-grip`)?.focus();
+}
+
+// Dragging a folder by its ⋮⋮ handle (mouse, pen or finger): the folder moves
+// through the list as it's dragged, and the new order is kept when it's let go.
+// Near the top or bottom of the list it scrolls.
+function onGripDown(e) {
+    const grip = e.target.closest(".cat-folder-grip");
+    if (!grip || e.button > 0) return;
+    e.preventDefault();
+    const box = grip.closest(".cat-folder"), list = box.parentElement;
+    const scroller = list.closest(".cat-form") || list;
+    const start = [...list.querySelectorAll(".cat-folder")].map(b => b.dataset.folder).join("\n");
+    let y = e.clientY, scrollTimer = null;
+    box.classList.add("dragging");
+    try { grip.setPointerCapture(e.pointerId); } catch (err) { /* Still follows the pointer over the handle */ }
+
+    function place() {
+        const others = [...list.querySelectorAll(".cat-folder")].filter(b => b !== box);
+        const before = others.find(b => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; });
+        if (before) { if (box.nextElementSibling !== before) list.insertBefore(box, before); }
+        else if (others.length && others[others.length - 1].nextElementSibling !== box) others[others.length - 1].after(box);
+    }
+    function edgeScroll() {
+        const r = scroller.getBoundingClientRect(), edge = 50;
+        const step = y < r.top + edge ? -12 : y > r.bottom - edge ? 12 : 0;
+        if (step) { scroller.scrollTop += step; place(); }
+    }
+    function moveTo(ev) { y = ev.clientY; place(); }
+    function done() {
+        clearInterval(scrollTimer);
+        grip.removeEventListener("pointermove", moveTo);
+        grip.removeEventListener("pointerup", done);
+        grip.removeEventListener("pointercancel", done);
+        box.classList.remove("dragging");
+        const order = [...list.querySelectorAll(".cat-folder")].map(b => b.dataset.folder);
+        if (order.join("\n") !== start) setFolderOrder(order, box.dataset.folder);
+    }
+    grip.addEventListener("pointermove", moveTo);
+    grip.addEventListener("pointerup", done);
+    grip.addEventListener("pointercancel", done);
+    scrollTimer = setInterval(edgeScroll, 30);
 }
 
 function scrollToCurrent() {
@@ -642,15 +698,5 @@ function onClick(e) {
         const f = folderEntry(folderOf(view.photo));
         f.cover = f.cover === view.photo ? "" : view.photo;
         store(); renderForm();
-    }
-    if (act === "up" || act === "down") {
-        const f = e.target.closest("[data-folder]").dataset.folder;
-        folderEntry(f);
-        const order = folders();
-        working.folders.sort((a, b) => order.indexOf(a.folder) - order.indexOf(b.folder));
-        const i = working.folders.findIndex(x => x.folder === f), j = i + (act === "up" ? -1 : 1);
-        if (j < 0 || j >= working.folders.length) return;
-        [working.folders[i], working.folders[j]] = [working.folders[j], working.folders[i]];
-        store(); renderForm(); renderGrid();
     }
 }
