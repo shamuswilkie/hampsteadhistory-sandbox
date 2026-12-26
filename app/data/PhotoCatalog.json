@@ -8,7 +8,8 @@
     "Portrait",
     "Drawing",
     "Map",
-    "Document"
+    "Document",
+    "Animation"
   ],
   "sources": [
     "Hampstead Historical Museum",
@@ -20,9 +21,13 @@
     "Noyes book (1902)",
     "Randall book (1999)",
     "Town Report (1967)",
-    "Images of America Collection"
+    "Images of America Collection",
+    "Individual Contributor",
+    "eBay",
+    "The New York Public Library Digital Collection"
   ],
   "sourceLinks": {
+    "The New York Public Library Digital Collection": "https://digitalcollections.nypl.org/items/83799dd0-c611-012f-d55e-58d385a7bc34",
     "Town Report (1967)": "https://scholars.unh.edu/cgi/viewcontent.cgi?article=1042&context=hampstead_nh_reports"
   },
   "processes": [
@@ -107,7 +112,7 @@
   ],
   "photos": {
     "Central/Central118-RandallBook1999.jpg": {
-      "title": "Looking Northwest on Central Street",
+      "title": "Looking northwest on Central Street",
       "address": "118 Central Street",
       "type": "Book Scan",
       "source": "Randall book (1999)",
@@ -156,7 +161,7 @@
       "dateNotes": "A mailed postcard. Room for a message on the picture side: undivided-back card, before March 1907. Facebook post of framed photo indicates Myra Chase 1908."
     },
     "CongregationalChurch/Main-ChurchLibraryFromWest-Photo.jpg": {
-      "title": "Congregational Church & Library from the West",
+      "title": "Congregational Church & Library from the west",
       "type": "Photograph",
       "process": "Photographic print"
     },
@@ -191,7 +196,7 @@
       "dateNotes": "Room for a message on the picture side: undivided-back card, before March 1907 (when the post office allowed messages on the back). I. Randall cards: about 1901-1912 (Isaac Randall's store; Little, Frost & Co. had it by about 1912-16)."
     },
     "CongregationalChurch/Main61-CongregationalChurchNorth-Postcard.jpg": {
-      "title": "Main Street looking South by Congregational Church",
+      "title": "Main Street looking south by Congregational Church",
       "address": "61 Main Street",
       "type": "Postcard",
       "process": "Halftone"
@@ -205,14 +210,13 @@
       "dateNotes": "White border: about 1915-1930."
     },
     "EastMain/EastHampstead-MillPond-Postcard.jpg": {
-      "title": "East Hampstead – Mill Pond",
+      "title": "East Hampstead Mill Pond",
       "type": "Postcard",
       "process": "Real photo postcard",
-      "handwritten": "Old Mill Pond E. Hampstead N.H.",
-      "guessed": true
+      "handwritten": "Old Mill Pond E. Hampstead N.H."
     },
     "EastMain/EastHampsteadFromEast-1906-Postcard.jpg": {
-      "title": "East Hampstead from the East",
+      "title": "East Hampstead from the east",
       "year": "1906",
       "type": "Postcard",
       "process": "Real photo postcard"
@@ -226,11 +230,10 @@
       "dateNotes": "White border: about 1915-1930.",
       "tags": [
         "Color"
-      ],
-      "guessed": true
+      ]
     },
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica199.jpg": {
-      "title": "East Hampstead from the East",
+      "title": "East Hampstead from the east",
       "year": "1940s",
       "type": "Photograph",
       "source": "Images of America book (2024)",
@@ -239,7 +242,7 @@
       "itemNo": "199"
     },
     "EastMain/EastHampsteadFromEast-ImagesOfAmerica303.jpg": {
-      "title": "East Hampstead from the East",
+      "title": "East Hampstead from the east",
       "year": "1940s",
       "type": "Photograph",
       "source": "Images of America book (2024)",
@@ -251,14 +254,12 @@
       "title": "East Hampstead from the east",
       "type": "Photograph",
       "process": "Photographic print",
-      "dateNotes": "Embossed card mount: 1890s-1900s.",
-      "guessed": true
+      "dateNotes": "Embossed card mount: 1890s-1900s."
     },
     "EastMain/EastHampsteadFromEast-Postcard.jpg": {
       "title": "East Hampstead from the east",
       "type": "Postcard",
-      "process": "Real photo postcard",
-      "guessed": true
+      "process": "Real photo postcard"
     },
     "EastMain/EastHampsteadFromEast2-Color-Postcard.jpg": {
       "title": "East Hampstead from the east",
@@ -269,11 +270,10 @@
       "dateNotes": "White border: about 1915-1930.",
       "tags": [
         "Color"
-      ],
-      "guessed": true
+      ]
     },
     "EastMain/EastHampsteadFromWest-1924-Color-Postcard.jpg": {
-      "title": "East Hampstead from the West",
+      "title": "East Hampstead from the west",
       "address": "East Main Street",
       "year": "1924",
       "type": "Postcard",
@@ -284,7 +284,7 @@
       ]
     },
     "EastMain/EastHampsteadFromWest-1924-Postcard.jpg": {
-      "title": "East Hampstead from the West",
+      "title": "East Hampstead from the west",
       "address": "East Main Street",
       "year": "1924",
       "type": "Postcard",
@@ -345,11 +345,10 @@
       "dateNotes": "Same photo as the E. W. Cook postcard (Post Office and General Store of E. W. Cook)."
     },
     "EastMain/EastMain196-BlacksmithShop-Photo.jpg": {
-      "title": "Blacksmith Shop",
+      "title": "Blacksmith Shop & Windmill",
       "address": "196 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-CBMorseShop-Postcard.jpg": {
       "title": "C.B. Morse Shop",
@@ -360,89 +359,77 @@
       "dateNotes": "Picture on the left with a blank message area: early real photo card, about 1905-1910."
     },
     "EastMain/EastMain203-MorseHouseF1-Photo.jpg": {
-      "title": "Morse House F1",
+      "title": "Morse House",
       "address": "203 East Main Street",
-      "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Postcard",
+      "process": "Real photo postcard"
     },
     "EastMain/EastMain203-MorseHouseF2-GunstockLane-Photo.jpg": {
-      "title": "Morse House F2 – Gunstock Lane",
+      "title": "Morse House – Gunstock Lane",
       "address": "203 East Main Street",
-      "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Postcard",
+      "process": "Real photo postcard"
     },
     "EastMain/EastMain203-MorseHouseN1-GeorgeEMorseHoldingHorse-Photo.jpg": {
-      "title": "Morse House N1 – George E. Morse Holding Horse",
+      "title": "Morse House – George E. Morse Holding Horse",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseN2-Photo.jpg": {
-      "title": "Morse House N2",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseN3-Photo.jpg": {
       "title": "Morse House N3",
       "address": "203 East Main Street",
-      "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Postcard",
+      "process": "Real photo postcard"
     },
     "EastMain/EastMain203-MorseHouseN4-Photo.jpg": {
-      "title": "Morse House N4",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseN5-Photo.jpg": {
-      "title": "Morse House N5",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseN6-Photo.jpg": {
-      "title": "Morse House N6",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseN7-UncleBrainardsWatchRepairShop-Photo.jpg": {
-      "title": "Morse House N7 – Uncle Brainards Watch Repair Shop",
+      "title": "Morse House – Uncle Brainards Watch Repair Shop",
       "address": "203 East Main Street",
-      "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Postcard",
+      "process": "Real photo postcard"
     },
     "EastMain/EastMain203-MorseHouseN8-Photo.jpg": {
-      "title": "Morse House N8",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain203-MorseHouseS1-Photo.jpg": {
-      "title": "Morse House S1",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
       "process": "Cyanotype",
-      "dateNotes": "Cyanotype (blue print): usually 1885-1915.",
-      "guessed": true
+      "dateNotes": "Cyanotype (blue print): usually 1885-1915."
     },
     "EastMain/EastMain203-MorseHouseS2-Photo.jpg": {
-      "title": "Morse House S2",
+      "title": "Morse House",
       "address": "203 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain220-HotelWinthrop-1935-ImagesOfAmerica8.jpg": {
       "title": "Hotel Winthrop",
@@ -499,8 +486,7 @@
       "title": "Union Evangelical Church",
       "address": "225 East Main Street",
       "type": "Photograph",
-      "process": "Photographic print",
-      "guessed": true
+      "process": "Photographic print"
     },
     "EastMain/EastMain225-UnionEvangelicalChurch-RandallBook1999.jpg": {
       "title": "Union Evangelical Church",
@@ -514,7 +500,7 @@
       "printedText": "Union Evangelical Church - About 1915"
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica306.jpg": {
-      "title": "Union Church from the West",
+      "title": "Union Church from the west",
       "address": "East Main Street",
       "type": "Photograph",
       "source": "Images of America Collection",
@@ -522,7 +508,7 @@
       "itemNo": "306"
     },
     "EastMain/UnionChurchFromWest-ImagesOfAmerica308.jpg": {
-      "title": "East Hampstead from the West",
+      "title": "East Hampstead from the west",
       "address": "East Main Street",
       "type": "Photograph",
       "source": "Images of America Collection",
@@ -530,8 +516,8 @@
       "itemNo": "308"
     },
     "EastRoad/East-GarlandsCorner-NoyesBook1899.jpg": {
-      "title": "Garlands Corner",
-      "address": "East Road",
+      "title": "Garland's Corner",
+      "address": "East Road & Rt. 111",
       "year": "1899",
       "type": "Book Scan",
       "source": "Noyes book (1899)",
@@ -539,8 +525,7 @@
       "onlinePage": "n126",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "\"GARLAND'S CORNER.\"",
-      "guessed": true
+      "printedText": "\"GARLAND'S CORNER.\""
     },
     "EastRoad/East-GarlandSquare-Postcard.jpg": {
       "title": "Garland Square",
@@ -550,11 +535,10 @@
       "process": "Real photo postcard",
       "cardNo": "105",
       "printedText": "GARLAND SQUARE HAMPSTEAD, N.H.",
-      "dateNotes": "Same hand-lettered series as Emerson Avenue 144, Main Street 4, Soldiers Monument 24; car about 1915-20.",
-      "guessed": true
+      "dateNotes": "Same hand-lettered series as Emerson Avenue 144, Main Street 4, Soldiers Monument 24; car about 1915-20."
     },
     "EastRoad/East180-TristramLittleHouse-NoyesBook1899.jpg": {
-      "title": "Tristram Little House",
+      "title": "Tristram Little Residence",
       "address": "180 East Road",
       "year": "1899",
       "type": "Book Scan",
@@ -563,8 +547,7 @@
       "onlinePage": "n538",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF TRISTRAM LITTLE.",
-      "guessed": true
+      "printedText": "RESIDENCE OF TRISTRAM LITTLE."
     },
     "EastRoad/East213-HillStockFarm-200thBooklet1949.jpg": {
       "title": "Hill Stock Farm",
@@ -572,8 +555,7 @@
       "type": "Book Scan",
       "source": "200th Anniversary Booklet (1949)",
       "process": "Book or booklet reproduction",
-      "printedText": "HILL STOCK FARM",
-      "guessed": true
+      "printedText": "HILL STOCK FARM"
     },
     "EastRoad/East213-Photo.jpg": {
       "title": "Hill Stock Farm",
@@ -581,19 +563,17 @@
       "type": "Photograph",
       "process": "Photographic print",
       "handwritten": "View on East Road Hampstead",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos."
     },
     "EastRoad/East213-Winter-Photo.jpg": {
-      "title": "Winter",
+      "title": "Hill Stock Farm in Winter",
       "address": "213 East Road",
       "type": "Photograph",
       "process": "Photographic print",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos."
     },
     "EastRoad/East250-EdwardNoyes-EzekiahHutchens-NoyesBook1899.jpg": {
-      "title": "Edward Noyes – Ezekiah Hutchens",
+      "title": "Ezekiah Hutchens / Edward Noyes House ",
       "address": "250 East Road",
       "year": "1899",
       "type": "Book Scan",
@@ -602,17 +582,15 @@
       "onlinePage": "n247",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF EDWARD F. NOYES. (HUTCHEN'S HOME.)",
-      "guessed": true
+      "printedText": "RESIDENCE OF EDWARD F. NOYES. (HUTCHEN'S HOME.)"
     },
     "EastRoad/East276-HerbertMills-Photo.jpg": {
-      "title": "Herbert Mills",
+      "title": "Herbert Mills House",
       "address": "276 East Road",
       "type": "Photograph",
       "process": "Photographic print",
       "handwritten": "Herbert Mills Residence",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos."
     },
     "EastRoad/East56-TrudyMcKenneyMartin-FacebookPhoto.jpg": {
       "title": "Blake/French Farmhouse",
@@ -631,8 +609,7 @@
       "process": "Real photo postcard",
       "cardNo": "13",
       "printedText": "EAST ROAD HAMPSTEAD, N.H.",
-      "dateNotes": "Car about 1915-20.",
-      "guessed": true
+      "dateNotes": "Car about 1915-20."
     },
     "Emerson/Emerson-FireStation-200thCelebration-ImagesOfAmerica246.jpg": {
       "title": "Fire Station – 200th Hampstead Anniversary",
@@ -656,14 +633,13 @@
       "process": "Book or booklet reproduction"
     },
     "Emerson/Emerson-LookingEast-Postcard.jpg": {
-      "title": "Looking east",
+      "title": "Emerson Avenue looking east",
       "address": "Emerson Avenue",
       "type": "Postcard",
       "process": "Real photo postcard",
       "cardNo": "144",
       "printedText": "EMERSON AVENUE HAMPSTEAD, N.H.",
-      "dateNotes": "Same hand-lettered series as Garland Square 105.",
-      "guessed": true
+      "dateNotes": "Same hand-lettered series as Garland Square 105."
     },
     "Emerson/Emerson-OldFireStation-1948-RandallBook1999.jpg": {
       "title": "Old Fire Station",
@@ -681,8 +657,7 @@
       "address": "Emerson Avenue",
       "type": "Book Scan",
       "source": "225th Anniversary Booklet (1974)",
-      "process": "Book or booklet reproduction",
-      "guessed": true
+      "process": "Book or booklet reproduction"
     },
     "Emerson/Emerson-OldPoliceStation-RandallBook1999.jpg": {
       "title": "Old Police Station",
@@ -696,14 +671,13 @@
       "printedText": "Police Station - Emerson Ave."
     },
     "Emerson/Emerson1-NelsonRockefeller-1964-MaurieWorthenPhoto.jpg": {
-      "title": "Nelson Rockefeller",
+      "title": "Nelson Rockefeller Campaigning",
       "address": "1 Emerson Avenue",
       "year": "1964",
       "type": "Photograph",
       "contributor": "Maurie Worthen",
       "process": "Photographic print",
-      "printedText": "WELCOME TO HAMPSTEAD ... 1749 (sign in the picture)",
-      "guessed": true
+      "printedText": "WELCOME TO HAMPSTEAD ... 1749 (sign in the picture)"
     },
     "Emerson/Emerson1-Postcard.jpg": {
       "title": "Emerson's Corner",
@@ -711,11 +685,10 @@
       "type": "Postcard",
       "process": "Real photo postcard",
       "cardNo": "No. 8",
-      "printedText": "EMERSON'S CORNER HAMPSTEAD, N.H.",
-      "guessed": true
+      "printedText": "EMERSON'S CORNER HAMPSTEAD, N.H."
     },
     "Emerson/Emerson106-1910-RandallBook1999.jpg": {
-      "title": "Emerson Avenue looking West",
+      "title": "Emerson Avenue looking west",
       "address": "106 Emerson Avenue",
       "year": "c. 1910",
       "type": "Book Scan",
@@ -726,15 +699,14 @@
       "printedText": "Emerson Ave. - About 1910"
     },
     "Emerson/Emerson106-1910-RobMorrisPhoto.jpg": {
-      "title": "Emerson Avenue, about 1910",
+      "title": "Emerson Avenue",
       "address": "106 Emerson Avenue",
-      "year": "1910",
+      "year": "c. 1910",
       "type": "Photograph",
       "contributor": "Rob Morris",
       "photographer": "McEvers?",
       "process": "Photographic print",
-      "dateNotes": "Octagon-cornered print like McEvers' stamped postcards (about 1906-1910). Same photo as the Randall book's \"Emerson Ave. - About 1910\".",
-      "guessed": true
+      "dateNotes": "Octagon-cornered print like McEvers' stamped postcards (about 1906-1910). Same photo as the Randall book's \"Emerson Ave. - About 1910\"."
     },
     "Emerson/Emerson106-BaileyFarm-Photo-Facebook.jpg": {
       "title": "Bailey Farm",
@@ -745,7 +717,7 @@
       "process": "Photographic print"
     },
     "Emerson/Emerson111-AlfredPEmerson-NoyesBook1899.jpg": {
-      "title": "Alfred P. Emerson",
+      "title": "Alfred P. Emerson Residence",
       "address": "111 Emerson Avenue",
       "year": "1899",
       "type": "Book Scan",
@@ -754,8 +726,7 @@
       "onlinePage": "n199",
       "publisher": "Harriette E. Noyes",
       "process": "Book or booklet reproduction",
-      "printedText": "RESIDENCE OF ALFRED P. EMERSON.",
-      "guessed": true
+      "printedText": "RESIDENCE OF ALFRED P. EMERSON."
     },
     "Emerson/Emerson111-PineGroveFarm-AFEmerson-ImagesOfAmerica222.jpg": {
       "title": "Pine Grove Farm - Emerson Family Farm",
@@ -768,21 +739,19 @@
       "dateNotes": "Barn sign: A. F. EMERSON PINE GROVE FARM."
     },
     "Emerson/Emerson9-JamesHEmerson1-Photo.jpg": {
-      "title": "James H. Emerson",
+      "title": "James H. Emerson House",
       "address": "9 Emerson Avenue",
       "type": "Photograph",
       "process": "Photographic print",
       "handwritten": "J. H. Emerson Residence",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos."
     },
     "Emerson/Emerson9-JamesHEmerson2-Photo.jpg": {
-      "title": "James H. Emerson",
+      "title": "James H. Emerson House",
       "address": "9 Emerson Avenue",
       "type": "Photograph",
       "process": "Photographic print",
-      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos.",
-      "guessed": true
+      "dateNotes": "Same family album (black pages, white-ink captions) as the East Road, Herbert Mills, J. H. Emerson, Aaron Smith, Isaac Smith, Daniel Emerson and J. T. Little photos."
     },
     "Emerson/Emerson94-InezWilsonPostcardCollection.jpg": {
       "title": "House on Emerson Avenue",
@@ -790,8 +759,7 @@
       "type": "Postcard",
       "source": "Hampstead Historical Museum",
       "contributor": "Inez Wilson collection",
-      "process": "Real photo postcard",
-      "guessed": true
+      "process": "Real photo postcard"
     },
     "HighSchool-TownHall/HighSchool-175th-1924-ImagesOfAmerica225.jpg": {
       "title": "High School – 175th Hampstead Anniversary Proceedings",
@@ -1137,7 +1105,7 @@
       "printedText": "Interior of Old Library - 1900"
     },
     "MainStreet/Main-1900-RandallBook1999.jpg": {
-      "title": "Main Street looking South",
+      "title": "Main Street looking south",
       "address": "Main Street",
       "year": "1900",
       "type": "Book Scan",
@@ -1148,7 +1116,7 @@
       "printedText": "Main St. Hampstead - 1900"
     },
     "MainStreet/Main-1905-RandallBook1999.jpg": {
-      "title": "Main Street Looking North by Center Cemetery",
+      "title": "Main Street Looking north by Center Cemetery",
       "address": "Main Street",
       "year": "1905",
       "type": "Book Scan",
@@ -1173,7 +1141,7 @@
       "guessed": true
     },
     "MainStreet/Main-1920-RandallBook1999.jpg": {
-      "title": "Main Street looking North by Frost Store",
+      "title": "Main Street looking north by Frost Store",
       "address": "Main Street",
       "year": "1920",
       "type": "Book Scan",
@@ -1195,12 +1163,12 @@
       "printedText": "Colby Tavern, 441 Main St."
     },
     "MainStreet/Main-AerialView.jpg": {
-      "title": "Aerial View",
+      "title": "View north from Congregational Church Steeple",
       "address": "Main Street",
+      "type": "Postcard",
       "process": "Real photo postcard",
       "printedText": "BIRDS EYE VIEW OF HAMPSTEAD LOOKING NORTH HAMPSTEAD, N.H.",
-      "dateNotes": "A postcard, filed as a photo (white hand lettering); taken from a high point, likely the town hall belfry.",
-      "guessed": true
+      "dateNotes": "A postcard, filed as a photo (white hand lettering); taken from a high point, likely the town hall belfry."
     },
     "MainStreet/Main-CongregationalChurch-Library-ImagesOfAmerica300.jpg": {
       "title": "Congregational Church & Public Library",
@@ -1296,12 +1264,14 @@
       "guessed": true
     },
     "MainStreet/Main-FrostStoreMove-c1947-PhotoTossAndSauce.jpg": {
-      "title": "Frost Store Move – Photo Toss and Sauce",
+      "title": "Frost Store Move",
       "address": "Main Street",
       "year": "c. 1947",
+      "type": "Photograph",
+      "source": "Individual Contributor",
+      "contributor": "Toss & Sauce Restaurant",
       "process": "Photographic print",
-      "dateNotes": "The Joseph R. Frost store being moved; truck about 1946.",
-      "guessed": true
+      "dateNotes": "The Joseph R. Frost store being moved; truck about 1946."
     },
     "MainStreet/Main-InezWilsonPostcardCollection.jpg": {
       "title": "Main Street",
@@ -1316,14 +1286,14 @@
       "guessed": true
     },
     "MainStreet/Main-IsaacRandallStore-RandallPhotoCollection.jpg": {
-      "title": "Isaac Randall Store",
+      "title": "Isaac Randall Store & Post Office",
       "address": "Main Street",
       "year": "1910-1914",
+      "type": "Postcard",
       "contributor": "Randall Photo Collection",
       "process": "Real photo postcard",
       "printedText": "POST OFFICE, HAMPSTEAD, N.H.",
-      "dateNotes": "A postcard, filed as a photo (white lettering). ISAAC RANDALL sign and early cars: about 1910-1914.",
-      "guessed": true
+      "dateNotes": "A postcard, filed as a photo (white lettering). ISAAC RANDALL sign and early cars: about 1910-1914."
     },
     "MainStreet/Main-LookingSouthByPostOffice-Postcard.jpg": {
       "title": "Looking south by Post Office",
@@ -1377,7 +1347,7 @@
       "guessed": true
     },
     "MainStreet/Main-RandallStoreChurchLibraryLookingNorth-ImagesOfAmerica315.jpg": {
-      "title": "Randall Store, Congregational Church, & Public Library looking North",
+      "title": "Randall Store, Congregational Church, & Public Library looking north",
       "address": "Main Street",
       "type": "Postcard",
       "source": "Images of America Collection",
@@ -1399,7 +1369,7 @@
       "guessed": true
     },
     "MainStreet/Main-ShopPondLookingNorth-Postcard.jpg": {
-      "title": "Main Street looking North by Shop Pond",
+      "title": "Main Street looking north by Shop Pond",
       "address": "Main Street",
       "year": "before 1907",
       "type": "Postcard",
@@ -1490,12 +1460,12 @@
       "guessed": true
     },
     "MainStreet/Main10-CenterMarketFlavorland-RandallPhotoCollection.jpg": {
-      "title": "Center Market Flavorland",
+      "title": "Lewis C. Darling Flavorland Market",
       "address": "10 Main Street",
+      "type": "Photograph",
       "contributor": "Randall Photo Collection",
       "process": "Photographic print",
-      "dateNotes": "Deckle-edged snapshot; sign Darling Flavorland; car about 1950-53.",
-      "guessed": true
+      "dateNotes": "Deckle-edged snapshot; sign Darling Flavorland; car about 1950-53."
     },
     "MainStreet/Main111-225thBooklet1974.jpg": {
       "title": "House on Main Street",
@@ -1761,8 +1731,10 @@
     "MainStreet/Main316-MuzzeyTavern-digitalcollections.nypl.org.jpg": {
       "title": "Muzzey Tavern – digitalcollections.nypl.org",
       "address": "316 Main Street",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Photograph",
+      "source": "The New York Public Library Digital Collection",
+      "contributor": "The Miriam and Ira D. Wallach Division of Art, Prints and Photographs: Photography Collection",
+      "process": "Photographic print"
     },
     "MainStreet/Main316-MuzzeyTavern-RandallBook1999.jpg": {
       "title": "Muzzey Tavern",
@@ -1930,10 +1902,11 @@
       "guessed": true
     },
     "MainStreet/Main408-CharlesOsgoodHouse-MuseumPhoto.jpg": {
-      "title": "Charles Osgood House – Museum Photo",
+      "title": "Charles Osgood House",
       "address": "408 Main Street",
-      "process": "Photographic print",
-      "guessed": true
+      "type": "Postcard",
+      "source": "Hampstead Historical Museum",
+      "process": "Photographic print"
     },
     "MainStreet/Main41-Photo.jpg": {
       "title": "House on Main Street",
@@ -2055,11 +2028,12 @@
     "MainStreet/Main87-Lakeview-eBay.jpg": {
       "title": "Lakeview – e Bay",
       "address": "87 Main Street",
+      "type": "Postcard",
+      "source": "eBay",
       "process": "Real photo postcard",
       "cardNo": "50",
       "printedText": "LAKE VIEW HAMPSTEAD, N.H. 50",
-      "dateNotes": "Same hand-lettered numbered series as The Square No. 30.",
-      "guessed": true
+      "dateNotes": "Same hand-lettered numbered series as The Square No. 30."
     },
     "MainStreet/Main87-Lakeview-NoyesBook1899.jpg": {
       "title": "Lakeview",
@@ -2638,11 +2612,13 @@
     },
     "ShoeShops/EmersonCobblerShopMove-PhotoCollage.jpg": {
       "title": "Emerson Cobbler Shop Move – Photo Collage",
+      "address": "81 Main Street",
       "year": "1975",
+      "type": "Photograph",
+      "source": "Hampstead Historical Museum",
       "photographer": "Mrs. Edwin T. Coombs",
       "process": "Photographic print",
-      "handwritten": "Emerson's Building back of Barn being moved. Taken by Mrs Edwin T Coombs Spring 1975. Old Cobbler Shop",
-      "guessed": true
+      "handwritten": "Emerson's Building back of Barn being moved. Taken by Mrs Edwin T Coombs Spring 1975. Old Cobbler Shop"
     },
     "ShoeShops/EmersonShoeFactory-225thBooklet1974.jpg": {
       "title": "Emerson Shoe Factory",
@@ -2795,11 +2771,13 @@
       "guessed": true
     },
     "SunsetLake/LakeviewCemetery-Lake-c1914.jpg": {
-      "title": "Lakeview Cemetery – Lake",
+      "title": "Lakeview Cemetery w/Sunset Lake view",
+      "address": "Kent Farm Road",
       "year": "c. 1914",
+      "type": "Photograph",
+      "contributor": "Patricia Walsh Smith-Mack & the Ells Family",
       "process": "Photographic print",
-      "dateNotes": "Green-toned print.",
-      "guessed": true
+      "dateNotes": "Green-toned print."
     },
     "SunsetLake/LakeviewCemetery-Lake-InezWilsonPostcardCollection.jpg": {
       "title": "Lakeview Cemetery – Lake",
@@ -3246,14 +3224,14 @@
       "guessed": true
     },
     "WestHampstead/Main552-556-OrdwaysStore-NoyesBook1899-TopShed-ThenandNow.gif": {
-      "title": "Ordway's Store, 1899 and today (animation)",
-      "address": "552 Main Street",
+      "title": "2nd floor of Ordway Store moved to form basis of 552 Main Street residence",
+      "address": "552 & 556 Main Street",
+      "type": "Animation",
       "source": "Noyes book (1899)",
       "page": "Following p. 32",
       "onlinePage": "n64",
       "publisher": "Harriette E. Noyes",
-      "dateNotes": "An animation fading between the Noyes book photo (1899) and the same view today.",
-      "guessed": true
+      "dateNotes": "An animation fading between the Noyes book photo (1899) and the same view today."
     },
     "WestHampstead/Main556-GatesStore-Photo.jpg": {
       "title": "Gates General Store",
@@ -3290,10 +3268,11 @@
     "WestHampstead/Main556-OrdwayStore-eBayPhoto.jpg": {
       "title": "Ordway's Store, West Hampstead",
       "address": "556 Main Street",
+      "type": "Postcard",
+      "source": "eBay",
       "process": "Real photo postcard",
       "printedText": "WEST HAMPSTEAD N.H.",
-      "dateNotes": "Same building and angle as the Spollett's Store card; wagons, no cars.",
-      "guessed": true
+      "dateNotes": "Same building and angle as the Spollett's Store card; wagons, no cars."
     },
     "WestHampstead/Main556-SpollettsStore-Horse-Photo.jpg": {
       "title": "Spollett's Store, man with horse in winter",
@@ -3383,7 +3362,7 @@
       "guessed": true
     },
     "WestHampstead/Main574-LookingNorth-1900-RandallBook1999.jpg": {
-      "title": "West Hampstead looking North",
+      "title": "West Hampstead looking north",
       "address": "574 Main Street",
       "year": "1900",
       "type": "Book Scan",
@@ -3402,7 +3381,7 @@
       "guessed": true
     },
     "WestHampstead/Main594-MethodistChurch-AerialView-Photo.jpg": {
-      "title": "West Hampstead looking South from Captain James Smith house",
+      "title": "West Hampstead looking south from Captain James Smith house",
       "address": "598 Main Street",
       "type": "Postcard",
       "process": "Real photo postcard"
