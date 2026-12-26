@@ -1242,7 +1242,7 @@ body.gallery-docked .edit-writer {
 .sr-notes textarea { font: inherit; padding: 6px; background: #111; color: #eee; border: 1px solid #555; border-radius: 4px; }
 .sr-status { color: #8fc1ff; font-size: 12px; }
 .sr-status.bad { color: #ff9a8a; }
-.sr-big { position: absolute; inset: 0; z-index: 5; background: rgba(15, 15, 15, .97); display: flex; flex-direction: column; }
+.sr-big { position: absolute; inset: 0; z-index: 5; background: #141414; display: flex; flex-direction: column; }
 .sr-big[hidden] { display: none; }
 .sr-big-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #262626; }
 .sr-big-bar b { flex: 1 1 auto; font-size: 15px; }

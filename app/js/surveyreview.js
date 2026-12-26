@@ -235,7 +235,7 @@ function build() {
     document.addEventListener("keydown", function (e) {
         if (!el || el.hidden) return;
         if (e.key === "Escape") { close(); e.stopPropagation(); e.preventDefault(); return; }
-        if (e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
+        if (e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
         if ((e.key === "b" || e.key === "B") && big && big.mode === "overlay") { blink(); e.preventDefault(); return; }
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
@@ -366,8 +366,8 @@ function onClick(e) {
     const item = e.target.closest(".sr-item");
     if (item) { view.key = item.dataset.key; renderList(); renderSurvey(); el.querySelector(".sr-main").scrollTop = 0; return; }
     const ovAct = e.target.closest("button[data-ov]")?.dataset.ov;
-    if (ovAct === "swap") { ov.top = ov.top === "2-7" ? "2-18" : "2-7"; ov.blink = null; drawOverlay(); return; }
-    if (ovAct === "blink") { blink(); return; }
+    if (ovAct === "swap") { ov.top = ov.top === "2-7" ? "2-18" : "2-7"; blink(true); return; }
+    if (ovAct === "blink") { blink(!!ov.blink); return; }
     if (ovAct === "reset" && big && big.ov) { big.ov.adj = { dx: 0, dy: 0, rot: 0, scale: 1 }; setAdjustInputs(); drawOverlay(); saveAdjust(); return; }
     const act = e.target.closest("[data-sr]")?.dataset.sr;
     if (!act) return;
@@ -497,6 +497,7 @@ function openBig(r, mode) {
 
 function overlayHtml(s, row) {
     if (!ov) ov = { top: "2-7", opacity: 70, clear: true, redTop: true, blueBottom: false, zoom: "fit", blink: null };
+    ov.blink = null;
     const pick = set => (row.cells[set] || []).length > 1 ? `<label>${set} <select data-ov="pick" data-set="${set}">${row.cells[set].map((e, i) => `<option value="${i}">${esc(e.file)} p.${e.page}</option>`).join("")}</select></label>` : "";
     return `<div class="sr-ov-bar">
             <button type="button" data-ov="swap" title="Put the other copy on top">Swap</button>
@@ -661,16 +662,20 @@ function hookDrag(canvas) {
 function overlayInput(t) {
     const o = big && big.ov;
     const k = t.dataset.ov;
-    if (k === "opacity") { ov.opacity = Number(t.value); drawOverlay(); }
-    if (k === "clear" || k === "redTop" || k === "blueBottom") { ov[k] = t.checked; drawOverlay(); }
+    if (k === "opacity") { ov.opacity = Number(t.value); blink(true); }
+    if (k === "clear" || k === "redTop" || k === "blueBottom") { ov[k] = t.checked; blink(true); }
     if (!o) return;
     if (k === "rot") { o.adj.rot = Number(t.value) / 100; setAdjustInputs(); drawOverlay(); saveAdjust(); }
     if (k === "scale") { o.adj.scale = 1 + Number(t.value) / 10000; setAdjustInputs(); drawOverlay(); saveAdjust(); }
 }
 
-function blink() {
+// B flips between the two copies (starting with the top one); the Blink
+// button starts and stops it; changing anything else goes back to the overlay
+function blink(stop) {
     if (!big || big.mode !== "overlay") return;
-    ov.blink = ov.blink === "top" ? "bottom" : "top";
+    ov.blink = stop ? null : ov.blink === "top" ? "bottom" : "top";
+    const button = el.querySelector('button[data-ov="blink"]');
+    if (button) button.textContent = ov.blink ? "Stop blinking" : "Blink (B)";
     drawOverlay();
 }
 
