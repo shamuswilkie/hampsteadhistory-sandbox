@@ -26,7 +26,7 @@
 //
 // Name, email and phone are remembered in this browser for next time.
 
-const ENDPOINT = "";   // The Apps Script web app address (…/exec)
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwbAmXTcd0xA_VQGgReLm0CcqEzDKwOXVejo547Z7Nupp3IaULC7XDzDBA_-hdVxD6tiw/exec";   // The Apps Script web app address (…/exec)
 
 const MAX_FILES = 3;
 const MAX_BYTES = 30 * 1024 * 1024;   // All files together
