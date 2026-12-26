@@ -466,7 +466,7 @@ async function deletePhoto(path) {
         list("Folder cover of", covers) +
         list("Its Then & Now photos, deleted with it", refs.pair) +
         "\nIts photo details are deleted. Its file" + (refs.pair.length ? "s go" : " goes") +
-        " to \"Deleted photos\" in your website folder (get it back from there if need be). The rest are unsaved changes until you Save.";
+        " to \"Deleted photos\" in your website folder (get " + (refs.pair.length ? "them" : "it") + " back from there if need be). The rest are unsaved changes until you Save.";
     if (!api.canDelete()) {
         alert(text.replace("Delete this photo?", "To delete this photo, choose your website folder first (Folder… in the editor panel): its file is moved out of the website.\n\nWhat deleting it would do:"));
         return;
