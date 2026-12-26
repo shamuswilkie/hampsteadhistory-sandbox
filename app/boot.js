@@ -22,11 +22,19 @@
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies.
     // Bump it in the pages' <script src="…/app/boot.js?v=…"> too (map/, lidar/,
     // plans/, edit/, landmarks/, photos/): browsers can keep an unversioned boot.js for hours
-    const VERSION = "226";
+    const VERSION = "227";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
     const v = "?v=" + VERSION;
+
+    // Visitor counting (assets/count.js): counts only on the live site, never in the editor
+    if (document.documentElement.dataset.preset !== "edit") {
+        const counter = document.createElement("script");
+        counter.src = site + "count.js" + v;
+        counter.async = true;
+        document.head.appendChild(counter);
+    }
 
     // Map libraries, from CDNs (their addresses include their version numbers)
     const LIBRARY_STYLES = [
