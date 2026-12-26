@@ -17,7 +17,11 @@
 // case the folder can't be written): its "pages" list, in order, is what each
 // house's PDF is made from.
 //
-// Keys: ← → the previous or next survey, Esc closes (or the big view).
+// "Compare big" shows a row's two copies large, side by side; "Overlay" lays
+// one over the other, lined up (see the big view's notes below).
+//
+// Keys: ← → the previous or next survey, B blinks the overlay, Esc closes
+// (or the big view).
 // Editor only, not published.
 
 const FOLDER = "TEMP-HouseInventory";
@@ -231,7 +235,8 @@ function build() {
     document.addEventListener("keydown", function (e) {
         if (!el || el.hidden) return;
         if (e.key === "Escape") { close(); e.stopPropagation(); e.preventDefault(); return; }
-        if (e.target.closest("input, textarea, select")) return;
+        if (e.target.closest("input:not([type=range]):not([type=checkbox]), textarea, select")) return;
+        if ((e.key === "b" || e.key === "B") && big && big.mode === "overlay") { blink(); e.preventDefault(); return; }
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
     }, true);
@@ -299,6 +304,7 @@ function rowHtml(s, row, r) {
                 <label><input type="radio" name="first${r}" data-first="2-18"${first !== "2-7" ? " checked" : ""}> 2-18</label>
                 <label><input type="radio" name="first${r}" data-first="2-7"${first === "2-7" ? " checked" : ""}> 2-7</label></div>` : ""}
             <button type="button" data-sr="big" title="See this row's pages big, side by side">Compare big</button>
+            ${SETS.every(set => (row.cells[set] || []).length) ? `<button type="button" data-sr="overlay" title="One copy over the other, lined up, to spot the differences">Overlay</button>` : ""}
         </div>
         ${SETS.map(set => `<div class="sr-cell">${(row.cells[set] || []).map((e, i) => cardHtml(s, e, r, set, i)).join("") || `<span class="sr-missing">No page</span>`}</div>`).join("")}
     </div>`;
@@ -359,6 +365,10 @@ function entryAt(card) {
 function onClick(e) {
     const item = e.target.closest(".sr-item");
     if (item) { view.key = item.dataset.key; renderList(); renderSurvey(); el.querySelector(".sr-main").scrollTop = 0; return; }
+    const ovAct = e.target.closest("button[data-ov]")?.dataset.ov;
+    if (ovAct === "swap") { ov.top = ov.top === "2-7" ? "2-18" : "2-7"; ov.blink = null; drawOverlay(); return; }
+    if (ovAct === "blink") { blink(); return; }
+    if (ovAct === "reset" && big && big.ov) { big.ov.adj = { dx: 0, dy: 0, rot: 0, scale: 1 }; setAdjustInputs(); drawOverlay(); saveAdjust(); return; }
     const act = e.target.closest("[data-sr]")?.dataset.sr;
     if (!act) return;
     if (act === "close") close();
@@ -383,19 +393,21 @@ function onClick(e) {
         changed(view.key);
         renderSurvey();
     }
-    if (act === "big") {
+    if (act === "big" || act === "overlay") {
         const row = e.target.closest(".sr-row");
-        openBig(Number(row.dataset.row));
+        openBig(Number(row.dataset.row), act === "overlay" ? "overlay" : "side");
     }
     if (act === "bigclose") closeBig();
+    if (act === "mode") openBig(big.r, e.target.closest("[data-mode]").dataset.mode);
     if (act === "zoom") {
-        const b = el.querySelector(".sr-big");
-        b.classList.toggle("zoomed");
+        if (big && big.mode === "overlay") { ov.zoom = { fit: "full", full: "double", double: "fit" }[ov.zoom]; drawOverlay(); }
+        else el.querySelector(".sr-big").classList.toggle("zoomed");
     }
 }
 
 function onInput(e) {
     const t = e.target;
+    if (t.dataset.ov && t.dataset.ov !== "pick") { overlayInput(t); return; }
     if (t.dataset.sr === "q") { view.q = t.value; renderList(); }
     if (t.dataset.sr === "notes") {
         state(view.key).notes = t.value;
@@ -412,6 +424,8 @@ function onInput(e) {
 
 function onChange(e) {
     const t = e.target;
+    if (t.dataset.ov === "pick" && big) { startOverlay(survey(view.key), survey(view.key).rows[big.r]); return; }
+    if (t.dataset.ov) return;
     if (t.dataset.sr === "show") { view.show = t.value; renderList(); }
     if (t.dataset.sr === "reviewed") { state(view.key).reviewed = t.checked; changed(view.key); renderList(); }
     if (t.dataset.sr === "include") {
@@ -429,25 +443,49 @@ function onChange(e) {
     }
 }
 
-// ---------- Big view: a row's pages side by side ----------
+// ---------- Big view: a row's pages side by side, or one over the other ----------
+//
+// Overlay: the 2-7 copy laid over the 2-18 copy (or the other way, Swap),
+// lined up by the alignment worked out ahead of time (review-index.json's
+// row.align: m maps a point on the 2-18 page to the same point on the 2-7
+// page, both at the 2-18 page's size, the shift in page widths). On top of
+// that, drag to move the 2-7 copy, and the Turn and Size sliders, for a page
+// the automatic match got wrong; those adjustments are saved too (align in
+// review.json) but don't change the PDFs.
+//   Opacity: how solid the top copy is
+//   Clear white: blend so the paper drops out and only the ink shows
+//   Red top / Blue bottom: tint a copy's ink, so ink in both prints dark and
+//     each copy's own marks show in its color
+//   Blink (B): flip between the two copies
 
-function openBig(r) {
+let ov = null;   // The overlay's settings, kept while the window is open
+
+function pairKey(a, b) { return idOf(a) + "~" + idOf(b); }
+
+function openBig(r, mode) {
     const s = survey(view.key);
     const row = s.rows[r];
-    big = { r: r };
+    const canOverlay = SETS.every(set => (row.cells[set] || []).length);
+    if (mode === "overlay" && !canOverlay) mode = "side";
+    big = { r: r, mode: mode || "side" };
     const b = el.querySelector(".sr-big");
     b.hidden = false;
     b.classList.remove("zoomed");
+    const modes = canOverlay ? `<div class="sr-modes" role="group" aria-label="View">
+            <button type="button" data-sr="mode" data-mode="side" class="${big.mode === "side" ? "on" : ""}">Side by side</button>
+            <button type="button" data-sr="mode" data-mode="overlay" class="${big.mode === "overlay" ? "on" : ""}">Overlay</button></div>` : "";
     b.innerHTML = `
         <div class="sr-big-bar">
             <b>#${esc(s.key)} ${esc(s.name)}: ${esc(row.label)}</b>
+            ${modes}
             <button type="button" data-sr="zoom" title="Fit / full size">Fit ⇄ Full size</button>
             <button type="button" data-sr="bigclose" title="Close (Esc)">✕</button>
         </div>
-        <div class="sr-big-pages">${SETS.map(set => `<div class="sr-big-col"><b>${set}</b>${(row.cells[set] || []).map(e => {
+        ${big.mode === "overlay" ? overlayHtml(s, row) : `<div class="sr-big-pages">${SETS.map(set => `<div class="sr-big-col"><b>${set}</b>${(row.cells[set] || []).map(e => {
             const rot = (e.rot + rotation(s.key, e)) % 360;
             return `<img data-big="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">`;
-        }).join("") || `<span class="sr-missing">No page</span>`}</div>`).join("")}</div>`;
+        }).join("") || `<span class="sr-missing">No page</span>`}</div>`).join("")}</div>`}`;
+    if (big.mode === "overlay") { startOverlay(s, row); return; }
     b.querySelectorAll("img[data-big]").forEach(function (img) {
         const [set, file, page, rot] = img.dataset.big.split("|");
         img.classList.add("loading");
@@ -455,6 +493,185 @@ function openBig(r) {
             .then(url => { img.src = url; img.classList.remove("loading"); })
             .catch(err => { img.alt = "Couldn't draw this page: " + err.message; });
     });
+}
+
+function overlayHtml(s, row) {
+    if (!ov) ov = { top: "2-7", opacity: 70, clear: true, redTop: true, blueBottom: false, zoom: "fit", blink: null };
+    const pick = set => (row.cells[set] || []).length > 1 ? `<label>${set} <select data-ov="pick" data-set="${set}">${row.cells[set].map((e, i) => `<option value="${i}">${esc(e.file)} p.${e.page}</option>`).join("")}</select></label>` : "";
+    return `<div class="sr-ov-bar">
+            <button type="button" data-ov="swap" title="Put the other copy on top">Swap</button>
+            <span class="sr-ov-top"></span>
+            <label class="sr-ov-slider">Opacity <input type="range" min="0" max="100" value="${ov.opacity}" data-ov="opacity"></label>
+            <label><input type="checkbox" data-ov="clear"${ov.clear ? " checked" : ""}> Clear white</label>
+            <label><input type="checkbox" data-ov="redTop"${ov.redTop ? " checked" : ""}> Red top</label>
+            <label><input type="checkbox" data-ov="blueBottom"${ov.blueBottom ? " checked" : ""}> Blue bottom</label>
+            <button type="button" data-ov="blink" title="Flip between the two copies (B)">Blink (B)</button>
+            ${pick("2-18")}${pick("2-7")}
+        </div>
+        <div class="sr-ov-bar sr-ov-adjust">
+            <span title="Drag the picture to move the 2-7 copy">Line up the 2-7 copy: drag it, or</span>
+            <label class="sr-ov-slider">Turn <input type="range" min="-300" max="300" value="0" data-ov="rot"> <output data-ov-out="rot">0°</output></label>
+            <label class="sr-ov-slider">Size <input type="range" min="-500" max="500" value="0" data-ov="scale"> <output data-ov-out="scale">100%</output></label>
+            <button type="button" data-ov="reset" title="Back to the automatic alignment">Reset to automatic</button>
+            <span class="sr-ov-note"></span>
+        </div>
+        <div class="sr-ov-stage"><canvas class="sr-ov-canvas"></canvas><div class="sr-ov-loading">Drawing the pages…</div></div>`;
+}
+
+// Tinted copy of a page: ink (dark) turns into the color, paper stays white
+const tints = new Map();
+function tinted(img, color) {
+    const key = img.src + "|" + color;
+    if (tints.has(key)) return tints.get(key);
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    if (color) {
+        const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (let i = 0; i < p.length; i += 4) {
+            const v = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) | 0;
+            if (color === "red") { p[i] = 255; p[i + 1] = v; p[i + 2] = v; }
+            else { p[i] = v; p[i + 1] = v; p[i + 2] = 255; }
+        }
+        g.putImageData(d, 0, 0);
+    }
+    tints.set(key, c);
+    return c;
+}
+
+function loadImg(url) {
+    return new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
+}
+
+async function startOverlay(s, row) {
+    const b = el.querySelector(".sr-big");
+    const pickOf = set => Number((b.querySelector(`[data-ov="pick"][data-set="${set}"]`) || {}).value || 0);
+    const ea = row.cells["2-18"][pickOf("2-18")], eb = row.cells["2-7"][pickOf("2-7")];
+    const token = big.token = {};
+    try {
+        // Drawn as scanned (the turns chosen for the PDF aren't applied: the alignment is for the pages as scanned)
+        const [ia, ib] = await Promise.all([pageImage(ea, ea.rot, BIG_SCALE), pageImage(eb, eb.rot, BIG_SCALE)].map(p => p.then(loadImg)));
+        if (big?.token !== token) return;
+        const key = pairKey(ea, eb);
+        const auto = (row.align || {})[key];
+        const adj = Object.assign({ dx: 0, dy: 0, rot: 0, scale: 1 }, ((state(s.key).align || {})[key]) || {});
+        big.ov = { s, row, ea, eb, ia, ib, key, auto: auto && auto.m ? auto.m : null, adj };
+        b.querySelector(".sr-ov-loading").remove();
+        b.querySelector(".sr-ov-note").textContent = auto && auto.m ? `Automatic match: ${Math.round(auto.cc * 100)}%` : "No automatic match: line it up by hand";
+        setAdjustInputs();
+        drawOverlay();
+        hookDrag(b.querySelector(".sr-ov-canvas"));
+    } catch (err) {
+        const l = b.querySelector(".sr-ov-loading");
+        if (l) l.textContent = "Couldn't draw the pages: " + err.message;
+    }
+}
+
+function setAdjustInputs() {
+    const b = el.querySelector(".sr-big"), a = big.ov.adj;
+    b.querySelector('[data-ov="rot"]').value = Math.round(a.rot * 100);
+    b.querySelector('[data-ov="scale"]').value = Math.round((a.scale - 1) * 10000);
+    b.querySelector('[data-ov-out="rot"]').textContent = a.rot.toFixed(2) + "°";
+    b.querySelector('[data-ov-out="scale"]').textContent = (a.scale * 100).toFixed(2) + "%";
+}
+
+// Where the 2-7 copy goes on the 2-18 page (as a canvas transform)
+function bTransform(o, W, H) {
+    let [m0, m1, m2, m3, m4, m5] = o.auto || [1, 0, 0, 0, 1, 0];
+    m2 *= W; m5 *= W;
+    // Inverse of [m0 m1 m2; m3 m4 m5]
+    const det = m0 * m4 - m1 * m3;
+    const i0 = m4 / det, i1 = -m1 / det, i3 = -m3 / det, i4 = m0 / det;
+    const i2 = -(i0 * m2 + i1 * m5), i5 = -(i3 * m2 + i4 * m5);
+    let t = new DOMMatrix([i0, i3, i1, i4, i2, i5]);
+    // The 2-7 picture at the 2-18 page's size first
+    t = t.multiply(new DOMMatrix().scale(W / o.ib.naturalWidth, H / o.ib.naturalHeight));
+    // Then the hand adjustments, around the page's middle
+    const a = o.adj;
+    const adj = new DOMMatrix().translate(a.dx * W, a.dy * W).translate(W / 2, H / 2).rotate(a.rot).scale(a.scale).translate(-W / 2, -H / 2);
+    return adj.multiply(t);
+}
+
+function drawOverlay() {
+    const o = big && big.ov;
+    if (!o) return;
+    const canvas = el.querySelector(".sr-ov-canvas");
+    const W = o.ia.naturalWidth, H = o.ia.naturalHeight;
+    if (canvas.width !== W) { canvas.width = W; canvas.height = H; }
+    const g = canvas.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = "source-over";
+    g.globalAlpha = 1;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, W, H);
+    const tb = bTransform(o, W, H);
+    const layer = (set, color) => ({ img: tinted(set === "2-18" ? o.ia : o.ib, color), tf: set === "2-18" ? new DOMMatrix() : tb, set });
+    const topSet = ov.top, bottomSet = topSet === "2-7" ? "2-18" : "2-7";
+    const bottom = layer(bottomSet, ov.blueBottom ? "blue" : "");
+    const top = layer(topSet, ov.redTop ? "red" : "");
+    const draw = function (l, alpha, op) {
+        g.setTransform(l.tf);
+        g.globalAlpha = alpha;
+        g.globalCompositeOperation = op;
+        g.drawImage(l.img, 0, 0);
+    };
+    if (ov.blink) {   // Just one copy
+        draw(ov.blink === "top" ? top : bottom, 1, "source-over");
+    } else {
+        draw(bottom, 1, "source-over");
+        draw(top, ov.opacity / 100, ov.clear ? "multiply" : "source-over");
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const label = el.querySelector(".sr-ov-top");
+    if (label) label.textContent = ov.blink ? `Showing ${ov.blink === "top" ? topSet : bottomSet} only` : `${topSet} on top of ${bottomSet}`;
+    canvas.className = "sr-ov-canvas zoom-" + ov.zoom;
+}
+
+function saveAdjust() {
+    const o = big.ov;
+    const st = state(o.s.key);
+    st.align = st.align || {};
+    const a = o.adj;
+    if (!a.dx && !a.dy && !a.rot && a.scale === 1) delete st.align[o.key];
+    else st.align[o.key] = { dx: +a.dx.toFixed(5), dy: +a.dy.toFixed(5), rot: +a.rot.toFixed(3), scale: +a.scale.toFixed(5) };
+    save();
+}
+
+function hookDrag(canvas) {
+    let start = null;
+    canvas.addEventListener("pointerdown", function (e) {
+        if (!big || !big.ov) return;
+        start = { x: e.clientX, y: e.clientY, dx: big.ov.adj.dx, dy: big.ov.adj.dy };
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* Fine */ }
+        e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", function (e) {
+        if (!start || !big || !big.ov) return;
+        const k = canvas.width / canvas.getBoundingClientRect().width;   // Screen pixels to page pixels
+        big.ov.adj.dx = start.dx + (e.clientX - start.x) * k / canvas.width;
+        big.ov.adj.dy = start.dy + (e.clientY - start.y) * k / canvas.width;
+        requestAnimationFrame(drawOverlay);
+    });
+    const end = function () { if (start) { start = null; saveAdjust(); } };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+}
+
+function overlayInput(t) {
+    const o = big && big.ov;
+    const k = t.dataset.ov;
+    if (k === "opacity") { ov.opacity = Number(t.value); drawOverlay(); }
+    if (k === "clear" || k === "redTop" || k === "blueBottom") { ov[k] = t.checked; drawOverlay(); }
+    if (!o) return;
+    if (k === "rot") { o.adj.rot = Number(t.value) / 100; setAdjustInputs(); drawOverlay(); saveAdjust(); }
+    if (k === "scale") { o.adj.scale = 1 + Number(t.value) / 10000; setAdjustInputs(); drawOverlay(); saveAdjust(); }
+}
+
+function blink() {
+    if (!big || big.mode !== "overlay") return;
+    ov.blink = ov.blink === "top" ? "bottom" : "top";
+    drawOverlay();
 }
 
 function closeBig() {
