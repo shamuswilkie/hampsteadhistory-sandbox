@@ -60,6 +60,7 @@ import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIM
 import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
+import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -565,6 +566,7 @@ panel.innerHTML = `
     <div class="edit-row edit-catalog">
         <button type="button" data-act="catalog" title="Every photo's title, year, type, source and contributor, and the folders' names and order">Photo details…</button>
         <button type="button" data-act="bookpictures" title="Every picture in the Noyes books, and which are in the catalog yet: start a new photo's details from one">Book pictures…</button>
+        <button type="button" data-act="surveyreview" title="The 1981–83 house survey scans, 2-18 beside 2-7: choose each house's pages">House survey…</button>
     </div>
     <div class="edit-row edit-folder">
         <span class="edit-folder-name"></span>
@@ -3912,7 +3914,8 @@ const CATALOG_API = {
     },
     references: photoReferences,
     deletePhoto: deletePhotoEverywhere,
-    canDelete: () => !!photosDir
+    canDelete: () => !!photosDir,
+    websiteFolder: () => photosDir    // The website folder, if chosen (surveyreview.js reads TEMP-HouseInventory there)
 };
 
 // ---------- Deleting a photo (Photo details: Delete photo…) ----------
@@ -5217,6 +5220,7 @@ panel.addEventListener("click", function (e) {
     if (act === "folder") (dataDir || !savedHandle ? chooseFolder() : reconnect());
     if (act === "catalog") openCatalogEditor();
     if (act === "bookpictures") openBookPictures();
+    if (act === "surveyreview") openSurveyReview();
     if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
     if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();
@@ -5277,6 +5281,7 @@ setHint("Loading…");
     }
     await setupCatalogEditor(CATALOG_API).catch(err => console.error(err));
     setupBookPictures(CATALOG_API);
+    setupSurveyReview(CATALOG_API);
     await loadFolderExtras();   // Removed sheets and image fits, from the folder too
     refreshPanel();
     loadPhotoFiles();
