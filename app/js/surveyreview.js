@@ -30,9 +30,19 @@
 // folder can't be written): its "pages" list, in order, is what each house's
 // PDF is made from.
 //
-// Three ways to look, from the switch at the top: Pages (every row, small),
-// One page (one row large, side by side) and Overlay (one row's two copies,
-// one over the other: 2-18 on the left of the slider, 2-7 on the right).
+// Four ways to look, from the switch at the top: Pages (every row, small),
+// One page (one row large, side by side), Overlay (one row's two copies,
+// one over the other: 2-18 on the left of the slider, 2-7 on the right) and
+// Fields (checking the page's text, below).
+//
+// Fields: the master copy of every survey's text, in
+// TEMP-HouseInventory/survey-data.json (started by Claude from the
+// transcriptions; this tool keeps it from then on, and the house PDFs' hidden
+// text and the site's search come from it). Each field of the front and
+// second page (where each sits on the form: fields.json) can be corrected,
+// then marked Accept or Unclear (with a note). Picking a field shows that part
+// of the page from both copies, large. Enter accepts and goes to the next
+// field. Continuation sheets have one text for the house.
 //
 // Keys: ← → the previous or next survey, ↑ ↓ the previous or next page,
 // B blinks the overlay, Esc closes.
@@ -43,6 +53,8 @@ const INDEX_FILE = "review-index.json";
 const SAVE_FILE = "review.json";
 const REGIONS_FILE = "regions.json";       // In straight/
 const BACKUP_KEY = "hampsteadHistory.edit.surveyReview";
+const DATA_FILE = "survey-data.json", FIELDS_FILE = "fields.json";
+const DATA_BACKUP_KEY = "hampsteadHistory.edit.surveyData";
 const SAVE_VERSION = 2;                    // Saves from before Keep sheet/MAP/PHOTO are set aside
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/";
 const SETS = ["2-18", "2-7"];
@@ -59,6 +71,10 @@ let pdfjs = null;
 const docs = new Map();      // "set/file" → pdf.js document (promise)
 const images = new Map();    // "s|o/set/file/page/rot/scale" → object URL (promise)
 let saveTimer = null;
+let fields = null;       // fields.json: { front: [{ key, label, box }], second: [...] }
+let data = null;         // survey-data.json: { version, updated, houses: { key: { front: { field: { v, t, s, note } }, second, continuation } } }
+let dataTimer = null;
+let fieldNow = { front: 0, second: 0 };   // The field picked, by page kind
 
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -92,6 +108,11 @@ async function load() {
     saved = await readJson(SAVE_FILE);
     try { await (await folder()).getDirectoryHandle("straight"); hasStraight = true; } catch (err) { hasStraight = false; }
     regions = (hasStraight && await readJson(REGIONS_FILE, "straight")) || {};
+    fields = await readJson(FIELDS_FILE);
+    data = await readJson(DATA_FILE);
+    let dataBackup = null;
+    try { dataBackup = JSON.parse(localStorage.getItem(DATA_BACKUP_KEY)); } catch (err) { /* None */ }
+    if (dataBackup && dataBackup.houses && (!data || (dataBackup.updated || "") > (data.updated || ""))) data = dataBackup;
     let backup = null;
     try { backup = JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch (err) { /* None */ }
     if (saved && saved.version !== SAVE_VERSION) saved = null;
@@ -119,6 +140,25 @@ function save() {
             status("Couldn't save to the folder (kept in this browser): " + err.message, true);
         }
     }, 600);
+}
+
+function saveData() {
+    clearTimeout(dataTimer);
+    status("Saving…");
+    dataTimer = setTimeout(async function () {
+        data.updated = new Date().toISOString();
+        const text = JSON.stringify(data);
+        try { localStorage.setItem(DATA_BACKUP_KEY, text); } catch (err) { /* Too big or full: the folder still has it */ }
+        try {
+            const dir = await folder();
+            const w = await (await dir.getFileHandle(DATA_FILE, { create: true })).createWritable();
+            await w.write(text);
+            await w.close();
+            status("Saved");
+        } catch (err) {
+            status("Couldn't save the text to the folder (kept in this browser): " + err.message, true);
+        }
+    }, 800);
 }
 
 function status(text, bad) {
@@ -453,15 +493,15 @@ function nextTodo() {
 
 function renderHead() {
     const s = survey(view.key);
-    const modes = [["pages", "▦", "Pages: every row, small"], ["one", "▭", "One page: one row large, side by side"], ["overlay", "◩", "Overlay: one copy over the other"]];
+    const modes = [["pages", "▦", "Pages", "Every row, small"], ["one", "▭", "One page", "One row large, side by side"], ["overlay", "◩", "Overlay", "One copy over the other"], ["fields", "✎", "Fields", "Check the page's text, field by field"]];
     const rows = rowsOf(s);
     if (!rows.includes(view.r)) view.r = rows[0] || 0;
     el.querySelector(".sr-head").innerHTML = `
         <button type="button" data-sr="prev" title="Previous survey (←)">◀</button>
         <button type="button" data-sr="next" title="Next survey (→)">▶</button>
         <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>${esc(s.address)}</span></div>
-        <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, title]) =>
-            `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${m === "pages" ? "Pages" : m === "one" ? "One page" : "Overlay"}</button>`).join("")}</div>
+        <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, name, title]) =>
+            `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
         ${view.mode === "one" ? `<button type="button" data-sr="zoom" title="Fit / full size">${view.zoom ? "Fit" : "Full size"}</button>` : view.mode === "overlay" ? `<button type="button" data-sr="zoom" title="Fit / full size / double">Zoom</button>` : ""}
         <label class="sr-reviewed" title="This page (${esc((s.rows[view.r] || {}).label || "")})"><input type="checkbox" data-sr="reviewed"${pageDone(s.key, view.r) ? " checked" : ""}> Page reviewed</label>
@@ -474,6 +514,7 @@ function renderSurvey() {
     main.className = "sr-main mode-" + view.mode + (view.zoom ? " zoomed" : "");
     if (view.mode === "pages") renderPages();
     else if (view.mode === "one") renderOne();
+    else if (view.mode === "fields") renderFields();
     else renderOverlay();
     prefetch(1);
 }
@@ -614,6 +655,10 @@ function onClick(e) {
     if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
+    const fAct = e.target.closest("[data-fa]");
+    if (fAct) { fieldAction(fAct); return; }
+    const fRow = e.target.closest(".sr-field");
+    if (fRow && !e.target.closest("button")) pickField(Number(fRow.dataset.i), false);
     const ovAct = e.target.closest("button[data-ov]")?.dataset.ov;
     if (ovAct === "blink") { blink(!!ov.blink); return; }
     if (ovAct === "reset" && ovNow) { ovNow.adj = { dx: 0, dy: 0, rot: 0, scale: 1 }; setAdjustInputs(); drawOverlay(); saveAdjust(); return; }
@@ -649,6 +694,7 @@ function onClick(e) {
 
 function onInput(e) {
     const t = e.target;
+    if (t.dataset.fv != null) { fieldInput(t); return; }
     if (t.dataset.ov && t.dataset.ov !== "pick") { overlayInput(t); return; }
     if (t.dataset.sr === "q") { view.q = t.value; renderList(); }
     if (t.dataset.sr === "notes") {
@@ -952,3 +998,156 @@ function blink(stop) {
     if (button) button.textContent = ov.blink ? "Stop blinking" : "Blink (B)";
     drawOverlay();
 }
+
+// ---------- Fields: checking each page's text ----------
+
+function pageFields(row) {
+    if (!fields) return null;
+    if (kind(row) === "front") return { part: "front", list: fields.front };
+    if (kind(row) === "second") return { part: "second", list: fields.second };
+    return null;
+}
+
+function houseData(key) {
+    data.houses[key] = data.houses[key] || { front: {}, second: {} };
+    return data.houses[key];
+}
+
+function cellOf(key, part, k) {
+    const h = houseData(key);
+    if (part === "continuation") return h.continuation || (h.continuation = { v: "", t: "", s: "", note: "" });
+    h[part] = h[part] || {};
+    return h[part][k] || (h[part][k] = { v: "", t: "", s: "", note: "" });
+}
+
+function fieldRowHtml(key, part, f, i, current) {
+    const c = cellOf(key, part, f.key);
+    const long = (c.v || "").length > 60 || part === "continuation";
+    const changedMark = c.t !== undefined && c.v !== c.t ? ` <span class="sr-f-changed" title="Changed from: ${esc(c.t || "(empty)")}">edited</span>` : "";
+    return `<div class="sr-field${current ? " current" : ""} st-${c.s || "todo"}" data-i="${i}">
+        <label class="sr-f-label" for="sr-f-${i}">${esc(f.label)}${changedMark}</label>
+        ${long ? `<textarea id="sr-f-${i}" data-fv="${i}" rows="${part === "continuation" ? 14 : 2}">${esc(c.v)}</textarea>` : `<input id="sr-f-${i}" type="text" data-fv="${i}" value="${esc(c.v)}">`}
+        <div class="sr-f-acts">
+            <button type="button" data-fa="ok" data-i="${i}" class="${c.s === "ok" ? "on" : ""}" title="Accept (Enter)">✓ Accept</button>
+            <button type="button" data-fa="unclear" data-i="${i}" class="${c.s === "unclear" ? "on" : ""}" title="Can't be sure what it says">? Unclear</button>
+        </div>
+        ${c.s === "unclear" ? `<input type="text" class="sr-f-note" data-fv="${i}" data-note="1" value="${esc(c.note || "")}" placeholder="What's unclear?">` : ""}
+    </div>`;
+}
+
+function renderFields() {
+    const s = survey(view.key);
+    const row = s.rows[view.r];
+    const content = el.querySelector(".sr-content");
+    if (!fields || !data) {
+        content.innerHTML = `<p class="sr-missing">The text to check isn't there yet: ${FOLDER}/${DATA_FILE} and ${FIELDS_FILE} are needed (ask Claude).</p>`;
+        return;
+    }
+    const pf = pageFields(row);
+    const copies = SETS.map(set => (row.cells[set] || [])[0]).filter(Boolean);
+    if (!pf && !/^Continuation/.test(row.label)) {
+        content.innerHTML = `<p class="sr-missing">${esc(row.label)}: no text to check on this page.</p>`;
+        return;
+    }
+    const part = pf ? pf.part : "continuation";
+    const list = pf ? pf.list : [{ key: "text", label: "Continuation sheet text (the whole house's)" }];
+    const cur = pf ? Math.min(fieldNow[part] || 0, list.length - 1) : 0;
+    const done = list.filter(f => cellOf(s.key, part, f.key).s).length;
+    content.innerHTML = `
+        <div class="sr-fields-body">
+            <div class="sr-f-zoom">${copies.map(e => `<figure data-id="${esc(idOf(e))}"><figcaption>${e.set}</figcaption><canvas></canvas></figure>`).join("") || `<p class="sr-missing">No page</p>`}</div>
+            <div class="sr-f-list">
+                <div class="sr-f-count">${done} of ${list.length} checked${part === "continuation" ? "" : " · Enter accepts and goes on"}</div>
+                ${list.map((f, i) => fieldRowHtml(s.key, part, f, i, i === cur)).join("")}
+            </div>
+        </div>`;
+    view.fieldPart = part; view.fieldList = list;
+    pickField(cur, true);
+}
+
+// Show the picked field from both copies, large
+async function pickField(i, focus) {
+    const list = view.fieldList, part = view.fieldPart;
+    if (!list || !list[i]) return;
+    fieldNow[part] = i;
+    el.querySelectorAll(".sr-field").forEach(f => f.classList.toggle("current", Number(f.dataset.i) === i));
+    const rowEl = el.querySelector(`.sr-field[data-i="${i}"]`);
+    if (rowEl) {
+        rowEl.scrollIntoView({ block: "nearest" });
+        if (focus) { const inp = rowEl.querySelector("[data-fv]:not([data-note])"); if (inp && document.activeElement !== inp) inp.focus({ preventScroll: true }); }
+    }
+    const box = list[i].box || [0, 0, 1, 1];
+    const pad = part === "continuation" ? 0 : 0.025;
+    const r = [Math.max(0, box[0] - pad), Math.max(0, box[1] - pad), Math.min(1, box[2] + pad), Math.min(1, box[3] + pad)];
+    const row = survey(view.key).rows[view.r];
+    const token = (pickField.token = {});
+    for (const fig of el.querySelectorAll(".sr-f-zoom figure")) {
+        const e = byId(row, fig.dataset.id);
+        const canvas = fig.querySelector("canvas");
+        try {
+            const scale = part === "continuation" ? BIG_SCALE : 3.2;
+            const page = await pageCanvas(e, 0, scale, hasStraight);
+            if (pickField.token !== token) return;
+            const sx = r[0] * page.width, sy = r[1] * page.height, sw = (r[2] - r[0]) * page.width, sh = (r[3] - r[1]) * page.height;
+            canvas.width = Math.round(sw); canvas.height = Math.round(sh);
+            const g = canvas.getContext("2d");
+            g.drawImage(page, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            if (part !== "continuation") {   // The field's own box
+                g.strokeStyle = "rgba(43, 87, 154, 0.8)"; g.lineWidth = 3;
+                g.strokeRect((box[0] - r[0]) * page.width, (box[1] - r[1]) * page.height, (box[2] - box[0]) * page.width, (box[3] - box[1]) * page.height);
+            }
+        } catch (err) { fig.querySelector("figcaption").textContent += " (couldn't draw: " + err.message + ")"; }
+    }
+}
+
+function fieldInput(t) {
+    const i = Number(t.dataset.fv);
+    const f = view.fieldList[i];
+    const c = cellOf(view.key, view.fieldPart, f.key);
+    if (t.dataset.note) c.note = t.value;
+    else {
+        c.v = t.value;
+        const row = t.closest(".sr-field");
+        const label = row.querySelector(".sr-f-label");
+        const mark = label.querySelector(".sr-f-changed");
+        if (c.v !== c.t && !mark) label.insertAdjacentHTML("beforeend", ` <span class="sr-f-changed" title="Changed from: ${esc(c.t || "(empty)")}">edited</span>`);
+        if (c.v === c.t && mark) mark.remove();
+    }
+    saveData();
+}
+
+function setFieldStatus(i, st) {
+    const f = view.fieldList[i];
+    const c = cellOf(view.key, view.fieldPart, f.key);
+    c.s = c.s === st && st === "unclear" ? "" : st;
+    saveData();
+    const row = el.querySelector(`.sr-field[data-i="${i}"]`);
+    row.outerHTML = fieldRowHtml(view.key, view.fieldPart, f, i, true);
+    const list = view.fieldList;
+    el.querySelector(".sr-f-count").firstChild.textContent = `${list.filter(x => cellOf(view.key, view.fieldPart, x.key).s).length} of ${list.length} checked`;
+}
+
+function fieldAction(b) {
+    const i = Number(b.dataset.i);
+    if (b.dataset.fa === "ok") { setFieldStatus(i, "ok"); pickField(Math.min(i + 1, view.fieldList.length - 1), true); }
+    if (b.dataset.fa === "unclear") {
+        setFieldStatus(i, "unclear");
+        pickField(i, false);
+        const note = el.querySelector(`.sr-field[data-i="${i}"] .sr-f-note`);
+        if (note) note.focus();
+    }
+}
+
+document.addEventListener("keydown", function (e) {
+    if (!el || el.hidden || view.mode !== "fields") return;
+    const t = e.target;
+    if (t.dataset && t.dataset.fv != null && e.key === "Enter" && !e.shiftKey && t.tagName === "INPUT" && !t.dataset.note) {
+        e.preventDefault();
+        fieldAction({ dataset: { fa: "ok", i: t.dataset.fv } });
+    }
+});
+document.addEventListener("focusin", function (e) {
+    if (!el || el.hidden || view.mode !== "fields") return;
+    const row = e.target.closest && e.target.closest(".sr-field");
+    if (row && Number(row.dataset.i) !== fieldNow[view.fieldPart]) pickField(Number(row.dataset.i), false);
+});
