@@ -30,21 +30,26 @@
 // folder can't be written): its "pages" list, in order, is what each house's
 // PDF is made from.
 //
-// Four ways to look, from the switch at the top: Pages (every row, small),
-// One page (one row large, side by side), Overlay (one row's two copies,
-// one over the other: 2-18 on the left of the slider, 2-7 on the right) and
-// Fields (checking the page's text, below).
+// Three ways to look, from the switch at the top: Pages (every row, small),
+// One page (one row large, side by side) and Overlay (one row's two copies,
+// one over the other: 2-18 on the left of the slider, 2-7 on the right).
 //
-// Fields: the master copy of every survey's text, in
-// TEMP-HouseInventory/survey-data.json (started by Claude from the
-// transcriptions; this tool keeps it from then on, and the house PDFs' hidden
-// text and the site's search come from it). Each field of the front and
-// second page (where each sits on the form: fields.json) can be corrected,
-// then marked Accept or Unclear (with a note). Picking a field shows that part
-// of the page from both copies, large. Enter accepts and goes to the next
-// field. Continuation sheets have one text for the house.
-//
-// Keys: ← → the previous or next survey, ↑ ↓ the previous or next page,
+// The text: the master copy of every survey's text is
+// TEMP-HouseInventory/survey-data.json (started by Claude from its readings of
+// the scans; this tool keeps it from then on, and the house PDFs' hidden text
+// and the site's search come from it). In One page and Overlay, on the
+// straightened pages, each field's answer is highlighted (where each sits:
+// fields.json):
+//   yellow: read with confidence (counts as accepted: nothing to do)
+//   orange: the two copies differ there (straight/compare.json: ink on one
+//     copy that isn't on the other)
+//   red: unsure: flagged when read, or written in but not read yet
+//   a green outline: edited, or checked and left as it is
+//   no fill: nothing written there
+// Click one to see and change its text. The map fields keep both what the
+// form records and a correction (what the map really shows). H shows and
+// hides the highlights.
+// Keys: ← → the previous or next survey, ↑ ↓ the previous or next page, H the highlights,
 // B blinks the overlay, Esc closes.
 // Editor only, not published.
 
@@ -74,7 +79,8 @@ let saveTimer = null;
 let fields = null;       // fields.json: { front: [{ key, label, box }], second: [...] }
 let data = null;         // survey-data.json: { version, updated, houses: { key: { front: { field: { v, t, s, note } }, second, continuation } } }
 let dataTimer = null;
-let fieldNow = { front: 0, second: 0 };   // The field picked, by page kind
+let compare = {};        // straight/compare.json: survey → row label → field → [ink 2-18, ink 2-7, differing px, inked px]
+let highlights = true;
 
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -109,10 +115,11 @@ async function load() {
     try { await (await folder()).getDirectoryHandle("straight"); hasStraight = true; } catch (err) { hasStraight = false; }
     regions = (hasStraight && await readJson(REGIONS_FILE, "straight")) || {};
     fields = await readJson(FIELDS_FILE);
+    compare = (hasStraight && await readJson("compare.json", "straight")) || {};
     data = await readJson(DATA_FILE);
     let dataBackup = null;
     try { dataBackup = JSON.parse(localStorage.getItem(DATA_BACKUP_KEY)); } catch (err) { /* None */ }
-    if (dataBackup && dataBackup.houses && (!data || (dataBackup.updated || "") > (data.updated || ""))) data = dataBackup;
+    if (dataBackup && dataBackup.houses && dataBackup.version === (data || {}).version && (dataBackup.updated || "") > (data.updated || "")) data = dataBackup;
     let backup = null;
     try { backup = JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch (err) { /* None */ }
     if (saved && saved.version !== SAVE_VERSION) saved = null;
@@ -425,9 +432,10 @@ function build() {
     el.addEventListener("change", onChange);
     document.addEventListener("keydown", function (e) {
         if (!el || el.hidden) return;
-        if (e.key === "Escape") { close(); e.stopPropagation(); e.preventDefault(); return; }
+        if (e.key === "Escape") { if (closePopup()) { e.stopPropagation(); e.preventDefault(); return; } close(); e.stopPropagation(); e.preventDefault(); return; }
         if (e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select")) return;
         if ((e.key === "b" || e.key === "B") && view.mode === "overlay") { blink(); e.preventDefault(); return; }
+        if ((e.key === "h" || e.key === "H") && view.mode !== "pages") { toggleHighlights(); e.preventDefault(); return; }
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
         if (e.key === "ArrowDown" || e.key === "ArrowUp") { moveRow(e.key === "ArrowDown" ? 1 : -1); e.preventDefault(); }
@@ -493,7 +501,7 @@ function nextTodo() {
 
 function renderHead() {
     const s = survey(view.key);
-    const modes = [["pages", "▦", "Pages", "Every row, small"], ["one", "▭", "One page", "One row large, side by side"], ["overlay", "◩", "Overlay", "One copy over the other"], ["fields", "✎", "Fields", "Check the page's text, field by field"]];
+    const modes = [["pages", "▦", "Pages", "Every row, small"], ["one", "▭", "One page", "One row large, side by side"], ["overlay", "◩", "Overlay", "One copy over the other"]];
     const rows = rowsOf(s);
     if (!rows.includes(view.r)) view.r = rows[0] || 0;
     el.querySelector(".sr-head").innerHTML = `
@@ -503,6 +511,7 @@ function renderHead() {
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, name, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
+        ${view.mode !== "pages" ? `<button type="button" data-sr="hl" class="${highlights ? "on" : ""}" title="Show or hide the text highlights (H)" aria-pressed="${highlights}">▨ Highlights</button>` : ""}
         ${view.mode === "one" ? `<button type="button" data-sr="zoom" title="Fit / full size">${view.zoom ? "Fit" : "Full size"}</button>` : view.mode === "overlay" ? `<button type="button" data-sr="zoom" title="Fit / full size / double">Zoom</button>` : ""}
         <label class="sr-reviewed" title="This page (${esc((s.rows[view.r] || {}).label || "")})"><input type="checkbox" data-sr="reviewed"${pageDone(s.key, view.r) ? " checked" : ""}> Page reviewed</label>
         <button type="button" data-sr="donenext" class="sr-primary" title="Mark this page reviewed and go to the next page not reviewed">Reviewed, next ▶</button>`;
@@ -514,7 +523,6 @@ function renderSurvey() {
     main.className = "sr-main mode-" + view.mode + (view.zoom ? " zoomed" : "");
     if (view.mode === "pages") renderPages();
     else if (view.mode === "one") renderOne();
-    else if (view.mode === "fields") renderFields();
     else renderOverlay();
     prefetch(1);
 }
@@ -655,10 +663,10 @@ function onClick(e) {
     if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
-    const fAct = e.target.closest("[data-fa]");
-    if (fAct) { fieldAction(fAct); return; }
-    const fRow = e.target.closest(".sr-field");
-    if (fRow && !e.target.closest("button")) pickField(Number(fRow.dataset.i), false);
+    const hl = e.target.closest(".sr-hl");
+    if (hl) { openPopup(hl); return; }
+    if (e.target.closest(".sr-pop")) { popupClick(e); return; }
+    if (e.target.closest("[data-sr=hl]")) { toggleHighlights(); return; }
     const ovAct = e.target.closest("button[data-ov]")?.dataset.ov;
     if (ovAct === "blink") { blink(!!ov.blink); return; }
     if (ovAct === "reset" && ovNow) { ovNow.adj = { dx: 0, dy: 0, rot: 0, scale: 1 }; setAdjustInputs(); drawOverlay(); saveAdjust(); return; }
@@ -694,7 +702,7 @@ function onClick(e) {
 
 function onInput(e) {
     const t = e.target;
-    if (t.dataset.fv != null) { fieldInput(t); return; }
+    if (t.dataset.pf) { popupInput(t); return; }
     if (t.dataset.ov && t.dataset.ov !== "pick") { overlayInput(t); return; }
     if (t.dataset.sr === "q") { view.q = t.value; renderList(); }
     if (t.dataset.sr === "notes") {
@@ -738,7 +746,7 @@ function renderOne() {
         return `<div class="sr-big-col" data-r="${view.r}" data-id="${esc(idOf(e))}">
             <div class="sr-big-label"><b>${set}</b><span class="sr-keep">${keepHtml(s, row, e, view.r)}</span>
                 <button type="button" data-sr="rotl" title="Turn left">⟲</button><button type="button" data-sr="rotr" title="Turn right">⟳</button></div>
-            <img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">
+            <div class="sr-hl-wrap" data-id="${esc(idOf(e))}"><img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">${rot ? "" : highlightHtml(s.key, row)}</div>
             <div class="sr-file">${esc(e.file)} p.${e.page}</div></div>`;
     }).join("") || `<div class="sr-big-col"><div class="sr-big-label"><b>${set}</b></div><span class="sr-missing">No page</span></div>`}</div>`);
     if (c && mixed(c)) cols.push(`<div class="sr-big-set"><div class="sr-big-col"><div class="sr-big-label"><b>Result</b><span class="sr-file">${esc(resultNote(c))}</span></div><img data-result="${view.r}" alt="The combined front page"></div></div>`);
@@ -797,7 +805,7 @@ function renderOverlay() {
         </div>
         <div class="sr-ov-body">
             <div class="sr-ov-side" data-side="2-18"></div>
-            <div class="sr-ov-stage"><canvas class="sr-ov-canvas"></canvas><div class="sr-ov-loading">Drawing the pages…</div></div>
+            <div class="sr-ov-stage"><canvas class="sr-ov-canvas"></canvas><div class="sr-hl-layer"></div><div class="sr-ov-loading">Drawing the pages…</div></div>
             <div class="sr-ov-side" data-side="2-7"></div>
         </div>`;
     startOverlay();
@@ -947,6 +955,7 @@ function drawOverlay() {
     const label = el.querySelector(".sr-ov-top");
     if (label) label.textContent = text;
     canvas.className = "sr-ov-canvas zoom-" + ov.zoom;
+    placeLayer();
 }
 
 function saveAdjust() {
@@ -999,155 +1008,176 @@ function blink(stop) {
     drawOverlay();
 }
 
-// ---------- Fields: checking each page's text ----------
+// ---------- The text: highlights on the pages ----------
 
+// The fields of a row's page: the form's for front and second pages; the
+// typed text for continuation sheets
+const CONT_FIELD = { key: "text", label: "Continuation sheet text (the house's)", boxes: [[0.06, 0.13, 0.95, 0.95]] };
 function pageFields(row) {
     if (!fields) return null;
     if (kind(row) === "front") return { part: "front", list: fields.front };
     if (kind(row) === "second") return { part: "second", list: fields.second };
+    if (/^Continuation/.test(row.label)) return { part: "continuation", list: [CONT_FIELD] };
     return null;
 }
 
-function houseData(key) {
-    data.houses[key] = data.houses[key] || { front: {}, second: {} };
-    return data.houses[key];
-}
-
 function cellOf(key, part, k) {
-    const h = houseData(key);
-    if (part === "continuation") return h.continuation || (h.continuation = { v: "", t: "", s: "", note: "" });
+    const h = data.houses[key] = data.houses[key] || { front: {}, second: {} };
+    if (part === "continuation") return h.continuation || (h.continuation = { v: "", t: "", flag: "", note: "", ok: false });
     h[part] = h[part] || {};
-    return h[part][k] || (h[part][k] = { v: "", t: "", s: "", note: "" });
+    return h[part][k] || (h[part][k] = { v: "", t: "", flag: "", note: "", ok: false });
 }
 
-function fieldRowHtml(key, part, f, i, current) {
-    const c = cellOf(key, part, f.key);
-    const long = (c.v || "").length > 60 || part === "continuation";
-    const changedMark = c.t !== undefined && c.v !== c.t ? ` <span class="sr-f-changed" title="Changed from: ${esc(c.t || "(empty)")}">edited</span>` : "";
-    return `<div class="sr-field${current ? " current" : ""} st-${c.s || "todo"}" data-i="${i}">
-        <label class="sr-f-label" for="sr-f-${i}">${esc(f.label)}${changedMark}</label>
-        ${long ? `<textarea id="sr-f-${i}" data-fv="${i}" rows="${part === "continuation" ? 14 : 2}">${esc(c.v)}</textarea>` : `<input id="sr-f-${i}" type="text" data-fv="${i}" value="${esc(c.v)}">`}
-        <div class="sr-f-acts">
-            <button type="button" data-fa="ok" data-i="${i}" class="${c.s === "ok" ? "on" : ""}" title="Accept (Enter)">✓ Accept</button>
-            <button type="button" data-fa="unclear" data-i="${i}" class="${c.s === "unclear" ? "on" : ""}" title="Can't be sure what it says">? Unclear</button>
-        </div>
-        ${c.s === "unclear" ? `<input type="text" class="sr-f-note" data-fv="${i}" data-note="1" value="${esc(c.note || "")}" placeholder="What's unclear?">` : ""}
-    </div>`;
+const PRINTED = new Set(["condition", "site", "level"]);   // Answer areas with the form's own choices printed in them
+function looked(c) { return c.ok || c.v !== c.t || !!c.c; }
+
+// What a field's highlight shows: red, orange, yellow or none (nothing written)
+function fieldState(key, row, part, f) {
+    const cells = f.group ? fields[part].filter(x => x.group === f.group).map(x => cellOf(key, part, x.key)) : [cellOf(key, part, f.key)];
+    const m = ((compare[key] || {})[row.label] || {})[f.group || f.key];
+    const text = cells.map(c => c.v).join("").trim();
+    const inked = m ? m[3] >= 40 && Math.max(m[0], m[1]) >= 0.012 && !PRINTED.has(f.key) : !!text;
+    const differ = m && m[2] >= (f.key.startsWith("circa") ? 60 : 25) && m[2] >= 0.12 * m[3];
+    let color = "";
+    if (cells.some(c => c.flag === "unsure") || /\?|illegible/i.test(text) || (!text && inked)) color = "red";
+    else if (differ) color = "orange";
+    else if (text || (inked && part !== "continuation")) color = "yellow";
+    else if (part === "continuation") color = "yellow";
+    return { color: color, looked: cells.some(looked), text: text, differ: !!differ };
 }
 
-function renderFields() {
+function highlightHtml(key, row) {
+    if (!highlights || !useStraight() || !data) return "";
+    const pf = pageFields(row);
+    if (!pf) return "";
+    const done = new Set();
+    return pf.list.map(function (f) {
+        if (f.group) { if (done.has(f.group)) return ""; done.add(f.group); }
+        const st = fieldState(key, row, pf.part, f);
+        const label = f.group ? "Map data" : f.label;
+        return f.boxes.map(b => `<button type="button" class="sr-hl ${st.color || "empty"}${st.looked ? " looked" : ""}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
+            style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
+            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : ""))}"></button>`).join("");
+    }).join("");
+}
+
+function refreshHighlights() {
     const s = survey(view.key);
     const row = s.rows[view.r];
-    const content = el.querySelector(".sr-content");
-    if (!fields || !data) {
-        content.innerHTML = `<p class="sr-missing">The text to check isn't there yet: ${FOLDER}/${DATA_FILE} and ${FIELDS_FILE} are needed (ask Claude).</p>`;
-        return;
-    }
-    const pf = pageFields(row);
-    const copies = SETS.map(set => (row.cells[set] || [])[0]).filter(Boolean);
-    if (!pf && !/^Continuation/.test(row.label)) {
-        content.innerHTML = `<p class="sr-missing">${esc(row.label)}: no text to check on this page.</p>`;
-        return;
-    }
-    const part = pf ? pf.part : "continuation";
-    const list = pf ? pf.list : [{ key: "text", label: "Continuation sheet text (the whole house's)" }];
-    const cur = pf ? Math.min(fieldNow[part] || 0, list.length - 1) : 0;
-    const done = list.filter(f => cellOf(s.key, part, f.key).s).length;
-    content.innerHTML = `
-        <div class="sr-fields-body">
-            <div class="sr-f-zoom">${copies.map(e => `<figure data-id="${esc(idOf(e))}"><figcaption>${e.set}</figcaption><canvas></canvas></figure>`).join("") || `<p class="sr-missing">No page</p>`}</div>
-            <div class="sr-f-list">
-                <div class="sr-f-count">${done} of ${list.length} checked${part === "continuation" ? "" : " · Enter accepts and goes on"}</div>
-                ${list.map((f, i) => fieldRowHtml(s.key, part, f, i, i === cur)).join("")}
-            </div>
-        </div>`;
-    view.fieldPart = part; view.fieldList = list;
-    pickField(cur, true);
+    el.querySelectorAll(".sr-hl-wrap").forEach(function (w) {
+        w.querySelectorAll(".sr-hl").forEach(x => x.remove());
+        w.insertAdjacentHTML("beforeend", highlightHtml(s.key, row));
+    });
+    const layer = el.querySelector(".sr-hl-layer");
+    if (layer) { layer.innerHTML = highlightHtml(s.key, row); placeLayer(); }
 }
 
-// Show the picked field from both copies, large
-async function pickField(i, focus) {
-    const list = view.fieldList, part = view.fieldPart;
-    if (!list || !list[i]) return;
-    fieldNow[part] = i;
-    el.querySelectorAll(".sr-field").forEach(f => f.classList.toggle("current", Number(f.dataset.i) === i));
-    const rowEl = el.querySelector(`.sr-field[data-i="${i}"]`);
-    if (rowEl) {
-        rowEl.scrollIntoView({ block: "nearest" });
-        if (focus) { const inp = rowEl.querySelector("[data-fv]:not([data-note])"); if (inp && document.activeElement !== inp) inp.focus({ preventScroll: true }); }
-    }
-    const box = list[i].box || [0, 0, 1, 1];
-    const pad = part === "continuation" ? 0 : 0.025;
-    const r = [Math.max(0, box[0] - pad), Math.max(0, box[1] - pad), Math.min(1, box[2] + pad), Math.min(1, box[3] + pad)];
-    const row = survey(view.key).rows[view.r];
-    const token = (pickField.token = {});
-    for (const fig of el.querySelectorAll(".sr-f-zoom figure")) {
-        const e = byId(row, fig.dataset.id);
-        const canvas = fig.querySelector("canvas");
-        try {
-            const scale = part === "continuation" ? BIG_SCALE : 3.2;
-            const page = await pageCanvas(e, 0, scale, hasStraight);
-            if (pickField.token !== token) return;
-            const sx = r[0] * page.width, sy = r[1] * page.height, sw = (r[2] - r[0]) * page.width, sh = (r[3] - r[1]) * page.height;
-            canvas.width = Math.round(sw); canvas.height = Math.round(sh);
-            const g = canvas.getContext("2d");
-            g.drawImage(page, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-            if (part !== "continuation") {   // The field's own box
-                g.strokeStyle = "rgba(43, 87, 154, 0.8)"; g.lineWidth = 3;
-                g.strokeRect((box[0] - r[0]) * page.width, (box[1] - r[1]) * page.height, (box[2] - box[0]) * page.width, (box[3] - box[1]) * page.height);
-            }
-        } catch (err) { fig.querySelector("figcaption").textContent += " (couldn't draw: " + err.message + ")"; }
-    }
+function toggleHighlights() {
+    highlights = !highlights;
+    closePopup();
+    renderHead();
+    refreshHighlights();
 }
 
-function fieldInput(t) {
-    const i = Number(t.dataset.fv);
-    const f = view.fieldList[i];
-    const c = cellOf(view.key, view.fieldPart, f.key);
-    if (t.dataset.note) c.note = t.value;
-    else {
-        c.v = t.value;
-        const row = t.closest(".sr-field");
-        const label = row.querySelector(".sr-f-label");
-        const mark = label.querySelector(".sr-f-changed");
-        if (c.v !== c.t && !mark) label.insertAdjacentHTML("beforeend", ` <span class="sr-f-changed" title="Changed from: ${esc(c.t || "(empty)")}">edited</span>`);
-        if (c.v === c.t && mark) mark.remove();
-    }
+// The overlay's highlight layer sits exactly over the 2-18 page on the canvas
+function placeLayer() {
+    const layer = el && el.querySelector(".sr-hl-layer");
+    const canvas = el && el.querySelector(".sr-ov-canvas");
+    if (!layer || !canvas) return;
+    if (!layer.innerHTML && highlights) layer.innerHTML = highlightHtml(view.key, survey(view.key).rows[view.r]);
+    const stage = canvas.parentElement;
+    const r = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    Object.assign(layer.style, { left: (r.left - sr.left + stage.scrollLeft) + "px", top: (r.top - sr.top + stage.scrollTop) + "px", width: r.width + "px", height: r.height + "px" });
+}
+window.addEventListener("resize", () => placeLayer());
+
+// ---------- The popup: a field's text ----------
+
+let pop = null;   // { part, keys, anchor }
+
+function openPopup(hl) {
+    closePopup();
+    const part = hl.dataset.part, f = hl.dataset.f;
+    const list = part === "continuation" ? [CONT_FIELD] : f.startsWith("group:") ? fields[part].filter(x => x.group === f.slice(6)) : fields[part].filter(x => x.key === f);
+    const key = view.key;
+    const row = survey(key).rows[view.r];
+    const st = fieldState(key, row, part, list[0].group ? Object.assign({}, list[0], { key: list[0].group }) : list[0]);
+    const box = document.createElement("div");
+    box.className = "sr-pop";
+    box.setAttribute("role", "dialog");
+    box.innerHTML = `
+        <div class="sr-pop-head"><b>${esc(list[0].group ? "Map data" : list[0].label)}</b>
+            ${st.color === "orange" ? `<span class="sr-pop-tag orange">The copies differ here</span>` : ""}
+            <button type="button" data-pa="close" title="Close (Esc)" aria-label="Close">✕</button></div>
+        ${list.map(function (fl, i) {
+            const c = cellOf(key, part, fl.key);
+            const long = part === "continuation" || (c.v || "").length > 50 || fl.boxes.length > 1;
+            const input = (k, value, ph) => long && k === "v"
+                ? `<textarea data-pf="${i}" data-k="${k}" rows="${part === "continuation" ? 16 : 3}" placeholder="${ph}">${esc(value)}</textarea>`
+                : `<input type="text" data-pf="${i}" data-k="${k}" value="${esc(value)}" placeholder="${ph}">`;
+            return `<div class="sr-pop-field">
+                ${list.length > 1 ? `<label class="sr-pop-label">${esc(fl.label)}</label>` : ""}
+                ${fl.correctable ? `<label class="sr-pop-sub">As recorded on the form</label>` : ""}
+                ${input("v", c.v, "Nothing written")}
+                ${c.t !== undefined && c.v !== c.t ? `<div class="sr-pop-was">First read as: ${esc(c.t || "(nothing)")}</div>` : ""}
+                ${fl.correctable ? `<label class="sr-pop-sub">Correction (what the map really shows)</label>${input("c", c.c || "", "Only if the form got it wrong")}
+                    <input type="text" data-pf="${i}" data-k="cnote" value="${esc(c.cnote || "")}" placeholder="Source of the correction">` : ""}
+                <div class="sr-pop-row">
+                    <label><input type="checkbox" data-pf="${i}" data-k="flag"${c.flag === "unsure" ? " checked" : ""}> Not sure</label>
+                    <input type="text" data-pf="${i}" data-k="note" value="${esc(c.note || "")}" placeholder="Note">
+                </div>
+            </div>`;
+        }).join("")}
+        <div class="sr-pop-acts"><button type="button" data-pa="ok" class="sr-primary" title="Mark it checked as it is (Enter)">✓ Looks right</button><button type="button" data-pa="close">Close</button></div>`;
+    el.appendChild(box);
+    pop = { part, list, key, box, anchor: hl };
+    // Beside the highlight, kept on screen
+    const r = hl.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    const bw = Math.min(part === "continuation" ? 640 : 420, W - 20);
+    box.style.width = bw + "px";
+    let left = Math.min(Math.max(10, r.left), W - bw - 10);
+    let top = r.bottom + 6;
+    box.style.left = left + "px"; box.style.top = top + "px";
+    const bh = box.getBoundingClientRect().height;
+    if (top + bh > H - 10) box.style.top = Math.max(10, r.top - bh - 6) + "px";
+    hl.classList.add("open");
+    const first = box.querySelector("[data-k=v]");
+    if (first) { first.focus(); if (first.select && first.tagName === "INPUT") first.select(); }
+}
+
+function closePopup() {
+    if (!pop) return false;
+    pop.box.remove();
+    pop.anchor.classList.remove("open");
+    pop = null;
+    refreshHighlights();
+    return true;
+}
+
+function popupInput(t) {
+    if (!pop) return;
+    const c = cellOf(pop.key, pop.part, pop.list[Number(t.dataset.pf)].key);
+    const k = t.dataset.k;
+    if (k === "flag") c.flag = t.checked ? "unsure" : "";
+    else c[k] = t.value;
     saveData();
 }
 
-function setFieldStatus(i, st) {
-    const f = view.fieldList[i];
-    const c = cellOf(view.key, view.fieldPart, f.key);
-    c.s = c.s === st && st === "unclear" ? "" : st;
-    saveData();
-    const row = el.querySelector(`.sr-field[data-i="${i}"]`);
-    row.outerHTML = fieldRowHtml(view.key, view.fieldPart, f, i, true);
-    const list = view.fieldList;
-    el.querySelector(".sr-f-count").firstChild.textContent = `${list.filter(x => cellOf(view.key, view.fieldPart, x.key).s).length} of ${list.length} checked`;
-}
-
-function fieldAction(b) {
-    const i = Number(b.dataset.i);
-    if (b.dataset.fa === "ok") { setFieldStatus(i, "ok"); pickField(Math.min(i + 1, view.fieldList.length - 1), true); }
-    if (b.dataset.fa === "unclear") {
-        setFieldStatus(i, "unclear");
-        pickField(i, false);
-        const note = el.querySelector(`.sr-field[data-i="${i}"] .sr-f-note`);
-        if (note) note.focus();
+function popupClick(e) {
+    const act = e.target.closest("[data-pa]")?.dataset.pa;
+    if (act === "close") closePopup();
+    if (act === "ok") {
+        pop.list.forEach(fl => { const c = cellOf(pop.key, pop.part, fl.key); c.ok = true; if (c.flag === "unsure") c.flag = ""; });
+        saveData();
+        closePopup();
     }
 }
 
 document.addEventListener("keydown", function (e) {
-    if (!el || el.hidden || view.mode !== "fields") return;
+    if (!pop || e.key !== "Enter" || e.shiftKey) return;
     const t = e.target;
-    if (t.dataset && t.dataset.fv != null && e.key === "Enter" && !e.shiftKey && t.tagName === "INPUT" && !t.dataset.note) {
-        e.preventDefault();
-        fieldAction({ dataset: { fa: "ok", i: t.dataset.fv } });
-    }
+    if (t.tagName === "INPUT" && t.type === "text" && t.closest(".sr-pop")) { e.preventDefault(); closePopup(); }
 });
-document.addEventListener("focusin", function (e) {
-    if (!el || el.hidden || view.mode !== "fields") return;
-    const row = e.target.closest && e.target.closest(".sr-field");
-    if (row && Number(row.dataset.i) !== fieldNow[view.fieldPart]) pickField(Number(row.dataset.i), false);
-});
+document.addEventListener("mousedown", function (e) {
+    if (pop && !e.target.closest(".sr-pop") && !e.target.closest(".sr-hl")) closePopup();
+}, true);
