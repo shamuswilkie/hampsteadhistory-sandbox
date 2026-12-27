@@ -2,7 +2,10 @@
 // the 2-18 set beside the 2-7 set, one survey at a time, to choose which
 // pages make up each house's own PDF.
 //
-// Opened from the editor panel's "House survey…" button. Needs the website
+// Opened from the editor panel's "House survey…" button. "Straightened" (on
+// by default, if TEMP-HouseInventory/straight is there) shows the squared-up
+// copies Claude made of every page (lined up to one reference copy of each
+// form page); off shows the scans as they are. Needs the website
 // folder (chosen in the editor): it reads the scans straight from
 // TEMP-HouseInventory/2-18 and /2-7 there (drawn with pdf.js), and what's on
 // each survey's pages from TEMP-HouseInventory/review-index.json (made by
@@ -36,7 +39,8 @@ let api = null;          // From edit.js: websiteFolder()
 let index = null;        // review-index.json
 let saved = null;        // review.json: { version, updated, surveys: { key: { reviewed, notes, choices, first, pages } } }
 let el = null;
-let view = { show: "all", q: "", key: null };
+let view = { show: "all", q: "", key: null, straight: true };
+let hasStraight = false;     // TEMP-HouseInventory/straight is there
 let pdfjs = null;
 const docs = new Map();      // "set/file" → pdf.js document (promise)
 const images = new Map();    // "set/file/page/rot/scale" → object URL (promise)
@@ -71,6 +75,7 @@ async function load() {
     index = await readJson(INDEX_FILE);
     if (!index) throw new Error(`${FOLDER}/${INDEX_FILE} is missing: ask Claude to put it there.`);
     saved = await readJson(SAVE_FILE);
+    try { await (await folder()).getDirectoryHandle("straight"); hasStraight = true; } catch (err) { hasStraight = false; }
     let backup = null;
     try { backup = JSON.parse(localStorage.getItem(BACKUP_KEY)); } catch (err) { /* None */ }
     // The browser's copy is newer (the folder couldn't be written last time): use it
@@ -116,11 +121,19 @@ async function loadPdfjs() {
     return pdfjs;
 }
 
+// The straightened copies (straight/<set>/<file>: same pages, squared up and
+// centered on the reference form, already the right way up) or the scans
+function useStraight() { return view.straight && hasStraight; }
+function baseRot(e) { return useStraight() ? 0 : e.rot; }
+
 function docFor(set, file) {
-    const key = set + "/" + file;
+    const straight = useStraight();
+    const key = (straight ? "straight/" : "") + set + "/" + file;
     if (!docs.has(key)) docs.set(key, (async function () {
         const lib = await loadPdfjs();
-        const dir = await (await folder()).getDirectoryHandle(set);
+        let dir = await folder();
+        if (straight) dir = await dir.getDirectoryHandle("straight");
+        dir = await dir.getDirectoryHandle(set);
         const data = await (await (await dir.getFileHandle(file)).getFile()).arrayBuffer();
         return lib.getDocument({ data: data }).promise;
     })());
@@ -128,7 +141,7 @@ function docFor(set, file) {
 }
 
 function pageImage(entry, rot, scale) {
-    const key = [entry.set, entry.file, entry.page, rot, scale].join("/");
+    const key = [useStraight() ? "s" : "o", entry.set, entry.file, entry.page, rot, scale].join("/");
     if (!images.has(key)) images.set(key, (async function () {
         const doc = await docFor(entry.set, entry.file);
         const page = await doc.getPage(entry.page);
@@ -175,7 +188,7 @@ function pagesFor(key) {
         const order = first === "2-7" ? ["2-7", "2-18"] : ["2-18", "2-7"];
         order.forEach(function (set) {
             (row.cells[set] || []).forEach(function (e) {
-                if (included(key, e)) out.push({ set: e.set, file: e.file, page: e.page, rot: (e.rot + rotation(key, e)) % 360, label: row.label });
+                if (included(key, e)) out.push({ set: e.set, file: e.file, page: e.page, rot: (e.rot + rotation(key, e)) % 360, turn: rotation(key, e), label: row.label });
             });
         });
     });
@@ -193,6 +206,10 @@ export async function openSurveyReview() {
     try { await load(); }
     catch (err) { alert(err.message); return; }
     if (!el) build();
+    const sw = el.querySelector('[data-sr="straight"]');
+    sw.disabled = !hasStraight;
+    sw.checked = useStraight();
+    sw.parentElement.title = hasStraight ? sw.parentElement.title : "No straightened copies yet (TEMP-HouseInventory/straight)";
     el.hidden = false;
     if (!view.key) view.key = (index.surveys.find(s => !(saved.surveys[s.key] || {}).reviewed) || index.surveys[0]).key;
     renderList();
@@ -219,6 +236,7 @@ function build() {
                 <option value="notes">With notes</option>
             </select></label>
             <label class="cat-search"><span class="cat-sr">Search</span><input type="search" data-sr="q" placeholder="Number, name or address…"></label>
+            <label class="sr-straight" title="Show the pages squared up and centered (straight/), or as they were scanned"><input type="checkbox" data-sr="straight" checked> Straightened</label>
             <span class="cat-count"></span>
             <span class="sr-status" role="status" aria-live="polite"></span>
             <button type="button" data-sr="close" class="cat-close" title="Close (Esc)" aria-label="Close">✕</button>
@@ -288,7 +306,7 @@ function renderSurvey() {
         </div>
         <div class="sr-out">
             <b>This house's PDF: ${pages.length} page${pages.length === 1 ? "" : "s"}</b>
-            <div class="sr-strip">${pages.map((p, i) => `<figure><img data-thumb="${esc([p.set, p.file, p.page, p.rot].join("|"))}" alt=""><figcaption>${i + 1}. ${esc(p.label)} (${p.set})</figcaption></figure>`).join("") || "<span>No pages kept.</span>"}</div>
+            <div class="sr-strip">${pages.map((p, i) => `<figure><img data-thumb="${esc([p.set, p.file, p.page, useStraight() ? p.turn : p.rot].join("|"))}" alt=""><figcaption>${i + 1}. ${esc(p.label)} (${p.set})</figcaption></figure>`).join("") || "<span>No pages kept.</span>"}</div>
         </div>
         <label class="sr-notes">Notes<textarea data-sr="notes" rows="3" placeholder="Anything to remember about this survey or its pages">${esc(st.notes || "")}</textarea></label>`;
     fillImages(main);
@@ -312,7 +330,7 @@ function rowHtml(s, row, r) {
 
 function cardHtml(s, e, r, set, i) {
     const inc = included(s.key, e);
-    const rot = (e.rot + rotation(s.key, e)) % 360;
+    const rot = (baseRot(e) + rotation(s.key, e)) % 360;
     return `<div class="sr-card${inc ? " on" : ""}" data-r="${r}" data-set="${set}" data-i="${i}">
         <img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set + " page")}" data-sr="big" title="See it big">
         <div class="sr-card-bar">
@@ -341,7 +359,7 @@ function prefetch(step) {
     const next = list[i + step];
     if (!next) return;
     next.rows.forEach(row => SETS.forEach(set => (row.cells[set] || []).forEach(function (e) {
-        pageImage(e, (e.rot + rotation(next.key, e)) % 360, THUMB_SCALE).catch(() => {});
+        pageImage(e, (baseRot(e) + rotation(next.key, e)) % 360, THUMB_SCALE).catch(() => {});
     })));
 }
 
@@ -427,6 +445,11 @@ function onChange(e) {
     if (t.dataset.ov === "pick" && big) { startOverlay(survey(view.key), survey(view.key).rows[big.r]); return; }
     if (t.dataset.ov) return;
     if (t.dataset.sr === "show") { view.show = t.value; renderList(); }
+    if (t.dataset.sr === "straight") {
+        view.straight = t.checked;
+        renderSurvey();
+        if (big) openBig(big.r, big.mode);
+    }
     if (t.dataset.sr === "reviewed") { state(view.key).reviewed = t.checked; changed(view.key); renderList(); }
     if (t.dataset.sr === "include") {
         const entry = entryAt(t.closest(".sr-card"));
@@ -482,7 +505,7 @@ function openBig(r, mode) {
             <button type="button" data-sr="bigclose" title="Close (Esc)">✕</button>
         </div>
         ${big.mode === "overlay" ? overlayHtml(s, row) : `<div class="sr-big-pages">${SETS.map(set => `<div class="sr-big-col"><b>${set}</b>${(row.cells[set] || []).map(e => {
-            const rot = (e.rot + rotation(s.key, e)) % 360;
+            const rot = (baseRot(e) + rotation(s.key, e)) % 360;
             return `<img data-big="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">`;
         }).join("") || `<span class="sr-missing">No page</span>`}</div>`).join("")}</div>`}`;
     if (big.mode === "overlay") { startOverlay(s, row); return; }
@@ -551,15 +574,16 @@ async function startOverlay(s, row) {
     const ea = row.cells["2-18"][pickOf("2-18")], eb = row.cells["2-7"][pickOf("2-7")];
     const token = big.token = {};
     try {
-        // Drawn as scanned (the turns chosen for the PDF aren't applied: the alignment is for the pages as scanned)
-        const [ia, ib] = await Promise.all([pageImage(ea, ea.rot, BIG_SCALE), pageImage(eb, eb.rot, BIG_SCALE)].map(p => p.then(loadImg)));
+        // Drawn without the turns chosen for the PDF: the alignment is for the pages as they come
+        const [ia, ib] = await Promise.all([pageImage(ea, baseRot(ea), BIG_SCALE), pageImage(eb, baseRot(eb), BIG_SCALE)].map(p => p.then(loadImg)));
         if (big?.token !== token) return;
-        const key = pairKey(ea, eb);
-        const auto = (row.align || {})[key];
+        // Straightened copies are both lined up to the same reference form already
+        const key = (useStraight() ? "s:" : "") + pairKey(ea, eb);
+        const auto = useStraight() ? { m: [1, 0, 0, 0, 1, 0], cc: null } : (row.align || {})[pairKey(ea, eb)];
         const adj = Object.assign({ dx: 0, dy: 0, rot: 0, scale: 1 }, ((state(s.key).align || {})[key]) || {});
         big.ov = { s, row, ea, eb, ia, ib, key, auto: auto && auto.m ? auto.m : null, adj };
         b.querySelector(".sr-ov-loading").remove();
-        b.querySelector(".sr-ov-note").textContent = auto && auto.m ? `Automatic match: ${Math.round(auto.cc * 100)}%` : "No automatic match: line it up by hand";
+        b.querySelector(".sr-ov-note").textContent = useStraight() ? "Both straightened to the reference form" : auto && auto.m ? `Automatic match: ${Math.round(auto.cc * 100)}%` : "No automatic match: line it up by hand";
         setAdjustInputs();
         drawOverlay();
         hookDrag(b.querySelector(".sr-ov-canvas"));

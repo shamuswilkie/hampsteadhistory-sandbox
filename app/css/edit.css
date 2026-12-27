@@ -1268,3 +1268,4 @@ body.gallery-docked .edit-writer {
 .sr-ov-canvas.zoom-full { width: auto; }
 .sr-ov-canvas.zoom-double { width: 200%; }
 .sr-ov-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ccc; }
+.sr-straight { display: flex; align-items: center; gap: 5px; }
