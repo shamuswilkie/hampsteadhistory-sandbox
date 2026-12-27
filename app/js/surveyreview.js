@@ -20,6 +20,8 @@
 //     boxes match; where a photo was pasted past its box, all of it is taken,
 //     from straight/regions.json).
 //   Second page: "Keep sheet" on one copy.
+//   Either: "Also keep whole sheet" keeps the other copy too, as its own page
+//     (for handwritten notes, say), and "First in PDF" picks which comes first.
 //   Continuation sheets and other pages: "Keep" on each (both can be kept).
 // Every page is marked reviewed on its own (the page buttons show which are
 // done; "Reviewed, next" marks this page and goes on to the next one left),
@@ -248,12 +250,14 @@ function defaultSheet(row) {
 function choice(key, row) {
     const c = ((saved.surveys[key] || {}).rows || {})[row.label] || {};
     const sheet = byId(row, c.sheet) || defaultSheet(row);
-    return { sheet: sheet, map: byId(row, c.map) || sheet, photo: byId(row, c.photo) || sheet };
+    const also = byId(row, c.also);
+    return { sheet: sheet, map: byId(row, c.map) || sheet, photo: byId(row, c.photo) || sheet,
+        also: also && idOf(also) !== idOf(sheet) ? also : null, alsoFirst: !!c.alsoFirst };
 }
 function mixed(c) { return idOf(c.map) !== idOf(c.sheet) || idOf(c.photo) !== idOf(c.sheet); }
 
 function kept(key, row, e) {
-    if (kind(row) !== "each") return idOf(choice(key, row).sheet) === idOf(e);
+    if (kind(row) !== "each") { const c = choice(key, row); return idOf(c.sheet) === idOf(e) || (!!c.also && idOf(c.also) === idOf(e)); }
     const c = (((saved.surveys[key] || {}).rows || {})[row.label] || {}).keep || {};
     return idOf(e) in c ? c[idOf(e)] : !!e.include;
 }
@@ -276,7 +280,11 @@ function pagesFor(key) {
         const extra = {};
         if (kind(row) === "front" && idOf(c.map) !== idOf(c.sheet)) extra.map = ref(c.map);
         if (kind(row) === "front" && idOf(c.photo) !== idOf(c.sheet)) extra.photo = ref(c.photo);
-        out.push(pageOf(c.sheet, extra));
+        const main = pageOf(c.sheet, extra);
+        if (!c.also) { out.push(main); return; }
+        // The other copy kept whole as well (handwritten notes, say), before or after
+        const other = pageOf(c.also, { label: row.label + " (other copy)" });
+        if (c.alsoFirst) out.push(other, main); else out.push(main, other);
     });
     return out;
 }
@@ -294,7 +302,10 @@ function setKeep(row, e, what, on) {
     } else {
         const cur = choice(view.key, row);
         const r = { sheet: idOf(cur.sheet), map: idOf(cur.map), photo: idOf(cur.photo) };
-        if (what === "sheet") { r.sheet = r.map = r.photo = idOf(e); }
+        if (cur.also) { r.also = idOf(cur.also); r.alsoFirst = cur.alsoFirst; }
+        if (what === "sheet") { r.sheet = r.map = r.photo = idOf(e); if (r.also === idOf(e)) { delete r.also; delete r.alsoFirst; } }
+        else if (what === "also") { if (on) r.also = idOf(e); else { delete r.also; delete r.alsoFirst; } }
+        else if (what === "first") r.alsoFirst = r.also === idOf(e);
         else r[what] = idOf(e);
         st.rows[row.label] = r;
     }
@@ -309,7 +320,10 @@ function keepHtml(s, row, e, r) {
     }
     const c = choice(s.key, row);
     const radio = (what, text) => `<label><input type="radio" name="${what}-${r}" data-keep="${what}" data-r="${r}" data-id="${id}"${idOf(c[what]) === idOf(e) ? " checked" : ""}> ${text}</label>`;
-    return radio("sheet", "Keep sheet") + (kind(row) === "front" ? radio("map", "Keep MAP") + radio("photo", "Keep PHOTO") : "");
+    const isSheet = idOf(c.sheet) === idOf(e), isAlso = !!c.also && idOf(c.also) === idOf(e);
+    const also = isSheet ? "" : `<label title="Keep this whole copy too, as its own page (for handwritten notes, say)"><input type="checkbox" data-keep="also" data-r="${r}" data-id="${id}"${isAlso ? " checked" : ""}> Also keep whole sheet</label>`;
+    const first = c.also && (isSheet || isAlso) ? `<label title="Which of the two kept pages comes first in the house's PDF"><input type="radio" name="first-${r}" data-keep="first" data-r="${r}" data-id="${id}"${(isAlso ? c.alsoFirst : !c.alsoFirst) ? " checked" : ""}> First in PDF</label>` : "";
+    return radio("sheet", "Keep sheet") + (kind(row) === "front" ? radio("map", "Keep MAP") + radio("photo", "Keep PHOTO") : "") + also + first;
 }
 
 function resultNote(c) {
@@ -444,8 +458,8 @@ function renderHead() {
     if (!rows.includes(view.r)) view.r = rows[0] || 0;
     el.querySelector(".sr-head").innerHTML = `
         <button type="button" data-sr="prev" title="Previous survey (←)">◀</button>
-        <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>${esc(s.address)}</span></div>
         <button type="button" data-sr="next" title="Next survey (→)">▶</button>
+        <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>${esc(s.address)}</span></div>
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${m === "pages" ? "Pages" : m === "one" ? "One page" : "Overlay"}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
