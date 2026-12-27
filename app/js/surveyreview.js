@@ -21,7 +21,9 @@
 //     from straight/regions.json).
 //   Second page: "Keep sheet" on one copy.
 //   Continuation sheets and other pages: "Keep" on each (both can be kept).
-// Then "Reviewed", and notes. Every change is saved at once to
+// Every page is marked reviewed on its own (the page buttons show which are
+// done; "Reviewed, next" marks this page and goes on to the next one left),
+// and a house is reviewed once all its pages are. Notes are per house. Every change is saved at once to
 // TEMP-HouseInventory/review.json (and kept in this browser too, in case the
 // folder can't be written): its "pages" list, in order, is what each house's
 // PDF is made from.
@@ -30,7 +32,7 @@
 // One page (one row large, side by side) and Overlay (one row's two copies,
 // one over the other: 2-18 on the left of the slider, 2-7 on the right).
 //
-// Keys: ← → the previous or next survey, ↑ ↓ the row (One page and Overlay),
+// Keys: ← → the previous or next survey, ↑ ↓ the previous or next page,
 // B blinks the overlay, Esc closes.
 // Editor only, not published.
 
@@ -47,7 +49,7 @@ const THUMB_SCALE = 0.6, BIG_SCALE = 2.4;
 let api = null;          // From edit.js: websiteFolder()
 let index = null;        // review-index.json
 let regions = {};        // straight/regions.json: "set|file|page" → { map, photo, photoBox } (fractions of the page)
-let saved = null;        // review.json: { version, updated, surveys: { key: { reviewed, notes, rows, rot, align, pages } } }
+let saved = null;        // review.json: { version, updated, surveys: { key: { reviewed, done: { rowLabel: true }, notes, rows, rot, align, pages } } }
 let el = null;
 let view = { show: "all", q: "", key: null, straight: true, mode: "pages", r: 0, zoom: false };
 let hasStraight = false;     // TEMP-HouseInventory/straight is there
@@ -220,9 +222,9 @@ function idOf(e) { return e.set + "|" + e.file + "|" + e.page; }
 function survey(key) { return index.surveys.find(s => s.key === key); }
 
 function state(key) {
-    if (!saved.surveys[key]) saved.surveys[key] = { reviewed: false, notes: "", rows: {}, rot: {} };
+    if (!saved.surveys[key]) saved.surveys[key] = { reviewed: false, done: {}, notes: "", rows: {}, rot: {} };
     const st = saved.surveys[key];
-    st.rows = st.rows || {}; st.rot = st.rot || {};
+    st.rows = st.rows || {}; st.rot = st.rot || {}; st.done = st.done || {};
     return st;
 }
 
@@ -328,7 +330,11 @@ export async function openSurveyReview() {
     sw.checked = useStraight();
     if (!hasStraight) sw.parentElement.title = "No straightened copies yet (TEMP-HouseInventory/straight)";
     el.hidden = false;
-    if (!view.key) view.key = (index.surveys.find(s => !(saved.surveys[s.key] || {}).reviewed) || index.surveys[0]).key;
+    if (!view.key) {
+        const s = index.surveys.find(s => !houseDone(s)) || index.surveys[0];
+        view.key = s.key;
+        view.r = rowsOf(s).find(r => !pageDone(s.key, r)) ?? rowsOf(s)[0] ?? 0;
+    }
     renderList();
     renderSurvey();
 }
@@ -345,7 +351,7 @@ function build() {
             <b class="cat-heading">House survey review</b>
             <label>Show <select data-sr="show">
                 <option value="all">All surveys</option>
-                <option value="todo">Not reviewed yet</option>
+                <option value="todo">With pages not reviewed</option>
                 <option value="done">Reviewed</option>
                 <option value="notes">With notes</option>
             </select></label>
@@ -370,7 +376,7 @@ function build() {
         if ((e.key === "b" || e.key === "B") && view.mode === "overlay") { blink(); e.preventDefault(); return; }
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
-        if (view.mode !== "pages" && (e.key === "ArrowDown" || e.key === "ArrowUp")) { moveRow(e.key === "ArrowDown" ? 1 : -1); e.preventDefault(); }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { moveRow(e.key === "ArrowDown" ? 1 : -1); e.preventDefault(); }
     }, true);
 }
 
@@ -378,8 +384,8 @@ function listed() {
     const q = view.q.trim().toLowerCase();
     return index.surveys.filter(function (s) {
         const st = saved.surveys[s.key] || {};
-        if (view.show === "todo" && st.reviewed) return false;
-        if (view.show === "done" && !st.reviewed) return false;
+        if (view.show === "todo" && houseDone(s)) return false;
+        if (view.show === "done" && !houseDone(s)) return false;
         if (view.show === "notes" && !(st.notes || "").trim()) return false;
         if (q && !("#" + s.key + " " + s.key + " " + s.name + " " + s.address).toLowerCase().includes(q)) return false;
         return true;
@@ -388,12 +394,12 @@ function listed() {
 
 function renderList() {
     const list = listed();
-    const done = index.surveys.filter(s => (saved.surveys[s.key] || {}).reviewed).length;
+    const done = index.surveys.filter(houseDone).length;
     el.querySelector(".cat-count").textContent = `${done} of ${index.surveys.length} reviewed` + (list.length < index.surveys.length ? ` · ${list.length} shown` : "");
     el.querySelector(".sr-list").innerHTML = list.map(function (s) {
         const st = saved.surveys[s.key] || {};
         return `<button type="button" class="sr-item${s.key === view.key ? " current" : ""}" data-key="${esc(s.key)}">` +
-            `<span class="sr-mark">${st.reviewed ? "✓" : ""}</span><b>#${esc(s.key)}</b> ${esc(s.name || "(no name)")}` +
+            `<span class="sr-mark">${houseDone(s) ? "✓" : doneCount(s) ? `<small>${doneCount(s)}/${rowsOf(s).length}</small>` : ""}</span><b>#${esc(s.key)}</b> ${esc(s.name || "(no name)")}` +
             `<span class="sr-addr">${esc(s.address)}</span>${(st.notes || "").trim() ? `<span class="sr-note-mark" title="Has notes">✎</span>` : ""}</button>`;
     }).join("") || `<p class="sr-none">Nothing matches.</p>`;
     const cur = el.querySelector(".sr-item.current");
@@ -403,9 +409,36 @@ function renderList() {
 // The rows worth stepping through one at a time (not empty ones)
 function rowsOf(s) { return s.rows.map((row, r) => r).filter(r => entriesOf(s.rows[r]).length); }
 
+// Reviewing, page by page
+function pageDone(key, r) { return !!(((saved.surveys[key] || {}).done || {})[survey(key).rows[r].label]); }
+function doneCount(s) { return rowsOf(s).filter(r => pageDone(s.key, r)).length; }
+function houseDone(s) { const n = rowsOf(s).length; return n > 0 && doneCount(s) === n; }
+function setDone(r, on) {
+    const st = state(view.key);
+    st.done = Object.assign({}, st.done, { [survey(view.key).rows[r].label]: on });
+    if (!on) delete st.done[survey(view.key).rows[r].label];
+    st.reviewed = houseDone(survey(view.key));
+    changed(view.key);
+}
+// The next page not reviewed yet: later in this house, then from the next house on
+function nextTodo() {
+    const list = index.surveys;
+    const i = list.findIndex(s => s.key === view.key);
+    const here = rowsOf(list[i]);
+    const later = here.filter(r => r > view.r && !pageDone(view.key, r));
+    if (later.length) return { key: view.key, r: later[0] };
+    const earlier = here.filter(r => r < view.r && !pageDone(view.key, r));
+    if (earlier.length) return { key: view.key, r: earlier[0] };
+    for (let k = 1; k <= list.length; k++) {
+        const s = list[(i + k) % list.length];
+        const todo = rowsOf(s).find(r => !pageDone(s.key, r));
+        if (todo != null) return { key: s.key, r: todo };
+    }
+    return null;
+}
+
 function renderHead() {
     const s = survey(view.key);
-    const st = saved.surveys[s.key] || {};
     const modes = [["pages", "▦", "Pages: every row, small"], ["one", "▭", "One page: one row large, side by side"], ["overlay", "◩", "Overlay: one copy over the other"]];
     const rows = rowsOf(s);
     if (!rows.includes(view.r)) view.r = rows[0] || 0;
@@ -415,10 +448,10 @@ function renderHead() {
         <button type="button" data-sr="next" title="Next survey (→)">▶</button>
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${m === "pages" ? "Pages" : m === "one" ? "One page" : "Overlay"}</button>`).join("")}</div>
-        ${view.mode !== "pages" ? `<label class="sr-rowpick" title="Which row (↑ ↓)">Row <select data-sr="row">${rows.map(r => `<option value="${r}"${r === view.r ? " selected" : ""}>${esc(s.rows[r].label)}</option>`).join("")}</select></label>
-            <button type="button" data-sr="zoom" title="Fit / full size">${view.zoom ? "Fit" : "Full size"}</button>` : ""}
-        <label class="sr-reviewed"><input type="checkbox" data-sr="reviewed"${st.reviewed ? " checked" : ""}> Reviewed</label>
-        <button type="button" data-sr="donenext" class="sr-primary" title="Mark reviewed and go to the next one not reviewed">Reviewed, next ▶</button>`;
+        <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
+        ${view.mode === "one" ? `<button type="button" data-sr="zoom" title="Fit / full size">${view.zoom ? "Fit" : "Full size"}</button>` : view.mode === "overlay" ? `<button type="button" data-sr="zoom" title="Fit / full size / double">Zoom</button>` : ""}
+        <label class="sr-reviewed" title="This page (${esc((s.rows[view.r] || {}).label || "")})"><input type="checkbox" data-sr="reviewed"${pageDone(s.key, view.r) ? " checked" : ""}> Page reviewed</label>
+        <button type="button" data-sr="donenext" class="sr-primary" title="Mark this page reviewed and go to the next page not reviewed">Reviewed, next ▶</button>`;
 }
 
 function renderSurvey() {
@@ -450,6 +483,7 @@ function renderPages() {
         </div>
         <label class="sr-notes">Notes<textarea data-sr="notes" rows="3" placeholder="Anything to remember about this survey or its pages">${esc(st.notes || "")}</textarea></label>`;
     fillImages(content, THUMB_SCALE);
+    markCurrent(true);
 }
 
 function rowHtml(s, row, r) {
@@ -463,7 +497,7 @@ function rowHtml(s, row, r) {
         </div>
         ${SETS.map(set => `<div class="sr-cell">${(row.cells[set] || []).map(e => cardHtml(s, row, e, r)).join("") || `<span class="sr-missing">No page</span>`}</div>`).join("")}
         <div class="sr-cell">${c && mixed(c) ? `<div class="sr-card sr-result on">
-            <img data-result="${r}" alt="The combined front page" data-sr="one" title="See it large">
+            <img data-result="${r}" alt="The combined front page">
             <div class="sr-file">${esc(resultNote(c))}</div></div>` : ""}</div>
     </div>`;
 }
@@ -472,7 +506,7 @@ function cardHtml(s, row, e, r) {
     const on = kept(s.key, row, e) || (kind(row) === "front" && [choice(s.key, row).map, choice(s.key, row).photo].some(x => idOf(x) === idOf(e)));
     const rot = (baseRot(e) + rotation(s.key, e)) % 360;
     return `<div class="sr-card${on ? " on" : ""}" data-r="${r}" data-id="${esc(idOf(e))}">
-        <img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(e.set + " page")}" data-sr="one" title="See it large">
+        <img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(e.set + " page")}">
         <div class="sr-card-bar">
             <div class="sr-keep">${keepHtml(s, row, e, r)}</div>
             <button type="button" data-sr="rotl" title="Turn left">⟲</button>
@@ -521,25 +555,34 @@ function move(step) {
     goTo(next.key);
 }
 
-function goTo(key) {
-    const prevLabel = (survey(view.key).rows[view.r] || {}).label;
+function goTo(key, r) {
     view.key = key;
-    // Stay on the same kind of row
+    // Another house: its first page not reviewed yet (or its first page)
     const s = survey(key);
-    const r = s.rows.findIndex(row => row.label === prevLabel && entriesOf(row).length);
-    view.r = r >= 0 ? r : rowsOf(s)[0] || 0;
+    view.r = r != null ? r : rowsOf(s).find(x => !pageDone(key, x)) ?? rowsOf(s)[0] ?? 0;
     renderList();
     renderSurvey();
-    el.querySelector(".sr-content").scrollTop = 0;
+    if (view.mode !== "pages") el.querySelector(".sr-content").scrollTop = 0;
 }
 
 function moveRow(step) {
     const rows = rowsOf(survey(view.key));
-    const i = rows.indexOf(view.r);
-    const next = rows[i + step];
-    if (next == null) return;
-    view.r = next;
-    renderSurvey();
+    const next = rows[rows.indexOf(view.r) + step];
+    if (next != null) setRow(next);
+}
+
+// Another page of this house: in Pages, just outline its row
+function setRow(r) {
+    view.r = r;
+    if (view.mode === "pages") { renderHead(); markCurrent(true); }
+    else renderSurvey();
+}
+
+function markCurrent(scroll) {
+    if (view.mode !== "pages") return;
+    el.querySelectorAll(".sr-row").forEach(row => row.classList.toggle("current", Number(row.dataset.row) === view.r));
+    const cur = el.querySelector(".sr-row.current");
+    if (cur && scroll) cur.scrollIntoView({ block: "nearest" });
 }
 
 function rowAt(target) {
@@ -549,8 +592,12 @@ function rowAt(target) {
 }
 
 function onClick(e) {
+    const rowEl = view.mode === "pages" && e.target.closest(".sr-row");
+    if (rowEl && Number(rowEl.dataset.row) !== view.r) setRow(Number(rowEl.dataset.row));
     const item = e.target.closest(".sr-item");
     if (item) { goTo(item.dataset.key); return; }
+    const page = e.target.closest("button[data-page]")?.dataset.page;
+    if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
     const ovAct = e.target.closest("button[data-ov]")?.dataset.ov;
@@ -562,12 +609,9 @@ function onClick(e) {
     if (act === "prev") move(-1);
     if (act === "next") move(1);
     if (act === "donenext") {
-        state(view.key).reviewed = true;
-        changed(view.key);
-        const list = index.surveys;
-        const i = list.findIndex(s => s.key === view.key);
-        const next = list.slice(i + 1).find(s => !(saved.surveys[s.key] || {}).reviewed) || list.find(s => !(saved.surveys[s.key] || {}).reviewed);
-        if (next) goTo(next.key); else { renderList(); renderSurvey(); }
+        setDone(view.r, true);
+        const next = nextTodo();
+        if (next) goTo(next.key, next.r); else { renderList(); renderSurvey(); status("Every page is reviewed"); }
     }
     if (act === "rotl" || act === "rotr") {
         const card = e.target.closest(".sr-card, .sr-big-col");
@@ -619,9 +663,8 @@ function onChange(e) {
         return;
     }
     if (t.dataset.sr === "show") { view.show = t.value; renderList(); }
-    if (t.dataset.sr === "row") { view.r = Number(t.value); renderSurvey(); }
     if (t.dataset.sr === "straight") { view.straight = t.checked; renderSurvey(); }
-    if (t.dataset.sr === "reviewed") { state(view.key).reviewed = t.checked; changed(view.key); renderList(); }
+    if (t.dataset.sr === "reviewed") { setDone(view.r, t.checked); renderList(); renderHead(); markCurrent(); }
 }
 
 // ---------- One page: one row large, side by side ----------

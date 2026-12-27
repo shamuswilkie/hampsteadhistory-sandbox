@@ -1202,7 +1202,7 @@ body.gallery-docked .edit-writer {
 .sr-item { display: block; width: 100%; text-align: left; border: none !important; border-radius: 0 !important; background: none !important; padding: 5px 12px !important; line-height: 1.3; }
 .sr-item:hover { background: #2c2c2c !important; }
 .sr-item.current { background: #2f4a73 !important; }
-.sr-mark { display: inline-block; width: 16px; color: #7ad17a; font-weight: 700; }
+.sr-mark { display: inline-block; min-width: 22px; color: #7ad17a; font-weight: 700; }
 .sr-addr { display: block; margin-left: 16px; color: #aaa; font-size: 12px; }
 .sr-note-mark { float: right; color: #ffcc66; }
 .sr-none { padding: 10px 14px; color: #aaa; }
@@ -1286,3 +1286,11 @@ body.gallery-docked .edit-writer {
 .sr-ov-canvas.zoom-double { width: 200%; }
 .sr-ov-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ccc; }
 .sr-straight { display: flex; align-items: center; gap: 5px; }
+/* House survey review: page buttons and the current page */
+.sr-pagebtns { display: flex; align-items: center; gap: 4px; }
+.sr-window .sr-pagebtns button { min-width: 34px; padding: 4px 8px; }
+.sr-window .sr-pagebtns button.done { color: #9fd89f; border-color: #4f8f4f; }
+.sr-window .sr-pagebtns button.on { background: #2b579a; border-color: #2b579a; color: #fff; }
+.sr-row { border-radius: 6px; padding: 6px 4px; margin: 0 -4px; border: 2px solid transparent; }
+.sr-row.current { border-color: #2b579a; background: rgba(43, 87, 154, 0.12); }
+.sr-mark small { color: #aaa; font-size: 10px; }
