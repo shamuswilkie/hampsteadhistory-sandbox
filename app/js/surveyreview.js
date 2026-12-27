@@ -149,11 +149,33 @@ function save() {
     }, 600);
 }
 
+// Claude may be adding readings to survey-data.json while this window is
+// open, so a save doesn't write back the whole copy read at the start: it
+// reads the file again and puts in only the fields changed here.
+const dirty = new Set();   // "survey|part|field"
+function markDirty(key, part, field) { dirty.add(key + "|" + part + "|" + field); saveData(); }
+
 function saveData() {
     clearTimeout(dataTimer);
     status("Saving…");
     dataTimer = setTimeout(async function () {
-        data.updated = new Date().toISOString();
+        let merged = data;
+        try {
+            const fresh = await readJson(DATA_FILE);
+            if (fresh && fresh.houses && fresh.version === data.version) {
+                dirty.forEach(function (id) {
+                    const [key, part, field] = id.split("|");
+                    const mine = data.houses[key] || {};
+                    const h = fresh.houses[key] = fresh.houses[key] || { front: {}, second: {} };
+                    if (part === "continuation") { if (mine.continuation) h.continuation = mine.continuation; return; }
+                    h[part] = h[part] || {};
+                    if (mine[part] && mine[part][field]) h[part][field] = mine[part][field];
+                });
+                merged = fresh;
+            }
+        } catch (err) { /* Couldn't read it: write this copy */ }
+        merged.updated = new Date().toISOString();
+        data = merged;
         const text = JSON.stringify(data);
         try { localStorage.setItem(DATA_BACKUP_KEY, text); } catch (err) { /* Too big or full: the folder still has it */ }
         try {
@@ -1160,14 +1182,14 @@ function popupInput(t) {
     const k = t.dataset.k;
     if (k === "flag") c.flag = t.checked ? "unsure" : "";
     else c[k] = t.value;
-    saveData();
+    markDirty(pop.key, pop.part, pop.list[Number(t.dataset.pf)].key);
 }
 
 function popupClick(e) {
     const act = e.target.closest("[data-pa]")?.dataset.pa;
     if (act === "close") closePopup();
     if (act === "ok") {
-        pop.list.forEach(fl => { const c = cellOf(pop.key, pop.part, fl.key); c.ok = true; if (c.flag === "unsure") c.flag = ""; });
+        pop.list.forEach(fl => { const c = cellOf(pop.key, pop.part, fl.key); c.ok = true; if (c.flag === "unsure") c.flag = ""; dirty.add(pop.key + "|" + pop.part + "|" + fl.key); });
         saveData();
         closePopup();
     }
