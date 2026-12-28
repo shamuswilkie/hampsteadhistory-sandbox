@@ -270,9 +270,10 @@ function boxesFor(key, a, b) {
 }
 
 function resultImage(c, scale) {
-    const key = ["r", idOf(c.sheet), idOf(c.map), idOf(c.photo), scale].join("/");
+    const cuts = Object.entries(c.fields || {}).sort();
+    const key = ["r", idOf(c.sheet), idOf(c.map), idOf(c.photo), cuts.map(([f, e]) => f + "=" + idOf(e)).join(","), scale].join("/");
     if (!images.has(key)) images.set(key, (async function () {
-        const [base, map, photo] = await Promise.all([c.sheet, c.map, c.photo].map(e => pageCanvas(e, 0, scale, true)));
+        const [base, map, photo, ...cutImgs] = await Promise.all([c.sheet, c.map, c.photo, ...cuts.map(x => x[1])].map(e => pageCanvas(e, 0, scale, true)));
         const canvas = document.createElement("canvas");
         canvas.width = base.width; canvas.height = base.height;
         const g = canvas.getContext("2d");
@@ -284,6 +285,15 @@ function resultImage(c, scale) {
             boxesFor(k, c.sheet, e).forEach(b => g.rect(b[0] * canvas.width, b[1] * canvas.height, (b[2] - b[0]) * canvas.width, (b[3] - b[1]) * canvas.height));
             g.clip();
             g.drawImage(img, 0, 0, canvas.width, canvas.height);
+            g.restore();
+        });
+        // Single fields from the other copy, on top
+        cuts.forEach(function ([f], i) {
+            g.save();
+            g.beginPath();
+            cutBoxes(f).forEach(b => g.rect(b[0] * canvas.width, b[1] * canvas.height, (b[2] - b[0]) * canvas.width, (b[3] - b[1]) * canvas.height));
+            g.clip();
+            g.drawImage(cutImgs[i], 0, 0, canvas.width, canvas.height);
             g.restore();
         });
         return toUrl(canvas);
@@ -337,9 +347,24 @@ function choice(key, row) {
     let photo = byId(row, c.photo) || sheet;
     if (also && idOf(map) === idOf(also)) map = sheet;
     if (also && idOf(photo) === idOf(also)) photo = sheet;
-    return { sheet: sheet, map: map, photo: photo, also: also, alsoFirst: !!c.alsoFirst };
+    // Fields cut from the other copy and laid on the kept sheet: { field: entry }
+    const cut = {};
+    Object.entries(c.fields || {}).forEach(function ([f, id]) { const e = byId(row, id); if (e && idOf(e) !== idOf(sheet)) cut[f] = e; });
+    return { sheet: sheet, map: map, photo: photo, also: also, alsoFirst: !!c.alsoFirst, fields: cut };
 }
-function mixed(c) { return idOf(c.map) !== idOf(c.sheet) || idOf(c.photo) !== idOf(c.sheet); }
+function mixed(c) { return idOf(c.map) !== idOf(c.sheet) || idOf(c.photo) !== idOf(c.sheet) || Object.keys(c.fields || {}).length > 0; }
+
+// A front page field's boxes ("group:map" for a group), a little wider so
+// the cutout takes the whole answer
+function cutBoxes(f) {
+    const list = f.startsWith("group:") ? fields.front.filter(x => x.group === f.slice(6)) : fields.front.filter(x => x.key === f);
+    return list.flatMap(x => x.boxes).map(b => [b[0] - 0.003, b[1] - 0.002, b[2] + 0.003, b[3] + 0.002]);
+}
+function cutLabel(f) {
+    if (f.startsWith("group:")) return "Map data";
+    const x = fields.front.find(y => y.key === f);
+    return x ? x.label : f;
+}
 
 function kept(key, row, e) {
     if (kind(row) !== "each") { const c = choice(key, row); return idOf(c.sheet) === idOf(e) || (!!c.also && idOf(c.also) === idOf(e)); }
@@ -365,6 +390,8 @@ function pagesFor(key) {
         const extra = {};
         if (kind(row) === "front" && idOf(c.map) !== idOf(c.sheet)) extra.map = ref(c.map);
         if (kind(row) === "front" && idOf(c.photo) !== idOf(c.sheet)) extra.photo = ref(c.photo);
+        if (kind(row) === "front" && Object.keys(c.fields).length)
+            extra.fields = Object.entries(c.fields).map(([f, e]) => Object.assign({ field: f, boxes: cutBoxes(f) }, ref(e)));
         const main = pageOf(c.sheet, extra);
         if (!c.also) { out.push(main); return; }
         // The other copy kept whole as well (handwritten notes, say), before or after
@@ -379,6 +406,7 @@ function changed(key) {
     save();
 }
 
+let cutField = null;   // The field "cut" in setKeep applies to
 function setKeep(row, e, what, on) {
     const st = state(view.key);
     if (kind(row) === "each") {
@@ -389,8 +417,18 @@ function setKeep(row, e, what, on) {
         const r = { sheet: idOf(cur.sheet), map: idOf(cur.map), photo: idOf(cur.photo) };
         // "" for no other copy kept, so the automatic choice doesn't come back
         r.also = cur.also ? idOf(cur.also) : "";
+        const cuts = Object.fromEntries(Object.entries(cur.fields || {}).map(([f, x]) => [f, idOf(x)]));
+        if (Object.keys(cuts).length) r.fields = cuts;
         if (cur.also) r.alsoFirst = cur.alsoFirst;
-        if (what === "sheet") { r.sheet = r.map = r.photo = idOf(e); if (r.also === idOf(e)) { r.also = ""; delete r.alsoFirst; } }
+        if (what === "sheet") {
+            r.sheet = r.map = r.photo = idOf(e); if (r.also === idOf(e)) { r.also = ""; delete r.alsoFirst; }
+            if (r.fields) { Object.keys(r.fields).forEach(f => { if (r.fields[f] === r.sheet) delete r.fields[f]; }); if (!Object.keys(r.fields).length) delete r.fields; }
+        }
+        else if (what === "cut") {   // e: the copy to cut the field from; on: use it or not
+            r.fields = Object.assign({}, r.fields);
+            if (on) r.fields[cutField] = idOf(e); else delete r.fields[cutField];
+            if (!Object.keys(r.fields).length) delete r.fields;
+        }
         else if (what === "also") {
             if (on) { r.also = idOf(e); if (r.map === r.also) r.map = r.sheet; if (r.photo === r.also) r.photo = r.sheet; }
             else { r.also = ""; delete r.alsoFirst; }
@@ -422,6 +460,7 @@ function resultNote(c) {
     const parts = [];
     if (idOf(c.map) !== idOf(c.sheet)) parts.push("MAP from " + c.map.set);
     if (idOf(c.photo) !== idOf(c.sheet)) parts.push("PHOTO from " + c.photo.set);
+    Object.entries(c.fields || {}).forEach(([f, e]) => parts.push(cutLabel(f) + " from " + e.set));
     return c.sheet.set + " sheet, " + parts.join(", ");
 }
 
@@ -585,9 +624,9 @@ function renderPages() {
         </div>
         <div class="sr-out">
             <b>This house's PDF: ${pages.length} page${pages.length === 1 ? "" : "s"}</b>
-            <div class="sr-strip">${pages.map((p, i) => `<figure>${p.map || p.photo
+            <div class="sr-strip">${pages.map((p, i) => `<figure>${p.map || p.photo || p.fields
                 ? `<img data-result="${esc(s.rows.findIndex(row => row.label === p.label))}" alt="">`
-                : `<img data-thumb="${esc([p.set, p.file, p.page, useStraight() ? p.turn : p.rot].join("|"))}" alt="">`}<figcaption>${i + 1}. ${esc(p.label)} (${p.map || p.photo ? "combined" : p.set})</figcaption></figure>`).join("") || "<span>No pages kept.</span>"}</div>
+                : `<img data-thumb="${esc([p.set, p.file, p.page, useStraight() ? p.turn : p.rot].join("|"))}" alt="">`}<figcaption>${i + 1}. ${esc(p.label)} (${p.map || p.photo || p.fields ? "combined" : p.set})</figcaption></figure>`).join("") || "<span>No pages kept.</span>"}</div>
         </div>
         <label class="sr-notes">Notes<textarea data-sr="notes" rows="3" placeholder="Anything to remember about this survey or its pages">${esc(st.notes || "")}</textarea></label>`;
     fillImages(content, THUMB_SCALE);
@@ -711,6 +750,14 @@ function onClick(e) {
     if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
+    const cut = e.target.closest(".sr-hl-cut");
+    if (cut) {
+        const s = survey(view.key), row = s.rows[view.r];
+        cutField = cut.closest(".sr-hl").dataset.f;
+        setKeep(row, byId(row, cut.dataset.from), "cut", !cut.classList.contains("on"));
+        if (view.mode === "overlay") { renderOverlaySides(); refreshHighlights(); } else renderSurvey();
+        return;
+    }
     const quickOk = e.target.closest(".sr-hl-ok");
     if (quickOk) { looksRight(quickOk.closest(".sr-hl")); return; }
     const hl = e.target.closest(".sr-hl");
@@ -796,7 +843,7 @@ function renderOne() {
         return `<div class="sr-big-col" data-r="${view.r}" data-id="${esc(idOf(e))}">
             <div class="sr-big-label"><b>${set}</b><span class="sr-keep">${keepHtml(s, row, e, view.r)}</span>
                 <button type="button" data-sr="rotl" title="Turn left">⟲</button><button type="button" data-sr="rotr" title="Turn right">⟳</button></div>
-            <div class="sr-hl-wrap" data-id="${esc(idOf(e))}"><img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">${rot ? "" : highlightHtml(s.key, row)}</div>
+            <div class="sr-hl-wrap" data-id="${esc(idOf(e))}"><img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">${rot ? "" : highlightHtml(s.key, row, idOf(e))}</div>
             <div class="sr-file">${esc(e.file)} p.${e.page}</div></div>`;
     }).join("") || `<div class="sr-big-col"><div class="sr-big-label"><b>${set}</b></div><span class="sr-missing">No page</span></div>`}</div>`);
     if (c && mixed(c)) cols.push(`<div class="sr-big-set"><div class="sr-big-col"><div class="sr-big-label"><b>Result</b><span class="sr-file">${esc(resultNote(c))}</span></div><img data-result="${view.r}" alt="The combined front page"></div></div>`);
@@ -1105,7 +1152,10 @@ function fieldState(key, row, part, f) {
     return { color: color, looked: cells.some(looked), text: text, differ: !!differ };
 }
 
-function highlightHtml(key, row) {
+// id: the copy the highlights are drawn on (none in Overlay: the other copy).
+// On a front page field where the copies differ, ⇄ on the copy not kept as the
+// sheet lays that copy's cutout of the field on the result.
+function highlightHtml(key, row, id) {
     if (!highlights || !useStraight() || !data) return "";
     const pf = pageFields(row);
     if (!pf) return "";
@@ -1120,9 +1170,19 @@ function highlightHtml(key, row) {
             : label + ": " + (st.text || "(nothing read)") + (cellOf(key, pf.part, f.key).c ? "\nCorrected: " + cellOf(key, pf.part, f.key).c : "");
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
+        let cutButton = "";
+        if (pf.part === "front" && (st.differ || st.color === "orange")) {
+            const c = choice(key, row);
+            const from = id ? byId(row, id) : entriesOf(row).find(e => idOf(e) !== idOf(c.sheet));
+            const fk = f.group ? "group:" + f.group : f.key;
+            if (from && idOf(from) !== idOf(c.sheet)) {
+                const on = !!c.fields[fk] && idOf(c.fields[fk]) === idOf(from);
+                cutButton = `<span class="sr-hl-cut${on ? " on" : ""}" data-from="${esc(idOf(from))}" title="${on ? "Using" : "Use"} ${esc(from.set)}'s ${esc(label)} on the result page${on ? " (click to stop)" : ""}" aria-label="Use this copy's field">⇄</span>`;
+            }
+        }
         return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
-            title="${esc(tip + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
+            title="${esc(tip + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? cutButton + okButton : ""}</button>`).join("");
     }).join("");
 }
 
@@ -1131,7 +1191,7 @@ function refreshHighlights() {
     const row = s.rows[view.r];
     el.querySelectorAll(".sr-hl-wrap").forEach(function (w) {
         w.querySelectorAll(".sr-hl").forEach(x => x.remove());
-        w.insertAdjacentHTML("beforeend", highlightHtml(s.key, row));
+        w.insertAdjacentHTML("beforeend", highlightHtml(s.key, row, w.dataset.id));
     });
     const layer = el.querySelector(".sr-hl-layer");
     if (layer) { layer.innerHTML = highlightHtml(s.key, row); placeLayer(); }
