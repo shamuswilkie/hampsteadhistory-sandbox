@@ -24,7 +24,8 @@
 //     (for handwritten notes, say), and "First in PDF" picks which comes first.
 //   Continuation sheets and other pages: "Keep" on each (both can be kept).
 // Every page is marked reviewed on its own (the page buttons show which are
-// done; "Reviewed, next" marks this page and goes on to the next one left),
+// done; "Reviewed, next" marks this page and goes on to the next one left;
+// "Next" goes on to the next page without marking this one),
 // and a house is reviewed once all its pages are. Notes are per house. Every change is saved at once to
 // TEMP-HouseInventory/review.json (and kept in this browser too, in case the
 // folder can't be written): its "pages" list, in order, is what each house's
@@ -600,6 +601,7 @@ function renderHead() {
         ${view.mode !== "pages" ? `<button type="button" data-sr="hl" class="${highlights ? "on" : ""}" title="Show or hide the text highlights (H)" aria-pressed="${highlights}">▨ Highlights</button>` : ""}
         ${view.mode === "one" ? `<button type="button" data-sr="zoom" title="Fit / full size">${view.zoom ? "Fit" : "Full size"}</button>` : view.mode === "overlay" ? `<button type="button" data-sr="zoom" title="Fit / full size / double">Zoom</button>` : ""}
         <label class="sr-reviewed" title="This page (${esc((s.rows[view.r] || {}).label || "")})"><input type="checkbox" data-sr="reviewed"${pageDone(s.key, view.r) ? " checked" : ""}> Page reviewed</label>
+        <button type="button" data-sr="skipnext" title="Go to the next page without marking this one reviewed">Next ▶</button>
         <button type="button" data-sr="donenext" class="sr-primary" title="Mark this page reviewed and go to the next page not reviewed">Reviewed, next ▶</button>`;
 }
 
@@ -782,6 +784,15 @@ function onClick(e) {
     if (act === "close") close();
     if (act === "prev") move(-1);
     if (act === "next") move(1);
+    if (act === "skipnext") {   // The next page in order: this house's next, else the next house's first
+        const rows = rowsOf(survey(view.key));
+        const later = rows[rows.indexOf(view.r) + 1];
+        if (later != null) setRow(later);
+        else {
+            const list = listed(), i = list.findIndex(x => x.key === view.key), n = list[i + 1];
+            if (n) goTo(n.key, rowsOf(n)[0]); else status("This is the last survey in the list");
+        }
+    }
     if (act === "donenext") {
         setDone(view.r, true);
         const next = nextTodo();
