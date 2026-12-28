@@ -1223,6 +1223,7 @@ body.gallery-docked .edit-writer {
 .sr-today label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sr-today input[type=text] { width: 230px; padding: 3px 6px; }
 .sr-today input[type=text].sr-year { width: 60px; }
+.sr-today input[type=text].sr-noyes { width: 150px; }
 .sr-today input[type=text].changed { border-color: #e0a000; background: #3a3220; color: #fff; }
 .sr-gone { padding: 2px 8px; border: 1px solid #666; border-radius: 3px; cursor: pointer; font-weight: 600; }
 .sr-gone.on { background: #8a1c1c; border-color: #c33; color: #fff; }
