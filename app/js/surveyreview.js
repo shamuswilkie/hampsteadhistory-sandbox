@@ -42,7 +42,8 @@
 // fields.json):
 //   yellow: read with confidence (counts as accepted: nothing to do)
 //   orange: the two copies differ there (straight/compare.json: ink on one
-//     copy that isn't on the other)
+//     copy that isn't on the other; straight/textcompare.json: typed words
+//     that OCR reads differently on the two copies, like "recnet"/"recent")
 //   red: unsure: flagged when read, or written in but not read yet
 //   green: reviewed: checked ("Looks right") or edited by hand (unless it's
 //     marked Not sure, which keeps it red); hover a highlight for a ✓ that
@@ -82,6 +83,7 @@ let fields = null;       // fields.json: { front: [{ key, label, box }], second:
 let data = null;         // survey-data.json: { version, updated, houses: { key: { front: { field: { v, t, s, note } }, second, continuation } } }
 let dataTimer = null;
 let compare = {};        // straight/compare.json: survey → row label → field → [ink 2-18, ink 2-7, differing px, inked px]
+let textCompare = {};    // straight/textcompare.json: survey → row label → field → [2-18 text, 2-7 text] where OCR reads different words
 let highlights = true;
 
 function esc(s) {
@@ -118,6 +120,7 @@ async function load() {
     regions = (hasStraight && await readJson(REGIONS_FILE, "straight")) || {};
     fields = await readJson(FIELDS_FILE);
     compare = (hasStraight && await readJson("compare.json", "straight")) || {};
+    textCompare = (hasStraight && await readJson("textcompare.json", "straight")) || {};
     data = await readJson(DATA_FILE);
     let dataBackup = null;
     try { dataBackup = JSON.parse(localStorage.getItem(DATA_BACKUP_KEY)); } catch (err) { /* None */ }
@@ -1063,7 +1066,8 @@ function fieldState(key, row, part, f) {
     const m = ((compare[key] || {})[row.label] || {})[f.group || f.key];
     const text = cells.map(c => c.v).join("").trim();
     const inked = m ? m[3] >= 40 && Math.max(m[0], m[1]) >= 0.012 && !PRINTED.has(f.key) : !!text;
-    const differ = m && m[2] >= (f.key.startsWith("circa") ? 60 : 25) && m[2] >= 0.12 * m[3];
+    const tc = ((textCompare[key] || {})[row.label] || {})[f.group || f.key];
+    const differ = (m && m[2] >= (f.key.startsWith("circa") ? 60 : 25) && m[2] >= 0.12 * m[3]) || !!tc;
     let color = "";
     // Checked ("Looks right") or edited by hand: settled, so yellow, unless marked Not sure
     const settled = cells.some(looked);
@@ -1141,6 +1145,10 @@ function openPopup(hl) {
         <div class="sr-pop-head"><b>${esc(list[0].group ? "Map data" : list[0].label)}</b>
             ${st.color === "orange" ? `<span class="sr-pop-tag orange">The copies differ here</span>` : ""}
             <button type="button" data-pa="close" title="Close (Esc)" aria-label="Close">✕</button></div>
+        ${(function () {
+            const tc = ((textCompare[key] || {})[row.label] || {})[list[0].group || list[0].key];
+            return tc ? `<div class="sr-pop-was">OCR reads 2-18: “${esc(tc[0])}”<br>OCR reads 2-7: “${esc(tc[1])}”</div>` : "";
+        })()}
         ${list.map(function (fl, i) {
             const c = cellOf(key, part, fl.key);
             const long = part === "continuation" || (c.v || "").length > 50 || fl.boxes.length > 1;
