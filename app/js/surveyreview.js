@@ -44,7 +44,9 @@
 //   orange: the two copies differ there (straight/compare.json: ink on one
 //     copy that isn't on the other)
 //   red: unsure: flagged when read, or written in but not read yet
-//   a green outline: edited, or checked and left as it is
+//   a green outline: edited, or checked and left as it is (either turns it
+//     yellow, unless it's marked Not sure); hover a highlight for a ✓ that
+//     marks it "Looks right" without opening it
 //   no fill: nothing written there
 // Click one to see and change its text. The map fields keep both what the
 // form records and a correction (what the map really shows). H shows and
@@ -685,6 +687,8 @@ function onClick(e) {
     if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
+    const quickOk = e.target.closest(".sr-hl-ok");
+    if (quickOk) { looksRight(quickOk.closest(".sr-hl")); return; }
     const hl = e.target.closest(".sr-hl");
     if (hl) { openPopup(hl); return; }
     if (e.target.closest(".sr-pop")) { popupClick(e); return; }
@@ -1061,7 +1065,11 @@ function fieldState(key, row, part, f) {
     const inked = m ? m[3] >= 40 && Math.max(m[0], m[1]) >= 0.012 && !PRINTED.has(f.key) : !!text;
     const differ = m && m[2] >= (f.key.startsWith("circa") ? 60 : 25) && m[2] >= 0.12 * m[3];
     let color = "";
-    if (cells.some(c => c.flag === "unsure") || /\?|illegible/i.test(text) || (!text && inked)) color = "red";
+    // Checked ("Looks right") or edited by hand: settled, so yellow, unless marked Not sure
+    const settled = cells.some(looked);
+    if (cells.some(c => c.flag === "unsure")) color = "red";
+    else if (settled) color = text || inked ? "yellow" : "";
+    else if (/\?|illegible/i.test(text) || (!text && inked)) color = "red";
     else if (differ) color = "orange";
     else if (text || (inked && part !== "continuation")) color = "yellow";
     else if (part === "continuation") color = "yellow";
@@ -1077,9 +1085,11 @@ function highlightHtml(key, row) {
         if (f.group) { if (done.has(f.group)) return ""; done.add(f.group); }
         const st = fieldState(key, row, pf.part, f);
         const label = f.group ? "Map data" : f.label;
-        return f.boxes.map(b => `<button type="button" class="sr-hl ${st.color || "empty"}${st.looked ? " looked" : ""}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
+        const okButton = st.color && st.color !== "yellow" || (st.color === "yellow" && !st.looked)
+            ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
+        return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}${st.looked ? " looked" : ""}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
-            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : ""))}"></button>`).join("");
+            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
     }).join("");
 }
 
@@ -1203,3 +1213,18 @@ document.addEventListener("keydown", function (e) {
 document.addEventListener("mousedown", function (e) {
     if (pop && !e.target.closest(".sr-pop") && !e.target.closest(".sr-hl")) closePopup();
 }, true);
+
+// The ✓ on a highlight: "Looks right" without opening it
+function looksRight(hl) {
+    const part = hl.dataset.part, f = hl.dataset.f;
+    const list = part === "continuation" ? [CONT_FIELD] : f.startsWith("group:") ? fields[part].filter(x => x.group === f.slice(6)) : fields[part].filter(x => x.key === f);
+    list.forEach(function (fl) {
+        const c = cellOf(view.key, part, fl.key);
+        c.ok = true;
+        if (c.flag === "unsure") c.flag = "";
+        dirty.add(view.key + "|" + part + "|" + fl.key);
+    });
+    saveData();
+    closePopup();
+    refreshHighlights();
+}
