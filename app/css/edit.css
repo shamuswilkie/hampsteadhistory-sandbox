@@ -1317,6 +1317,6 @@ body.gallery-docked .edit-writer {
 .sr-pop-row label { white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 .sr-pop-acts { display: flex; gap: 8px; justify-content: flex-end; }
 .sr-window .sr-head button[data-sr=hl].on { background: #6b5a10; border-color: #c9a227; color: #fff; }
-.sr-window .sr-hl .sr-hl-ok { display: none; position: absolute; top: -11px; right: -11px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: #22a33a; color: #fff; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.5); z-index: 2; }
+.sr-window .sr-hl .sr-hl-ok { display: none; position: absolute; top: -1px; right: -23px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: #22a33a; color: #fff; font-size: 14px; font-weight: 700; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.5); z-index: 2; }
 .sr-window .sr-hl:hover .sr-hl-ok { display: block; }
 .sr-window .sr-hl .sr-hl-ok:hover { background: #2fc34a; }
