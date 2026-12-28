@@ -549,7 +549,7 @@ function renderList() {
         const st = saved.surveys[s.key] || {};
         return `<button type="button" class="sr-item${s.key === view.key ? " current" : ""}" data-key="${esc(s.key)}">` +
             `<span class="sr-mark">${houseDone(s) ? "✓" : doneCount(s) ? `<small>${doneCount(s)}/${rowsOf(s).length}</small>` : ""}</span><b>#${esc(s.key)}</b> ${esc(s.name || "(no name)")}` +
-            `<span class="sr-addr">${esc(s.address)}</span>${(st.notes || "").trim() ? `<span class="sr-note-mark" title="Has notes">✎</span>` : ""}</button>`;
+            `<span class="sr-addr">${data && metaOf(s.key, "gone") ? '<span class="sr-gone-mark">Gone</span> ' : ""}${esc(data ? todayAddress(s) : s.address)}</span>${(st.notes || "").trim() ? `<span class="sr-note-mark" title="Has notes">✎</span>` : ""}</button>`;
     }).join("") || `<p class="sr-none">Nothing matches.</p>`;
     const cur = el.querySelector(".sr-item.current");
     if (cur) cur.scrollIntoView({ block: "nearest" });
@@ -594,7 +594,10 @@ function renderHead() {
     el.querySelector(".sr-head").innerHTML = `
         <button type="button" data-sr="prev" title="Previous survey (←)">◀</button>
         <button type="button" data-sr="next" title="Next survey (→)">▶</button>
-        <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>${esc(s.address)}</span></div>
+        <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>Survey: ${esc(s.address)}</span></div>
+        ${data ? `<div class="sr-today">
+            <label class="sr-gone${metaOf(s.key, "gone") ? " on" : ""}" title="The building no longer exists"><input type="checkbox" data-sr="gone"${metaOf(s.key, "gone") ? " checked" : ""}> Gone</label>
+            <label title="Today's street address (starts as the survey's)">Today's address <input type="text" data-sr="addr" value="${esc(todayAddress(s))}" placeholder="${esc(s.address)}"${todayAddress(s) !== s.address ? ' class="changed"' : ""}></label></div>` : ""}
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, name, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
@@ -823,6 +826,8 @@ function onInput(e) {
     if (t.dataset.pf) { popupInput(t); return; }
     if (t.dataset.ov && t.dataset.ov !== "pick") { overlayInput(t); return; }
     if (t.dataset.sr === "q") { view.q = t.value; renderList(); }
+    if (t.dataset.sr === "gone") { setMeta(view.key, "gone", t.checked); t.parentElement.classList.toggle("on", t.checked); renderList(); return; }
+    if (t.dataset.sr === "addr") { setMeta(view.key, "address", t.value); t.classList.toggle("changed", t.value !== survey(view.key).address); return; }
     if (t.dataset.sr === "notes") {
         state(view.key).notes = t.value;
         save();
@@ -1145,6 +1150,18 @@ function cellOf(key, part, k) {
     h[part] = h[part] || {};
     return h[part][k] || (h[part][k] = { v: "", t: "", flag: "", note: "", ok: false });
 }
+
+// Facts about the place today, kept per house in survey-data.json as
+// houses[key].meta[field] = { v }: gone (true/false), address (today's street
+// address; until set, the survey's own). Merged on save like the cells.
+function metaOf(key, k) { const h = data.houses[key] = data.houses[key] || { front: {}, second: {} }; return ((h.meta || {})[k] || {}).v; }
+function setMeta(key, k, v) {
+    const h = data.houses[key] = data.houses[key] || { front: {}, second: {} };
+    h.meta = h.meta || {};
+    h.meta[k] = { v: v };
+    markDirty(key, "meta", k);
+}
+function todayAddress(s) { const v = data ? metaOf(s.key, "address") : undefined; return v !== undefined ? v : s.address; }
 
 const PRINTED = new Set(["condition", "site", "level"]);   // Answer areas with the form's own choices printed in them
 function looked(c) { return c.ok || c.v !== c.t || !!c.c; }

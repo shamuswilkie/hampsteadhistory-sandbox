@@ -1219,6 +1219,13 @@ body.gallery-docked .edit-writer {
 .sr-title { flex: 1 1 auto; display: flex; flex-direction: column; }
 .sr-title b { font-size: 16px; }
 .sr-title span { color: #aaa; }
+.sr-today { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; }
+.sr-today label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sr-today input[type=text] { width: 230px; padding: 3px 6px; }
+.sr-today input[type=text].changed { border-color: #e0a000; background: #3a3220; color: #fff; }
+.sr-gone { padding: 2px 8px; border: 1px solid #666; border-radius: 3px; cursor: pointer; font-weight: 600; }
+.sr-gone.on { background: #8a1c1c; border-color: #c33; color: #fff; }
+.sr-gone-mark { padding: 0 4px; border-radius: 2px; background: #8a1c1c; color: #fff; font-size: 10px; font-weight: 700; }
 .sr-reviewed { display: flex; align-items: center; gap: 5px; }
 .sr-window button.sr-primary { background: #2b579a; border-color: #2b579a; }
 .sr-hints { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
