@@ -597,7 +597,8 @@ function renderHead() {
         <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>Survey: ${esc(s.address)}</span></div>
         ${data ? `<div class="sr-today">
             <label class="sr-gone${metaOf(s.key, "gone") ? " on" : ""}" title="The building no longer exists"><input type="checkbox" data-sr="gone"${metaOf(s.key, "gone") ? " checked" : ""}> Gone</label>
-            <label title="Today's street address (starts as the survey's)">Today's address <input type="text" data-sr="addr" value="${esc(todayAddress(s))}" placeholder="${esc(s.address)}"${todayAddress(s) !== s.address ? ' class="changed"' : ""}></label></div>` : ""}
+            <label title="Today's street address (starts as the survey's)">Today's address <input type="text" data-sr="addr" value="${esc(todayAddress(s))}" placeholder="${esc(s.address)}"${todayAddress(s) !== s.address ? ' class="changed"' : ""}></label>
+            <label title="The year built on the town's tax card">Tax card year built <input type="text" class="sr-year" data-sr="taxyear" value="${esc(metaOf(s.key, "taxYear") || "")}" placeholder="—"></label></div>` : ""}
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, name, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>
@@ -827,6 +828,7 @@ function onInput(e) {
     if (t.dataset.ov && t.dataset.ov !== "pick") { overlayInput(t); return; }
     if (t.dataset.sr === "q") { view.q = t.value; renderList(); }
     if (t.dataset.sr === "gone") { setMeta(view.key, "gone", t.checked); t.parentElement.classList.toggle("on", t.checked); renderList(); return; }
+    if (t.dataset.sr === "taxyear") { setMeta(view.key, "taxYear", t.value.trim()); return; }
     if (t.dataset.sr === "addr") { setMeta(view.key, "address", t.value); t.classList.toggle("changed", t.value !== survey(view.key).address); return; }
     if (t.dataset.sr === "notes") {
         state(view.key).notes = t.value;
@@ -1153,7 +1155,7 @@ function cellOf(key, part, k) {
 
 // Facts about the place today, kept per house in survey-data.json as
 // houses[key].meta[field] = { v }: gone (true/false), address (today's street
-// address; until set, the survey's own). Merged on save like the cells.
+// address; until set, the survey's own), taxYear (the tax card's year built). Merged on save like the cells.
 function metaOf(key, k) { const h = data.houses[key] = data.houses[key] || { front: {}, second: {} }; return ((h.meta || {})[k] || {}).v; }
 function setMeta(key, k, v) {
     const h = data.houses[key] = data.houses[key] || { front: {}, second: {} };
