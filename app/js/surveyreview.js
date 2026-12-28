@@ -646,10 +646,13 @@ function move(step) {
 }
 
 function goTo(key, r) {
+    // In One page and Overlay: the same page number of the next house (its first
+    // page if it has fewer). In Pages: its first page not reviewed yet.
+    const before = view.key && survey(view.key) ? rowsOf(survey(view.key)).indexOf(view.r) : -1;
     view.key = key;
-    // Another house: its first page not reviewed yet (or its first page)
-    const s = survey(key);
-    view.r = r != null ? r : rowsOf(s).find(x => !pageDone(key, x)) ?? rowsOf(s)[0] ?? 0;
+    const s = survey(key), rows = rowsOf(s);
+    if (r == null && view.mode !== "pages" && before >= 0) r = rows[before] ?? rows[0];
+    view.r = r != null ? r : rows.find(x => !pageDone(key, x)) ?? rows[0] ?? 0;
     renderList();
     renderSurvey();
     if (view.mode !== "pages") el.querySelector(".sr-content").scrollTop = 0;
@@ -1065,7 +1068,11 @@ function fieldState(key, row, part, f) {
     const cells = f.group ? fields[part].filter(x => x.group === f.group).map(x => cellOf(key, part, x.key)) : [cellOf(key, part, f.key)];
     const m = ((compare[key] || {})[row.label] || {})[f.group || f.key];
     const text = cells.map(c => c.v).join("").trim();
-    const inked = m ? m[3] >= 40 && Math.max(m[0], m[1]) >= 0.012 && !PRINTED.has(f.key) : !!text;
+    // Ink in an empty field means something unread, unless the page has had its
+    // reading pass: then empty is blank (printed letters and lines inside the
+    // short boxes count as ink), and only the copies differing shows
+    const read = !!(((data.houses[key] || {}).read || {})[part]);
+    const inked = !read && (m ? m[3] >= 40 && Math.max(m[0], m[1]) >= 0.012 && !PRINTED.has(f.key) : !!text);
     const tc = ((textCompare[key] || {})[row.label] || {})[f.group || f.key];
     const differ = (m && m[2] >= (f.key.startsWith("circa") ? 60 : 25) && m[2] >= 0.12 * m[3]) || !!tc;
     let color = "";
@@ -1089,11 +1096,15 @@ function highlightHtml(key, row) {
         if (f.group) { if (done.has(f.group)) return ""; done.add(f.group); }
         const st = fieldState(key, row, pf.part, f);
         const label = f.group ? "Map data" : f.label;
+        // Map data: each map's reading on its own line
+        const tip = f.group
+            ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—")).join("")
+            : label + ": " + (st.text || "(nothing read)");
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
         return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
-            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
+            title="${esc(tip + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
     }).join("");
 }
 
