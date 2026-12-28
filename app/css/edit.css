@@ -1302,7 +1302,7 @@ body.gallery-docked .edit-writer {
 .sr-window .sr-hl.orange { background: rgba(255, 128, 0, 0.30); border-color: rgba(230, 100, 0, 0.9); }
 .sr-window .sr-hl.red { background: rgba(230, 30, 30, 0.26); border-color: rgba(200, 0, 0, 0.9); }
 .sr-window .sr-hl.empty { background: transparent; border: 1px dashed rgba(120, 120, 120, 0.35); }
-.sr-window .sr-hl.looked { outline: 2px solid #22a33a; outline-offset: 0; }
+.sr-window .sr-hl.green { background: rgba(40, 190, 70, 0.30); border-color: rgba(30, 150, 50, 0.9); }
 .sr-window .sr-hl:hover, .sr-window .sr-hl.open { filter: saturate(2); box-shadow: 0 0 0 2px #2b579a; }
 .sr-pop { position: fixed; z-index: 2000; background: #262626; color: #eee; border: 1px solid #555; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); padding: 10px 12px; max-height: calc(100vh - 20px); overflow-y: auto; }
 .sr-pop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }

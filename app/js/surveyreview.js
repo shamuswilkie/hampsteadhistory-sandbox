@@ -44,8 +44,8 @@
 //   orange: the two copies differ there (straight/compare.json: ink on one
 //     copy that isn't on the other)
 //   red: unsure: flagged when read, or written in but not read yet
-//   a green outline: edited, or checked and left as it is (either turns it
-//     yellow, unless it's marked Not sure); hover a highlight for a ✓ that
+//   green: reviewed: checked ("Looks right") or edited by hand (unless it's
+//     marked Not sure, which keeps it red); hover a highlight for a ✓ that
 //     marks it "Looks right" without opening it
 //   no fill: nothing written there
 // Click one to see and change its text. The map fields keep both what the
@@ -1068,7 +1068,7 @@ function fieldState(key, row, part, f) {
     // Checked ("Looks right") or edited by hand: settled, so yellow, unless marked Not sure
     const settled = cells.some(looked);
     if (cells.some(c => c.flag === "unsure")) color = "red";
-    else if (settled) color = text || inked ? "yellow" : "";
+    else if (settled) color = "green";
     else if (/\?|illegible/i.test(text) || (!text && inked)) color = "red";
     else if (differ) color = "orange";
     else if (text || (inked && part !== "continuation")) color = "yellow";
@@ -1085,11 +1085,11 @@ function highlightHtml(key, row) {
         if (f.group) { if (done.has(f.group)) return ""; done.add(f.group); }
         const st = fieldState(key, row, pf.part, f);
         const label = f.group ? "Map data" : f.label;
-        const okButton = st.color && st.color !== "yellow" || (st.color === "yellow" && !st.looked)
+        const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
-        return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}${st.looked ? " looked" : ""}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
+        return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
-            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
+            title="${esc(label + ": " + (st.text || "(nothing read)") + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? okButton : ""}</button>`).join("");
     }).join("");
 }
 
