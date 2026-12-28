@@ -578,6 +578,10 @@ panel.innerHTML = `
         <button type="button" data-act="save" class="edit-primary">Save</button>
     </div>
     <div class="edit-note" role="status" aria-live="polite"></div>
+    <details class="edit-changes" hidden>
+        <summary></summary>
+        <ul></ul>
+    </details>
     <details class="edit-check">
         <summary></summary>
         <ol></ol>
@@ -880,6 +884,7 @@ function refreshPanel() {
     $(".edit-count").textContent = n ? `${n} unsaved change${n > 1 ? "s" : ""}` : "No unsaved changes";
     $('[data-act="save"]').disabled = !n || saving;
     $('[data-act="discard"]').disabled = !n || saving;
+    refreshChangeList(n);
 
     $(".edit-folder-name").innerHTML = dataDir ? `<b>Folder:</b> ${esc(rootDir.name)}${photosDir ? "" : " (choose the top website folder for photos)"}` : "No folder chosen (saving needs one)";
     $('[data-act="folder"]').textContent = dataDir ? "Change…" : (savedHandle ? "Reconnect folder" : "Choose folder…");
@@ -4517,6 +4522,60 @@ async function saveHistories() {
     }
     return `${ids.length} histor${ids.length > 1 ? "ies" : "y"} (content/landmarks${backups ? ", old ones kept in its backups folder" : ""})`;
 }
+
+// ---------- What's unsaved ----------
+// Under the Save row: what the unsaved changes are, layer by layer (listed
+// only while it's open). A changed or new one links to it.
+
+function refreshChangeList(n) {
+    const details = $(".edit-changes");
+    details.hidden = !n;
+    details.querySelector("summary").textContent = `What's unsaved (${n})`;
+    if (!n || !details.open) return;
+    const items = [];
+    Object.keys(LAYERS).forEach(function (key) {
+        const ids = changedIds(key);
+        if (!ids.length) return;
+        const groups = { added: [], changed: [], deleted: [] };
+        ids.forEach(function (id) {
+            const layer = data[key];
+            let f = layer.byId.get(id);
+            if (!f && layer.original.has(id)) { try { f = JSON.parse(layer.original.get(id)); } catch (err) { /* No name */ } }
+            let name = "#" + id;
+            try { if (f) name = LAYERS[key].name(f.properties) || name; } catch (err) { /* Keep the number */ }
+            const kind = layer.removed.has(id) ? "deleted" : isNew(key, id) ? "added" : "changed";
+            groups[kind].push(kind === "deleted" ? esc(name) : `<a href="#" data-key="${key}" data-id="${id}">${esc(name)}</a>`);
+        });
+        const parts = Object.keys(groups).filter(g => groups[g].length).map(g => `${groups[g].length} ${g}: ${groups[g].join(", ")}`);
+        items.push(`<b>${esc(LAYERS[key].label)}</b>: ${parts.join("; ")}`);
+    });
+    const removals = Object.keys(sheetRemovals);
+    if (removals.length) {
+        const out = removals.filter(k => sheetRemovals[k]).length;
+        items.push(`<b>NHDOT sheet pages</b>: ${out} marked not a sheet${removals.length - out ? `, ${removals.length - out} put back` : ""}`);
+    }
+    const fits = unsavedPlanFits();
+    if (fits) items.push(`<b>Image fits</b> (where plan images go on the map): ${fits}`);
+    const histories = unsavedHistories();
+    if (histories.length) {
+        items.push(`<b>Landmark histories</b>: ` + histories.map(function (id) {
+            const f = data.landmarks && data.landmarks.byId.get(Number(id));
+            return f ? `<a href="#" data-key="landmarks" data-id="${f.properties.id}">${esc(LAYERS.landmarks.name(f.properties))}</a>` : "#" + esc(id);
+        }).join(", "));
+    }
+    const catalog = catalogUnsaved();
+    if (catalog) items.push(`<b>Photo catalog</b>: ${catalog} photo${catalog > 1 ? "s or lists" : " or list"} changed`);
+    details.querySelector("ul").innerHTML = items.map(t => `<li>${t}</li>`).join("");
+}
+
+$(".edit-changes").addEventListener("toggle", refreshPanel);
+$(".edit-changes ul").addEventListener("click", function (e) {
+    const link = e.target.closest("[data-id]");
+    if (!link) return;
+    e.preventDefault();
+    if (link.dataset.key !== active) setActive(link.dataset.key);
+    select(link.dataset.key, Number(link.dataset.id), true);
+});
 
 // ---------- Check all ----------
 
