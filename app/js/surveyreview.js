@@ -1176,6 +1176,10 @@ function fieldState(key, row, part, f) {
 // id: the copy the highlights are drawn on (none in Overlay: the other copy).
 // On a front page field where the copies differ, ⇄ on the copy not kept as the
 // sheet lays that copy's cutout of the field on the result.
+// A correction: c, the right value; cnote, its source. A source with no
+// value means the field should be blank. Returns null for no correction.
+function corrected(c) { return c.c ? c.c : c.cnote ? "(should be blank)" : null; }
+
 function highlightHtml(key, row, id) {
     return fieldHighlights(key, row, id) + regionButtons(key, row, id);
 }
@@ -1207,8 +1211,8 @@ function fieldHighlights(key, row, id) {
         const label = f.group ? "Map data" : f.label;
         // Map data: each map's reading on its own line
         const tip = f.group
-            ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—") + (cellOf(key, pf.part, x.key).c ? " → corrected: " + cellOf(key, pf.part, x.key).c : "")).join("")
-            : label + ": " + (st.text || "(nothing read)") + (cellOf(key, pf.part, f.key).c ? "\nCorrected: " + cellOf(key, pf.part, f.key).c : "");
+            ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—") + (corrected(cellOf(key, pf.part, x.key)) ? " → corrected: " + corrected(cellOf(key, pf.part, x.key)) : "")).join("")
+            : label + ": " + (st.text || "(nothing read)") + (corrected(cellOf(key, pf.part, f.key)) ? "\nCorrected: " + corrected(cellOf(key, pf.part, f.key)) : "");
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
         let cutButton = "";
@@ -1290,7 +1294,7 @@ function openPopup(hl) {
                 ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">As recorded on the form</label>` : ""}
                 ${input("v", c.v, "Nothing written")}
                 ${c.t !== undefined && c.v !== c.t ? `<div class="sr-pop-was">First read as: ${esc(c.t || "(nothing)")}</div>` : ""}
-                ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">Correction (${fl.correctable ? "what the map really shows" : "what's really right"})</label>${input("c", c.c || "", "Only if the form got it wrong")}
+                ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">Correction (${fl.correctable ? "what the map really shows" : "what's really right"})</label>${input("c", c.c || "", "Only if the form got it wrong (empty + a source = should be blank)")}
                     <input type="text" data-pf="${i}" data-k="cnote" value="${esc(c.cnote || "")}" placeholder="Source of the correction (a deed, say)">`
                   : `<button type="button" class="sr-pop-addc" data-addc="${i}" title="Keep what the form says, and add what's really right beside it">+ Add a correction</button>`}
                 <div class="sr-pop-row">
@@ -1341,7 +1345,7 @@ function popupClick(e) {
         const field = addc.closest(".sr-pop-field");
         const v = field.querySelector('[data-k="v"]');
         v.insertAdjacentHTML("beforebegin", `<label class="sr-pop-sub">As recorded on the form</label>`);
-        addc.outerHTML = `<label class="sr-pop-sub">Correction (what's really right)</label><input type="text" data-pf="${i}" data-k="c" value="" placeholder="Only if the form got it wrong">
+        addc.outerHTML = `<label class="sr-pop-sub">Correction (what's really right)</label><input type="text" data-pf="${i}" data-k="c" value="" placeholder="Only if the form got it wrong (empty + a source = should be blank)">
             <input type="text" data-pf="${i}" data-k="cnote" value="" placeholder="Source of the correction (a deed, say)">`;
         field.querySelector('[data-k="c"]').focus();
         return;
