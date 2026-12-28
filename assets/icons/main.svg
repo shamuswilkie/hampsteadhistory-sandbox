@@ -1,5 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2b579a"/>
-<g fill="#fff"><path d="M14 2.5 L15.6 13 H12.4 Z"/><path d="M10.6 15.5 Q14 10.5 17.4 15.5 Z"/><rect x="10.5" y="15" width="7" height="7"/><rect x="8.8" y="21.6" width="10.4" height="2.4"/><rect x="9.8" y="24" width="8.4" height="31"/><rect x="19.4" y="29" width="39.6" height="26"/></g>
-<path fill="#d3deef" d="M21 28 L25.5 22 H53.5 L58 28 Z"/>
-<g fill="#2b579a"><path d="M12.6 21 V17.6 A1.4 1.4 0 0 1 15.4 17.6 V21 Z"/><rect x="12.2" y="47" width="3.6" height="8"/>
-<rect x="22.1" y="33" width="3.4" height="5"/><rect x="29.8" y="33" width="3.4" height="5"/><rect x="37.5" y="33" width="3.4" height="5"/><rect x="45.2" y="33" width="3.4" height="5"/><rect x="52.9" y="33" width="3.4" height="5"/><rect x="22.1" y="43" width="3.4" height="5"/><rect x="29.8" y="43" width="3.4" height="5"/><rect x="45.2" y="43" width="3.4" height="5"/><rect x="52.9" y="43" width="3.4" height="5"/><rect x="37" y="45" width="4.4" height="10"/><path d="M35.6 44 L39.2 40.6 L42.8 44 Z"/></g></svg>
+<path fill="#c9d8ee" d="M17.6 36.599999999999994 V30.7 H51.0 L55.0 36.599999999999994 Z"/>
+<g fill="#fff">
+<path d="M14.6 2.6 L15.4 2.6 L16.2 13 H13.8 Z"/>
+<path d="M11 15.8 C12.2 15.6 12.6 14.2 13.2 13.6 C13.6 13.2 13.9 13 14.3 12.8 H15.7 C16.1 13 16.4 13.2 16.8 13.6 C17.4 14.2 17.8 15.6 19 15.8 Z"/>
+<rect x="10.8" y="15.6" width="8.4" height="1.4"/>
+<rect x="11.2" y="16.8" width="7.6" height="6.6"/>
+<rect x="9.8" y="23.2" width="10.4" height="1.6"/>
+<rect x="10.8" y="24.6" width="8.4" height="31.4"/>
+<rect x="17.6" y="36.3" width="37.0" height="19.70"/>
+</g>
+<g fill="#1d3f73">
+<rect x="21.08" y="39.65" width="2.8" height="4.14"/>
+<rect x="21.08" y="48.51" width="2.8" height="4.14"/>
+<rect x="28.08" y="39.65" width="2.8" height="4.14"/>
+<rect x="28.08" y="48.51" width="2.8" height="4.14"/>
+<rect x="35.07" y="39.65" width="2.8" height="4.14"/>
+<rect x="34.77" y="48.91" width="3.4" height="7.09"/>
+<rect x="42.10" y="39.65" width="2.8" height="4.14"/>
+<rect x="42.10" y="48.51" width="2.8" height="4.14"/>
+<rect x="49.13" y="39.65" width="2.8" height="4.14"/>
+<rect x="49.13" y="48.51" width="2.8" height="4.14"/>
+</g><g fill="#fff">
+<path d="M33.67 48.61 L36.47 46.81 L39.27 48.61 Z"/>
+</g></svg>
