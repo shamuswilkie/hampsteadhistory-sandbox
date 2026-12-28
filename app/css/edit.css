@@ -1320,6 +1320,12 @@ body.gallery-docked .edit-writer {
 .sr-window .sr-hl .sr-hl-cut { display: none; position: absolute; top: 0; left: 0; height: 100%; min-height: 14px; max-height: 24px; aspect-ratio: 1 / 1; align-items: center; justify-content: center; border-radius: 2px; background: #2b579a; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); z-index: 2; }
 .sr-window .sr-hl:hover .sr-hl-cut, .sr-window .sr-hl .sr-hl-cut.on { display: flex; }
 .sr-window .sr-hl .sr-hl-cut.on { background: #e07000; }
+.sr-window .sr-reg { position: absolute; border: 2px dashed rgba(43, 87, 154, 0.45); border-radius: 3px; pointer-events: none; }
+.sr-window .sr-reg.on { border: 2px solid #e07000; background: rgba(224, 112, 0, 0.06); }
+.sr-window .sr-reg-cut { position: absolute; top: 4px; left: 4px; pointer-events: auto; padding: 3px 8px; border: 0; border-radius: 3px; background: #2b579a; color: #fff; font: 700 12px/1.2 system-ui, sans-serif; cursor: pointer; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
+.sr-window .sr-reg-cut:hover { filter: brightness(1.15); }
+.sr-window .sr-reg-cut.on { background: #e07000; }
+.sr-window .sr-reg-wrap .sr-reg-cut { top: 2px; left: 2px; padding: 1px 4px; font-size: 10px; }
 .sr-keep label.sr-off { opacity: 0.4; cursor: default; }
 .sr-pop-addc { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: none; color: #8cb4ff; font: inherit; font-size: 12px; cursor: pointer; }
 .sr-pop-addc:hover { text-decoration: underline; }

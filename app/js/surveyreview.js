@@ -453,7 +453,9 @@ function keepHtml(s, row, e, r) {
     const radio = (what, text) => `<label${off(what) ? ' class="sr-off" title="This copy is kept as its own page"' : ""}><input type="radio" name="${what}-${r}" data-keep="${what}" data-r="${r}" data-id="${id}"${idOf(c[what]) === idOf(e) ? " checked" : ""}${off(what) ? " disabled" : ""}> ${text}</label>`;
     const also = isSheet ? "" : `<label title="Keep this whole copy too, as its own page (for handwritten notes, say)"><input type="checkbox" data-keep="also" data-r="${r}" data-id="${id}"${isAlso ? " checked" : ""}> Also keep whole sheet</label>`;
     const first = c.also && (isSheet || isAlso) ? `<label title="Which of the two kept pages comes first in the house's PDF"><input type="radio" name="first-${r}" data-keep="first" data-r="${r}" data-id="${id}"${(isAlso ? c.alsoFirst : !c.alsoFirst) ? " checked" : ""}> First in PDF</label>` : "";
-    return radio("sheet", "Keep sheet") + (kind(row) === "front" ? radio("map", "Keep MAP") + radio("photo", "Keep PHOTO") : "") + also + first;
+    // MAP and PHOTO are chosen with ⇄ on the boxes themselves (Straightened on)
+    const parts = kind(row) === "front" && !useStraight() ? radio("map", "Keep MAP") + radio("photo", "Keep PHOTO") : "";
+    return radio("sheet", "Keep sheet") + parts + also + first;
 }
 
 function resultNote(c) {
@@ -653,7 +655,7 @@ function cardHtml(s, row, e, r) {
     const on = kept(s.key, row, e) || (kind(row) === "front" && [choice(s.key, row).map, choice(s.key, row).photo].some(x => idOf(x) === idOf(e)));
     const rot = (baseRot(e) + rotation(s.key, e)) % 360;
     return `<div class="sr-card${on ? " on" : ""}" data-r="${r}" data-id="${esc(idOf(e))}">
-        <img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(e.set + " page")}">
+        <div class="sr-hl-wrap sr-reg-wrap" data-id="${esc(idOf(e))}"><img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(e.set + " page")}">${rot ? "" : regionButtons(s.key, row, idOf(e))}</div>
         <div class="sr-card-bar">
             <div class="sr-keep">${keepHtml(s, row, e, r)}</div>
             <button type="button" data-sr="rotl" title="Turn left">⟲</button>
@@ -750,6 +752,14 @@ function onClick(e) {
     if (page != null) { setRow(Number(page)); return; }
     const mode = e.target.closest("button[data-mode]")?.dataset.mode;
     if (mode) { view.mode = mode; renderSurvey(); return; }
+    const reg = e.target.closest(".sr-reg-cut");
+    if (reg) {
+        const s = survey(view.key), row = s.rows[view.r];
+        const c = choice(s.key, row);
+        setKeep(row, reg.classList.contains("on") ? c.sheet : byId(row, reg.dataset.from), reg.dataset.reg, true);
+        if (view.mode === "overlay") { renderOverlaySides(); refreshHighlights(); } else renderSurvey();
+        return;
+    }
     const cut = e.target.closest(".sr-hl-cut");
     if (cut) {
         const s = survey(view.key), row = s.rows[view.r];
@@ -1156,6 +1166,26 @@ function fieldState(key, row, part, f) {
 // On a front page field where the copies differ, ⇄ on the copy not kept as the
 // sheet lays that copy's cutout of the field on the result.
 function highlightHtml(key, row, id) {
+    return fieldHighlights(key, row, id) + regionButtons(key, row, id);
+}
+
+// The MAP and PHOTO boxes of the copy not kept as the sheet, each with ⇄ to
+// use that copy's MAP or PHOTO on the result page (shown whether or not the
+// field highlights are on)
+function regionButtons(key, row, id) {
+    if (kind(row) !== "front" || !useStraight()) return "";
+    const c = choice(key, row);
+    const from = id ? byId(row, id) : entriesOf(row).find(e => idOf(e) !== idOf(c.sheet));
+    if (!from || idOf(from) === idOf(c.sheet) || (c.also && idOf(c.also) === idOf(from))) return "";
+    return [["map", "MAP"], ["photo", "PHOTO"]].map(function ([k, name]) {
+        const b = boxesFor(k, from, from)[0];
+        const on = idOf(c[k]) === idOf(from);
+        return `<div class="sr-reg${on ? " on" : ""}" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%">
+            <button type="button" class="sr-reg-cut${on ? " on" : ""}" data-reg="${k}" data-from="${esc(idOf(from))}" title="${on ? `Using ${esc(from.set)}'s ${name} on the result page (click to use ${esc(c.sheet.set)}'s)` : `Use ${esc(from.set)}'s ${name} on the result page`}">⇄ ${name}</button></div>`;
+    }).join("");
+}
+
+function fieldHighlights(key, row, id) {
     if (!highlights || !useStraight() || !data) return "";
     const pf = pageFields(row);
     if (!pf) return "";
@@ -1189,8 +1219,8 @@ function highlightHtml(key, row, id) {
 function refreshHighlights() {
     const s = survey(view.key);
     const row = s.rows[view.r];
-    el.querySelectorAll(".sr-hl-wrap").forEach(function (w) {
-        w.querySelectorAll(".sr-hl").forEach(x => x.remove());
+    el.querySelectorAll(".sr-hl-wrap:not(.sr-reg-wrap)").forEach(function (w) {
+        w.querySelectorAll(".sr-hl, .sr-reg").forEach(x => x.remove());
         w.insertAdjacentHTML("beforeend", highlightHtml(s.key, row, w.dataset.id));
     });
     const layer = el.querySelector(".sr-hl-layer");
@@ -1209,7 +1239,7 @@ function placeLayer() {
     const layer = el && el.querySelector(".sr-hl-layer");
     const canvas = el && el.querySelector(".sr-ov-canvas");
     if (!layer || !canvas) return;
-    if (!layer.innerHTML && highlights) layer.innerHTML = highlightHtml(view.key, survey(view.key).rows[view.r]);
+    if (!layer.innerHTML) layer.innerHTML = highlightHtml(view.key, survey(view.key).rows[view.r]);
     const stage = canvas.parentElement;
     const r = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
     Object.assign(layer.style, { left: (r.left - sr.left + stage.scrollLeft) + "px", top: (r.top - sr.top + stage.scrollTop) + "px", width: r.width + "px", height: r.height + "px" });
