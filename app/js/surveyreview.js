@@ -1098,8 +1098,8 @@ function highlightHtml(key, row) {
         const label = f.group ? "Map data" : f.label;
         // Map data: each map's reading on its own line
         const tip = f.group
-            ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—")).join("")
-            : label + ": " + (st.text || "(nothing read)");
+            ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—") + (cellOf(key, pf.part, x.key).c ? " → corrected: " + cellOf(key, pf.part, x.key).c : "")).join("")
+            : label + ": " + (st.text || "(nothing read)") + (cellOf(key, pf.part, f.key).c ? "\nCorrected: " + cellOf(key, pf.part, f.key).c : "");
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
         return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
@@ -1168,11 +1168,12 @@ function openPopup(hl) {
                 : `<input type="text" data-pf="${i}" data-k="${k}" value="${esc(value)}" placeholder="${ph}">`;
             return `<div class="sr-pop-field">
                 ${list.length > 1 ? `<label class="sr-pop-label">${esc(fl.label)}</label>` : ""}
-                ${fl.correctable ? `<label class="sr-pop-sub">As recorded on the form</label>` : ""}
+                ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">As recorded on the form</label>` : ""}
                 ${input("v", c.v, "Nothing written")}
                 ${c.t !== undefined && c.v !== c.t ? `<div class="sr-pop-was">First read as: ${esc(c.t || "(nothing)")}</div>` : ""}
-                ${fl.correctable ? `<label class="sr-pop-sub">Correction (what the map really shows)</label>${input("c", c.c || "", "Only if the form got it wrong")}
-                    <input type="text" data-pf="${i}" data-k="cnote" value="${esc(c.cnote || "")}" placeholder="Source of the correction">` : ""}
+                ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">Correction (${fl.correctable ? "what the map really shows" : "what's really right"})</label>${input("c", c.c || "", "Only if the form got it wrong")}
+                    <input type="text" data-pf="${i}" data-k="cnote" value="${esc(c.cnote || "")}" placeholder="Source of the correction (a deed, say)">`
+                  : `<button type="button" class="sr-pop-addc" data-addc="${i}" title="Keep what the form says, and add what's really right beside it">+ Add a correction</button>`}
                 <div class="sr-pop-row">
                     <label><input type="checkbox" data-pf="${i}" data-k="flag"${c.flag === "unsure" ? " checked" : ""}> Not sure</label>
                     <input type="text" data-pf="${i}" data-k="note" value="${esc(c.note || "")}" placeholder="Note">
@@ -1215,6 +1216,17 @@ function popupInput(t) {
 }
 
 function popupClick(e) {
+    const addc = e.target.closest("[data-addc]");
+    if (addc) {
+        const i = addc.dataset.addc;
+        const field = addc.closest(".sr-pop-field");
+        const v = field.querySelector('[data-k="v"]');
+        v.insertAdjacentHTML("beforebegin", `<label class="sr-pop-sub">As recorded on the form</label>`);
+        addc.outerHTML = `<label class="sr-pop-sub">Correction (what's really right)</label><input type="text" data-pf="${i}" data-k="c" value="" placeholder="Only if the form got it wrong">
+            <input type="text" data-pf="${i}" data-k="cnote" value="" placeholder="Source of the correction (a deed, say)">`;
+        field.querySelector('[data-k="c"]').focus();
+        return;
+    }
     const act = e.target.closest("[data-pa]")?.dataset.pa;
     if (act === "close") closePopup();
     if (act === "ok") {
