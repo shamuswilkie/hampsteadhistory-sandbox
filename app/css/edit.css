@@ -1317,6 +1317,7 @@ body.gallery-docked .edit-writer {
 .sr-pop-label { display: block; font-weight: 600; margin: 4px 0 2px; }
 .sr-pop-sub { display: block; font-size: 12px; color: #bbb; margin: 4px 0 2px; }
 .sr-pop input[type=text], .sr-pop textarea { width: 100%; box-sizing: border-box; font: inherit; margin-bottom: 3px; }
+.sr-keep label.sr-off { opacity: 0.4; cursor: default; }
 .sr-pop-addc { display: block; margin: 4px 0 2px; padding: 0; border: 0; background: none; color: #8cb4ff; font: inherit; font-size: 12px; cursor: pointer; }
 .sr-pop-addc:hover { text-decoration: underline; }
 .sr-pop-was { font-size: 12px; color: #e0b050; }

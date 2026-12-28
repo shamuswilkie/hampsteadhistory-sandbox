@@ -320,13 +320,24 @@ function defaultSheet(row) {
     return all.find(e => e.include) || all[0];
 }
 
-// A front or second page row's choice: { sheet, map, photo } (entries)
+// A front or second page row's choice: { sheet, map, photo } (entries).
+// Until a choice is made, the index's row.auto decides (tools/map_compare.py):
+// auto.map, the copy whose MAP to use (2-7's, when 2-18's MAP box is empty);
+// auto.also, keep the other copy whole too (both have a MAP and they differ).
+// A copy kept whole gives the combined page nothing: its MAP and PHOTO are on
+// its own page, so the kept sheet's are used.
 function choice(key, row) {
     const c = ((saved.surveys[key] || {}).rows || {})[row.label] || {};
+    const auto = row.auto || {};
     const sheet = byId(row, c.sheet) || defaultSheet(row);
-    const also = byId(row, c.also);
-    return { sheet: sheet, map: byId(row, c.map) || sheet, photo: byId(row, c.photo) || sheet,
-        also: also && idOf(also) !== idOf(sheet) ? also : null, alsoFirst: !!c.alsoFirst };
+    let also = c.also !== undefined ? byId(row, c.also)
+        : auto.also ? entriesOf(row).find(e => idOf(e) !== idOf(sheet)) : null;
+    also = also && idOf(also) !== idOf(sheet) ? also : null;
+    let map = byId(row, c.map) || (c.map === undefined && auto.map ? byId(row, auto.map) : null) || sheet;
+    let photo = byId(row, c.photo) || sheet;
+    if (also && idOf(map) === idOf(also)) map = sheet;
+    if (also && idOf(photo) === idOf(also)) photo = sheet;
+    return { sheet: sheet, map: map, photo: photo, also: also, alsoFirst: !!c.alsoFirst };
 }
 function mixed(c) { return idOf(c.map) !== idOf(c.sheet) || idOf(c.photo) !== idOf(c.sheet); }
 
@@ -376,9 +387,14 @@ function setKeep(row, e, what, on) {
     } else {
         const cur = choice(view.key, row);
         const r = { sheet: idOf(cur.sheet), map: idOf(cur.map), photo: idOf(cur.photo) };
-        if (cur.also) { r.also = idOf(cur.also); r.alsoFirst = cur.alsoFirst; }
-        if (what === "sheet") { r.sheet = r.map = r.photo = idOf(e); if (r.also === idOf(e)) { delete r.also; delete r.alsoFirst; } }
-        else if (what === "also") { if (on) r.also = idOf(e); else { delete r.also; delete r.alsoFirst; } }
+        // "" for no other copy kept, so the automatic choice doesn't come back
+        r.also = cur.also ? idOf(cur.also) : "";
+        if (cur.also) r.alsoFirst = cur.alsoFirst;
+        if (what === "sheet") { r.sheet = r.map = r.photo = idOf(e); if (r.also === idOf(e)) { r.also = ""; delete r.alsoFirst; } }
+        else if (what === "also") {
+            if (on) { r.also = idOf(e); if (r.map === r.also) r.map = r.sheet; if (r.photo === r.also) r.photo = r.sheet; }
+            else { r.also = ""; delete r.alsoFirst; }
+        }
         else if (what === "first") r.alsoFirst = r.also === idOf(e);
         else r[what] = idOf(e);
         st.rows[row.label] = r;
@@ -393,8 +409,10 @@ function keepHtml(s, row, e, r) {
         return `<label><input type="checkbox" data-keep="each" data-r="${r}" data-id="${id}"${kept(s.key, row, e) ? " checked" : ""}> Keep</label>`;
     }
     const c = choice(s.key, row);
-    const radio = (what, text) => `<label><input type="radio" name="${what}-${r}" data-keep="${what}" data-r="${r}" data-id="${id}"${idOf(c[what]) === idOf(e) ? " checked" : ""}> ${text}</label>`;
     const isSheet = idOf(c.sheet) === idOf(e), isAlso = !!c.also && idOf(c.also) === idOf(e);
+    // A copy kept whole can't give its MAP or PHOTO too
+    const off = what => isAlso && (what === "map" || what === "photo");
+    const radio = (what, text) => `<label${off(what) ? ' class="sr-off" title="This copy is kept as its own page"' : ""}><input type="radio" name="${what}-${r}" data-keep="${what}" data-r="${r}" data-id="${id}"${idOf(c[what]) === idOf(e) ? " checked" : ""}${off(what) ? " disabled" : ""}> ${text}</label>`;
     const also = isSheet ? "" : `<label title="Keep this whole copy too, as its own page (for handwritten notes, say)"><input type="checkbox" data-keep="also" data-r="${r}" data-id="${id}"${isAlso ? " checked" : ""}> Also keep whole sheet</label>`;
     const first = c.also && (isSheet || isAlso) ? `<label title="Which of the two kept pages comes first in the house's PDF"><input type="radio" name="first-${r}" data-keep="first" data-r="${r}" data-id="${id}"${(isAlso ? c.alsoFirst : !c.alsoFirst) ? " checked" : ""}> First in PDF</label>` : "";
     return radio("sheet", "Keep sheet") + (kind(row) === "front" ? radio("map", "Keep MAP") + radio("photo", "Keep PHOTO") : "") + also + first;
