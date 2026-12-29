@@ -159,7 +159,10 @@ const group = L.markerClusterGroup && !editing ? L.markerClusterGroup({
     showCoverageOnHover: false,
     spiderfyOnMaxZoom: true,
     iconCreateFunction: function (c) {
-        return L.divIcon({ className: "lm-cluster ps-cluster" + clusterSearchClass(c), html: `<div>${c.getChildCount()}</div>`, iconSize: [34, 34] });
+        // New photos somewhere inside (What's New): the gold dot on the circle too
+        const fresh = c.getAllChildMarkers().some(m => /\bps-new\b/.test(m.options.icon.options.className || ""));
+        return L.divIcon({ className: "lm-cluster ps-cluster" + clusterSearchClass(c) + (fresh ? " ps-cluster-new" : ""),
+                           html: `<div>${c.getChildCount()}</div>` + (fresh ? `<span class="ps-new-dot"></span>` : ""), iconSize: [34, 34] });
     }
 }) : L.featureGroup();
 
