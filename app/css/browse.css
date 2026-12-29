@@ -494,3 +494,4 @@ body.browse-nomap .gallery .gallery-dock-button {
     pointer-events: none;
 }
 .browse-new-tag { margin-left: auto; margin-right: 6px; }
+.browse-new-star { color: #f0a500; margin-left: 3px; font-size: 12px; }

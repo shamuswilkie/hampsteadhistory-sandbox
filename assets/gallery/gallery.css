@@ -914,3 +914,20 @@
 
 /* A long badge ("Google Street View") stays inside a small thumbnail */
 .gallery-tn-badge { max-width: calc(100% - 12px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* New (What's New, item.isNew): a gold tag in a thumbnail's upper left */
+.gallery-tn-new {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background: #ffc107;
+    color: #3a2a00;
+    font: 700 9.5px/1 system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+    pointer-events: none;
+}
+.gallery-tile .gallery-tn-new { left: 8px; top: 8px; }

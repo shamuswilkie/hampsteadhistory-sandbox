@@ -20,7 +20,10 @@ import { landmarkGalleryItem, landmarkPhotoUrls } from "./landmarks.js";
 import { loadCatalog, photoTitle } from "./photocatalog.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
 import { lastVisit, sinceAsked, today, daysAgo, RECENT_DAYS, isSinceVisit, isRecent, noteAddedDates,
-         hasSinceVisit, dayLabel, isPairHalf } from "./newness.js";
+         hasSinceVisit, dayLabel, isPairHalf, isNew } from "./newness.js";
+
+// Then & Now: the photo browser's half-filled circle
+const PAIR_MARK = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
 
 const SEEN_KEY = "hampsteadHistory.whatsNewSeen";   // The day its chip was put away
 let photos = [];      // { file, added, pair } newest first: what's shown
@@ -87,6 +90,7 @@ function buildChip() {
 function galleryItems(list) {
     return list.map(function (p) {
         const item = landmarkGalleryItem(p.file);
+        item.isNew = isNew(p.added);
         // When it came, after its details
         if (item.info) {
             const added = "Added " + dayLabel(p.added);
@@ -102,9 +106,27 @@ function galleryItems(list) {
     });
 }
 
+// On /photos/ the browser opens it (grouped by the day added), so its list,
+// the gallery and the map all follow; elsewhere the gallery opens here and
+// the map follows each photo to where it was taken
+let playing = null;
 function play(list, start, title) {
-    openGallery({ title: title, key: "whatsnew", items: galleryItems(list), start: start || 0, layout: "single" });
+    start = start || 0;
+    const ask = { group: "added", file: list[start].file, handled: false };
+    window.dispatchEvent(new CustomEvent("browseopen", { detail: ask }));
+    if (ask.handled) { closeCard(); return; }
+    playing = list;
+    openGallery({ title: title, key: "whatsnew", items: galleryItems(list), start: start, layout: "single" });
+    follow(start);
 }
+function follow(i) {
+    const p = playing && playing[i];
+    if (p && photoSpotsWithPhotos().some(s => s.photos.includes(p.file))) setBrowsedPhoto(p.file, true);
+    else setBrowsedPhoto(null);
+}
+window.addEventListener("galleryitem", function (e) {
+    if (e.detail && e.detail.key === "whatsnew") follow(e.detail.index);
+});
 
 function byDay() {
     const days = [];
@@ -149,7 +171,7 @@ function openCard() {
                 <h3>${esc(dayLabel(d.date, true))}<span>${d.photos.length} photo${d.photos.length === 1 ? "" : "s"}${placesLine(d.photos)}</span></h3>
                 <div class="whatsnew-thumbs">${d.photos.slice(0, PER_DAY).map((p, i) => `
                     <button type="button" class="whatsnew-thumb${p.pair ? " pair" : ""}" data-day="${di}" data-i="${i}" title="${esc(photoTitle(p.file))}">
-                        <img src="${esc(landmarkPhotoUrls(p.file).thumb)}" alt="" loading="lazy"></button>`).join("")}
+                        <img src="${esc(landmarkPhotoUrls(p.file).thumb)}" alt="" loading="lazy">${p.pair ? `<span class="whatsnew-pair">${PAIR_MARK}</span>` : ""}</button>`).join("")}
                     ${d.photos.length > PER_DAY ? `<button type="button" class="whatsnew-more" data-day="${di}" data-i="${PER_DAY}">+ ${d.photos.length - PER_DAY} more</button>` : ""}
                 </div>
             </section>`).join("")}
@@ -190,5 +212,6 @@ function closeCard() {
 }
 // The gallery opens over the map: the card makes way
 window.addEventListener("gallerychange", function () {
+    if (playing && !isGalleryOpen()) { playing = null; setBrowsedPhoto(null); }
     if (card && !card.hidden && isGalleryOpen()) closeCard();
 });

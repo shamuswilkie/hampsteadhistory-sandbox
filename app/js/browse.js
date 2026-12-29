@@ -128,6 +128,7 @@ export function setupBrowse(which) {
         ]).then(function ([index, , cameras, routes]) {
             photoSizes = (index.folders && index.folders.photos) || {};
             noteAddedDates(Object.keys(photoSizes).filter(f => !isPairHalf(f)).map(addedOf).filter(Boolean));
+            setTimeout(markAddedButton);
             cameraOrder = orderByCamera(cameras, routes);
             regroup();
         });
@@ -138,6 +139,15 @@ export function setupBrowse(which) {
     }
     window.addEventListener("galleryitem", onGalleryItem);
     // What's New (whatsnew.js): "See them here, by the day they were added"
+    window.addEventListener("browseopen", function (e) {
+        if (kind !== "photos") return;
+        if (prefs.view === "map") setView(smallScreen.matches ? "browse" : (prefs.lastPanelView || "both"));
+        if (prefs.group !== e.detail.group) { prefs.group = e.detail.group; savePrefs(); regroup(); }
+        const gi = groups.findIndex(g => g.items.includes(e.detail.file));
+        if (gi < 0) return;
+        openItem(gi, groups[gi].items.indexOf(e.detail.file));
+        e.detail.handled = true;
+    });
     window.addEventListener("browsegroup", function (e) {
         if (kind !== "photos") return;
         if (prefs.view === "map") setView(smallScreen.matches ? "browse" : (prefs.lastPanelView || "both"));
@@ -364,6 +374,26 @@ function hasPair(p) {
     return Boolean(landmarkGalleryItem(p).compare);
 }
 
+// A group head's gold tag: "New" in the Added grouping (all its photos are), else how many are new
+function newTag(g) {
+    if (kind !== "photos") return "";
+    const n = g.items.filter(p => isNew(addedOf(p))).length;
+    if (!n) return "";
+    const all = prefs.group === "added";
+    return `<span class="browse-new-tag" title="${n} new photo${n > 1 ? "s" : ""} in here">${all ? "New" : n + " new"}</span>`;
+}
+
+// "Added" in Group by gets a gold ✦ when there are new photos
+function markAddedButton() {
+    if (!panel || kind !== "photos") return;
+    const any = Object.keys(photoSizes).some(f => !isPairHalf(f) && isNew(addedOf(f)));
+    const b = panel.querySelector('[data-group="added"]');
+    if (b && !b.querySelector(".browse-new-star") && any) b.insertAdjacentHTML("beforeend", '<span class="browse-new-star" title="New photos">✦</span>');
+    const o = panel.querySelector('.browse-group-select option[value="added"]');
+    if (o) o.textContent = "Added" + (any ? " ✦" : "");
+    fitGroups();
+}
+
 // The day a photo turned up on the site (Photos.json, tools/build_photo_copies.py), or null
 function addedOf(file) {
     return (photoSizes[file] && photoSizes[file].added) || null;
@@ -452,7 +482,7 @@ function regroup() {
                 <span class="browse-chevron">${ICONS.chevron}</span>
                 ${kind === "photos" && prefs.group === "folder" && g.cover ? `<img class="browse-cover" src="${esc(landmarkPhotoUrls(g.cover).thumb)}" alt="" loading="lazy">` : ""}
                 <span class="browse-cat-name">${esc(g.name)}</span>
-                ${kind === "photos" && g.items.some(p => isNew(addedOf(p))) ? `<span class="browse-new-tag" title="New photos in here">New</span>` : ""}
+                ${newTag(g)}
                 <span class="browse-cat-count">${g.items.length}</span>
             </button>
             ${opened.has(g.key) ? groupBody(g) : ""}
@@ -532,6 +562,7 @@ function openItem(gi, i) {
             key: galleryKeyFor(gi),
             items: g.items.map(function (p) {
                 const item = landmarkGalleryItem(p);
+                item.isNew = isNew(addedOf(p));
                 const spot = photoSpotsWithPhotos().find(s => s.photos.includes(p));
                 if (spot) {
                     item.onMap = () => { if (prefs.view === "browse" || smallScreen.matches) setView(smallScreen.matches ? "map" : "both"); setBrowsedPhoto(p, true); };

@@ -16,7 +16,8 @@
 //        picture (Google Street View: an <iframe>, single view only; the
 //        picture in src is its stand-in, and its tile); badge, a word on its
 //        thumbnail, e.g. "Street View"; thumbFallback, a picture for the
-//        thumbnail if its own fails to load)
+//        thumbnail if its own fails to load; isNew, a gold "New" on its
+//        thumbnail and tile, not the big picture: What's New)
 //       (also, per item: info: { title, line, parts }, its title and a line of
 //        details, shown under the picture in the single view; onMapTitle,
 //        the map button's tooltip)
@@ -169,6 +170,9 @@ function esc(s) {
 
 // Thumbnail <img>, with its true shape known before it loads
 function thumbHtml(item) {
+    return thumbInner(item) + (item.isNew ? `<span class="gallery-tn-new" title="New since your last visit">New</span>` : "");
+}
+function thumbInner(item) {
     const c = item.compare;
     if (c && c.thenThumb && c.nowThumb) {
         // The pair's own thumbnails, Then fading into Now and back (gallery.css)

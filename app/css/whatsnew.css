@@ -82,15 +82,17 @@ body.whatsnew-open .whatsnew-chip { visibility: hidden; }
 }
 .whatsnew-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .whatsnew-thumb:hover, .whatsnew-more:hover { outline: 2px solid #2b579a; }
-/* Then & Now: a purple corner, the video cameras' colour */
-.whatsnew-thumb.pair::after {
-    content: "";
+/* Then & Now: the photo browser's half-filled circle */
+.whatsnew-pair {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    border: 9px solid transparent;
-    border-right-color: #6a1b9a;
-    border-bottom-color: #6a1b9a;
+    right: 3px;
+    bottom: 3px;
+    display: flex;
+    padding: 2px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: #6a3d9a;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
 }
 .whatsnew-more { font: 600 12px system-ui, sans-serif; color: #2b579a; }
 .whatsnew-foot { color: #666; font-size: 12px; margin: 10px 0 0; }
