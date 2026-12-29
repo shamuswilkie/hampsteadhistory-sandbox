@@ -50,6 +50,7 @@ import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
+import { surveyForLandmark, openSurveyByKey, surveyAvailable, SURVEY_NAME } from "./survey.js";
 
 // ---------- Types ----------
 
@@ -557,9 +558,12 @@ function buttonsHtml(props) {
     const count = landmarkPhotos(props).length;
     const photos = count > 0 && galleryKey() !== landmarkGalleryKey(props);
     const both = history && photos && !SMALL_SCREEN.matches && !galleryCoversPage();
+    // The 1980's Survey's report on the same building (survey.js), where that layer is on this page
+    const sv = surveyAvailable ? surveyForLandmark(props.id) : null;
     return (history ? `<button type="button" data-lm-history>Read History</button>` : "") +
         (photos ? `<button type="button" data-lm-photos>Open ${count} photo${count > 1 ? "s" : ""}</button>` : "") +
-        (both ? `<button type="button" data-lm-both>Open Both</button>` : "");
+        (both ? `<button type="button" data-lm-both>Open Both</button>` : "") +
+        (sv ? `<button type="button" data-lm-survey="${esc(sv.key)}" title="Its report in the regional council's survey, 1981–83">${esc(SURVEY_NAME)}</button>` : "");
 }
 
 function refreshButtons() {
@@ -595,6 +599,8 @@ card.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) { e.preventDefault(); unchoose(); return; }
     if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); keepInView(chosen.props); return; }
     if (e.target.closest("[data-lm-both]") && chosen) { openBoth(chosen.props); return; }
+    const sv = e.target.closest("[data-lm-survey]");
+    if (sv) { openSurveyByKey(sv.dataset.lmSurvey); return; }
     const photos = e.target.closest("[data-lm-photos]");
     if (photos && chosen) {
         e.preventDefault();

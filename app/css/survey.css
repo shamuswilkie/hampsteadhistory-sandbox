@@ -146,3 +146,10 @@
     background: #e8e2d8;
     margin-right: 2px;
 }
+
+.history-body .sv-landmark {
+    margin: 0 0 .7em;
+    padding: 4px 8px;
+    border-left: 3px solid #a23b2c;
+    background: #f6efe6;
+}

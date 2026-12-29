@@ -18,6 +18,10 @@
 // surveyed it. A corrected fact has a small † with what the form says, and the
 // source, in its tooltip.
 // The panel's "1980's Survey" buttons: All, Standing (the gone ones hidden), Off.
+// A survey of a building that's also a landmark (survey-landmarks.json, in the
+// generator) links to it from its report, and the landmark's card opens the
+// survey (landmarks.js); with the Landmarks layer on too, the landmark's pin
+// stands for both, so the survey's own is left off the map.
 // /survey/ has the browser down the left (browse.js), grouped by street, area,
 // era, style or whether it's still standing.
 
@@ -127,6 +131,14 @@ function reportHtml(s) {
     const pics = pictures(s);
     let html = "";
     if (s.gone) html += `<p class="sv-gone">No longer standing</p>`;
+    if (s.landmark) {
+        const lm = s.landmark;
+        // On a page with the landmarks: there; elsewhere the landmarks page, at it, with its history open
+        const href = new URL("../../landmarks/", import.meta.url).href + `?s=landmark-${lm.id}&h=1&k=all` +
+            (lm.lat != null ? `&v=${lm.lat.toFixed(6)},${lm.lng.toFixed(6)},18` : "");
+        html += `<p class="sv-landmark">Also a landmark${lm.sure ? "" : " (probably the same building)"}: ` +
+            `<a href="${esc(href)}" data-sv-landmark="${esc(lm.id)}">${esc(lm.name)}</a></p>`;
+    }
     if (pics.length) {
         html += `<div class="sv-pictures">${pics.map((p, i) =>
             `<a href="#" data-sv-picture="${i}" title="See it bigger"><img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.caption)}" loading="lazy"></a>`).join("")}</div>`;
@@ -192,6 +204,23 @@ export function openSurveyKey() {
     const id = historyOpenId();
     return typeof id === "string" && id.startsWith("survey-") ? id.slice(7) : null;
 }
+
+// The landmark of the same building (landmarks.js shows it, when it's on this page)
+export function surveyForLandmark(id) {
+    return surveys.find(s => s.landmark && s.landmark.id === id) || null;
+}
+
+export function openSurveyByKey(key) {
+    browseSurvey(key, { onMap: false });
+}
+
+document.addEventListener("click", function (e) {
+    const lm = e.target.closest && e.target.closest("[data-sv-landmark]");
+    if (lm && document.body.classList.contains("landmarks-on")) {
+        e.preventDefault();
+        map.fire("historylandmark", { id: Number(lm.dataset.svLandmark) });
+    }
+});
 
 // The pictures in the report open the gallery
 document.addEventListener("click", function (e) {
@@ -261,7 +290,8 @@ function refresh() {
             entry.marker.setIcon(iconFor(entry.s, look));
         }
         entry.marker.searchLook = look.search;
-        if (choice !== "OFF" && !(choice === "STANDING" && entry.s.gone) && search !== "hidden") keep.push(entry.marker);
+        const byLandmark = entry.s.landmark && document.body.classList.contains("landmarks-on");   // Its landmark stands for it
+        if (choice !== "OFF" && !(choice === "STANDING" && entry.s.gone) && search !== "hidden" && !byLandmark) keep.push(entry.marker);
     });
     const now = new Set(keep);
     const out = [];
@@ -312,7 +342,7 @@ function updateLabels() {
 }
 map.on("zoomend", updateLabels);
 updateLabels();
-map.on("searchchange", refresh);
+map.on("searchchange landmarkschange", function () { if (entries.length) refresh(); });
 
 // The panel closed or shows something else: no pin is ringed
 map.on("historychange", function () {
