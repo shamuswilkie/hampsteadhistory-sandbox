@@ -8,7 +8,7 @@
 
 import { startLidar, startBlend, startOpacity, setLidar, setBlend, setLidarOpacity, saveLidarOpacity, isMapDark, lidarLayerFor } from "./lidar.js";
 import { map } from "./map.js";
-import { startWalls, setWalls, legendEntries } from "./walls.js";
+import { startWalls, setWalls, legendEntries, wallMiles } from "./walls.js";
 import { startPlans, setPlans } from "./plans.js";
 import { startMarkers, setMarkers } from "./markers.js";
 import { startParcels, setParcels } from "./parcels.js";
@@ -69,6 +69,18 @@ function setupSlider() {
     });
 }
 
+// Miles of wall (walls.js): "Walls (164.8 mi):" on the row, not counting Not There,
+// and each legend row's miles, except Structure's, which are too few to show
+function showWallMiles(m) {
+    if (!m) return;
+    const label = toolsPanel.querySelector("#walls-label");
+    if (label) label.innerHTML = `Walls <span class="wall-miles">(${m.standing.toFixed(1)} mi):</span>`;
+    legendEntries.forEach(function (item) {
+        const el = toolsPanel.querySelector(`[data-legend="${item.label}"]`);
+        if (el) el.textContent = item.noMiles ? item.label : `${item.label} - ${(m.byLabel[item.label] || 0).toFixed(1)} mi`;
+    });
+}
+
 // Legend rows: three sample stones and a label for each wall status
 function legendHtml() {
     return legendEntries.map(item => {
@@ -80,7 +92,7 @@ function legendHtml() {
         return `
             <div class="legend-item">
                 <span class="legend-swatch" style="opacity: ${item.opacity ?? 1};">${dot}${dot}${dot}</span>
-                <span>${item.label}</span>
+                <span data-legend="${item.label}">${item.label}</span>
             </div>
         `;
     }).join("");
@@ -182,7 +194,7 @@ function setupToolsPanel() {
             <button type="button" data-val="OFF">Off</button>
         </div>
         <div class="control-row" data-group="walls">
-            <span class="control-label">Walls:</span>
+            <span class="control-label" id="walls-label">Walls:</span>
             <button type="button" data-val="MONO">Mono</button>
             <button type="button" data-val="COLOR">Color</button>
             <button type="button" data-val="OFF">Off</button>
@@ -233,6 +245,8 @@ function setupToolsPanel() {
         }
     });
     if (!presetShows("walls")) legendEl.remove();
+    showWallMiles(wallMiles());
+    map.on("wallmiles", e => showWallMiles(e));
 
     // A layer whose server isn't answering (loading.js serviceProblem): off,
     // remembering what it was, for when the server is back ("featurerestore",

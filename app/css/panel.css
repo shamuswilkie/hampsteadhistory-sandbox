@@ -89,6 +89,18 @@
 /* Plans' All / Deeds / NHDOT likewise ("NHDOT" is the longest) */
 .lidar-toggle .plan-sets { grid-template-columns: 1fr 1.2fr 1.35fr; }
 
+/* "Walls (164.8 mi):" (panel.js showWallMiles): the miles wrap under "Walls" in
+   smaller type, so the label column needs a little more room */
+.lidar-toggle:has(.wall-miles) .control-row {
+    grid-template-columns: 62px repeat(3, 1fr);
+}
+.lidar-toggle .wall-miles {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: normal;
+    white-space: nowrap;
+}
+
 /* The editor's "NH Walls:" row needs a wider label column */
 .lidar-toggle:has([data-group="nhwalls"]) .control-row {
     grid-template-columns: 60px repeat(3, 1fr);

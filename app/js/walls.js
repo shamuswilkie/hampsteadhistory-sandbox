@@ -52,14 +52,49 @@ function StonewallColor(s) {
 }
 
 // Legend rows for Color mode (drawn by panel.js); keep in step with StonewallColor
+// (statuses: which STATUS values each row covers, for its miles; noMiles: too few to show)
 export const legendEntries = [
-    { label: "Walked",       color: walkedColor, outline: "#000000" },
-    { label: "Visual",       color: "yellow" },
-    { label: "Plan",         color: "white" },
-    { label: "LiDAR",        color: "cyan" },
-    { label: "Not There",    color: notThereFillColor, outline: notThereOutlineColor, opacity: notThereOpacity },
-    { label: "Structure",    color: "magenta" }
+    { label: "Walked",       color: walkedColor, outline: "#000000", statuses: ["Walked"] },
+    { label: "Visual",       color: "yellow", statuses: ["Visual"] },
+    { label: "Plan",         color: "white", statuses: ["Plan", "Deed"] },
+    { label: "LiDAR",        color: "cyan", statuses: ["Lidar"] },
+    { label: "Not There",    color: notThereFillColor, outline: notThereOutlineColor, opacity: notThereOpacity,
+      statuses: ["Not There", "Not There Assumed"] },
+    { label: "Structure",    color: "magenta", statuses: ["Structure"], noMiles: true }
 ];
+
+// ---------- Miles of wall ----------
+// Worked out from the lines themselves (not the MILES field), so walls changed
+// in the editor count as drawn. standing: every wall except Not There;
+// byLabel: miles for each legend row. The panel listens for "wallmiles".
+let miles = null;
+function lineMiles(coords) {
+    let total = 0;
+    for (let i = 1; i < coords.length; i++) {
+        const a = coords[i - 1], b = coords[i];
+        const lat = (a[1] + b[1]) / 2 * Math.PI / 180;
+        const dx = (b[0] - a[0]) * Math.cos(lat) * 69.172, dy = (b[1] - a[1]) * 69.0;
+        total += Math.hypot(dx, dy);
+    }
+    return total;
+}
+function countMiles(data) {
+    const byStatus = {};
+    (data.features || []).forEach(function (f) {
+        const g = f.geometry; if (!g) return;
+        const lines = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
+        const m = lines.reduce((sum, c) => sum + lineMiles(c), 0);
+        const s = f.properties && f.properties.STATUS || "";
+        byStatus[s] = (byStatus[s] || 0) + m;
+    });
+    let standing = 0;
+    Object.keys(byStatus).forEach(s => { if (!isNotThereStatus(s)) standing += byStatus[s]; });
+    const byLabel = {};
+    legendEntries.forEach(e => { byLabel[e.label] = e.statuses.reduce((sum, s) => sum + (byStatus[s] || 0), 0); });
+    miles = { standing, byLabel };
+    map.fire("wallmiles", miles);
+}
+export function wallMiles() { return miles; }
 
 // Stone diameter in pixels for the current zoom: doubles with each zoom level
 // (50px at zoom 18), clamped between 1.5px when zoomed out and 8px close in.
@@ -148,7 +183,7 @@ const stonewallLayer = L.featureGroup(wallLayers);
 // (The address is relative to this file, so it works from any page)
 let dataReplaced = false;
 fetchJSON(new URL("../data/StoneWalls.geojson", import.meta.url), function (data) {
-    if (!dataReplaced) wallLayers.forEach(function (layer) { layer.addData(data); });
+    if (!dataReplaced) { wallLayers.forEach(function (layer) { layer.addData(data); }); countMiles(data); }
 });
 
 // For the editor (edit.js): draw these walls instead of the ones loaded from the site
@@ -160,6 +195,7 @@ export function setWallsData(data) {
         layer.clearLayers();
         layer.addData(data);
     });
+    countMiles(data);
     searchDataChanged();
 }
 
