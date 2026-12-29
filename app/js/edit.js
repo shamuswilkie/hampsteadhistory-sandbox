@@ -61,6 +61,7 @@ import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
 import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
+import { setupSurveyPins, openSurveyPins } from "./surveypins.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -567,6 +568,7 @@ panel.innerHTML = `
         <button type="button" data-act="catalog" title="Every photo's title, year, type, source and contributor, and the folders' names and order">Photo details…</button>
         <button type="button" data-act="bookpictures" title="Every picture in the Noyes books, and which are in the catalog yet: start a new photo's details from one">Book pictures…</button>
         <button type="button" data-act="surveyreview" title="The 1981–83 house survey scans, 2-18 beside 2-7: choose each house's pages">House survey…</button>
+        <button type="button" data-act="surveypins" title="Move the 1980s Survey's pins onto their buildings, and place moved buildings' old sites">Survey pins…</button>
     </div>
     <div class="edit-row edit-folder">
         <span class="edit-folder-name"></span>
@@ -5280,6 +5282,7 @@ panel.addEventListener("click", function (e) {
     if (act === "catalog") openCatalogEditor();
     if (act === "bookpictures") openBookPictures();
     if (act === "surveyreview") openSurveyReview();
+    if (act === "surveypins") openSurveyPins();
     if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
     if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();
@@ -5341,6 +5344,7 @@ setHint("Loading…");
     await setupCatalogEditor(CATALOG_API).catch(err => console.error(err));
     setupBookPictures(CATALOG_API);
     setupSurveyReview(CATALOG_API);
+    setupSurveyPins(CATALOG_API, map);
     await loadFolderExtras();   // Removed sheets and image fits, from the folder too
     refreshPanel();
     loadPhotoFiles();

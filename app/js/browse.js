@@ -156,7 +156,7 @@ export function setupBrowse(which) {
         });
     } else {
         map.on("landmarkschange", regroup);
-        map.on("landmarkchosen", function () { markCurrent(); });
+        map.on("landmarkchosen", revealCurrent);
     }
     window.addEventListener("galleryitem", onGalleryItem);
     // What's New (whatsnew.js): "See them here, by the day they were added"
@@ -717,5 +717,18 @@ function markCurrent(scroll) {
     }
     if (scroll && el) el.scrollIntoView({ block: "nearest" });
 }
+// A landmark or survey chosen on the map (or its report opened): its group in the
+// list opens if it was closed, so the list can show it. Only when the choice
+// changes, so a group closed by hand stays closed.
+let revealed = null;
+function revealCurrent() {
+    if (!panel || panel.hidden || kind === "photos") return;
+    const id = kind === "survey" ? openSurveyKey() : (historyOpenId() != null ? historyOpenId() : chosenLandmarkId());
+    if (id == null || String(id) === revealed) { markCurrent(true); return; }
+    revealed = String(id);
+    const g = groups.find(x => x.items.some(p => String(kind === "survey" ? p.key : p.id) === String(id)));
+    if (g && !new Set(prefs.open).has(g.key)) toggleGroup(g.key, true);
+    markCurrent(true);
+}
 window.addEventListener("gallerychange", () => markCurrent());
-map.on("historychange", () => markCurrent(true));
+map.on("historychange", revealCurrent);
