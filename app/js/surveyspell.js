@@ -194,5 +194,12 @@ export function suggest(w, n) {
         if (out.length >= (n || 3)) break;
         if (Math.abs(k.length - l.length) <= 1 && k[0] === l[0] && !out.includes(k) && dist(l, k, 1) <= 1) out.push(k);
     }
+    // Nothing one slip away: two, for longer words ("enviorment")
+    if (!out.length && l.length >= 6) {
+        for (const k of known) {
+            if (out.length >= (n || 3)) break;
+            if (Math.abs(k.length - l.length) <= 2 && k[0] === l[0] && dist(l, k, 2) <= 2) out.push(k);
+        }
+    }
     return out.map(s => /^[A-Z]/.test(w) ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 }

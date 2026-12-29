@@ -1314,12 +1314,19 @@ window.addEventListener("resize", () => placeLayer());
 //   bad: the copies with a mistake; clean: the ones without;
 //   on[id]: each copy's mistakes; wrongText: the transcription has a misspelling
 //   no copy is known to have right; uses(id): the result shows this copy's field.
-// A correction or "Not a mistake" settles it.
+// "Not a mistake" or a blank-it correction (a source with no value) settles it; with a
+// correction, the correction's own spelling is checked (corr: true).
 function spellOf(key, row, part, f) {
     if (!spellingReady() || !data) return null;
     const cell = cellOf(key, part, f.key);
-    if (cell.c || cell.cnote || cell.spellok) return null;
+    if ((cell.cnote && !cell.c) || cell.spellok) return null;
     const ids = entriesOf(row).map(idOf);
+    if (cell.c) {
+        const res = fieldSpelling(cell.c, f.boxes, []);
+        if (!res.wrong.length) return null;
+        const on = Object.fromEntries(ids.map(id => [id, res.wrong.map(m => ({ w: m.w, box: null, right: null, kind: "transcribed" }))]));
+        return { res, on, bad: ids, clean: [], wrongText: true, corr: true, uses: () => true };
+    }
     const res = fieldSpelling(cell.v || "", f.boxes, ids);
     const on = res.copies;
     const bad = ids.filter(id => on[id].length), clean = ids.filter(id => !on[id].length && res.read[id]);
@@ -1356,27 +1363,31 @@ function addWord(w) {
 }
 
 // The popup's spelling part: the text with its misspellings marked, and what can be done
+const SPELL_SOURCE = "Spelling mistake (spell checker)";
 function spellHtml(key, row, part, fl) {
     const sp = fl.group ? null : spellOf(key, row, part, fl);
     if (!sp) return "";
-    const v = cellOf(key, part, fl.key).v || "";
+    const cell = cellOf(key, part, fl.key);
+    const v = (sp.corr ? cell.c : cell.v) || "";
     let marked = "", at = 0;
     sp.res.wrong.forEach(function (m) { marked += esc(v.slice(at, m.i)) + `<mark>${esc(m.w)}</mark>`; at = m.i + m.w.length; });
     marked += esc(v.slice(at));
     const items = [];
     sp.res.wrong.forEach(function (m) {
         const right = sp.res.right[m.w];
-        const has = entriesOf(row).filter(e => (sp.on[idOf(e)] || []).some(x => x.w === m.w)).map(e => e.set);
-        const sugg = right ? [] : suggest(m.w, 3);
-        items.push(`<li><b>${esc(m.w)}</b> ${has.length ? `on ${esc(has.join(" and "))}` : ""}${right ? ` · the other copy has <b>${esc(right)}</b> <button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(right)}">Fix the text</button>`
-            : has.length > 1 || !sp.clean.length ? " · on both copies: add a correction" : ""}
-            ${sugg.map(x => `<button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Change the text (it should say what the form says: for a mistake on both copies, use a correction instead)">${esc(x)}?</button>`).join("")}
-            <button type="button" data-sp="add" data-w="${esc(m.w)}" title="It's spelled right: don't flag it again anywhere">Add to dictionary</button></li>`);
+        const has = sp.corr ? [] : entriesOf(row).filter(e => (sp.on[idOf(e)] || []).some(x => x.w === m.w)).map(e => e.set);
+        const words = Array.from(new Set([right].concat(suggest(m.w, 4)).filter(Boolean))).slice(0, 4);
+        const where = sp.corr ? " in the correction" : has.length ? ` on ${esc(has.join(" and "))}` : "";
+        const note = right ? ` · the other copy has <b>${esc(right)}</b>` : "";
+        const choices = words.map(x => `<span class="sr-sp-choice"><b>${esc(x)}</b>
+            <button type="button" data-sp="corr" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Keep what the form says, and add a correction with this spelling (source: ${esc(SPELL_SOURCE)})">Correction</button>${sp.corr ? "" : `<button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Change the text itself: for when it was read wrong, or the copy you're keeping has this spelling">Fix text</button>`}</span>`).join("");
+        items.push(`<li><b class="sr-sp-bad">${esc(m.w)}</b>${where}${note}<div class="sr-sp-choices">${choices || `<span class="sr-sp-none">No suggestions: type the correction below</span>`}
+            <button type="button" data-sp="add" data-w="${esc(m.w)}" title="It's spelled right: don't flag it again anywhere">Add to dictionary</button></div></li>`);
     });
-    entriesOf(row).forEach(function (e) {
-        (sp.on[idOf(e)] || []).filter(m => m.kind === "possible").forEach(m => items.push(`<li>Possible typo on ${esc(e.set)}: <b>${esc(m.w)}</b> for <b>${esc(m.right)}</b>${sp.clean.length ? ` · use the other copy's field with ⇄` : ""}</li>`));
+    if (!sp.corr) entriesOf(row).forEach(function (e) {
+        (sp.on[idOf(e)] || []).filter(m => m.kind === "possible").forEach(m => items.push(`<li>Possible typo on ${esc(e.set)}: <b class="sr-sp-bad">${esc(m.w)}</b> for <b>${esc(m.right)}</b>${sp.clean.length ? ` · use the other copy's field with ⇄` : ""}</li>`));
     });
-    return `<div class="sr-pop-spell"><div class="sr-pop-spelltext">${marked || "&nbsp;"}</div><ul>${items.join("")}</ul>
+    return `<div class="sr-pop-spell"><div class="sr-pop-spelltext">${sp.corr ? "<i>Correction:</i> " : ""}${marked || "&nbsp;"}</div><ul>${items.join("")}</ul>
         <button type="button" data-sp="ok" title="Stop flagging this field">Not a mistake</button></div>`;
 }
 
@@ -1464,9 +1475,15 @@ function popupClick(e) {
         const fl = sp.closest(".sr-pop-field");
         const i = Number(fl.querySelector("[data-pf]").dataset.pf);
         const k = pop.list[i].key, cell = cellOf(pop.key, pop.part, k);
+        const swap = (text, w, to) => text.replace(new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), to);
         if (sp.dataset.sp === "fix") {
-            const w = sp.dataset.w;
-            cell.v = cell.v.replace(new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), sp.dataset.to);
+            cell.v = swap(cell.v, sp.dataset.w, sp.dataset.to);
+            markDirty(pop.key, pop.part, k);
+        }
+        else if (sp.dataset.sp === "corr") {
+            // The correction: the text so far (an existing correction, else the form's), with this word respelled
+            cell.c = swap(cell.c || cell.v, sp.dataset.w, sp.dataset.to);
+            if (!cell.cnote) cell.cnote = SPELL_SOURCE;
             markDirty(pop.key, pop.part, k);
         }
         else if (sp.dataset.sp === "add") addWord(sp.dataset.w);

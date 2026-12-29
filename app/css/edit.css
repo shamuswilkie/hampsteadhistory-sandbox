@@ -1358,3 +1358,8 @@ body.gallery-docked .edit-writer {
 .sr-pop-spell ul { margin: 0 0 4px; padding-left: 16px; }
 .sr-pop-spell li { margin: 2px 0; }
 .sr-pop-spell button { font-size: 11.5px; padding: 1px 6px; margin-left: 4px; }
+.sr-pop-spell .sr-sp-bad { color: #ff7ad0; }
+.sr-pop-spell .sr-sp-choices { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 3px 0 2px; align-items: center; }
+.sr-pop-spell .sr-sp-choice { white-space: nowrap; }
+.sr-pop-spell .sr-sp-choice b { margin-right: 2px; }
+.sr-pop-spell .sr-sp-none { color: #aaa; font-style: italic; }
