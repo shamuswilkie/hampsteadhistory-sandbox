@@ -1,4 +1,4 @@
-/* The 1980's Survey (app/js/survey.js): its square house pins, their addresses
+/* The 1980s Survey (app/js/survey.js): its square house pins, their addresses
    when zoomed in, and the report in the reading panel. */
 
 .leaflet-marker-icon.sv-icon {
@@ -153,3 +153,55 @@
     border-left: 3px solid #a23b2c;
     background: #f6efe6;
 }
+
+/* "Download PDF…" in a report */
+.history-body .sv-pdf-row { margin: 1.2em 0 .4em; }
+.sv-pdf-button {
+    font: inherit;
+    font-size: .92em;
+    padding: 5px 12px;
+    border: 1px solid #b9ad9a;
+    border-radius: 4px;
+    background: #fff;
+    color: #5a3a1c;
+    cursor: pointer;
+}
+.sv-pdf-button:hover { background: #f6efe6; }
+
+/* The PDF dialog (surveypdf.js) */
+.sv-pdf-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(20, 16, 12, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.sv-pdf {
+    width: min(480px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    background: #fbf9f5;
+    color: #222;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+    padding: 18px 20px 16px;
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.sv-pdf h2 { margin: 0 0 10px; font-size: 18px; }
+.sv-pdf fieldset { border: none; margin: 0 0 12px; padding: 0; }
+.sv-pdf legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.sv-pdf label { display: block; margin: 4px 0; cursor: pointer; }
+.sv-pdf label small { display: block; margin-left: 22px; color: #6b6459; font-size: 12px; }
+.sv-pdf select { max-width: 100%; margin-top: 3px; font: inherit; }
+.sv-pdf fieldset[disabled] { opacity: .6; }
+.sv-pdf-estimate { color: #6b6459; margin: 0 0 12px; font-size: 13px; }
+.sv-pdf-bar { height: 10px; border-radius: 5px; background: #e6dfd3; overflow: hidden; }
+.sv-pdf-bar span { display: block; height: 100%; width: 0; background: #7a3b12; transition: width .2s ease; }
+.sv-pdf-status { margin: 6px 0 10px; font-size: 13px; }
+.sv-pdf-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.sv-pdf-buttons button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid #b9ad9a; background: #fff; cursor: pointer; }
+.sv-pdf-buttons .sv-pdf-go { background: #7a3b12; border-color: #7a3b12; color: #fff; }

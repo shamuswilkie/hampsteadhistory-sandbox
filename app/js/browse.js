@@ -6,7 +6,7 @@
 //                one for the gallery
 //   /landmarks/: every landmark, grouped by type, era or whether it's still
 //                standing; click one for its history and photos (side by side)
-//   /survey/:    the 1980's Survey (survey.js), grouped by street, area, era,
+//   /survey/:    the 1980s Survey (survey.js), grouped by street, area, era,
 //                style or whether it's still standing; click one for its report
 //
 // Three views (the buttons at the top of the panel, remembered):
@@ -33,7 +33,8 @@ import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, 
 import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
          chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
-import { allSurveys, browseSurvey, openSurveyKey, eraOf as surveyEra, ERAS, surveyLine, surveyThumb, SURVEY_NAME } from "./survey.js";
+import { allSurveys, browseSurvey, openSurveyKey, eraOf as surveyEra, ERAS, surveyLine, surveyThumb, SURVEY_NAME,
+         setPdfContext, openSurveyPdf } from "./survey.js";
 import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
@@ -147,6 +148,12 @@ export function setupBrowse(which) {
         onCatalogChange(regroup);
     } else if (kind === "survey") {
         map.on("surveyloaded", regroup);
+        // The PDF dialog offers the browser's groups and what it lists (survey.js, surveypdf.js)
+        setPdfContext(function () {
+            const g = GROUPS.survey.find(x => x.key === prefs.group);
+            const open = groups.find(x => current && x.key === current.group) || groups.find(x => new Set(prefs.open).has(x.key));
+            return { groups: groups, groupLabel: g ? g.label : "group", listed: groups.flatMap(x => x.items), group: open ? open.name : null };
+        });
     } else {
         map.on("landmarkschange", regroup);
         map.on("landmarkchosen", function () { markCurrent(); });
@@ -207,6 +214,7 @@ function build() {
         </div>
         <label class="browse-pairs"><input type="checkbox"> Show only Then &amp; Now images</label>
         ${kind === "photos" ? `<button type="button" class="browse-contribute" title="Send us an old photo or postcard of Hampstead">＋ Contribute a photo or postcard</button>` : ""}
+        ${kind === "survey" ? `<button type="button" class="browse-contribute browse-sv-pdf" title="A PDF of one group, or of everything listed: the clean reports or the original forms">⤓ Download PDF…</button>` : ""}
         <div class="browse-list"></div>
         <div class="browse-foot"></div>
         <div class="browse-resize" role="separator" aria-orientation="vertical" aria-label="Resize the browser"
@@ -238,7 +246,8 @@ function build() {
     mapButton = new Control().addTo(map);
 
     // "Contribute a photo or postcard": the site's Contribute form
-    panel.querySelector(".browse-contribute")?.addEventListener("click", () => openContribute({ kind: "photo" }));
+    panel.querySelector(".browse-contribute:not(.browse-sv-pdf)")?.addEventListener("click", () => openContribute({ kind: "photo" }));
+    panel.querySelector(".browse-sv-pdf")?.addEventListener("click", () => openSurveyPdf({}));
 
     const input = panel.querySelector(".browse-search input");
     let timer = null;
@@ -489,7 +498,7 @@ function landmarkGroups() {
     }));
 }
 
-// The 1980's Survey (survey.js)
+// The 1980s Survey (survey.js)
 const STREET_LAST = s => (s.number == null ? 1 : 0);
 function surveyGroups() {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);

@@ -558,7 +558,7 @@ function buttonsHtml(props) {
     const count = landmarkPhotos(props).length;
     const photos = count > 0 && galleryKey() !== landmarkGalleryKey(props);
     const both = history && photos && !SMALL_SCREEN.matches && !galleryCoversPage();
-    // The 1980's Survey's report on the same building (survey.js), where that layer is on this page
+    // The 1980s Survey's report on the same building (survey.js), where that layer is on this page
     const sv = surveyAvailable ? surveyForLandmark(props.id) : null;
     return (history ? `<button type="button" data-lm-history>Read History</button>` : "") +
         (photos ? `<button type="button" data-lm-photos>Open ${count} photo${count > 1 ? "s" : ""}</button>` : "") +

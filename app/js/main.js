@@ -23,7 +23,7 @@
 //   tour.js      Tours: walk-throughs that play on the map (? button, ?tour= links)
 //   browse.js    /photos/ and /landmarks/: the browser down the left (photocatalog.js: photo details)
 //   whatsnew.js  What's New: the photos added lately (newness.js: what counts as new)
-//   survey.js    The 1980's Survey: the 1981-83 building survey layer, its reports, /survey/
+//   survey.js    The 1980s Survey: the 1981-83 building survey layer, its reports, /survey/
 //
 // The version number for these files is in app/boot.js.
 

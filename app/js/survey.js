@@ -1,4 +1,4 @@
-// The 1980's Survey: the Strafford Rockingham Regional Council's survey of
+// The 1980s Survey: the Strafford Rockingham Regional Council's survey of
 // Hampstead's historic buildings, 1981-83 (one form a building: mostly houses,
 // with churches, schools, stores, barns...).
 //
@@ -17,13 +17,15 @@
 // building, the old maps, the architectural description, comments and who
 // surveyed it. A corrected fact has a small † with what the form says, and the
 // source, in its tooltip.
-// The panel's "1980's Survey" buttons: All, Standing (the gone ones hidden), Off.
+// The panel's "1980s Survey" buttons: All, Standing (the gone ones hidden), Off.
 // A survey of a building that's also a landmark (survey-landmarks.json, in the
 // generator) links to it from its report, and the landmark's card opens the
 // survey (landmarks.js); with the Landmarks layer on too, the landmark's pin
 // stands for both, so the survey's own is left off the map.
 // /survey/ has the browser down the left (browse.js), grouped by street, area,
 // era, style or whether it's still standing.
+// PDFs (surveypdf.js, loaded when first asked for): "Download PDF" in a report
+// (that building, or its group) and in the browser (a group, or all listed).
 
 import { map } from "./map.js";
 import { saved, saveSettings } from "./settings.js";
@@ -34,7 +36,7 @@ import { openHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { unpinPlan } from "./plans.js";
 
-export const SURVEY_NAME = "1980's Survey";
+export const SURVEY_NAME = "1980s Survey";
 export const SURVEY_SOURCE = "Strafford Rockingham Regional Council survey of Hampstead, 1981–83";
 
 // When it was built: the pin's colour, and the browser's Era groups
@@ -154,6 +156,7 @@ function reportHtml(s) {
             (f.continuation ? `<p class="sv-cont"><i>Continuation sheet:</i> ${esc(f.continuation)}</p>` : "");
     }
     if (f.survey && f.survey.length) html += `<h2>The survey</h2>` + factTable(f.survey);
+    html += `<p class="sv-pdf-row"><button type="button" class="sv-pdf-button" data-sv-pdf="${esc(s.key)}">Download PDF…</button></p>`;
     if (s.placed === "near") html += `<p class="sv-note">Its place on the map is approximate for now.</p>`;
     else if (s.lat == null) html += `<p class="sv-note">Not on the map yet: its place is still to be found.</p>`;
     return html;
@@ -220,6 +223,21 @@ document.addEventListener("click", function (e) {
         e.preventDefault();
         map.fire("historylandmark", { id: Number(lm.dataset.svLandmark) });
     }
+});
+
+// The PDF dialog (surveypdf.js): what the browser lists, when it's on this page (browse.js sets it)
+let pdfContext = () => ({});
+export function setPdfContext(fn) { pdfContext = fn; }
+export function openSurveyPdf(options) {
+    import("./surveypdf.js").then(m => m.openPdfDialog(Object.assign({}, pdfContext(), options || {})))
+        .catch(err => { console.error(err); alert("The PDF maker couldn't be loaded. Please try again."); });
+}
+document.addEventListener("click", function (e) {
+    const b = e.target.closest && e.target.closest("[data-sv-pdf]");
+    if (!b) return;
+    e.preventDefault();
+    const s = surveys.find(x => x.key === b.dataset.svPdf);
+    openSurveyPdf({ building: s });
 });
 
 // The pictures in the report open the gallery
@@ -357,7 +375,7 @@ map.on("historychange", function () {
 
 if (available) registerSearch({
     key: "survey", one: "survey", many: "surveys", mapOnly: true, order: 3,
-    hint: "1980's Survey: addresses, names, styles or dates (#12 finds survey 12)",
+    hint: "1980s Survey: addresses, names, styles or dates (#12 finds survey 12)",
     fields: [
         { field: "title", label: "Name" },
         { field: "address", label: "Address" },

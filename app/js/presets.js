@@ -12,7 +12,7 @@
 //   markers: "ALL" (town line and boundary markers; the "Markers" button),
 //            "LINES" (town line only) or "OFF"
 //   parcels: today's tax parcels: "ALL" (every town's, zoomed in), "HAMPSTEAD" or "OFF"
-//   landmarks: "ALL", "STANDING" or "OFF"; survey: the 1980's Survey (survey.js),
+//   landmarks: "ALL", "STANDING" or "OFF"; survey: the 1980s Survey (survey.js),
 //            "ALL", "STANDING" or "OFF"; photos: photo locations, "ALL",
 //            "THENNOW" or "OFF" (a page without these has no such layer)
 //
@@ -41,7 +41,7 @@ export const PRESETS = {
         deedImages: true
     },
 
-    // /survey/: the 1980's Survey (survey.js) and its browser, with the town line
+    // /survey/: the 1980s Survey (survey.js) and its browser, with the town line
     survey: {
         defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", survey: "ALL" },
         only: ["survey", "markers"],
