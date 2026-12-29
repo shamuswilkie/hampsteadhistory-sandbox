@@ -262,6 +262,9 @@ function draw(data) {
         const props = f.properties || {};
         const marker = L.marker([point[1], point[0]], { icon: iconFor(props), keyboard: true, riseOnHover: true });
         marker.feature = f;
+        // Its element is made afresh whenever it comes onto the map (out of a
+        // numbered circle, or back into view after a pan): it shows its cone then too
+        marker.on("add", () => { const e = all.find(x => x.marker === marker); if (e) markOne(e); });
         // What search looks through (a copy: the editor's data stays as it is)
         const search = Object.assign({}, props, {
             TypeLabel: typeLabel(props),
@@ -340,11 +343,11 @@ function refresh() {
 let browsedFile = null;
 let panTimer = null;
 function markOpen() {
-    const key = galleryKey();
-    all.forEach(function (e) {
-        const el = e.marker.getElement();
-        if (el) el.classList.toggle("ps-on", key === keyOf(e.props) || Boolean(browsedFile && photoSpotPhotos(e.props).includes(browsedFile)));
-    });
+    all.forEach(markOne);
+}
+function markOne(e) {
+    const el = e.marker.getElement();
+    if (el) el.classList.toggle("ps-on", galleryKey() === keyOf(e.props) || Boolean(browsedFile && photoSpotPhotos(e.props).includes(browsedFile)));
 }
 
 // ---------- For the photo browser (browse.js) ----------
