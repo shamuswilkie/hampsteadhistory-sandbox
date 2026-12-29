@@ -33,7 +33,7 @@ import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, 
 import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
          chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
-import { allSurveys, browseSurvey, openSurveyKey, eraOf, ERAS, surveyLine, surveyThumb, SURVEY_NAME } from "./survey.js";
+import { allSurveys, browseSurvey, openSurveyKey, eraOf as surveyEra, ERAS, surveyLine, surveyThumb, SURVEY_NAME } from "./survey.js";
 import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
@@ -499,7 +499,7 @@ function surveyGroups() {
     });
     const by = {};
     list.forEach(function (s) {
-        const k = prefs.group === "street" ? s.street || "~" : prefs.group === "area" ? s.area || "~" : prefs.group === "era" ? eraOf(s).key
+        const k = prefs.group === "street" ? s.street || "~" : prefs.group === "area" ? s.area || "~" : prefs.group === "era" ? surveyEra(s).key
             : prefs.group === "style" ? (s.style || "~").replace(/\s+/g, " ").trim() : (s.gone ? "gone" : "standing");
         (by[k] = by[k] || []).push(s);
     });
@@ -564,7 +564,7 @@ function groupBody(g) {
             const sub = [s.title !== s.address ? s.title : "", surveyLine(s), s.gone ? "Gone" : ""].filter(Boolean).join(" · ");
             return `<button type="button" class="browse-row browse-sv-row" data-item="${i}" data-id="${esc(s.key)}">` +
                 (thumb ? `<img class="browse-sv-thumb" src="${esc(thumb)}" alt="" loading="lazy">` : `<span class="browse-sv-thumb"></span>`) +
-                `<span class="browse-dot" style="background:${s.gone ? "#9a958c" : eraOf(s).color}"></span>` +
+                `<span class="browse-dot" style="background:${s.gone ? "#9a958c" : surveyEra(s).color}"></span>` +
                 `<span class="browse-row-name">${esc(name)}<small>${esc(sub)}</small></span></button>`;
         }).join("")}</div>`;
     }
