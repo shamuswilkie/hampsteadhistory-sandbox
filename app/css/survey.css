@@ -221,3 +221,11 @@
     border-left: 3px solid #7a3b12;
     background: #f6efe6;
 }
+
+/* The editor (edit.js, its "1980s Survey" layer): pins still to be checked
+   ringed orange; the one being edited and its old site always labelled */
+.sv-tocheck .sv-pin { box-shadow: 0 0 0 3px #ff8f00, 0 1px 3px rgba(0, 0, 0, .5); }
+.sv-labels-always .sv-label { display: block; }
+.sv-editing .sv-pin { cursor: move; }
+.sv-editing .sv-label { font-weight: 700; }
+.leaflet-container .sv-icon.sv-editing { z-index: 1000 !important; }

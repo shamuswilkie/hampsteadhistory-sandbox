@@ -61,7 +61,7 @@ import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
 import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
-import { setupSurveyPins, openSurveyPins } from "./surveypins.js";
+import { setSurveyPlaces, overrideSurveyChoice, surveysShown, shownSurveyIds, surveyFacts, allSurveyFacts, surveyEditIcon, surveyOldSiteIcon } from "./survey.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -322,6 +322,63 @@ const LAYERS = {
         show: setPhotoSpotsData,
         style: { color: "#00B7FF", weight: 3 }
     },
+    // The 1980s Survey (survey.js): where each survey's building is, from
+    // SurveyPlaces.geojson (the survey's facts are Survey.json's, from the House
+    // survey window and make_survey_site.py). One pin a survey: drag it onto
+    // its building (with Snap to buildings, it lands on the centre of the
+    // building it's dropped on, from FEMA's footprints); + places one that
+    // isn't on the map yet; Delete takes a pin off (the survey stays, not on
+    // the map). Moved: a faded pin for where it stood when surveyed, to drag
+    // to its old site (surveyOldSite below). Cameras and photos as a landmark's.
+    surveys: {
+        label: "1980s Survey", one: "survey pin", file: "SurveyPlaces.geojson", shape: "Point",
+        photoFolder: "photos", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,
+        editIcon: p => surveyEditIcon(p),
+        cameras: true,
+        reminders: ["ToCheck"],   // Listed by Check all, but saving with it is fine
+        fields: [
+            { key: "Key", label: "Survey", type: "select", get options() { return surveyKeyChoices(); }, optionLabel: k => surveyKeyLabel(k),
+              hint: "Which survey this pin is (for a new pin: one of those not on the map yet)" },
+            { key: "Address1981", label: "In the survey", type: "shown", value: p => surveyWhat(p) },
+            { key: "ToCheck", label: "Still to be checked", type: "checkbox", hint: "Its place needs a look (why: below). Untick it once it's right" },
+            { key: "CheckWhy", label: "Why", type: "text", hint: "What to check (the generator's notes, or your own)" },
+            { key: "Approx", label: "Its place is approximate", type: "checkbox", hint: "Its report says so" },
+            { key: "Moved", label: "Moved since the survey", type: "checkbox", hint: "Its pin is where it stands now. Ticked: a faded \"Old site\" pin shows: drag it to where it stood when surveyed" },
+            { key: "OldSite", label: "Where it stood", type: "text", hint: "As its report should say, e.g. Central Street" },
+            { key: "OldSiteApprox", label: "Old site approximate", type: "checkbox", hint: "Its report says the exact old site is still to be placed" },
+            { key: "NowAt", label: "Where it stands now", type: "text", hint: "Its address today, e.g. 10 Munroe Drive" },
+            { key: "MovedWhen", label: "When it moved", type: "text", hint: "e.g. in 1990, or after the survey" },
+            { key: "MovedNote", label: "About the move", type: "textarea" },
+            { key: "Landmark", label: "Landmark", type: "select", get options() { return surveyLandmarkChoices(); }, optionLabel: id => surveyLandmarkLabel(id), empty: "None",
+              hint: "The landmark of the same building: each links to the other, and with Landmarks on the landmark's pin stands for both" },
+            { key: "LandmarkProbable", label: "Probably the same building", type: "checkbox", hint: "Not sure yet: its report says \"probably\"" },
+            { key: "Cameras", label: "Cameras", type: "cameras",
+              hint: "The photo locations whose photos it shows: they're added to its photos (and kept added as the cameras change). The likeliest first; point at one to see it on the map" },
+            { key: "Photos", label: "Photos", type: "photos", hint: "Its own (interiors, other views...), after the survey's photo and sketch, in gallery order. 👁 hides one on the website; 📷: from one of its cameras" }
+        ],
+        order: ["id", "Key", "ToCheck", "CheckWhy", "Approx", "Moved", "OldLongitude", "OldLatitude", "OldSite", "OldSiteApprox", "NowAt", "MovedWhen", "MovedNote",
+                "Landmark", "LandmarkProbable", "Cameras", "Photos", "Photo", "HiddenPhotos"],
+        tipOrder: ["Address1981", "ToCheck", "CheckWhy", "Approx", "Moved", "OldSite", "NowAt", "Landmark", "Photos"],
+        blank: { Key: null, ToCheck: false, CheckWhy: null, Approx: false, Moved: false, OldLongitude: null, OldLatitude: null, OldSite: null, OldSiteApprox: false,
+                 NowAt: null, MovedWhen: null, MovedNote: null, Landmark: null, LandmarkProbable: false, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null },
+        check: function (p, f) {
+            const problems = {};
+            const key = p.Key == null ? "" : String(p.Key);
+            if (!key) problems.Key = "Choose which survey this is";
+            else if (allSurveyFacts().length && !surveyFacts(key)) problems.Key = `There's no survey #${key}`;
+            else if (data.surveys && data.surveys.features.some(g => g !== f && !data.surveys.removed.has(g.properties.id) && String(g.properties.Key) === key)) problems.Key = `Survey #${key} has another pin too`;
+            if (p.ToCheck) problems.ToCheck = p.CheckWhy ? `To check: ${p.CheckWhy}` : "Still to be checked: untick it once its place is right";
+            if (p.Moved) {
+                if (!String(p.OldSite || "").trim()) problems.OldSite = "Say where it stood (for its report)";
+                if (!String(p.NowAt || "").trim()) problems.NowAt = "Say where it stands now (for its report)";
+            }
+            if (p.Landmark && data.landmarks && !data.landmarks.byId.has(Number(p.Landmark))) problems.Landmark = `There's no landmark ${p.Landmark}`;
+            return problems;
+        },
+        name: p => surveyPinName(p),
+        show: setSurveyPlaces,
+        style: { color: "#00B7FF", weight: 3 }
+    },
     // Pins fitting an old map (basemaps.js) to today's ground: a line of two
     // points, the spot on the old map (as its file places it), then the same
     // spot today. Shown only while they're being edited.
@@ -568,7 +625,6 @@ panel.innerHTML = `
         <button type="button" data-act="catalog" title="Every photo's title, year, type, source and contributor, and the folders' names and order">Photo details…</button>
         <button type="button" data-act="bookpictures" title="Every picture in the Noyes books, and which are in the catalog yet: start a new photo's details from one">Book pictures…</button>
         <button type="button" data-act="surveyreview" title="The 1981–83 house survey scans, 2-18 beside 2-7: choose each house's pages">House survey…</button>
-        <button type="button" data-act="surveypins" title="Move the 1980s Survey's pins onto their buildings, and place moved buildings' old sites">Survey pins…</button>
     </div>
     <div class="edit-row edit-folder">
         <span class="edit-folder-name"></span>
@@ -846,6 +902,8 @@ function defaultHint() {
     }
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
     if (selected && selected.key === "landmarks") return "Drag it to move it. Unsaved changes show on the map as you type.";
+    if (selected && selected.key === "surveys") return "Drag it onto its building" + (surveySnap ? " (it snaps to the building it's dropped on)" : "") + ". A moved one: drag its faded Old site pin to where it stood.";
+    if (active === "surveys") return "Click a survey's pin to edit it (orange rings: still to be checked), or + to place one that isn't on the map yet. \"Check all\" lists those to check.";
     if (selected && selected.key === "photospots") return "Drag the camera to move it, and the round handle to aim it (or type its Direction). Unsaved changes show on the map as you type.";
     if (active === "photospots") return "Click a camera to edit it, or + (beside Photo locations) to add one where you stood. Only those shown for the year slider's years (and the Photos choice) can be clicked.";
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
@@ -1019,6 +1077,7 @@ function isLayerShown(key) {
     if (key === "markers") return markersShown();
     if (key === "landmarks") return landmarksShown();
     if (key === "photospots") return photoSpotsShown();
+    if (key === "surveys") return surveysShown();
     if (key === "pins") return active === "pins";
     return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
@@ -1029,6 +1088,7 @@ function shownIds(key) {
     if (key === "markers") return markersShown() ? null : new Set();
     if (key === "landmarks") return landmarksShown() ? shownLandmarkIds() : new Set();   // By the year slider and Standing
     if (key === "photospots") return photoSpotsShown() ? shownPhotoSpotIds() : new Set();   // By the year slider and Then & Now
+    if (key === "surveys") return surveysShown() ? shownSurveyIds() : new Set();   // By All / Standing
     if (key === "pins") {
         if (active !== "pins" || !data.pins) return new Set();
         return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
@@ -1162,7 +1222,7 @@ document.addEventListener("pointerdown", function (e) {
 // marker), then lines, then shapes. While something is being edited, a shape
 // counts only when the click is on its edge: a click inside one just lets go
 // (as a click on empty map does).
-const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot"];
+const PICK_ORDER = ["landmarks", "surveys", "photospots", "markers", "walls", "plans", "nhdot"];
 
 function otherAt(latlng, first) {
     const keys = first ? [first].concat(PICK_ORDER.filter(k => k !== first)) : PICK_ORDER;
@@ -1185,9 +1245,9 @@ function onPick(latlng, target, from) {
     if (target && target.closest && target.closest(".marker-icon, .edit-panel, .edit-end-plus")) return;
     pickVertex(null);
     if (pinsLocked()) return;
-    if (cameraPicking && selected && selected.key === "landmarks") {   // Picking its cameras: a click on one ticks or unticks it
+    if (cameraPicking && selected && hasCameras(selected.key)) {   // Picking its cameras: a click on one ticks or unticks it
         const cam = isLayerShown("photospots") ? featureAt("photospots", latlng) : null;
-        if (cam !== null) toggleCamera(cam, !landmarkCameras(data.landmarks.byId.get(selected.id).properties).includes(cam));
+        if (cam !== null) toggleCamera(cam, !landmarkCameras(data[selected.key].byId.get(selected.id).properties).includes(cam));
         return;
     }
     const id = isLayerShown(active) || selected ? featureAt(active, latlng) : null;
@@ -1205,6 +1265,7 @@ overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
 overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target, "markers"); });
 overrideLandmarkChoice(function (e) { onPick(e.latlng, null, "landmarks"); });
 overridePhotoSpotChoice(function (e) { onPick(e.latlng, null, "photospots"); });
+overrideSurveyChoice(function (e) { onPick(e.latlng, null, "surveys"); });
 setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
@@ -1276,6 +1337,11 @@ function select(key, id, zoom, keepHistory) {
     });
     redraw(key);
     if (key === "photospots") showAimHandle();
+    if (key === "surveys") {
+        showOldSite();
+        layer.on("pm:drag", oldSiteFollow);
+        layer.on("pm:dragend", snapSurveyPin);
+    }
     if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
     else if (zoom) map.setView(layer.getLatLng(), Math.max(map.getZoom(), 17));
     renderForm();
@@ -1290,6 +1356,145 @@ function geometryEdited() {
     if (!dragging) record();
     changed(selected.key);
     if (LAYERS[selected.key].shape === "Point" || LAYERS[selected.key].keepEdited) redraw(selected.key);   // The town line follows; an old map refits
+}
+
+// ---------- The 1980s Survey's pins ----------
+
+// Its name: its address in the survey and its number, e.g. 85 Brown Hill Road (#2)
+function surveyPinName(p) {
+    const s = p.Key ? surveyFacts(p.Key) : null;
+    return s ? `${s.address || s.title} (#${s.key})` : p.Key ? `Survey #${p.Key}` : "New survey pin";
+}
+// What the survey is: its name and address (and gone, if it is)
+function surveyWhat(p) {
+    const s = p.Key ? surveyFacts(p.Key) : null;
+    if (!s) return "";
+    return [s.title !== s.address ? s.title : "", s.address].filter(Boolean).join(", ") + (s.gone ? " (no longer standing)" : "");
+}
+// The surveys a pin can be: those without one, and its own
+function surveyKeyChoices() {
+    const own = selected && selected.key === "surveys" ? data.surveys.byId.get(selected.id).properties.Key : null;
+    const taken = new Set(data.surveys ? data.surveys.features.filter(f => !data.surveys.removed.has(f.properties.id)).map(f => String(f.properties.Key)) : []);
+    return allSurveyFacts().map(s => s.key).filter(k => !taken.has(k) || k === String(own));
+}
+function surveyKeyLabel(k) {
+    const s = surveyFacts(k);
+    return s ? `#${k} ${s.address || s.title}` : `#${k}`;
+}
+function surveyLandmarkChoices() {
+    if (!data.landmarks) return [];
+    return data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id))
+        .sort((a, b) => LAYERS.landmarks.name(a.properties).localeCompare(LAYERS.landmarks.name(b.properties)))
+        .map(f => String(f.properties.id));
+}
+function surveyLandmarkLabel(id) {
+    const f = data.landmarks && data.landmarks.byId.get(Number(id));
+    return f ? LAYERS.landmarks.name(f.properties) : `Landmark ${id}`;
+}
+
+// Snap to buildings: a dropped pin goes to the centre of the building it's on
+// (or the nearest within 20 m), from FEMA's USA Structures footprints
+var SURVEY_SNAP_KEY = "hampsteadHistory.edit.surveySnap";   // var: the hint can ask before this line runs
+var surveySnap = readLocal(SURVEY_SNAP_KEY) !== false;
+const FEMA_STRUCTURES = "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query";
+async function buildingCentre(ll) {
+    const d = 0.0003;
+    const q = new URLSearchParams({ geometry: [ll.lng - d, ll.lat - d, ll.lng + d, ll.lat + d].join(","), geometryType: "esriGeometryEnvelope",
+        inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "OBJECTID", returnGeometry: true, outSR: 4326, f: "json" });
+    const r = await (await fetch(FEMA_STRUCTURES + "?" + q)).json();
+    const kx = 81500, ky = 111000;   // Metres a degree here
+    const centre = ring => {   // In metres about its first point (degrees lose too much)
+        const [ox, oy] = ring[0];
+        let a = 0, x = 0, y = 0;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const xj = (ring[j][0] - ox) * kx, yj = (ring[j][1] - oy) * ky, xi = (ring[i][0] - ox) * kx, yi = (ring[i][1] - oy) * ky;
+            const f = xj * yi - xi * yj;
+            a += f; x += (xj + xi) * f; y += (yj + yi) * f;
+        }
+        a /= 2;
+        return a ? [ox + x / (6 * a) / kx, oy + y / (6 * a) / ky] : ring[0];
+    };
+    const inside = (pt, ring) => {
+        let c = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const [xi, yi] = ring[i], [xj, yj] = ring[j];
+            if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
+        }
+        return c;
+    };
+    let best = null, bestD = 20;
+    (r.features || []).forEach(function (f) {
+        const ring = f.geometry.rings[0], c = centre(ring);
+        const dist = inside([ll.lng, ll.lat], ring) ? 0 : Math.hypot((c[0] - ll.lng) * kx, (c[1] - ll.lat) * ky);
+        if (dist < bestD) { bestD = dist; best = c; }
+    });
+    return best ? L.latLng(+best[1].toFixed(6), +best[0].toFixed(6)) : null;
+}
+async function snapSurveyPin() {
+    if (!surveySnap || !selected || selected.key !== "surveys") return;
+    const { id, layer } = selected;
+    let at = null;
+    try { at = await buildingCentre(layer.getLatLng()); } catch (err) { console.warn("Couldn't reach the building footprints:", err); }
+    if (!selected || selected.key !== "surveys" || selected.id !== id) return;
+    if (!at) { setNote("No building there to snap to: left where it was dropped."); return; }
+    layer.setLatLng(at);
+    geometryEdited();
+    record(true);
+    oldSiteFollow();
+    setNote("");
+}
+function surveyFormTop(key) {
+    if (key !== "surveys") return "";
+    return `<div class="edit-field edit-checkbox"><label><input type="checkbox" class="edit-survey-snap"${surveySnap ? " checked" : ""}> Snap to buildings when dropped</label>` +
+        `<div class="edit-field-hint">It lands on the centre of the building it's dropped on (FEMA's building outlines)</div></div>`;
+}
+form.addEventListener("change", function (e) {
+    if (!e.target.classList.contains("edit-survey-snap")) return;
+    surveySnap = e.target.checked;
+    writeLocal(SURVEY_SNAP_KEY, surveySnap);
+    setHint(defaultHint());
+});
+
+// A moved one's old site: a faded pin (dragged to where it stood when surveyed)
+// and a dotted line to where it stands now. Ticking Moved puts it beside the pin.
+var oldSite = null;   // { marker, line } (var: finish can run before this line)
+function hideOldSite() {
+    if (!oldSite) return;
+    map.removeLayer(oldSite.marker);
+    map.removeLayer(oldSite.line);
+    oldSite = null;
+}
+function showOldSite() {
+    hideOldSite();
+    if (!selected || selected.key !== "surveys") return;
+    const p = data.surveys.byId.get(selected.id).properties;
+    if (!p.Moved) return;
+    const here = selected.layer.getLatLng();
+    if (typeof p.OldLatitude !== "number" || typeof p.OldLongitude !== "number") {
+        const at = map.containerPointToLatLng(map.latLngToContainerPoint(here).add([-80, 0]));
+        p.OldLatitude = +at.lat.toFixed(6);
+        p.OldLongitude = +at.lng.toFixed(6);
+    }
+    const ll = L.latLng(p.OldLatitude, p.OldLongitude);
+    const marker = L.marker(ll, { icon: surveyOldSiteIcon(p), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
+    const line = L.polyline([ll, here], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
+    marker.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
+    marker.on("drag", oldSiteFollow);
+    marker.on("dragend", function () {
+        dragging = false;
+        lastDrag = Date.now();
+        if (!selected || selected.key !== "surveys") return;
+        const q = data.surveys.byId.get(selected.id).properties, at = marker.getLatLng();
+        q.OldLatitude = +at.lat.toFixed(6);
+        q.OldLongitude = +at.lng.toFixed(6);
+        changed("surveys");
+        record(true);
+        refreshPanel();
+    });
+    oldSite = { marker: marker, line: line };
+}
+function oldSiteFollow() {
+    if (oldSite && selected) oldSite.line.setLatLngs([oldSite.marker.getLatLng(), selected.layer.getLatLng()]);
 }
 
 // ---------- Aiming a photo location ----------
@@ -1463,6 +1668,7 @@ function finish(options) {
     layer.pm.disable();
     map.removeLayer(layer);
     hideAimHandle();
+    hideOldSite();
     selected = null;
     endHandles.clearLayers();
     clearGhosts();
@@ -1645,7 +1851,7 @@ function hoverCardHtml(key, f) {
                 `<div class="edit-tip-offsite"${layerPhotoUrls(key, file).width ? " hidden" : ""}>Not on the website yet: shown here from your folder; it shows on the map once it's pushed live.</div>`;
             return;
         }
-        const value = shownValue(field, p[field.key]);
+        const value = shownValue(field, field.value ? field.value(p) : p[field.key]);
         if (value) html += `<div class="edit-tip-row"><b>${esc(field.label)}:</b> ${esc(value)}</div>`;
     });
     html += thumb;
@@ -1670,7 +1876,7 @@ function placeHoverCard(latlng) {
 function showHover(latlng) {
     if (drawing || dragging) return clearHover();
     // Picking a landmark's cameras: only cameras light up
-    const picking = cameraPicking && selected && selected.key === "landmarks";
+    const picking = cameraPicking && selected && hasCameras(selected.key);
     const key = picking ? "photospots" : active;
     const editable = data[key] && isLayerShown(key);
     let id = editable ? featureAt(key, latlng, { exclude: selected && selected.key === key ? selected.id : null }) : null;
@@ -1780,9 +1986,9 @@ function renderForm() {
     if (!selected) { form.innerHTML = ""; syncPhotoDock(); return; }
     const cfg = LAYERS[selected.key];
     const p = data[selected.key].byId.get(selected.id).properties;
-    let html = "";
+    let html = surveyFormTop(selected.key);
     cfg.fields.forEach(function (field) {
-        const value = p[field.key];
+        const value = field.value ? field.value(p) : p[field.key];
         let input;
         if (field.type === "select") {
             const options = field.options.includes(value) || !value ? field.options : [value].concat(field.options);
@@ -2224,8 +2430,8 @@ function layerPhotoUrls(key, file) {
 
 function photosHtml(p) {
     const folder = LAYERS[selected.key].photoFolder;
-    const camPhotos = selected.key === "landmarks" ? fromCameras(p) : new Set();
-    const hiddenSet = selected.key === "landmarks" ? new Set(hiddenOf(p)) : new Set();
+    const camPhotos = hasCameras(selected.key) ? fromCameras(p) : new Set();
+    const hiddenSet = hasCameras(selected.key) ? new Set(hiddenOf(p)) : new Set();
     const photos = layerPhotos(selected.key, p);
     const star = p.Photo && photos.includes(p.Photo) ? p.Photo : photos[0];
     const others = (photoFiles[folder] || []).filter(f => !photos.includes(f) && !isPairPhoto(f));   // A Then & Now pair isn't a photo of its own
@@ -2241,7 +2447,7 @@ function photosHtml(p) {
                 <span class="edit-photo-name" title="${esc(file)}">${esc(file)}</span>
                 <button type="button" class="edit-icon${file === star ? " on" : ""}" data-photo="star" data-i="${i}" title="${file === star ? "Shown in the tooltip" : "Show this one in the tooltip"}">${file === star ? "★" : "☆"}</button>
                 <button type="button" class="edit-icon edit-photo-tn${filePair(folder, file) ? " on" : ""}" data-photo="tn" data-i="${i}" title="${filePair(folder, file) ? "Then &amp; Now: this photo has a pair (see it, replace it, make a GIF)" : "Then &amp; Now: add a pair of photos for this one"}">◐</button>
-                ${selected.key === "landmarks" ? `<button type="button" class="edit-icon edit-photo-eye${hiddenSet.has(file) ? " off" : ""}" data-photo="eye" data-i="${i}" title="${hiddenSet.has(file) ? "Hidden on the website: show it again" : "Hide it on the website (it stays here, to show again)"}">👁</button>` : ""}
+                ${hasCameras(selected.key) ? `<button type="button" class="edit-icon edit-photo-eye${hiddenSet.has(file) ? " off" : ""}" data-photo="eye" data-i="${i}" title="${hiddenSet.has(file) ? "Hidden on the website: show it again" : "Hide it on the website (it stays here, to show again)"}">👁</button>` : ""}
                 ${camPhotos.has(file) ? "" : `<button type="button" class="edit-icon" data-photo="remove" data-i="${i}" title="Remove from this ${LAYERS[selected.key].one} (the file stays)">✕</button>`}
             </div>`).join("")}
         ${pngsOf(folder, photos).length && photosDir ? `<button type="button" class="edit-photo-convert" data-photo="convert" title="Make a JPEG of each PNG here (the photos and their Then &amp; Now pairs), delete the PNGs from the website folder, and use the JPEGs instead">${convertLabel(pngsOf(folder, photos).length)}</button>` : ""}
@@ -2525,7 +2731,7 @@ function photoOptions(files) {
 
 function setPhotos(photos, star) {
     const p = data[selected.key].byId.get(selected.id).properties;
-    if (selected.key === "landmarks") setHidden(p, hiddenOf(p).filter(f => photos.includes(f)));   // Only ones it still has
+    if (hasCameras(selected.key)) setHidden(p, hiddenOf(p).filter(f => photos.includes(f)));   // Only ones it still has
     p.Photos = photos.length ? photos.join(",") : null;
     p.Photo = star && photos.includes(star) ? star : (photos[0] || null);
     changed(selected.key);
@@ -2574,6 +2780,11 @@ form.addEventListener("click", function (e) {
 function listOf(v) {
     return String(v == null ? "" : v).split(",").map(s => s.trim()).filter(Boolean);
 }
+// Landmarks and surveys have cameras (their config's cameras: true)
+function hasCameras(key) {
+    return key === "landmarks" || !!(LAYERS[key] && LAYERS[key].cameras);
+}
+const CAMERA_KINDS = () => Object.keys(LAYERS).filter(hasCameras);
 function landmarkCameras(p) {
     return listOf(p.Cameras).map(Number).filter(id => data.photospots && data.photospots.byId.has(id) && !data.photospots.removed.has(id));
 }
@@ -2604,7 +2815,7 @@ const STOP_WORDS = new Set(["from", "the", "with", "hampstead", "north", "south"
 const words = t => new Set(String(t || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w)));
 function cameraCandidates(f) {
     const p = f.properties, here = pointLatLng(f);
-    const mine = new Set(layerPhotos("landmarks", p)), name = words(p.Name);
+    const mine = new Set(layerPhotos(selected ? selected.key : "landmarks", p)), name = words(p.Name || surveyWhat(p));
     return data.photospots.features.filter(c => !data.photospots.removed.has(c.properties.id)).map(function (c) {
         const q = c.properties, at = pointLatLng(c);
         const dist = map.distance(here, at);
@@ -2622,7 +2833,7 @@ function cameraCandidates(f) {
 let camerasShowAll = false;
 function camerasHtml(p) {
     if (!data.photospots) return "";
-    const f = data.landmarks.byId.get(selected.id);
+    const f = data[selected.key].byId.get(selected.id);
     const linked = new Set(landmarkCameras(p));
     const all = cameraCandidates(f);
     const list = all.filter(c => linked.has(c.id)).concat(all.filter(c => !linked.has(c.id)));
@@ -2633,7 +2844,7 @@ function camerasHtml(p) {
         return `<label class="edit-cam${linked.has(c.id) ? " on" : ""}" data-cam="${c.id}"><input type="checkbox" data-camera="${c.id}"${linked.has(c.id) ? " checked" : ""}>` +
             `<span class="edit-cam-name">${esc(c.label)}</span><span class="edit-cam-meta">${esc(meta)}</span></label>`;
     }).join("");
-    const missing = [...fromCameras(p)].filter(x => !layerPhotos("landmarks", p).includes(x));
+    const missing = [...fromCameras(p)].filter(x => !layerPhotos(selected.key, p).includes(x));
     return `<div class="edit-cams">${rows || `<div class="edit-field-hint">No photo locations yet.</div>`}
         <div class="edit-cams-buttons">
             ${list.length > shown.length || camerasShowAll ? `<button type="button" data-cams="all">${camerasShowAll ? "Fewer" : `Show all ${list.length}`}</button>` : ""}
@@ -2645,10 +2856,11 @@ function camerasHtml(p) {
 
 // Ticking or unticking a camera (or clicking one while picking)
 function toggleCamera(id, on) {
-    if (!selected || selected.key !== "landmarks") return;
-    const p = data.landmarks.byId.get(selected.id).properties;
+    if (!selected || !hasCameras(selected.key)) return;
+    const kind = selected.key;
+    const p = data[kind].byId.get(selected.id).properties;
     let cams = listOf(p.Cameras).map(Number).filter(c => c !== id);
-    let photos = layerPhotos("landmarks", p);
+    let photos = layerPhotos(kind, p);
     if (on) {
         cams.push(id);
         photos = photos.concat(cameraPhotos(id).filter(x => !photos.includes(x)));
@@ -2656,14 +2868,14 @@ function toggleCamera(id, on) {
         const others = new Set(cams.flatMap(cameraPhotos));
         const only = cameraPhotos(id).filter(x => !others.has(x));
         const onIt = only.filter(x => photos.includes(x));
-        if (onIt.length && confirm(`Also take this camera's ${onIt.length} photo${onIt.length > 1 ? "s" : ""} off ${LAYERS.landmarks.name(p)}?\n\nOK: take ${onIt.length > 1 ? "them" : "it"} off. Cancel: keep ${onIt.length > 1 ? "them" : "it"} as photos of its own.`)) {
+        if (onIt.length && confirm(`Also take this camera's ${onIt.length} photo${onIt.length > 1 ? "s" : ""} off ${LAYERS[kind].name(p)}?\n\nOK: take ${onIt.length > 1 ? "them" : "it"} off. Cancel: keep ${onIt.length > 1 ? "them" : "it"} as photos of its own.`)) {
             photos = photos.filter(x => !onIt.includes(x));
         }
         setHidden(p, hiddenOf(p).filter(x => photos.includes(x)));
     }
     p.Cameras = cams.length ? cams.join(",") : null;
     setLandmarkPhotos(p, photos);
-    changed("landmarks");
+    changed(kind);
     record(true);
     renderForm();
     refreshPanel();
@@ -2674,9 +2886,10 @@ form.addEventListener("change", function (e) {
 });
 form.addEventListener("click", function (e) {
     const b = e.target.closest("[data-cams]");
-    if (!b || !selected || selected.key !== "landmarks") return;
+    if (!b || !selected || !hasCameras(selected.key)) return;
     e.preventDefault();
-    const p = data.landmarks.byId.get(selected.id).properties;
+    const kind = selected.key;
+    const p = data[kind].byId.get(selected.id).properties;
     const act = b.dataset.cams;
     if (act === "all") { camerasShowAll = !camerasShowAll; renderForm(); return; }
     if (act === "pick") {
@@ -2685,16 +2898,16 @@ form.addEventListener("click", function (e) {
             cameraPicking = true;
             map.getContainer().classList.add("edit-picking-cameras");
             clearHover();
-            setNote(isLayerShown("photospots") ? "Click cameras on the map to tick or untick them for this landmark. Done picking (or Esc) when finished."
+            setNote(isLayerShown("photospots") ? `Click cameras on the map to tick or untick them for this ${LAYERS[kind].one}. Done picking (or Esc) when finished."
                 : "Turn on Photos in the settings panel to see the cameras, then click them to tick or untick them.");
         }
         renderForm();
         return;
     }
-    const photos = layerPhotos("landmarks", p);
+    const photos = layerPhotos(kind, p);
     const missing = [...fromCameras(p)].filter(x => !photos.includes(x));
     if (act === "add") setLandmarkPhotos(p, photos.concat(missing));
-    changed("landmarks");
+    changed(kind);
     record(true);
     renderForm();
     refreshPanel();
@@ -2720,8 +2933,8 @@ function clearCameraLinks() {
 }
 function drawCameraLinks() {
     cameraLinks.clearLayers();
-    if (!selected || selected.key !== "landmarks" || !data.photospots) return;
-    const f = data.landmarks.byId.get(selected.id);
+    if (!selected || !hasCameras(selected.key) || !data.photospots) return;
+    const f = data[selected.key].byId.get(selected.id);
     landmarkCameras(f.properties).forEach(function (id) {
         L.polyline([pointLatLng(f), pointLatLng(data.photospots.byId.get(id))], { color: "#00E25B", weight: 2, dashArray: "4 6", interactive: false }).addTo(cameraLinks);
     });
@@ -2729,10 +2942,10 @@ function drawCameraLinks() {
 form.addEventListener("mouseover", function (e) {
     const row = e.target.closest("[data-cam]");
     cameraHint.clearLayers();
-    if (!row || !selected || selected.key !== "landmarks") return;
+    if (!row || !selected || !hasCameras(selected.key)) return;
     const cam = data.photospots.byId.get(Number(row.dataset.cam));
     if (!cam) return;
-    const here = pointLatLng(data.landmarks.byId.get(selected.id)), at = pointLatLng(cam);
+    const here = pointLatLng(data[selected.key].byId.get(selected.id)), at = pointLatLng(cam);
     L.polyline([here, at], { color: "#FF8F00", weight: 3, dashArray: "6 6", interactive: false }).addTo(cameraHint);
     L.circleMarker(at, { radius: 22, color: "#FF8F00", weight: 3, fill: false, interactive: false, className: "edit-cam-ring" }).addTo(cameraHint);
 });
@@ -2742,38 +2955,40 @@ form.addEventListener("mouseleave", () => cameraHint.clearLayers());
 // offered to lose the ones taken off it. Returns the offer to go to its
 // landmark to put the new ones in order (to run once it's let go), or null.
 function syncCamera(id, before) {
-    if (!data.landmarks || !before) return null;
+    if (!before) return null;
     const after = cameraPhotos(id);
     const added = after.filter(x => !before.includes(x)), removed = before.filter(x => !after.includes(x));
     if (!added.length && !removed.length) return null;
-    const linked = data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && landmarkCameras(f.properties).includes(id));
+    const kindOf = new Map();   // Feature -> its kind (landmarks, surveys)
+    const linked = CAMERA_KINDS().filter(k => data[k]).flatMap(k => data[k].features.filter(f => !data[k].removed.has(f.properties.id) && landmarkCameras(f.properties).includes(id))
+        .map(f => (kindOf.set(f, k), f)));
     if (!linked.length) return null;
     const gotNew = [], loseOld = [];
     linked.forEach(function (f) {
-        const p = f.properties, photos = layerPhotos("landmarks", p);
+        const p = f.properties, photos = layerPhotos(kindOf.get(f), p);
         const add = added.filter(x => !photos.includes(x));
         if (add.length) { setLandmarkPhotos(p, photos.concat(add)); gotNew.push(f); }
         const others = new Set(landmarkCameras(p).filter(c => c !== id).flatMap(cameraPhotos));
         const lose = removed.filter(x => photos.includes(x) && !others.has(x));
         if (lose.length) loseOld.push({ f: f, lose: lose });
     });
-    const names = list => list.map(f => LAYERS.landmarks.name(f.properties)).join(", ");
+    const names = list => list.map(f => LAYERS[kindOf.get(f)].name(f.properties)).join(", ");
     if (loseOld.length) {
         const n = new Set(loseOld.flatMap(x => x.lose)).size;
         if (confirm(`You took ${n} photo${n > 1 ? "s" : ""} off this camera. Take ${n > 1 ? "them" : "it"} off ${names(loseOld.map(x => x.f))} too?\n\nOK: yes. Cancel: keep ${n > 1 ? "them" : "it"} there.`)) {
             loseOld.forEach(function (x) {
                 const p = x.f.properties;
-                setLandmarkPhotos(p, layerPhotos("landmarks", p).filter(y => !x.lose.includes(y)));
+                setLandmarkPhotos(p, layerPhotos(kindOf.get(x.f), p).filter(y => !x.lose.includes(y)));
                 setHidden(p, hiddenOf(p).filter(y => !x.lose.includes(y)));
             });
         }
     }
-    if (gotNew.length || loseOld.length) { changed("landmarks"); redraw("landmarks"); }
+    new Set(gotNew.concat(loseOld.map(x => x.f)).map(f => kindOf.get(f))).forEach(k => { changed(k); redraw(k); });
     if (!gotNew.length) return null;
     return function () {
-        if (!confirm(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS.landmarks.name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
-        setActive("landmarks");
-        select("landmarks", gotNew[0].properties.id, true);   // Its photos panel opens with it
+        if (!confirm(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS[kindOf.get(gotNew[0])].name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
+        setActive(kindOf.get(gotNew[0]));
+        select(kindOf.get(gotNew[0]), gotNew[0].properties.id, true);   // Its photos panel opens with it
     };
 }
 
@@ -3675,6 +3890,7 @@ form.addEventListener("input", function (e) {
     props[field.key] = fieldValue(field, e.target);
     if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
     if (field.key === "Direction") placeAimHandle();
+    if (selected.key === "surveys" && field.key === "Moved") showOldSite();
     showProblems();
     changed(selected.key);
 
@@ -3906,11 +4122,11 @@ const CATALOG_API = {
     fillImages: root => fillLocalPhotos(root),
     usedBy: function (file) {
         const out = [];
-        ["landmarks", "photospots"].forEach(function (key) {
+        ["landmarks", "surveys", "photospots"].forEach(function (key) {
             if (!data[key]) return;
             data[key].features.forEach(function (f) {
                 if (data[key].removed.has(f.properties.id)) return;
-                if (layerPhotos(key, f.properties).includes(file)) out.push(`${LAYERS[key].name(f.properties)} (${key === "landmarks" ? "landmark" : "camera"})`);
+                if (layerPhotos(key, f.properties).includes(file)) out.push(`${LAYERS[key].name(f.properties)} (${key === "landmarks" ? "landmark" : key === "surveys" ? "1980s Survey" : "camera"})`);
             });
         });
         return out;
@@ -3931,13 +4147,13 @@ const CATALOG_API = {
 // written histories that show or link it (photo:…)
 async function photoReferences(file) {
     const out = { landmarks: [], cameras: [], pair: [], histories: [] };
-    ["landmarks", "photospots"].forEach(function (key) {
+    ["landmarks", "surveys", "photospots"].forEach(function (key) {
         if (!data[key]) return;
         data[key].features.forEach(function (f) {
             const p = f.properties;
             if (data[key].removed.has(p.id)) return;
             if (layerPhotos(key, p).includes(file) || p.Photo === file || hiddenOf(p).includes(file)) {
-                out[key === "landmarks" ? "landmarks" : "cameras"].push(LAYERS[key].name(p));
+                out[key === "photospots" ? "cameras" : "landmarks"].push(LAYERS[key].name(p) + (key === "surveys" ? " (1980s Survey)" : ""));
             }
         });
     });
@@ -3971,8 +4187,8 @@ async function deletePhotoEverywhere(file) {
     const pair = filePair("photos", file);
     const files = [file].concat(pair ? [pair.then, ...pair.more.map(m => m.file), pair.now].filter(Boolean) : []);
     const gone = new Set(files);
-    // Off the landmarks and cameras
-    ["landmarks", "photospots"].forEach(function (key) {
+    // Off the landmarks, surveys and cameras
+    ["landmarks", "surveys", "photospots"].forEach(function (key) {
         if (!data[key]) return;
         let touched = false;
         data[key].features.forEach(function (f) {
@@ -4581,8 +4797,11 @@ $(".edit-changes ul").addEventListener("click", function (e) {
 
 // ---------- Check all ----------
 
-function problemsOf(key, f) {
-    const problems = Object.values(LAYERS[key].check(f.properties, f));
+// forSave: without the layer's reminders (listed, but they don't stop Save)
+function problemsOf(key, f, forSave) {
+    const found = LAYERS[key].check(f.properties, f);
+    if (forSave) (LAYERS[key].reminders || []).forEach(k => delete found[k]);
+    const problems = Object.values(found);
     const min = LAYERS[key].shape === "Line" ? 2 : 4;
     if (LAYERS[key].shape !== "Point" && rings(f.geometry).some(r => r.length < min)) problems.push("A part has too few points");
     return problems;
@@ -4924,7 +5143,7 @@ async function saveAll() {
 
     // Changed ones must pass their rules
     for (const key of keys) {
-        const bad = changedIds(key).filter(id => !data[key].removed.has(id) && problemsOf(key, data[key].byId.get(id)).length);
+        const bad = changedIds(key).filter(id => !data[key].removed.has(id) && problemsOf(key, data[key].byId.get(id), true).length);
         if (bad.length) {
             if (active !== key) setActive(key);
             select(key, bad[0], true);
@@ -5282,7 +5501,6 @@ panel.addEventListener("click", function (e) {
     if (act === "catalog") openCatalogEditor();
     if (act === "bookpictures") openBookPictures();
     if (act === "surveyreview") openSurveyReview();
-    if (act === "surveypins") openSurveyPins();
     if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
     if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();
@@ -5344,7 +5562,6 @@ setHint("Loading…");
     await setupCatalogEditor(CATALOG_API).catch(err => console.error(err));
     setupBookPictures(CATALOG_API);
     setupSurveyReview(CATALOG_API);
-    setupSurveyPins(CATALOG_API, map);
     await loadFolderExtras();   // Removed sheets and image fits, from the folder too
     refreshPanel();
     loadPhotoFiles();

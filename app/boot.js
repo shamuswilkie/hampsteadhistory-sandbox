@@ -22,7 +22,7 @@
     // Bump this whenever any file in app/ changes, so browsers fetch the new copies.
     // Bump it in the pages' <script src="…/app/boot.js?v=…"> too (map/, lidar/,
     // plans/, edit/, landmarks/, photos/): browsers can keep an unversioned boot.js for hours
-    const VERSION = "279";
+    const VERSION = "280";
 
     const app = new URL(".", document.currentScript.src).href; // This folder (…/app/)
     const site = new URL("../assets/", document.currentScript.src).href; // The site's shared parts (…/assets/)
@@ -63,7 +63,7 @@
     // Our own styles (app/css/) and code modules (app/js/)
     const APP_STYLES = ["base", "basemaps", "panel", "walls", "plans", "planoverlay", "markers", "landmarks", "photospots", "history", "loading", "share", "search", "pick", "tour", "browse", "survey", "whatsnew"].concat(editing ? ["edit"] : []);
     const APP_MODULES = ["main", "presets", "settings", "utils", "map", "basemaps",
-                         "lidar", "highlight", "walls", "plans", "planoverlay", "markers", "landmarks", "markdown", "history", "canvaslayer", "parcels", "nhwalls", "panel", "offline", "loading", "share", "search", "pick", "tour", "edit", "photopairs", "gifmaker", "gpsaccuracy", "photospots", "photocatalog", "catalogedit", "browse", "survey", "surveypdf", "surveypins", "surveyreview", "surveyspell", "newness", "whatsnew"];
+                         "lidar", "highlight", "walls", "plans", "planoverlay", "markers", "landmarks", "markdown", "history", "canvaslayer", "parcels", "nhwalls", "panel", "offline", "loading", "share", "search", "pick", "tour", "edit", "photopairs", "gifmaker", "gpsaccuracy", "photospots", "photocatalog", "catalogedit", "browse", "survey", "surveypdf", "surveyreview", "surveyspell", "newness", "whatsnew"];
     // Site-wide parts the map uses too (assets/), versioned the same way
     const SITE_STYLES = ["gallery/gallery", "contribute/contribute"];
     const SITE_MODULES = ["gallery/gallery", "gallery/compare", "contribute/contribute"];

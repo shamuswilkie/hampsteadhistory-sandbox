@@ -19,13 +19,20 @@
 // source, in its tooltip.
 // The panel's "1980s Survey" buttons: All, Standing (the gone ones hidden), Off.
 // A report's Share (the reading panel's) links to it: ?s=survey-<number>&h=1.
-// A building that has moved (survey-moves.json, in the generator) has its pin
-// where it stands now, a faded one at its old site and a dotted line between
-// them (from zoom MOVED_ZOOM); its report says where it moved from and to.
-// A survey of a building that's also a landmark (survey-landmarks.json, in the
-// generator) links to it from its report, and the landmark's card opens the
-// survey (landmarks.js); with the Landmarks layer on too, the landmark's pin
-// stands for both, so the survey's own is left off the map.
+// Where each one is comes from app/data/SurveyPlaces.geojson, edited in the
+// editor's "1980s Survey" layer (edit.js): its pin (a survey with none isn't on
+// the map), whether its place is approximate, whether it has moved since (its
+// old site, what it's called, where it stands now, when and a note), the
+// landmark of the same building, cameras and photos of its own (shown after
+// the survey's photo and sketch). Survey.json's own places are only used
+// without it.
+// A building that has moved has its pin where it stands now, a faded one at
+// its old site and a dotted line between them (from zoom MOVED_ZOOM); its
+// report says where it moved from and to.
+// A survey of a building that's also a landmark links to it from its report,
+// and the landmark's card opens the survey (landmarks.js); with the Landmarks
+// layer on too, the landmark's pin stands for both, so the survey's own is
+// left off the map (not in the editor, where both are edited).
 // /survey/ has the browser down the left (browse.js), grouped by street, area,
 // era, style or whether it's still standing.
 // PDFs (surveypdf.js, loaded when first asked for): "Download PDF" in a report
@@ -40,6 +47,7 @@ import { openHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { unpinPlan } from "./plans.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
+import { landmarkGalleryItem, landmarkPhotos, allLandmarks } from "./landmarks.js";   // Used only once loaded (each imports the other)
 
 export const SURVEY_NAME = "1980s Survey";
 export const SURVEY_SOURCE = "Strafford Rockingham Regional Council survey of Hampstead, 1981–83";
@@ -82,7 +90,13 @@ let choice = "OFF";
 
 // ---------- The surveys ----------
 
-let surveys = [];            // Survey.json's, in street order
+let surveys = [];            // Survey.json's, in street order, with their places (SurveyPlaces.geojson)
+let facts = null;            // Survey.json as loaded
+let places = null;           // SurveyPlaces.geojson (the editor's, while editing)
+let fromEditor = false;      // The editor has handed its own: the site's copy is left alone
+let hiddenPlace = null;      // The editor's: the one being edited (drawn by the editor)
+let choiceOverride = null;   // The editor's: a click on a pin goes to it
+const editing = () => document.documentElement.dataset.preset === "edit";
 const entries = [];          // { s, marker, look } for the placed ones
 let chosen = null;           // The entry showing in the reading panel
 
@@ -104,6 +118,9 @@ function pictures(s) {
     if (s.sketch) out.push({ src: imgUrl(s.key + "-sketch.jpg"), thumb: imgUrl(s.key + "-sketch.jpg"), original: imgUrl(s.key + "-sketch.jpg"),
                              width: s.sketch[0], height: s.sketch[1], caption: s.title + " (site sketch)",
                              info: { title: s.title, line: "Site sketch, " + SURVEY_SOURCE } });
+    (s.photos || []).forEach(function (file) {   // Its own (SurveyPlaces.geojson), as a landmark's
+        try { out.push(landmarkGalleryItem(file)); } catch (err) { /* Not loaded */ }
+    });
     return out;
 }
 
@@ -189,7 +206,7 @@ function reportHtml(s) {
     }
     if (f.survey && f.survey.length) html += `<h2>The survey</h2>` + factTable(f.survey);
     html += `<p class="sv-pdf-row"><button type="button" class="sv-pdf-button" data-sv-pdf="${esc(s.key)}">Download PDF…</button></p>`;
-    if (s.placed === "near") html += `<p class="sv-note">Its place on the map is approximate for now.</p>`;
+    if (s.placed === "near" || s.approx) html += `<p class="sv-note">Its place on the map is approximate for now.</p>`;
     else if (s.lat == null) html += `<p class="sv-note">Not on the map yet: its place is still to be found.</p>`;
     return html;
 }
@@ -255,12 +272,12 @@ function drawMoved() {
     moved.clearLayers();
     movedEntries.length = 0;
     surveys.forEach(function (s) {
-        if (!s.moved || s.lat == null) return;
+        if (!s.moved || s.lat == null || (hiddenPlace != null && s.placeId === hiddenPlace)) return;
         const from = [s.moved.from.lat, s.moved.from.lng];
         const line = L.polyline([from, [s.lat, s.lng]], { className: "sv-move-line", color: eraOf(s).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
         const was = L.marker(from, { icon: wasIcon(s), keyboard: false, title: "" });
-        if (canHover.matches) was.bindTooltip(() => `<b>${esc(s.title)}</b><div>Its site when surveyed: ${esc(s.moved.from.label)}</div><div>Now at ${esc(s.moved.to.label)}</div>`, { direction: "top", offset: [0, -10], className: "lm-tip" });
-        was.on("click", () => openSurvey(s, false));
+        if (canHover.matches && !editing()) was.bindTooltip(() => `<b>${esc(s.title)}</b><div>Its site when surveyed: ${esc(s.moved.from.label)}</div><div>Now at ${esc(s.moved.to.label)}</div>`, { direction: "top", offset: [0, -10], className: "lm-tip" });
+        was.on("click", e => choiceOverride ? choiceOverride(e) : openSurvey(s, false));
         movedEntries.push({ s: s, line: line, was: was });
     });
     showMoved();
@@ -268,7 +285,7 @@ function drawMoved() {
 function showMoved() {
     const on = choice !== "OFF" && map.getZoom() >= MOVED_ZOOM;
     movedEntries.forEach(function (m) {
-        const show = on && !(choice === "STANDING" && m.s.gone) && !(m.s.landmark && document.body.classList.contains("landmarks-on"));
+        const show = on && !(choice === "STANDING" && m.s.gone) && !(m.s.landmark && document.body.classList.contains("landmarks-on") && !editing());
         [m.line, m.was].forEach(l => { if (show && !moved.hasLayer(l)) moved.addLayer(l); if (!show && moved.hasLayer(l)) moved.removeLayer(l); });
     });
     if (choice !== "OFF" && !map.hasLayer(moved)) moved.addTo(map);
@@ -344,7 +361,8 @@ function iconFor(s, look) {
     if (s.gone) cls.push("sv-gone-pin");
     if (look.chosen) cls.push("sv-chosen");
     if (look.search) cls.push("sv-" + look.search);
-    const label = s.number != null ? s.number + (s.suffix || "") + " " + s.street : s.title;
+    if (editing() && s.toCheck) cls.push("sv-tocheck");
+    const label = editing() ? editLabel(s) : s.number != null ? s.number + (s.suffix || "") + " " + s.street : s.title;
     return L.divIcon({
         className: cls.join(" "),
         html: `<div class="sv-pin" style="--sv-color:${color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOUSE}"/></svg></div>` +
@@ -383,7 +401,7 @@ function refresh() {
             entry.marker.setIcon(iconFor(entry.s, look));
         }
         entry.marker.searchLook = look.search;
-        const byLandmark = entry.s.landmark && document.body.classList.contains("landmarks-on");   // Its landmark stands for it
+        const byLandmark = entry.s.landmark && document.body.classList.contains("landmarks-on") && !editing();   // Its landmark stands for it
         if (choice !== "OFF" && !(choice === "STANDING" && entry.s.gone) && search !== "hidden" && !byLandmark) keep.push(entry.marker);
     });
     const now = new Set(keep);
@@ -409,32 +427,135 @@ function tipHtml(s) {
         (thumb ? `<img class="marker-tip-photo" src="${esc(thumb)}"${size} alt="">` : "");
 }
 
-function draw(data) {
-    surveys = (data && data.surveys) || [];
+// Survey.json's facts with SurveyPlaces.geojson's places
+function merged() {
+    const all = (facts && facts.surveys) || [];
+    if (!places) return all;
+    const byKey = new Map();
+    (places.features || []).forEach(function (f) { if (f.properties && f.properties.Key) byKey.set(String(f.properties.Key), f); });
+    return all.map(function (s0) {
+        const f = byKey.get(s0.key);
+        const s = Object.assign({}, s0, { lat: null, lng: null, moved: null, landmark: null, photos: [], placeId: null, approx: false, toCheck: false });
+        if (!f) return s;
+        const p = f.properties, g = f.geometry;
+        const c = g && (g.type === "MultiPoint" ? g.coordinates[0] : g.coordinates);
+        if (c) { s.lng = c[0]; s.lat = c[1]; }
+        s.placeId = p.id;
+        s.approx = p.Approx === true;
+        s.toCheck = p.ToCheck === true;
+        if (p.Moved && typeof p.OldLatitude === "number" && typeof p.OldLongitude === "number") {
+            s.moved = { from: { lat: p.OldLatitude, lng: p.OldLongitude, label: p.OldSite || "", sure: p.OldSiteApprox !== true },
+                        to: { label: p.NowAt || "" }, when: p.MovedWhen || "", note: p.MovedNote || "" };
+        }
+        if (p.Landmark != null && p.Landmark !== "") {
+            const id = Number(p.Landmark);
+            let lm = s0.landmark && s0.landmark.id === id ? Object.assign({}, s0.landmark) : null;
+            if (!lm) {
+                let q = null;
+                try { q = allLandmarks().find(x => x.properties.id === id); } catch (err) { /* Not loaded */ }
+                const qc = q && q.geometry && (q.geometry.type === "MultiPoint" ? q.geometry.coordinates[0] : q.geometry.coordinates);
+                lm = { id: id, name: q ? q.properties.Name || `Landmark ${id}` : `Landmark ${id}`, lat: qc ? qc[1] : null, lng: qc ? qc[0] : null };
+            }
+            lm.sure = p.LandmarkProbable !== true;
+            s.landmark = lm;
+        }
+        try { s.photos = landmarkPhotos(p); } catch (err) { s.photos = []; }
+        return s;
+    });
+}
+
+// The editor's label: its address and number, e.g. 85 Brown Hill Road (#2)
+function editLabel(s) {
+    return `${s.address || s.title} (#${s.key})`;
+}
+
+function draw() {
+    if (!facts) return;
+    surveys = merged();
+    const chosenKey = chosen && chosen.s.key;
     entries.forEach(e => cluster.removeLayer(e.marker));
     entries.length = 0;
     surveys.forEach(function (s) {
         if (s.lat == null || s.lng == null) return;
+        if (hiddenPlace != null && s.placeId === hiddenPlace) return;   // The editor draws it
         const entry = { s: s, look: {}, search: { key: s.key, title: s.title, address: s.address, style: s.style || "",
                                                   date: s.date || "", area: s.area || "", common: s.common || "",
                                                   number: "#" + s.key } };
         const marker = L.marker([s.lat, s.lng], { icon: iconFor(s, {}), keyboard: true, title: "", riseOnHover: true });
         entry.marker = marker;
-        if (canHover.matches) marker.bindTooltip(() => tipHtml(s), { direction: "top", offset: [0, -10], className: "lm-tip" });
-        marker.on("click", () => openSurvey(s, false));
+        if (canHover.matches && !editing()) marker.bindTooltip(() => tipHtml(s), { direction: "top", offset: [0, -10], className: "lm-tip" });
+        marker.on("click", e => choiceOverride ? choiceOverride(e) : openSurvey(s, false));
         marker.on("dblclick", e => L.DomEvent.stopPropagation(e));
         entries.push(entry);
     });
+    const again = chosenKey ? entries.find(e => e.s.key === chosenKey) : null;
+    if (chosenKey) chosen = again || Object.assign({}, chosen, { marker: null, s: surveys.find(s => s.key === chosenKey) || chosen.s });
     refresh();
     drawMoved();
     map.fire("surveyloaded");
-    // A shared link's report (?s=survey-12)
-    if (sharedPick && sharedPick.kind === "survey") {
+    // A shared link's report (?s=survey-12), once
+    if (sharedPick && sharedPick.kind === "survey" && !sharedDone) {
+        sharedDone = true;
         const s = surveys.find(x => x.key.toLowerCase() === sharedPick.key);
         if (s) setTimeout(() => openSurvey(s, !saved.center), 0);
     }
 }
-if (available) fetchJSON(new URL("../data/Survey.json", import.meta.url), draw);
+let sharedDone = false;
+// Both files: drawn once the facts are in (and again with the places, if they come later)
+let placesTried = false;
+if (available) {
+    fetchJSON(new URL("../data/Survey.json", import.meta.url), function (data) {
+        facts = data || { surveys: [] };
+        if (placesTried || fromEditor) draw();
+    });
+    fetch(new URL("../data/SurveyPlaces.geojson", import.meta.url), { cache: "no-cache" })
+        .then(r => r.ok ? r.json() : null).catch(() => null).then(function (fc) {
+            placesTried = true;
+            if (fromEditor) return;
+            if (fc) places = fc;
+            draw();
+        });
+}
+
+// ---------- For the editor (edit.js: its "1980s Survey" layer) ----------
+
+// Its pins: the editor's SurveyPlaces.geojson, without the one being edited (hide)
+export function setSurveyPlaces(fc, hide) {
+    fromEditor = true;
+    places = fc;
+    hiddenPlace = hide == null ? null : hide;
+    draw();
+}
+export function overrideSurveyChoice(fn) { choiceOverride = fn; }
+export function surveysShown() { return choice !== "OFF"; }
+export function shownSurveyIds() {
+    return new Set(entries.filter(e => !(choice === "STANDING" && e.s.gone)).map(e => e.s.placeId));
+}
+// Survey.json's facts for a survey (by its number), and all of them
+export function surveyFacts(key) {
+    return facts ? facts.surveys.find(s => s.key === String(key)) || null : null;
+}
+export function allSurveyFacts() {
+    return facts ? facts.surveys : [];
+}
+// The one being edited's look: as its pin, ringed, with its label
+export function surveyEditIcon(props) {
+    const s0 = surveyFacts(props.Key) || { key: props.Key || "?", title: "Survey", address: "" };
+    const s = Object.assign({}, s0, { toCheck: props.ToCheck === true });
+    const icon = iconFor(s, { chosen: true });
+    icon.options.className += " sv-editing sv-labels-always";
+    return icon;
+}
+export function surveyOldSiteIcon(props) {
+    const s0 = surveyFacts(props.Key) || {};
+    return L.divIcon({
+        className: "sv-icon sv-was sv-editing sv-labels-always",
+        html: `<div class="sv-pin" style="--sv-color:${s0.gone ? GONE_COLOR : eraOf(s0).color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOUSE}"/></svg></div>` +
+              `<span class="sv-label">Old site of #${esc(props.Key || "?")}</span>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+    });
+}
 
 function updateLabels() {
     map.getContainer().classList.toggle("sv-labels", map.getZoom() >= LABEL_ZOOM);

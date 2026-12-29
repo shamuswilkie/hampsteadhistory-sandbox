@@ -1,0 +1,7101 @@
+{
+ "type": "FeatureCollection",
+ "name": "SurveyPlaces",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 1,
+    "Key": "2",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 83 Brown Hill Rd, not 85 Brown Hill Road",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.12571,
+      42.888117
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 2,
+    "Key": "63",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.145721,
+      42.884218
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 3,
+    "Key": "62",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.144231,
+      42.884397
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 4,
+    "Key": "61",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.144245,
+      42.883658
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 5,
+    "Key": "60",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.142613,
+      42.882435
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 6,
+    "Key": "59",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 104 Central St, not 99 Central Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.141966,
+      42.881958
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 7,
+    "Key": "57",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.14167,
+      42.880807
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 8,
+    "Key": "58",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.141318,
+      42.881501
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 9,
+    "Key": "56",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.14104,
+      42.881114
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 10,
+    "Key": "55",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #4; 162 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140417,
+      42.879927
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 11,
+    "Key": "4",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #55; on the parcel at 125 Central St, not 126 Central Street; 162 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140417,
+      42.879927
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 12,
+    "Key": "54",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": true,
+    "OldLongitude": -71.13918,
+    "OldLatitude": 42.880407,
+    "OldSite": "Central Street",
+    "OldSiteApprox": true,
+    "NowAt": "10 Munroe Drive",
+    "MovedWhen": "after the survey",
+    "MovedNote": "School House No. 6, later the Clark Memorial Community Building",
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.139483,
+      42.880333
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 13,
+    "Key": "53",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #54",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.139641,
+      42.880268
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 14,
+    "Key": "52",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140044,
+      42.879725
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 15,
+    "Key": "51",
+    "ToCheck": true,
+    "CheckWhy": "165 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.139388,
+      42.879145
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 16,
+    "Key": "50",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 151 Central St, not 152 Central Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.138459,
+      42.879056
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 17,
+    "Key": "49",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.138114,
+      42.879413
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 18,
+    "Key": "48",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136963,
+      42.878266
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 19,
+    "Key": "47",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136166,
+      42.878427
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 20,
+    "Key": "46",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.13555,
+      42.877599
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 21,
+    "Key": "45",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.133808,
+      42.878093
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 22,
+    "Key": "44",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.134127,
+      42.877292
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 23,
+    "Key": "43",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.132423,
+      42.877412
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 24,
+    "Key": "42",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.131044,
+      42.87703
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 25,
+    "Key": "24",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136041,
+      42.890385
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 26,
+    "Key": "26",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "21",
+    "LandmarkProbable": true,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136891,
+      42.890815
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 27,
+    "Key": "25",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136182,
+      42.89084
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 28,
+    "Key": "27",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136683,
+      42.891052
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 29,
+    "Key": "28",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136567,
+      42.891547
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 30,
+    "Key": "3",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 18 E Main St, not 19 East Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.126467,
+      42.878272
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 31,
+    "Key": "5",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.128202,
+      42.879725
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 32,
+    "Key": "6",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.128532,
+      42.880444
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 33,
+    "Key": "7",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.128788,
+      42.881287
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 34,
+    "Key": "8",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.129422,
+      42.882999
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 35,
+    "Key": "9",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.130809,
+      42.883037
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 36,
+    "Key": "10",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.131532,
+      42.883655
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 37,
+    "Key": "11",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.131913,
+      42.88447
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 38,
+    "Key": "12",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.13399,
+      42.885751
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 39,
+    "Key": "13",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.13411,
+      42.886348
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 40,
+    "Key": "15",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.13481,
+      42.88826
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 41,
+    "Key": "14",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.135415,
+      42.887628
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 42,
+    "Key": "16",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.135357,
+      42.888526
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 43,
+    "Key": "17",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.135848,
+      42.888318
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 44,
+    "Key": "19",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.135759,
+      42.889258
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 45,
+    "Key": "18",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136127,
+      42.888898
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 46,
+    "Key": "20",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.135648,
+      42.889768
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 47,
+    "Key": "23",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136253,
+      42.890071
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 48,
+    "Key": "21",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.137008,
+      42.888737
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 49,
+    "Key": "22",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.136886,
+      42.889887
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 50,
+    "Key": "30",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.137429,
+      42.890588
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 51,
+    "Key": "31",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 232 E Main St, not 233 East Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.137572,
+      42.890179
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 52,
+    "Key": "32",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.138155,
+      42.89089
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 53,
+    "Key": "29",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.13842,
+      42.888291
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 54,
+    "Key": "33",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140145,
+      42.890289
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 55,
+    "Key": "34",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken; same building as survey #35; on the parcel at 260 E Main St, not 259 East Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140684,
+      42.890501
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 56,
+    "Key": "35",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken; same building as survey #34",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.140684,
+      42.890501
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 57,
+    "Key": "36",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.141417,
+      42.890522
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 58,
+    "Key": "37",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.142006,
+      42.890821
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 59,
+    "Key": "83",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.168585,
+      42.876826
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 60,
+    "Key": "84",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.168923,
+      42.877461
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 61,
+    "Key": "82",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.167276,
+      42.876293
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 62,
+    "Key": "81",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.165796,
+      42.876153
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 63,
+    "Key": "80",
+    "ToCheck": true,
+    "CheckWhy": "177 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.160775,
+      42.871479
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 64,
+    "Key": "78",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.159304,
+      42.870142
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 65,
+    "Key": "77",
+    "ToCheck": true,
+    "CheckWhy": "136 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.157996,
+      42.870267
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 66,
+    "Key": "76",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.157781,
+      42.869435
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 67,
+    "Key": "75",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.155414,
+      42.869036
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 68,
+    "Key": "74",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.151566,
+      42.868972
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 69,
+    "Key": "73",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.151061,
+      42.868063
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 70,
+    "Key": "72",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.149727,
+      42.867974
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 71,
+    "Key": "71",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.149708,
+      42.867465
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 72,
+    "Key": "70",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 65 Spring Brook Dr, not 390 East Road; 136 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.138787,
+      42.865046
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 73,
+    "Key": "68",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.14191,
+      42.859374
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 74,
+    "Key": "99",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180731,
+      42.874412
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 75,
+    "Key": "97",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180365,
+      42.874499
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 76,
+    "Key": "96",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180346,
+      42.874996
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 77,
+    "Key": "95",
+    "ToCheck": true,
+    "CheckWhy": "126 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.179911,
+      42.874614
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 78,
+    "Key": "94",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180112,
+      42.875107
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 79,
+    "Key": "93",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.179603,
+      42.874806
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 80,
+    "Key": "91",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.177657,
+      42.876235
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 81,
+    "Key": "90",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.177106,
+      42.876359
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 82,
+    "Key": "89",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.176072,
+      42.876535
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 83,
+    "Key": "88",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.175761,
+      42.875946
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 84,
+    "Key": "87",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.172978,
+      42.87712
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 85,
+    "Key": "86",
+    "ToCheck": true,
+    "CheckWhy": "422 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.171909,
+      42.87749
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 86,
+    "Key": "85",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.17119,
+      42.876993
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 87,
+    "Key": "111",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.161669,
+      42.884097
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 88,
+    "Key": "67",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.154272,
+      42.887949
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 89,
+    "Key": "66",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.153326,
+      42.888252
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 90,
+    "Key": "65",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 394 Emerson Ave, not 397 Emerson Avenue",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.149671,
+      42.888739
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 91,
+    "Key": "64",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.150231,
+      42.887536
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 92,
+    "Key": "92",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "1",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.17942111924184,
+      42.875361883179515
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 93,
+    "Key": "226",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #227; on the parcel at 78 Kent Farm Rd, not 76 Kent Farm Road",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187284,
+      42.88951
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 94,
+    "Key": "227",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #226",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187284,
+      42.88951
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 95,
+    "Key": "228",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.18636,
+      42.890606
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 96,
+    "Key": "229",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185257,
+      42.891636
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 97,
+    "Key": "230",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 155 Kent Farm Rd, not 149 Kent Farm Road",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.186108,
+      42.894458
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 98,
+    "Key": "231",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187784,
+      42.89483
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 99,
+    "Key": "232",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.190465,
+      42.897745
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 100,
+    "Key": "233",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 266 Kent Farm Rd, not 265 Kent Farm Road",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.192707,
+      42.90006
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 101,
+    "Key": "98",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180698,
+      42.874859
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 102,
+    "Key": "130",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "6",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180606,
+      42.875726
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 103,
+    "Key": "131",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181447,
+      42.876012
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 104,
+    "Key": "132",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181684,
+      42.876413
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 105,
+    "Key": "133",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181909,
+      42.876615
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 106,
+    "Key": "135",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #136; 173 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181898,
+      42.876977
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 107,
+    "Key": "134",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.182897,
+      42.876486
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 108,
+    "Key": "136",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken; same building as survey #135",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181898,
+      42.876977
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 109,
+    "Key": "137",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.182466,
+      42.8773
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 110,
+    "Key": "138",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183118,
+      42.877095
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 111,
+    "Key": "139",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183207,
+      42.877395
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 112,
+    "Key": "140",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.182638,
+      42.877875
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 113,
+    "Key": "141",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.182896,
+      42.878116
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 114,
+    "Key": "142",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "25",
+    "LandmarkProbable": true,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183479,
+      42.877801
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 115,
+    "Key": "143",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183079,
+      42.878253
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 116,
+    "Key": "144",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "5",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183129,
+      42.878821
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 117,
+    "Key": "146",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.18418,
+      42.878384
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 118,
+    "Key": "145",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "7",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.183705,
+      42.8789
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 119,
+    "Key": "147",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.184376,
+      42.878557
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 120,
+    "Key": "148",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.184163,
+      42.879264
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 121,
+    "Key": "149",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.184929,
+      42.878999
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 122,
+    "Key": "150",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.184231,
+      42.879614
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 123,
+    "Key": "151",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185104,
+      42.879277
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 124,
+    "Key": "152",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185578,
+      42.879263
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 125,
+    "Key": "153",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 87 Main St, not 89 Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.184638,
+      42.880126
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 126,
+    "Key": "154",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185869,
+      42.879869
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 127,
+    "Key": "155",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185433,
+      42.880441
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 128,
+    "Key": "157",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.186498,
+      42.88074
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 129,
+    "Key": "156",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.185842,
+      42.881097
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 130,
+    "Key": "158",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.186764,
+      42.880917
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 131,
+    "Key": "159",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187249,
+      42.881305
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 132,
+    "Key": "160",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.186556,
+      42.881565
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 133,
+    "Key": "161",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.18682,
+      42.88189
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 134,
+    "Key": "162",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.188676,
+      42.881427
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 135,
+    "Key": "164",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187939,
+      42.882079
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 136,
+    "Key": "163",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187278,
+      42.882524
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 137,
+    "Key": "165",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.187751,
+      42.882617
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 138,
+    "Key": "166",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.18823,
+      42.88225
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 139,
+    "Key": "167",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.188462,
+      42.88246
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 140,
+    "Key": "169",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.19122,
+      42.884396
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 141,
+    "Key": "168",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.190946,
+      42.884943
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 142,
+    "Key": "170",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.191652,
+      42.884656
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 143,
+    "Key": "171",
+    "ToCheck": true,
+    "CheckWhy": "122 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.191516,
+      42.885237
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 144,
+    "Key": "172",
+    "ToCheck": true,
+    "CheckWhy": "154 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.19214,
+      42.885248
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 145,
+    "Key": "173",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #175",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.192392,
+      42.885262
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 146,
+    "Key": "175",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken; same building as survey #173",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.192392,
+      42.885262
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 147,
+    "Key": "174",
+    "ToCheck": true,
+    "CheckWhy": "137 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.193237,
+      42.885105
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 148,
+    "Key": "177",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.193414,
+      42.885712
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 149,
+    "Key": "178",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "22",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.19393,
+      42.885907
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 150,
+    "Key": "179",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.194534,
+      42.886027
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 151,
+    "Key": "180",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.195528,
+      42.885885
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 152,
+    "Key": "181",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.19605,
+      42.885525
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 153,
+    "Key": "182",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.196872,
+      42.886641
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 154,
+    "Key": "183",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.197249,
+      42.887081
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 155,
+    "Key": "184",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.198096,
+      42.887252
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 156,
+    "Key": "185",
+    "ToCheck": true,
+    "CheckWhy": "148 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.198334,
+      42.888212
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 157,
+    "Key": "186",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.198859,
+      42.888752
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 158,
+    "Key": "187",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.20084,
+      42.888791
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 159,
+    "Key": "188",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 328 Main St, not 327 Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.201865,
+      42.889595
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 160,
+    "Key": "189",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.202906,
+      42.890333
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 161,
+    "Key": "190",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.202706,
+      42.890918
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 162,
+    "Key": "191",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.203342,
+      42.89067
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 163,
+    "Key": "192",
+    "ToCheck": true,
+    "CheckWhy": "135 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.203677,
+      42.891461
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 164,
+    "Key": "193",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.204231,
+      42.891271
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 165,
+    "Key": "195",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.206187,
+      42.892737
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 166,
+    "Key": "197",
+    "ToCheck": true,
+    "CheckWhy": "152 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.207125,
+      42.89287
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 167,
+    "Key": "196",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.207706,
+      42.892319
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 168,
+    "Key": "198",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.208854,
+      42.893754
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 169,
+    "Key": "199",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.209662,
+      42.893675
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 170,
+    "Key": "200",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.209932,
+      42.894264
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 171,
+    "Key": "201",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 7 Labrador Lane, not 450 Main Street",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.208872,
+      42.895601
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 172,
+    "Key": "202",
+    "ToCheck": true,
+    "CheckWhy": "305 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.210553,
+      42.894914
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 173,
+    "Key": "204",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #203; on the parcel at 473 Main St, not 472 Main Street; 243 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.212224,
+      42.895595
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 174,
+    "Key": "203",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #204; 243 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.212224,
+      42.895595
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 175,
+    "Key": "205",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.213751,
+      42.896904
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 176,
+    "Key": "206",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "17",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215155,
+      42.897179
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 177,
+    "Key": "207",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.214686,
+      42.897655
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 178,
+    "Key": "209",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215232,
+      42.898266
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 179,
+    "Key": "208",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216135,
+      42.898496
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 180,
+    "Key": "210",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #211",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215736,
+      42.899495
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 181,
+    "Key": "211",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #210",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215736,
+      42.899495
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 182,
+    "Key": "212",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "15",
+    "LandmarkProbable": true,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216607,
+      42.899981
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 183,
+    "Key": "213",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216106,
+      42.900175
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 184,
+    "Key": "214",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.217046,
+      42.901215
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 185,
+    "Key": "215",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216489,
+      42.902384
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 186,
+    "Key": "216",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": "14",
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.217205,
+      42.902596
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 187,
+    "Key": "217",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216616,
+      42.902665
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 188,
+    "Key": "218",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.217609,
+      42.903359
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 189,
+    "Key": "220",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.216113,
+      42.905033
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 190,
+    "Key": "221",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215856,
+      42.905713
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 191,
+    "Key": "222",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.21581,
+      42.908145
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 192,
+    "Key": "223",
+    "ToCheck": true,
+    "CheckWhy": "134 m from the parcel's centre (a big parcel: is it the right building?)",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.214508,
+      42.910217
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 193,
+    "Key": "224",
+    "ToCheck": true,
+    "CheckWhy": "no building on its parcel: the nearest one taken",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.215928,
+      42.911397
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 194,
+    "Key": "79",
+    "ToCheck": true,
+    "CheckWhy": "on the parcel at 404 Route 111, not 402 Route 111",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.160496,
+      42.870727
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 195,
+    "Key": "39",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #38",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.143299,
+      42.891338
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 196,
+    "Key": "38",
+    "ToCheck": true,
+    "CheckWhy": "same building as survey #39; on the parcel at 288 Sandown Rd, not 291 Sandown Road",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.143299,
+      42.891338
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 197,
+    "Key": "121A",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.182056,
+      42.87756
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 198,
+    "Key": "116",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181234,
+      42.874232
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 199,
+    "Key": "128",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.181147,
+      42.873954
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 200,
+    "Key": "127",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180842,
+      42.873436
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 201,
+    "Key": "125",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180793,
+      42.873183
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 202,
+    "Key": "126",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180253,
+      42.87325
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 203,
+    "Key": "124",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.180848,
+      42.872652
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 204,
+    "Key": "123",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.179462,
+      42.87098
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 205,
+    "Key": "122",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.178448,
+      42.870877
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 206,
+    "Key": "121",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.177423,
+      42.870443
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 207,
+    "Key": "120",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.176412,
+      42.869196
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 208,
+    "Key": "119",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.175399,
+      42.866752
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 209,
+    "Key": "118",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.17498,
+      42.866178
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 210,
+    "Key": "117",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.172793,
+      42.862161
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 211,
+    "Key": "115",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.174222,
+      42.860152
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 212,
+    "Key": "114",
+    "ToCheck": true,
+    "CheckWhy": "no building found near its parcel: left at the parcel",
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.172984,
+      42.859368
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 213,
+    "Key": "113",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.174385,
+      42.858672
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 214,
+    "Key": "112",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.173741,
+      42.858697
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": 215,
+    "Key": "100",
+    "ToCheck": false,
+    "CheckWhy": null,
+    "Approx": false,
+    "Moved": false,
+    "OldLongitude": null,
+    "OldLatitude": null,
+    "OldSite": null,
+    "OldSiteApprox": false,
+    "NowAt": null,
+    "MovedWhen": null,
+    "MovedNote": null,
+    "Landmark": null,
+    "LandmarkProbable": false,
+    "Cameras": null,
+    "Photos": null,
+    "Photo": null,
+    "HiddenPhotos": null
+   },
+   "geometry": {
+    "type": "MultiPoint",
+    "coordinates": [
+     [
+      -71.189947,
+      42.85699
+     ]
+    ]
+   }
+  }
+ ]
+}
