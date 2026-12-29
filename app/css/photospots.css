@@ -109,3 +109,20 @@
 }
 .ps-counts .ps-icon .ps-count { display: block; }
 .ps-icon.ps-ghost .ps-count { opacity: 0.3; }
+
+/* New photos here (What's New: whatsnew.js, newness.js): a gold dot up and to
+   the left of the camera, smaller as the map zooms out */
+.ps-icon .ps-new-dot {
+    position: absolute;
+    left: calc(50% - 15px * var(--ps-scale, 1) - 6px);
+    top: calc(50% - 15px * var(--ps-scale, 1) - 6px);
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ffc107;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    transition: left 0.2s, top 0.2s;
+}
+.ps-icon.ps-ghost .ps-new-dot { opacity: 0.3; }

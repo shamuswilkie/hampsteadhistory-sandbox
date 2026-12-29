@@ -35,6 +35,7 @@ import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
 import { preset, presetName } from "./presets.js";
+import { isNew, noteAddedDates, dayLabel, monthLabel, daysAgo, RECENT_DAYS, isPairHalf } from "./newness.js";
 
 const VIEW_KEY = "hampsteadHistory.browse.";   // + page (preset): { view, group, open: [...] }
 
@@ -44,7 +45,8 @@ const GROUPS = {
         { key: "decade", label: "Decade", next: "Next decade", prev: "Previous decade" },
         { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
         { key: "source", label: "Source", next: "Next source", prev: "Previous source" },
-        { key: "publisher", label: "Publisher", next: "Next publisher", prev: "Previous publisher" }
+        { key: "publisher", label: "Publisher", next: "Next publisher", prev: "Previous publisher" },
+        { key: "added", label: "Added", next: "Added before that", prev: "Added after that" }
     ],
     landmarks: [
         { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
@@ -125,6 +127,7 @@ export function setupBrowse(which) {
             fetch(new URL("../data/Routes.json", import.meta.url)).then(r => r.json()).catch(() => ({}))
         ]).then(function ([index, , cameras, routes]) {
             photoSizes = (index.folders && index.folders.photos) || {};
+            noteAddedDates(Object.keys(photoSizes).filter(f => !isPairHalf(f)).map(addedOf).filter(Boolean));
             cameraOrder = orderByCamera(cameras, routes);
             regroup();
         });
@@ -134,6 +137,13 @@ export function setupBrowse(which) {
         map.on("landmarkchosen", function () { markCurrent(); });
     }
     window.addEventListener("galleryitem", onGalleryItem);
+    // What's New (whatsnew.js): "See them here, by the day they were added"
+    window.addEventListener("browsegroup", function (e) {
+        if (kind !== "photos") return;
+        if (prefs.view === "map") setView(smallScreen.matches ? "browse" : (prefs.lastPanelView || "both"));
+        chooseGroup(e.detail.group);
+        if (groups.length) toggleGroup(groups[0].key, true);
+    });
     window.addEventListener("gallerychange", placeStage);
     map.on("historychange", placeStage);
     smallScreen.addEventListener("change", () => setView(prefs.view, true));
@@ -354,6 +364,26 @@ function hasPair(p) {
     return Boolean(landmarkGalleryItem(p).compare);
 }
 
+// The day a photo turned up on the site (Photos.json, tools/build_photo_copies.py), or null
+function addedOf(file) {
+    return (photoSizes[file] && photoSizes[file].added) || null;
+}
+
+// "Added": the last RECENT_DAYS days' photos day by day, older ones month by
+// month, newest first; ones from before dates were kept last
+function addedKey(file) {
+    const a = addedOf(file);
+    if (!a) return "~";
+    return a >= daysAgo(RECENT_DAYS) ? a : a.slice(0, 7);
+}
+function addedName(key) {
+    if (key === "~") {
+        const dates = Object.keys(photoSizes).map(addedOf).filter(Boolean).sort();
+        return dates.length ? "Before " + dayLabel(dates[0]) : "Date added not known";
+    }
+    return key.length === 10 ? dayLabel(key, true) : monthLabel(key + "-01");
+}
+
 function photoGroups() {
     const photos = catalogPhotos(Object.keys(photoSizes)).filter(p => photoMatches(p, query) && (!pairsOnly || hasPair(p)));
     const by = {};
@@ -364,16 +394,18 @@ function photoGroups() {
         else if (prefs.group === "decade") add(decadeOf(d.year) || "~", p);
         else if (prefs.group === "type") add(d.type || "~", p);
         else if (prefs.group === "publisher") add(d.publisher || "~", p);
+        else if (prefs.group === "added") add(addedKey(p), p);
         else add(d.source || "~", p);
     });
     let keys = Object.keys(by);
     if (prefs.group === "folder") keys = orderedFolders(keys);
+    else if (prefs.group === "added") keys.sort((a, b) => (a === "~") - (b === "~") || b.localeCompare(a));
     else keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b, undefined, { numeric: true }));
     const unknown = { decade: "Date not known", type: "Type not known", source: "Source not known", publisher: "Publisher not known" };
     return keys.map(function (k) {
         const items = by[k].sort(byCameraThenYear);
         const info = prefs.group === "folder" ? folderInfo(k) : null;
-        return { key: k, name: info ? info.name : k === "~" ? unknown[prefs.group] : k, items: items,
+        return { key: k, name: info ? info.name : prefs.group === "added" ? addedName(k) : k === "~" ? unknown[prefs.group] : k, items: items,
                  note: info ? info.description : "", cover: info && info.cover && items.includes(info.cover) ? info.cover : items[0] };
     });
 }
@@ -420,6 +452,7 @@ function regroup() {
                 <span class="browse-chevron">${ICONS.chevron}</span>
                 ${kind === "photos" && prefs.group === "folder" && g.cover ? `<img class="browse-cover" src="${esc(landmarkPhotoUrls(g.cover).thumb)}" alt="" loading="lazy">` : ""}
                 <span class="browse-cat-name">${esc(g.name)}</span>
+                ${kind === "photos" && g.items.some(p => isNew(addedOf(p))) ? `<span class="browse-new-tag" title="New photos in here">New</span>` : ""}
                 <span class="browse-cat-count">${g.items.length}</span>
             </button>
             ${opened.has(g.key) ? groupBody(g) : ""}
@@ -440,7 +473,8 @@ function groupBody(g) {
             const pair = hasPair(p);
             return `<button type="button" class="browse-thumb" data-item="${i}" data-file="${esc(p)}" title="${esc(label + (pair ? " (Then & Now)" : ""))}" aria-label="${esc(label + (pair ? ", Then and Now" : ""))}">` +
                 `<img src="${esc(landmarkPhotoUrls(p).thumb)}" alt="" loading="lazy">` +
-                (pair ? `<span class="browse-pair-mark" aria-hidden="true">${ICONS.pair}</span>` : "") + `</button>`;
+                (pair ? `<span class="browse-pair-mark" aria-hidden="true">${ICONS.pair}</span>` : "") +
+                (isNew(addedOf(p)) ? `<span class="browse-new-mark" title="New since your last visit">New</span>` : "") + `</button>`;
         }).join("")}</div>`;
     }
     return note + `<div class="browse-rows">${g.items.map((p, i) => {

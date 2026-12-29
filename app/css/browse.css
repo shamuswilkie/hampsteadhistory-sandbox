@@ -474,3 +474,23 @@ body.browse-nomap .gallery .gallery-dock-button {
     cursor: pointer;
 }
 .browse-contribute:hover { background: #eef3fb; }
+
+/* What's New (newness.js): photos new since the visitor's last visit (or this
+   past week) carry a gold "New" in their upper left corner; their groups' heads too */
+.browse-new-mark, .browse-new-tag {
+    background: #ffc107;
+    color: #3a2a00;
+    font: 700 10px/1 system-ui, sans-serif;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    padding: 3px 4px;
+}
+.browse-new-mark {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    pointer-events: none;
+}
+.browse-new-tag { margin-left: auto; margin-right: 6px; }

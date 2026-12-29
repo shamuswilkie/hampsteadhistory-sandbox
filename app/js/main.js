@@ -22,6 +22,7 @@
 //   pick.js      Which plan or marker the mouse or a click means, when they overlap
 //   tour.js      Tours: walk-throughs that play on the map (? button, ?tour= links)
 //   browse.js    /photos/ and /landmarks/: the browser down the left (photocatalog.js: photo details)
+//   whatsnew.js  What's New: the photos added lately (newness.js: what counts as new)
 //
 // The version number for these files is in app/boot.js.
 
@@ -38,5 +39,8 @@ setupLoadingIndicator();
 setupPanel();
 setupOffline();
 setupSearch();
+// What's New: the photos added lately (pages with photo locations, not the editor)
+if (preset.defaults.photos !== undefined && document.documentElement.dataset.preset !== "edit")
+    import("./whatsnew.js").catch(err => console.error(err));
 // /photos/ and /landmarks/: the browser down the left (browse.js)
 if (preset.browse) import("./browse.js").then(m => m.setupBrowse(preset.browse)).catch(err => console.error(err));

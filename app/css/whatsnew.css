@@ -1,0 +1,106 @@
+/* What's New (js/whatsnew.js): the chip at the bottom of the map and its card */
+
+.whatsnew-chip {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    align-items: stretch;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    font: 13px/1.2 system-ui, sans-serif;
+    overflow: hidden;
+    max-width: calc(100% - 140px);
+}
+.whatsnew-chip button { border: 0; background: none; cursor: pointer; font: inherit; color: #263238; }
+.whatsnew-open { display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 14px; min-width: 0; }
+.whatsnew-open:hover .whatsnew-text { text-decoration: underline; }
+.whatsnew-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.whatsnew-star { color: #f0a500; font-size: 15px; }
+.whatsnew-hide { padding: 0 12px 0 6px; font-size: 18px !important; color: #777 !important; }
+.whatsnew-hide:hover { color: #000 !important; }
+/* Put away: just the star, in a small round button */
+.whatsnew-chip.small { border-radius: 50%; }
+.whatsnew-chip.small .whatsnew-open { padding: 7px 10px; }
+.whatsnew-chip.small .whatsnew-text, .whatsnew-chip.small .whatsnew-hide { display: none; }
+.whatsnew-chip.small .whatsnew-star { font-size: 17px; }
+body.whatsnew-open .whatsnew-chip { visibility: hidden; }
+
+.whatsnew-card {
+    position: fixed;
+    z-index: 2000;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(80vh, 720px);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    font: 13px/1.4 system-ui, sans-serif;
+    color: #263238;
+    padding: 14px 16px 10px;
+    box-sizing: border-box;
+}
+.whatsnew-card[hidden] { display: none; }
+.whatsnew-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.whatsnew-head b { font-size: 17px; display: block; }
+.whatsnew-when { color: #666; font-size: 12.5px; }
+.whatsnew-close { border: 0; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: #666; padding: 0 2px; }
+.whatsnew-close:hover { color: #000; }
+.whatsnew-summary { margin: 8px 0 10px; font-weight: 600; }
+.whatsnew-play {
+    align-self: flex-start;
+    border: 0;
+    border-radius: 4px;
+    background: #2b579a;
+    color: #fff;
+    padding: 7px 14px;
+    font: 600 13px system-ui, sans-serif;
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+.whatsnew-play:hover { background: #1f4278; }
+.whatsnew-days { overflow-y: auto; border-top: 1px solid #e5e5e5; margin: 0 -16px; padding: 0 16px; }
+.whatsnew-day h3 { font-size: 13.5px; margin: 12px 0 6px; display: flex; justify-content: space-between; gap: 10px; }
+.whatsnew-day h3 span { font-weight: normal; color: #666; font-size: 12px; }
+.whatsnew-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; }
+.whatsnew-thumb, .whatsnew-more {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background: #f3f3f3;
+    cursor: pointer;
+    overflow: hidden;
+}
+.whatsnew-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.whatsnew-thumb:hover, .whatsnew-more:hover { outline: 2px solid #2b579a; }
+/* Then & Now: a purple corner, the video cameras' colour */
+.whatsnew-thumb.pair::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border: 9px solid transparent;
+    border-right-color: #6a1b9a;
+    border-bottom-color: #6a1b9a;
+}
+.whatsnew-more { font: 600 12px system-ui, sans-serif; color: #2b579a; }
+.whatsnew-foot { color: #666; font-size: 12px; margin: 10px 0 0; }
+.whatsnew-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffc107;
+    border: 1.5px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+    vertical-align: -1px;
+}

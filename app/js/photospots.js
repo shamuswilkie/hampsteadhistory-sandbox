@@ -33,6 +33,7 @@ import { registerSearch, searchState, searchMode, searchDataChanged } from "./se
 import { pairFor, pairFadeHtml } from "./photopairs.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem } from "./streetview.js";
 import { loadCatalog, photoTitle } from "./photocatalog.js";
+import { isNew, noteAddedDates, isPairHalf } from "./newness.js";
 
 const available = preset.defaults.photos !== undefined;
 const editing = presetName === "edit";
@@ -125,11 +126,18 @@ function countHtml(props) {
     return n > 1 ? `<span class="ps-count" title="${n} photos">${n}</span>` : "";
 }
 
+// How many of its photos are new (newness.js: What's New); a gold dot marks them
+function newCount(props) {
+    if (!photoSizes || editing) return 0;
+    return photoSpotPhotos(props).filter(f => isNew(photoSizes[f] && photoSizes[f].added)).length;
+}
+
 function iconFor(props, look) {
+    const fresh = newCount(props);
     return L.divIcon({
         className: "ps-icon" + (hasPair(props) ? " ps-video" : "") + (look && look.on ? " ps-on" : "") + (look && look.edit ? " ps-edit" : "") +
-            (look && look.search ? " ps-" + look.search : ""),
-        html: photoSpotIconSvg(props) + countHtml(props),
+            (look && look.search ? " ps-" + look.search : "") + (fresh ? " ps-new" : ""),
+        html: photoSpotIconSvg(props) + countHtml(props) + (fresh ? `<span class="ps-new-dot" title="${fresh} new photo${fresh > 1 ? "s" : ""}"></span>` : ""),
         iconSize: [SIZE, SIZE],
         iconAnchor: [MID, MID]
     });
@@ -202,7 +210,7 @@ function tooltipHtml(props) {
     return (props.Description ? `<div class="ps-tip-text">${esc(props.Description)}</div>` : "") +
         (typeLabel(props) ? `<div class="ps-tip-year">${esc(typeLabel(props))}</div>` : "") +
         photo +
-        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}: click to view` : "No photos yet"}</div>`;
+        `<div class="ps-tip-more">${n ? `${n} photo${n > 1 ? "s" : ""}${hasPair(props) ? ", with Then &amp; Now" : ""}${newCount(props) ? ` (${newCount(props)} new)` : ""}: click to view` : "No photos yet"}</div>`;
 }
 
 // The tooltip goes on the side away from where the camera points, clear of its cone
@@ -384,6 +392,7 @@ registerSearch({
 let sizesRead = false, spotsData = null;
 fetchJSON(new URL("../data/Photos.json", import.meta.url), function (data) {
     photoSizes = (data.folders && data.folders[PHOTO_FOLDER]) || {};
+    noteAddedDates(Object.keys(photoSizes).filter(f => !isPairHalf(f)).map(f => photoSizes[f].added).filter(Boolean));
     sizesRead = true;
     if (spotsData) draw(spotsData);
 });
