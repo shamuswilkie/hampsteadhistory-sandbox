@@ -1446,7 +1446,7 @@ async function snapSurveyPin() {
 function surveyFormTop(key) {
     if (key !== "surveys") return "";
     return `<div class="edit-field edit-checkbox"><label><input type="checkbox" class="edit-survey-snap"${surveySnap ? " checked" : ""}> Snap to buildings when dropped</label>` +
-        `<div class="edit-field-hint">It lands on the centre of the building it's dropped on (FEMA's building outlines)</div></div>`;
+        `<div class="edit-field-hint">It lands on the centre of the building it's dropped on (FEMA's building outlines)</div><div class="edit-problem"></div></div>`;
 }
 form.addEventListener("change", function (e) {
     if (!e.target.classList.contains("edit-survey-snap")) return;
