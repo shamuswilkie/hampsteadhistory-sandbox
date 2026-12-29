@@ -147,16 +147,18 @@ export function historyHtml(props, text, helpers) {
 export function openHistory(props, helpers) {
     current = { props: props, helpers: helpers };
     panel.querySelector(".history-bar-title").textContent = props.Name || "";
-    panel.querySelector('[data-act="share"]').hidden = false;
+    panel.querySelector('[data-act="share"]').hidden = Boolean(helpers.noShare);   // A survey (survey.js) has no link of its own yet
     panel.hidden = false;
     place();
     panel.querySelector(".history-scroll").scrollTop = 0;
     const token = ++loadToken;
     if (!props.History) {
         // None written: what its card says, here instead of the card
+        // helpers.emptyNote: what to say instead (survey.js: nothing, its report is the whole of it)
+        const note = helpers.emptyNote !== undefined ? helpers.emptyNote : "No full history has been written for this landmark yet.";
         article.innerHTML = historyHtml(props, "", helpers)
             .replace(/<div class="history-body">[\s\S]*?<\/div>/, () => `<div class="history-body">${helpers.details(props)}` +
-                `<p class="history-empty">No full history has been written for this landmark yet.</p></div>`);
+                (note ? `<p class="history-empty">${esc(note)}</p>` : "") + `</div>`);
         galleryButton();
         map.fire("historychange");
         return;

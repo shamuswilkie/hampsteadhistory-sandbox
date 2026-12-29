@@ -1,0 +1,148 @@
+/* The 1980's Survey (app/js/survey.js): its square house pins, their addresses
+   when zoomed in, and the report in the reading panel. */
+
+.leaflet-marker-icon.sv-icon {
+    background: none;
+    border: none;
+}
+
+.sv-pin {
+    width: 22px;
+    height: 22px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    background: var(--sv-color);
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform .12s ease;
+}
+
+.sv-pin svg { width: 13px; height: 13px; }
+
+.sv-icon:hover .sv-pin,
+.sv-chosen .sv-pin { transform: scale(1.2); }
+
+.sv-chosen .sv-pin {
+    border-color: #ffeb3b;
+    box-shadow: 0 0 0 3px rgba(255, 235, 59, .55), 0 1px 4px rgba(0, 0, 0, .45);
+}
+
+.sv-gone-pin .sv-pin { border-style: dashed; }
+
+/* Search: matches ringed, the rest faded (as the landmarks') */
+.sv-match .sv-pin { box-shadow: 0 0 0 4px rgba(0, 226, 91, .85), 0 1px 4px rgba(0, 0, 0, .45); }
+.sv-ghost .sv-pin, .sv-ghost .sv-label { opacity: .3; }
+
+.sv-label {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 25px;
+    transform: translateX(-50%);
+    width: 100px;
+    text-align: center;
+    white-space: normal;
+    font: 600 11px/1.15 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
+    pointer-events: none;
+}
+
+.sv-labels .sv-label { display: block; }
+
+.sv-cluster div { background: rgba(122, 59, 18, .88); }
+
+.sv-tip-gone { color: #8a3b2c; font-weight: 600; margin-top: 3px; }
+
+/* The report, in the reading panel */
+.history-body .sv-gone {
+    display: inline-block;
+    margin: 0 0 .6em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #f3e3df;
+    color: #8a3b2c;
+    font-weight: 600;
+}
+
+.sv-pictures {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: .2em 0 .8em;
+}
+
+.sv-pictures a { flex: 1 1 0; min-width: 0; }
+
+.sv-pictures img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #ddd5c8;
+    background: #fff;
+}
+
+.history-body .sv-facts {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .95em;
+    margin: .2em 0 .6em;
+}
+
+.sv-facts th,
+.sv-facts td {
+    text-align: left;
+    vertical-align: top;
+    padding: 3px 6px 3px 0;
+    border-bottom: 1px solid #e6dfd3;
+}
+
+.sv-facts th {
+    width: 42%;
+    font-weight: 600;
+    color: #6b6459;
+}
+
+.sv-facts tr:last-child th,
+.sv-facts tr:last-child td { border-bottom: none; }
+
+.sv-corr {
+    color: #b07a10;
+    cursor: help;
+    margin-left: 1px;
+}
+
+.sv-description {
+    columns: 2 300px;
+    column-gap: 24px;
+}
+
+.sv-description section { break-inside: avoid; }
+
+.history-body .sv-description h3 {
+    font-size: 1.02em;
+    margin: .6em 0 .2em;
+}
+
+.sv-description h3 small { font-weight: 400; color: #6b6459; }
+
+.sv-cont { white-space: pre-wrap; }
+
+.history-body .sv-note { color: #6b6459; font-size: .9em; font-style: italic; }
+
+/* The browser's rows (browse.js, /survey/): a small photo before each */
+.browse-sv-row { align-items: center; }
+.browse-sv-thumb {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 3px;
+    background: #e8e2d8;
+    margin-right: 2px;
+}

@@ -12,7 +12,8 @@
 //   markers: "ALL" (town line and boundary markers; the "Markers" button),
 //            "LINES" (town line only) or "OFF"
 //   parcels: today's tax parcels: "ALL" (every town's, zoomed in), "HAMPSTEAD" or "OFF"
-//   landmarks: "ALL", "STANDING" or "OFF"; photos: photo locations, "ALL",
+//   landmarks: "ALL", "STANDING" or "OFF"; survey: the 1980's Survey (survey.js),
+//            "ALL", "STANDING" or "OFF"; photos: photo locations, "ALL",
 //            "THENNOW" or "OFF" (a page without these has no such layer)
 //
 // "deedImages" (optional): the Registry of Deeds plans' pictures (Gallery, On
@@ -27,7 +28,7 @@
 // "settingsVersion" (optional): a number; raising it starts this page's saved
 // choices afresh in every browser (settings.js), e.g. after a row is added.
 //
-// "browse" (optional): "photos" or "landmarks", the browser panel down the
+// "browse" (optional): "photos", "landmarks" or "survey", the browser panel down the
 // left (browse.js), with the Browse / Browse + map / Map views.
 //
 // "omit" (optional) lists buttons a page leaves out of its rows, as
@@ -36,8 +37,17 @@
 export const PRESETS = {
     // The full map: every feature (the site's main page for now)
     full: {
-        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL", parcels: "OFF", landmarks: "ALL", photos: "ALL" },
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "ALL", parcels: "OFF", landmarks: "ALL", survey: "OFF", photos: "ALL" },
         deedImages: true
+    },
+
+    // /survey/: the 1980's Survey (survey.js) and its browser, with the town line
+    survey: {
+        defaults: { basemap: "ArcGIS 30cm Satellite (2025)", lidar: "OFF", blend: "normal", opacity: 80, walls: "OFF", plans: "OFF", markers: "LINES", parcels: "OFF", survey: "ALL" },
+        only: ["survey", "markers"],
+        omit: ["markers:ALL"],
+        browse: "survey",
+        browseView: "both"
     },
 
     // /lidar/: set up for looking at the LiDAR hillshade

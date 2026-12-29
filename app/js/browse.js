@@ -6,6 +6,8 @@
 //                one for the gallery
 //   /landmarks/: every landmark, grouped by type, era or whether it's still
 //                standing; click one for its history and photos (side by side)
+//   /survey/:    the 1980's Survey (survey.js), grouped by street, area, era,
+//                style or whether it's still standing; click one for its report
 //
 // Three views (the buttons at the top of the panel, remembered):
 //   Browse        the panel and the gallery (and history), without the map
@@ -31,6 +33,7 @@ import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, 
 import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
          chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
+import { allSurveys, browseSurvey, openSurveyKey, eraOf, ERAS, surveyLine, surveyThumb, SURVEY_NAME } from "./survey.js";
 import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
@@ -52,8 +55,17 @@ const GROUPS = {
         { key: "type", label: "Type", next: "Next type", prev: "Previous type" },
         { key: "era", label: "Era", next: "Next era", prev: "Previous era" },
         { key: "status", label: "Status", next: "Next", prev: "Previous" }
+    ],
+    survey: [
+        { key: "street", label: "Street", next: "Next street", prev: "Previous street" },
+        { key: "area", label: "Area", next: "Next area", prev: "Previous area" },
+        { key: "era", label: "Era", next: "Next era", prev: "Previous era" },
+        { key: "style", label: "Style", next: "Next style", prev: "Previous style" },
+        { key: "status", label: "Status", next: "Next", prev: "Previous" }
     ]
 };
+const TITLES = { photos: "Photos", landmarks: "Landmarks", survey: SURVEY_NAME };
+const SEARCH_HINTS = { photos: "Search photos: places, years, sources…", landmarks: "Search landmarks…", survey: "Search: addresses, names, styles…" };
 
 const ICON = paths => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
@@ -64,7 +76,7 @@ const ICONS = {
     pair: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>'
 };
 
-let kind = null;          // "photos" or "landmarks"
+let kind = null;          // "photos", "landmarks" or "survey"
 let prefs = null;
 let panel = null, stage = null, mapButton = null;
 let photoSizes = {};      // Photos.json's photos folder
@@ -133,6 +145,8 @@ export function setupBrowse(which) {
             regroup();
         });
         onCatalogChange(regroup);
+    } else if (kind === "survey") {
+        map.on("surveyloaded", regroup);
     } else {
         map.on("landmarkschange", regroup);
         map.on("landmarkchosen", function () { markCurrent(); });
@@ -169,10 +183,10 @@ export function setupBrowse(which) {
 function build() {
     panel = document.createElement("aside");
     panel.className = "browse-panel";
-    panel.setAttribute("aria-label", kind === "photos" ? "Browse photos" : "Browse landmarks");
+    panel.setAttribute("aria-label", "Browse " + TITLES[kind]);
     panel.innerHTML = `
         <div class="browse-head">
-            <b class="browse-title">${kind === "photos" ? "Photos" : "Landmarks"}</b>
+            <b class="browse-title">${esc(TITLES[kind])}</b>
             <div class="browse-views" role="group" aria-label="View">
                 <button type="button" data-view="browse">Browse</button>
                 <button type="button" data-view="both">Browse + map</button>
@@ -180,7 +194,7 @@ function build() {
             </div>
         </div>
         <label class="browse-search">${ICONS.search}<span class="browse-sr">Search</span>
-            <input type="search" placeholder="${kind === "photos" ? "Search photos: places, years, sources…" : "Search landmarks…"}">
+            <input type="search" placeholder="${SEARCH_HINTS[kind]}">
         </label>
         <div class="browse-group">
             <span>Group by</span>
@@ -368,6 +382,7 @@ function placeStage() {
     if (!nomap) return;
     const p = stage.querySelector("p");
     p.textContent = kind === "photos" ? "Choose a photo on the left to see it here." :
+        kind === "survey" ? (openSurveyKey() ? "Its photo and sketch open here: click one in its report." : "Choose a building on the left to read its survey.") :
         (historyOpenId() != null ? "No photos for this landmark yet." : "Choose a landmark on the left to read about it and see its photos.");
 }
 
@@ -474,9 +489,39 @@ function landmarkGroups() {
     }));
 }
 
+// The 1980's Survey (survey.js)
+const STREET_LAST = s => (s.number == null ? 1 : 0);
+function surveyGroups() {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const list = allSurveys().filter(function (s) {
+        const text = [s.title, s.common, s.address, s.surveyed, s.style, s.date, s.area, s.type, s.use, "#" + s.key].join(" ").toLowerCase();
+        return words.every(w => text.includes(w));
+    });
+    const by = {};
+    list.forEach(function (s) {
+        const k = prefs.group === "street" ? s.street || "~" : prefs.group === "area" ? s.area || "~" : prefs.group === "era" ? eraOf(s).key
+            : prefs.group === "style" ? (s.style || "~").replace(/\s+/g, " ").trim() : (s.gone ? "gone" : "standing");
+        (by[k] = by[k] || []).push(s);
+    });
+    let keys = Object.keys(by);
+    const eraKeys = ERAS.map(e => e.key).concat("~");
+    if (prefs.group === "era") keys.sort((a, b) => eraKeys.indexOf(a) - eraKeys.indexOf(b));
+    else if (prefs.group === "status") keys.sort((a, b) => (a === "gone") - (b === "gone"));
+    else if (prefs.group === "area") keys.sort((a, b) => (a === "~") - (b === "~") || (a === "Hampstead" ? -1 : b === "Hampstead" ? 1 : a.localeCompare(b)));
+    else keys.sort((a, b) => (a === "~") - (b === "~") || a.localeCompare(b));
+    const unknown = { street: "Location not given", area: "Area not known", style: "Style not given" };
+    const names = { standing: "Still standing", gone: "No longer standing" };
+    const byStreet = (x, y) => String(x.street).localeCompare(String(y.street)) || STREET_LAST(x) - STREET_LAST(y) || (x.number || 0) - (y.number || 0) || Number(x.key) - Number(y.key);
+    return keys.map(k => ({
+        key: k,
+        name: k === "~" ? (prefs.group === "era" ? "Date not known" : unknown[prefs.group]) : prefs.group === "era" ? (ERAS.find(e => e.key === k) || {}).label || k : names[k] || k,
+        items: by[k].sort(prefs.group === "era" ? (x, y) => (x.year || 9999) - (y.year || 9999) || byStreet(x, y) : byStreet)
+    }));
+}
+
 function regroup() {
     if (!panel || panel.hidden) return;
-    groups = kind === "photos" ? photoGroups() : landmarkGroups();
+    groups = kind === "photos" ? photoGroups() : kind === "survey" ? surveyGroups() : landmarkGroups();
     panel.querySelectorAll("[data-group]").forEach(b => b.classList.toggle("on", b.dataset.group === prefs.group));
     panel.querySelector(".browse-group-select").value = prefs.group;
     const opened = new Set(query ? groups.map(g => g.key) : prefs.open);   // A search opens them all
@@ -494,6 +539,7 @@ function regroup() {
     const n = groups.reduce((sum, g) => sum + g.items.length, 0);
     panel.querySelector(".browse-foot").textContent = kind === "photos"
         ? `${n} photo${n === 1 ? "" : "s"} in ${groups.length} group${groups.length === 1 ? "" : "s"}`
+        : kind === "survey" ? `${n} building${n === 1 ? "" : "s"} surveyed, 1981–83`
         : `${n} landmark${n === 1 ? "" : "s"}`;
     markCurrent();
 }
@@ -509,6 +555,17 @@ function groupBody(g) {
                 `<img src="${esc(landmarkPhotoUrls(p).thumb)}" alt="" loading="lazy">` +
                 (pair ? `<span class="browse-pair-mark" aria-hidden="true">${ICONS.pair}</span>` : "") +
                 (isNew(addedOf(p)) ? `<span class="browse-new-mark" title="New since your last visit">New</span>` : "") + `</button>`;
+        }).join("")}</div>`;
+    }
+    if (kind === "survey") {
+        return note + `<div class="browse-rows">${g.items.map((s, i) => {
+            const thumb = surveyThumb(s);
+            const name = prefs.group === "street" && s.number != null ? s.number + (s.suffix || "") + " " + s.street : s.address;
+            const sub = [s.title !== s.address ? s.title : "", surveyLine(s), s.gone ? "Gone" : ""].filter(Boolean).join(" · ");
+            return `<button type="button" class="browse-row browse-sv-row" data-item="${i}" data-id="${esc(s.key)}">` +
+                (thumb ? `<img class="browse-sv-thumb" src="${esc(thumb)}" alt="" loading="lazy">` : `<span class="browse-sv-thumb"></span>`) +
+                `<span class="browse-dot" style="background:${s.gone ? "#9a958c" : eraOf(s).color}"></span>` +
+                `<span class="browse-row-name">${esc(name)}<small>${esc(sub)}</small></span></button>`;
         }).join("")}</div>`;
     }
     return note + `<div class="browse-rows">${g.items.map((p, i) => {
@@ -579,6 +636,8 @@ function openItem(gi, i) {
             next: neighbour(gi, 1),
             prev: neighbour(gi, -1)
         });
+    } else if (kind === "survey") {
+        browseSurvey(g.items[i].key, { onMap: prefs.view === "both" });
     } else {
         const props = g.items[i];
         browseLandmark(props.id, {
@@ -632,6 +691,13 @@ function markCurrent(scroll) {
             if (on) el = b;
         });
         if (!showing && !(current && current.foreign)) setBrowsedPhoto(null);
+    } else if (kind === "survey") {
+        const id = openSurveyKey();
+        panel.querySelectorAll(".browse-row").forEach(function (b) {
+            const on = id != null && b.dataset.id === id;
+            b.classList.toggle("current", on);
+            if (on && !el) el = b;
+        });
     } else {
         const id = historyOpenId() != null ? historyOpenId() : chosenLandmarkId();
         panel.querySelectorAll(".browse-row").forEach(function (b) {

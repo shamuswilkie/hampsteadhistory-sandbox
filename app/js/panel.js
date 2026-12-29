@@ -13,6 +13,7 @@ import { startPlans, setPlans } from "./plans.js";
 import { startMarkers, setMarkers } from "./markers.js";
 import { startParcels, setParcels } from "./parcels.js";
 import { startLandmarks, setLandmarks, landmarksAvailable } from "./landmarks.js";
+import { startSurvey, setSurvey, surveyAvailable, SURVEY_NAME } from "./survey.js";
 import { startPhotoSpots, setPhotoSpots, photoSpotsAvailable } from "./photospots.js";
 import { startNhWalls, setNhWalls, nhWallsAvailable } from "./nhwalls.js";
 import { autoClose } from "./utils.js";
@@ -142,6 +143,11 @@ function chooseNhWalls(val) {
     markActive("nhwalls", val);
 }
 
+function chooseSurvey(val) {
+    setSurvey(val);
+    markActive("survey", val);
+}
+
 function chooseLandmarks(val) {
     setLandmarks(val);
     markActive("landmarks", val);
@@ -179,6 +185,12 @@ function setupToolsPanel() {
             <span class="control-label">Landmarks:</span>
             <button type="button" data-val="ALL" title="Houses, schools, churches, mills, cemeteries, monuments... (gray once gone, by the year slider)">All</button>
             <button type="button" data-val="STANDING" title="Only those still standing in the slider's later year">Standing</button>
+            <button type="button" data-val="OFF">Off</button>
+        </div>` : ""}
+        ${surveyAvailable ? `<div class="control-row" data-group="survey">
+            <span class="control-label">${SURVEY_NAME}:</span>
+            <button type="button" data-val="ALL" title="The regional council's survey of Hampstead's historic buildings, 1981–83 (gray: no longer standing)">All</button>
+            <button type="button" data-val="STANDING" title="Only those still standing">Standing</button>
             <button type="button" data-val="OFF">Off</button>
         </div>` : ""}
         ${photoSpotsAvailable ? `<div class="control-row" data-group="photos">
@@ -325,6 +337,7 @@ function setupToolsPanel() {
         if (group === "plans") choosePlans(val);
         if (group === "markers") chooseMarkers(val);
         if (group === "landmarks") chooseLandmarks(val);
+        if (group === "survey") chooseSurvey(val);
         if (group === "photos") choosePhotoSpots(val);
         if (group === "parcels") chooseParcels(val);
         if (group === "nhwalls") chooseNhWalls(val);
@@ -414,6 +427,7 @@ export function setupPanel() {
     chooseMarkers(markers);
     chooseParcels(start("parcels", startParcels));
     if (landmarksAvailable) chooseLandmarks(startLandmarks);
+    if (surveyAvailable) chooseSurvey(startSurvey);
     if (photoSpotsAvailable) choosePhotoSpots(startPhotoSpots);
     if (nhWallsAvailable) chooseNhWalls(startNhWalls);
 }

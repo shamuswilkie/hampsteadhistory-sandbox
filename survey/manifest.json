@@ -1,0 +1,15 @@
+{
+    "name": "Hampstead History – Historic Buildings & Houses",
+    "short_name": "Buildings",
+    "description": "The SRRC survey of Hampstead's historic buildings, 1981–83",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f6f4ef",
+    "theme_color": "#7a3b12",
+    "icons": [
+        { "src": "../assets/icons/survey-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "../assets/icons/survey-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "../assets/icons/survey-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}
