@@ -32,7 +32,7 @@
     box-shadow: 0 0 0 3px rgba(255, 235, 59, .55), 0 1px 4px rgba(0, 0, 0, .45);
 }
 
-.sv-gone-pin .sv-pin { border-style: dashed; }
+.sv-gone-pin .sv-pin { opacity: .75; }   /* Gone: gray, a quarter see-through */
 
 /* Search: matches ringed, the rest faded (as the landmarks') */
 .sv-match .sv-pin { box-shadow: 0 0 0 4px rgba(0, 226, 91, .85), 0 1px 4px rgba(0, 0, 0, .45); }
@@ -205,3 +205,5 @@
 .sv-pdf-buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .sv-pdf-buttons button { font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid #b9ad9a; background: #fff; cursor: pointer; }
 .sv-pdf-buttons .sv-pdf-go { background: #7a3b12; border-color: #7a3b12; color: #fff; }
+
+.history-body .sv-street-row { margin: -.3em 0 .8em; font-size: .92em; }

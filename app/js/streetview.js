@@ -30,19 +30,21 @@ export function streetViewEmbedUrl(lat, lng, heading, pano) {
         `&heading=${h}&pitch=0&fov=80`;
 }
 
-// Whether Google has Street View near a spot (within 50 m): its metadata
-// service, which is free. A promise of { ok: true, pano, date ("2026-09") }, or
+// Whether Google has Street View near a spot (within 50 m, or `radius`): its
+// metadata service, which is free. A promise of { ok: true, pano, date ("2026-09"),
+// lat, lng (where the panorama was taken) }, or
 // { ok: false } where there's none; if Google can't be asked, { ok: true }
 // (show it, as before). Remembered per spot while the page is open.
 const lookups = new Map();
-export function streetViewAt(lat, lng) {
+export function streetViewAt(lat, lng, radius) {
     if (!streetViewOn) return Promise.resolve({ ok: false });
-    const at = `${round(lat)},${round(lng)}`;
+    const at = `${round(lat)},${round(lng)}` + (radius ? "@" + radius : "");
     if (!lookups.has(at)) {
-        const url = `https://maps.googleapis.com/maps/api/streetview/metadata?location=${at}&key=` + encodeURIComponent(STREET_VIEW_KEY);
+        const url = `https://maps.googleapis.com/maps/api/streetview/metadata?location=${round(lat)},${round(lng)}` +
+            (radius ? `&radius=${radius}&source=outdoor` : "") + "&key=" + encodeURIComponent(STREET_VIEW_KEY);
         const asked = Promise.race([
             fetch(url).then(r => r.json()).then(function (d) {
-                if (d.status === "OK") return { ok: true, pano: d.pano_id, date: d.date };
+                if (d.status === "OK") return { ok: true, pano: d.pano_id, date: d.date, lat: d.location && d.location.lat, lng: d.location && d.location.lng };
                 if (d.status === "ZERO_RESULTS" || d.status === "NOT_FOUND") return { ok: false };
                 return { ok: true };   // Over a limit, or refused: as before
             }),
@@ -52,6 +54,14 @@ export function streetViewAt(lat, lng) {
         asked.then(r => { if (r.unsure) lookups.delete(at); });   // Slow this time: ask again next time
     }
     return lookups.get(at);
+}
+
+// The compass heading from one spot to another (degrees clockwise from north)
+export function headingTo(fromLat, fromLng, toLat, toLng) {
+    const r = Math.PI / 180;
+    const y = Math.sin((toLng - fromLng) * r) * Math.cos(toLat * r);
+    const x = Math.cos(fromLat * r) * Math.sin(toLat * r) - Math.sin(fromLat * r) * Math.cos(toLat * r) * Math.cos((toLng - fromLng) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
 }
 
 // "2026-09" as "September 2026"

@@ -35,6 +35,7 @@ import { openGallery, galleryKey, isGalleryOpen } from "../../assets/gallery/gal
 import { openHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { unpinPlan } from "./plans.js";
+import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
 
 export const SURVEY_NAME = "1980s Survey";
 export const SURVEY_SOURCE = "Strafford Rockingham Regional Council survey of Hampstead, 1981–83";
@@ -107,10 +108,30 @@ export function surveyThumb(s) {
 
 const galleryKeyOf = s => "survey:" + s.key;
 
+// The gallery: the photo, the sketch, then Street View today (start: "street" for that)
 function showPictures(s, start) {
     const items = pictures(s);
-    if (!items.length) return;
-    openGallery({ title: s.title, key: galleryKeyOf(s), items: items, start: start || 0, layout: "single" });
+    streetView(s).catch(() => null).then(function (sv) {
+        if (sv) items.push(sv);
+        if (!items.length) return;
+        const at = start === "street" ? items.length - 1 : Number(start) || 0;
+        openGallery({ title: s.title, key: galleryKeyOf(s), items: items, start: Math.min(at, items.length - 1), layout: "single" });
+    });
+}
+
+// Google Street View today: from the panorama nearest the building (within 90 m,
+// for houses set back from the road), facing the building's pin. A promise of the
+// gallery item, or null where Google has none
+const STREET_VIEW_REACH = 90;
+function streetView(s) {
+    if (!streetViewOn || s.lat == null) return Promise.resolve(null);
+    return streetViewAt(s.lat, s.lng, STREET_VIEW_REACH).then(function (found) {
+        if (!found.ok || found.lat == null) return null;
+        const item = streetViewGalleryItem(found.lat, found.lng, headingTo(found.lat, found.lng, s.lat, s.lng), found);
+        if (s.gone) item.caption = item.caption.replace(/^Google Street View/, "The site today, Google Street View");
+        item.info = { title: s.title, line: item.caption };
+        return item;
+    });
 }
 
 // ---------- The report (in the reading panel) ----------
@@ -145,6 +166,7 @@ function reportHtml(s) {
         html += `<div class="sv-pictures">${pics.map((p, i) =>
             `<a href="#" data-sv-picture="${i}" title="See it bigger"><img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.caption)}" loading="lazy"></a>`).join("")}</div>`;
     }
+    if (streetViewOn && s.lat != null) html += `<p class="sv-street-row"><a href="#" data-sv-picture="street">${s.gone ? "The site today" : "Today"}, in Google Street View</a></p>`;
     html += `<h2>The building</h2>` + factTable(f.building);
     if (f.maps && f.maps.length) html += `<h2>On the old maps</h2>` + factTable(f.maps);
     if (f.description && f.description.length) {
@@ -245,7 +267,7 @@ document.addEventListener("click", function (e) {
     const a = e.target.closest && e.target.closest("[data-sv-picture]");
     if (!a || !chosen) return;
     e.preventDefault();
-    showPictures(chosen.s, Number(a.dataset.svPicture));
+    showPictures(chosen.s, a.dataset.svPicture === "street" ? "street" : Number(a.dataset.svPicture));
 });
 
 // ---------- The layer ----------
