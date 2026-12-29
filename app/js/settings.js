@@ -120,8 +120,9 @@ function readSharedLink() {
     const text = (q.get("q") || "").trim().slice(0, 100);
     out.search = text ? { q: text, mode: lower("qm") || "highlight" } : null;
 
-    // Back to the plain address
-    try { history.replaceState(history.state, "", location.origin + location.pathname + location.hash); } catch (err) { /* Fine as it is */ }
+    // Back to the plain address (keeping What's New's ?since=, which newness.js reads later)
+    const keep = q.has("since") ? "?since=" + encodeURIComponent(q.get("since")) : "";
+    try { history.replaceState(history.state, "", location.origin + location.pathname + keep + location.hash); } catch (err) { /* Fine as it is */ }
     return out;
 }
 
