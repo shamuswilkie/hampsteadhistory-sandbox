@@ -139,6 +139,10 @@ export function setupBrowse(which) {
     }
     window.addEventListener("galleryitem", onGalleryItem);
     // What's New (whatsnew.js): "See them here, by the day they were added"
+    // What's New (whatsnew.js): its photos in the browser's order
+    window.addEventListener("browseorder", function (e) {
+        if (kind === "photos") { e.detail.files.sort(byCameraThenYear); e.detail.sorted = true; }
+    });
     window.addEventListener("browseopen", function (e) {
         if (kind !== "photos") return;
         if (prefs.view === "map") setView(smallScreen.matches ? "browse" : (prefs.lastPanelView || "both"));
@@ -591,7 +595,20 @@ function openItem(gi, i) {
 // The gallery moved on: the panel and map follow
 function onGalleryItem(e) {
     const key = e.detail && e.detail.key;
-    if (kind !== "photos" || !key || !key.startsWith(`browse:${kind}:`)) return;
+    if (kind !== "photos" || !key) return;
+    // Another gallery (a camera's photos, from the map): the list marks the same photo where it is listed
+    if (!key.startsWith(`browse:${kind}:`)) {
+        const file = e.detail.file;
+        const open = new Set(prefs.open);
+        const gi = [groups.findIndex(g => g.key === (current && current.group) && g.items.includes(file)),
+                    groups.findIndex(g => open.has(g.key) && g.items.includes(file)),
+                    groups.findIndex(g => g.items.includes(file))].find(i => i >= 0);
+        if (!file || gi == null) { current = null; markCurrent(); return; }
+        if (!open.has(groups[gi].key)) toggleGroup(groups[gi].key, true);
+        current = { group: groups[gi].key, index: groups[gi].items.indexOf(file), item: file, foreign: true };
+        markCurrent(true);
+        return;
+    }
     const gi = groups.findIndex((g, i) => galleryKeyFor(i) === key);
     if (gi < 0) return;
     current = { group: groups[gi].key, index: e.detail.index, item: groups[gi].items[e.detail.index] };
@@ -608,13 +625,13 @@ function markCurrent(scroll) {
     let el = null;
     if (kind === "photos") {
         const file = current && current.item;
-        const showing = galleryKey() && galleryKey().startsWith("browse:");
+        const showing = galleryKey() && (galleryKey().startsWith("browse:") || (current && current.foreign));
         panel.querySelectorAll(".browse-thumb").forEach(function (b) {
             const on = showing && b.dataset.file === file && b.closest(".browse-cat").dataset.cat === (current && current.group);
             b.classList.toggle("current", Boolean(on));
             if (on) el = b;
         });
-        if (!showing) setBrowsedPhoto(null);
+        if (!showing && !(current && current.foreign)) setBrowsedPhoto(null);
     } else {
         const id = historyOpenId() != null ? historyOpenId() : chosenLandmarkId();
         panel.querySelectorAll(".browse-row").forEach(function (b) {

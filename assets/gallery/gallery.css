@@ -931,3 +931,4 @@
     pointer-events: none;
 }
 .gallery-tile .gallery-tn-new { left: 8px; top: 8px; }
+.gallery-tile span.gallery-tn-new { width: auto; min-width: 0; overflow: visible; }

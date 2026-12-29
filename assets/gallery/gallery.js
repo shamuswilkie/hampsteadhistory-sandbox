@@ -631,7 +631,8 @@ function showCaption() {
     el.querySelector(".gallery-next").hidden = state.items.length < 2 && !state.next;
     el.querySelector(".gallery-prev").title = prevSet ? `${prevSet.label}: ${prevSet.name} (←)` : "Previous (←)";
     el.querySelector(".gallery-next").title = nextSet ? `${nextSet.label}: ${nextSet.name} (→)` : "Next (→)";
-    window.dispatchEvent(new CustomEvent("galleryitem", { detail: { key: state.key, index: state.index } }));
+    window.dispatchEvent(new CustomEvent("galleryitem", { detail: { key: state.key, index: state.index,
+        file: state.items[state.index] && state.items[state.index].file } }));
     placeOriginal();   // Its map button comes and goes with the item
     markCompareButtons();
 }

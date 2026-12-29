@@ -165,3 +165,16 @@ main, .site-header, .site-footer {
     color: var(--muted);
     font-size: 0.8rem;
 }
+
+/* New photos since the last visit (home-new.js) */
+.map-card-new {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 7px 2px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.45);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #ffe08a;
+}
+.map-card-star { color: #ffc107; }

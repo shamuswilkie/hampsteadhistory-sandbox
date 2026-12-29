@@ -17,7 +17,7 @@
 import { map } from "./map.js";
 import { openGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
 import { landmarkGalleryItem, landmarkPhotoUrls } from "./landmarks.js";
-import { loadCatalog, photoTitle } from "./photocatalog.js";
+import { loadCatalog, photoTitle, photoDetails } from "./photocatalog.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
 import { lastVisit, sinceAsked, today, daysAgo, RECENT_DAYS, isSinceVisit, isRecent, noteAddedDates,
          hasSinceVisit, dayLabel, isPairHalf, isNew } from "./newness.js";
@@ -128,7 +128,25 @@ window.addEventListener("galleryitem", function (e) {
     if (e.detail && e.detail.key === "whatsnew") follow(e.detail.index);
 });
 
+// Each day's photos in the photo browser's order (browse.js), else by year and title
+let ordered = false;
+function inBrowserOrder() {
+    if (ordered) return;
+    const files = photos.map(p => p.file);
+    const ask = { files: files, sorted: false };
+    window.dispatchEvent(new CustomEvent("browseorder", { detail: ask }));
+    if (!ask.sorted) files.sort((a, b) => yearOf(a) - yearOf(b) || photoTitle(a).localeCompare(photoTitle(b)));
+    const rank = new Map(files.map((f, i) => [f, i]));
+    photos.sort((a, b) => b.added.localeCompare(a.added) || rank.get(a.file) - rank.get(b.file));
+    ordered = ask.sorted;
+}
+function yearOf(file) {
+    const m = /\d{4}/.exec(String(photoDetails(file).year || ""));
+    return m ? Number(m[0]) : 9999;
+}
+
 function byDay() {
+    inBrowserOrder();
     const days = [];
     photos.forEach(function (p) {
         let d = days[days.length - 1];
