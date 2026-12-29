@@ -50,6 +50,13 @@
 //     marked Not sure, which keeps it red); hover a highlight for a ✓ that
 //     marks it "Looks right" without opening it
 //   no fill: nothing written there
+//   magenta: a spelling mistake (surveyspell.js): on the copy that has it,
+//     the field is magenta and the word itself outlined; ⇄ on the other copy
+//     (front and second pages) lays that copy's field on the result, and fixes
+//     the text to its spelling. Mistakes on both copies need a correction. In
+//     the popup: fix the text, add a word to the dictionary, or Not a mistake.
+//     A dashed magenta outline: the copy has the mistake but the result
+//     doesn't use it.
 // Click one to see and change its text. The map fields keep both what the
 // form records and a correction (what the map really shows). H shows and
 // hides the highlights.
@@ -67,6 +74,7 @@ const DATA_BACKUP_KEY = "hampsteadHistory.edit.surveyData";
 const SAVE_VERSION = 2;                    // Saves from before Keep sheet/MAP/PHOTO are set aside
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/";
 const SETS = ["2-18", "2-7"];
+import { loadSpelling, spellingReady, setAdded, fieldSpelling, suggest } from "./surveyspell.js";
 const THUMB_SCALE = 0.6, BIG_SCALE = 2.4;
 
 let api = null;          // From edit.js: websiteFolder()
@@ -133,6 +141,14 @@ async function load() {
     // The browser's copy is newer (the folder couldn't be written last time): use it
     if (backup && (!saved || (backup.updated || "") > (saved.updated || ""))) saved = backup;
     if (!saved) saved = { version: SAVE_VERSION, updated: "", surveys: {} };
+    try {
+        await loadSpelling(readText, readJson, saved.words);
+    } catch (err) { console.warn("Spelling not loaded:", err); }
+}
+
+async function readText(name) {
+    try { return await (await (await (await folder()).getFileHandle(name)).getFile()).text(); }
+    catch (err) { return null; }
 }
 
 function save() {
@@ -292,7 +308,7 @@ function resultImage(c, scale) {
         cuts.forEach(function ([f], i) {
             g.save();
             g.beginPath();
-            cutBoxes(f).forEach(b => g.rect(b[0] * canvas.width, b[1] * canvas.height, (b[2] - b[0]) * canvas.width, (b[3] - b[1]) * canvas.height));
+            cutBoxes(f, c.part).forEach(b => g.rect(b[0] * canvas.width, b[1] * canvas.height, (b[2] - b[0]) * canvas.width, (b[3] - b[1]) * canvas.height));
             g.clip();
             g.drawImage(cutImgs[i], 0, 0, canvas.width, canvas.height);
             g.restore();
@@ -351,19 +367,20 @@ function choice(key, row) {
     // Fields cut from the other copy and laid on the kept sheet: { field: entry }
     const cut = {};
     Object.entries(c.fields || {}).forEach(function ([f, id]) { const e = byId(row, id); if (e && idOf(e) !== idOf(sheet)) cut[f] = e; });
-    return { sheet: sheet, map: map, photo: photo, also: also, alsoFirst: !!c.alsoFirst, fields: cut };
+    return { sheet: sheet, map: map, photo: photo, also: also, alsoFirst: !!c.alsoFirst, fields: cut, part: kind(row) };
 }
 function mixed(c) { return idOf(c.map) !== idOf(c.sheet) || idOf(c.photo) !== idOf(c.sheet) || Object.keys(c.fields || {}).length > 0; }
 
-// A front page field's boxes ("group:map" for a group), a little wider so
+// A front or second page field's boxes ("group:map" for a group), a little wider so
 // the cutout takes the whole answer
-function cutBoxes(f) {
-    const list = f.startsWith("group:") ? fields.front.filter(x => x.group === f.slice(6)) : fields.front.filter(x => x.key === f);
+function cutBoxes(f, part) {
+    const all = fields[part === "second" ? "second" : "front"];
+    const list = f.startsWith("group:") ? all.filter(x => x.group === f.slice(6)) : all.filter(x => x.key === f);
     return list.flatMap(x => x.boxes).map(b => [b[0] - 0.003, b[1] - 0.002, b[2] + 0.003, b[3] + 0.002]);
 }
-function cutLabel(f) {
+function cutLabel(f, part) {
     if (f.startsWith("group:")) return "Map data";
-    const x = fields.front.find(y => y.key === f);
+    const x = fields[part === "second" ? "second" : "front"].find(y => y.key === f);
     return x ? x.label : f;
 }
 
@@ -391,8 +408,8 @@ function pagesFor(key) {
         const extra = {};
         if (kind(row) === "front" && idOf(c.map) !== idOf(c.sheet)) extra.map = ref(c.map);
         if (kind(row) === "front" && idOf(c.photo) !== idOf(c.sheet)) extra.photo = ref(c.photo);
-        if (kind(row) === "front" && Object.keys(c.fields).length)
-            extra.fields = Object.entries(c.fields).map(([f, e]) => Object.assign({ field: f, boxes: cutBoxes(f) }, ref(e)));
+        if (Object.keys(c.fields).length)
+            extra.fields = Object.entries(c.fields).map(([f, e]) => Object.assign({ field: f, boxes: cutBoxes(f, kind(row)) }, ref(e)));
         const main = pageOf(c.sheet, extra);
         if (!c.also) { out.push(main); return; }
         // The other copy kept whole as well (handwritten notes, say), before or after
@@ -463,7 +480,7 @@ function resultNote(c) {
     const parts = [];
     if (idOf(c.map) !== idOf(c.sheet)) parts.push("MAP from " + c.map.set);
     if (idOf(c.photo) !== idOf(c.sheet)) parts.push("PHOTO from " + c.photo.set);
-    Object.entries(c.fields || {}).forEach(([f, e]) => parts.push(cutLabel(f) + " from " + e.set));
+    Object.entries(c.fields || {}).forEach(([f, e]) => parts.push(cutLabel(f, c.part) + " from " + e.set));
     return c.sheet.set + " sheet, " + parts.join(", ");
 }
 
@@ -644,7 +661,7 @@ function renderPages() {
 
 function rowHtml(s, row, r) {
     if (!entriesOf(row).length) return "";
-    const c = kind(row) === "front" ? choice(s.key, row) : null;
+    const c = kind(row) !== "each" ? choice(s.key, row) : null;
     const both = SETS.every(set => (row.cells[set] || []).length);
     return `<div class="sr-row" data-row="${r}">
         <div class="sr-rowhead"><b>${esc(row.label)}</b>
@@ -771,7 +788,9 @@ function onClick(e) {
     if (cut) {
         const s = survey(view.key), row = s.rows[view.r];
         cutField = cut.closest(".sr-hl").dataset.f;
-        setKeep(row, byId(row, cut.dataset.from), "cut", !cut.classList.contains("on"));
+        const turnOn = !cut.classList.contains("on");
+        setKeep(row, byId(row, cut.dataset.from), "cut", turnOn);
+        if (turnOn) fixSpelling(s.key, row, cut.closest(".sr-hl").dataset.part, cutField, cut.dataset.from);
         if (view.mode === "overlay") { renderOverlaySides(); refreshHighlights(); } else renderSurvey();
         return;
     }
@@ -867,7 +886,7 @@ function onChange(e) {
 function renderOne() {
     const s = survey(view.key);
     const row = s.rows[view.r];
-    const c = kind(row) === "front" ? choice(s.key, row) : null;
+    const c = kind(row) !== "each" ? choice(s.key, row) : null;
     const cols = SETS.map(set => `<div class="sr-big-set">${(row.cells[set] || []).map(function (e) {
         const rot = (baseRot(e) + rotation(s.key, e)) % 360;
         return `<div class="sr-big-col" data-r="${view.r}" data-id="${esc(idOf(e))}">
@@ -876,7 +895,7 @@ function renderOne() {
             <div class="sr-hl-wrap" data-id="${esc(idOf(e))}"><img data-thumb="${esc([e.set, e.file, e.page, rot].join("|"))}" alt="${esc(set)}">${rot ? "" : highlightHtml(s.key, row, idOf(e))}</div>
             <div class="sr-file">${esc(e.file)} p.${e.page}</div></div>`;
     }).join("") || `<div class="sr-big-col"><div class="sr-big-label"><b>${set}</b></div><span class="sr-missing">No page</span></div>`}</div>`);
-    if (c && mixed(c)) cols.push(`<div class="sr-big-set"><div class="sr-big-col"><div class="sr-big-label"><b>Result</b><span class="sr-file">${esc(resultNote(c))}</span></div><img data-result="${view.r}" alt="The combined front page"></div></div>`);
+    if (c && mixed(c)) cols.push(`<div class="sr-big-set"><div class="sr-big-col"><div class="sr-big-label"><b>Result</b><span class="sr-file">${esc(resultNote(c))}</span></div><img data-result="${view.r}" alt="The combined page"></div></div>`);
     const content = el.querySelector(".sr-content");
     content.innerHTML = `<div class="sr-big-pages" style="grid-template-columns: repeat(${cols.length}, minmax(0, 1fr))">${cols.join("")}</div>`;
     fillImages(content, BIG_SCALE);
@@ -1230,6 +1249,8 @@ function fieldHighlights(key, row, id) {
         if (f.group) { if (done.has(f.group)) return ""; done.add(f.group); }
         const st = fieldState(key, row, pf.part, f);
         const label = f.group ? "Map data" : f.label;
+        const sp = f.group ? null : spellOf(key, row, pf.part, f);
+        const mine = sp && id ? sp.on[id] || [] : [];
         // Map data: each map's reading on its own line
         const tip = f.group
             ? "Map data" + fields[pf.part].filter(x => x.group === f.group).map(x => "\n" + x.label + ": " + (cellOf(key, pf.part, x.key).v.trim() || "—") + (corrected(cellOf(key, pf.part, x.key)) ? " → corrected: " + corrected(cellOf(key, pf.part, x.key)) : "")).join("")
@@ -1237,7 +1258,8 @@ function fieldHighlights(key, row, id) {
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
         let cutButton = "";
-        if (pf.part === "front" && (st.differ || st.color === "orange")) {
+        const spellCut = sp && id && sp.clean.includes(id) && sp.bad.length;
+        if (pf.part !== "continuation" && (st.differ || st.color === "orange" || spellCut)) {
             const c = choice(key, row);
             const from = id ? byId(row, id) : entriesOf(row).find(e => idOf(e) !== idOf(c.sheet));
             const fk = f.group ? "group:" + f.group : f.key;
@@ -1246,9 +1268,13 @@ function fieldHighlights(key, row, id) {
                 cutButton = `<span class="sr-hl-cut${on ? " on" : ""}" data-from="${esc(idOf(from))}" title="${on ? "Using" : "Use"} ${esc(from.set)}'s ${esc(label)} on the result page${on ? " (click to stop)" : ""}" aria-label="Use this copy's field">⇄</span>`;
             }
         }
-        return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
+        const spellCls = mine.length ? (sp.uses(id) || sp.wrongText ? " spell" : " spell-off") : "";
+        const spellTip = mine.length ? "\nSpelling: " + mine.map(m => m.w + (m.right ? " (" + (m.kind === "possible" ? "possible typo; " : "") + "the other copy: " + m.right + ")" : m.kind === "possible" ? " (possible typo)" : "")).join(", ")
+            + (sp.uses(id) || sp.wrongText ? "" : "\nThe result doesn't use this copy's field") : "";
+        const marks = mine.filter(m => m.box).map(m => `<span class="sr-spellword${m.kind === "possible" ? " maybe" : ""}" style="left:${m.box[0] * 100}%;top:${m.box[1] * 100}%;width:${(m.box[2] - m.box[0]) * 100}%;height:${(m.box[3] - m.box[1]) * 100}%" title="${esc(m.w)}"></span>`).join("");
+        return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}${spellCls}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
-            title="${esc(tip + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : ""))}">${bi === 0 ? cutButton + okButton : ""}</button>`).join("");
+            title="${esc(tip + (st.color === "orange" ? " · the copies differ" : st.color === "red" ? " · unsure" : st.color === "green" ? " · reviewed" : "") + spellTip)}">${bi === 0 ? cutButton + okButton : ""}</button>`).join("") + marks;
     }).join("");
 }
 
@@ -1282,6 +1308,78 @@ function placeLayer() {
 }
 window.addEventListener("resize", () => placeLayer());
 
+// ---------- Spelling ----------
+
+// A field's spelling (surveyspell.js), with what the window needs:
+//   bad: the copies with a mistake; clean: the ones without;
+//   on[id]: each copy's mistakes; wrongText: the transcription has a misspelling
+//   no copy is known to have right; uses(id): the result shows this copy's field.
+// A correction or "Not a mistake" settles it.
+function spellOf(key, row, part, f) {
+    if (!spellingReady() || !data) return null;
+    const cell = cellOf(key, part, f.key);
+    if (cell.c || cell.cnote || cell.spellok) return null;
+    const ids = entriesOf(row).map(idOf);
+    const res = fieldSpelling(cell.v || "", f.boxes, ids);
+    const on = res.copies;
+    const bad = ids.filter(id => on[id].length), clean = ids.filter(id => !on[id].length && res.read[id]);
+    if (!bad.length && !res.wrong.length) return null;
+    const c = part === "continuation" ? null : choice(key, row);
+    const usedId = c ? idOf(c.fields[f.key] || c.sheet) : null;
+    // A misspelling in the text that a copy has right still needs the text fixed
+    const wrongText = res.wrong.length > 0;
+    return { res, on, bad, clean, wrongText, uses: id => id === usedId };
+}
+
+// Put the spellings a copy has into the field's text (⇄ from that copy, or Fix in the popup)
+function fixSpelling(key, row, part, f, fromId) {
+    if (!spellingReady() || f.startsWith("group:")) return 0;
+    const fl = (fields[part] || []).find(x => x.key === f);
+    if (!fl) return 0;
+    const cell = cellOf(key, part, f);
+    const res = fieldSpelling(cell.v || "", fl.boxes, entriesOf(row).map(idOf));
+    let n = 0;
+    res.wrong.forEach(function (m) {
+        const right = res.right[m.w];
+        if (!right || (fromId && (res.copies[fromId] || []).some(x => x.w === m.w))) return;
+        const v = cell.v.replace(new RegExp("\\b" + m.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), right);
+        if (v !== cell.v) { cell.v = v; n++; }
+    });
+    if (n) { markDirty(key, part, f); status(n === 1 ? "The text now has that copy's spelling" : `The text now has that copy's spelling (${n} words)`); }
+    return n;
+}
+
+function addWord(w) {
+    saved.words = Array.from(new Set((saved.words || []).concat([w])));
+    setAdded(saved.words);
+    save();
+}
+
+// The popup's spelling part: the text with its misspellings marked, and what can be done
+function spellHtml(key, row, part, fl) {
+    const sp = fl.group ? null : spellOf(key, row, part, fl);
+    if (!sp) return "";
+    const v = cellOf(key, part, fl.key).v || "";
+    let marked = "", at = 0;
+    sp.res.wrong.forEach(function (m) { marked += esc(v.slice(at, m.i)) + `<mark>${esc(m.w)}</mark>`; at = m.i + m.w.length; });
+    marked += esc(v.slice(at));
+    const items = [];
+    sp.res.wrong.forEach(function (m) {
+        const right = sp.res.right[m.w];
+        const has = entriesOf(row).filter(e => (sp.on[idOf(e)] || []).some(x => x.w === m.w)).map(e => e.set);
+        const sugg = right ? [] : suggest(m.w, 3);
+        items.push(`<li><b>${esc(m.w)}</b> ${has.length ? `on ${esc(has.join(" and "))}` : ""}${right ? ` · the other copy has <b>${esc(right)}</b> <button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(right)}">Fix the text</button>`
+            : has.length > 1 || !sp.clean.length ? " · on both copies: add a correction" : ""}
+            ${sugg.map(x => `<button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Change the text (it should say what the form says: for a mistake on both copies, use a correction instead)">${esc(x)}?</button>`).join("")}
+            <button type="button" data-sp="add" data-w="${esc(m.w)}" title="It's spelled right: don't flag it again anywhere">Add to dictionary</button></li>`);
+    });
+    entriesOf(row).forEach(function (e) {
+        (sp.on[idOf(e)] || []).filter(m => m.kind === "possible").forEach(m => items.push(`<li>Possible typo on ${esc(e.set)}: <b>${esc(m.w)}</b> for <b>${esc(m.right)}</b>${sp.clean.length ? ` · use the other copy's field with ⇄` : ""}</li>`));
+    });
+    return `<div class="sr-pop-spell"><div class="sr-pop-spelltext">${marked || "&nbsp;"}</div><ul>${items.join("")}</ul>
+        <button type="button" data-sp="ok" title="Stop flagging this field">Not a mistake</button></div>`;
+}
+
 // ---------- The popup: a field's text ----------
 
 let pop = null;   // { part, keys, anchor }
@@ -1314,6 +1412,7 @@ function openPopup(hl) {
                 ${list.length > 1 ? `<label class="sr-pop-label">${esc(fl.label)}</label>` : ""}
                 ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">As recorded on the form</label>` : ""}
                 ${input("v", c.v, "Nothing written")}
+                ${spellHtml(key, row, part, fl)}
                 ${c.t !== undefined && c.v !== c.t ? `<div class="sr-pop-was">First read as: ${esc(c.t || "(nothing)")}</div>` : ""}
                 ${fl.correctable || c.c || c.cnote ? `<label class="sr-pop-sub">Correction (${fl.correctable ? "what the map really shows" : "what's really right"})</label>${input("c", c.c || "", "Only if the form got it wrong (empty + a source = should be blank)")}
                     <input type="text" data-pf="${i}" data-k="cnote" value="${esc(c.cnote || "")}" placeholder="Source of the correction (a deed, say)">`
@@ -1360,6 +1459,24 @@ function popupInput(t) {
 }
 
 function popupClick(e) {
+    const sp = e.target.closest("[data-sp]");
+    if (sp) {
+        const fl = sp.closest(".sr-pop-field");
+        const i = Number(fl.querySelector("[data-pf]").dataset.pf);
+        const k = pop.list[i].key, cell = cellOf(pop.key, pop.part, k);
+        if (sp.dataset.sp === "fix") {
+            const w = sp.dataset.w;
+            cell.v = cell.v.replace(new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), sp.dataset.to);
+            markDirty(pop.key, pop.part, k);
+        }
+        else if (sp.dataset.sp === "add") addWord(sp.dataset.w);
+        else if (sp.dataset.sp === "ok") { cell.spellok = true; markDirty(pop.key, pop.part, k); }
+        const anchor = pop.anchor;
+        closePopup();
+        const again = el.querySelector(`.sr-hl[data-part="${anchor.dataset.part}"][data-f="${CSS.escape(anchor.dataset.f)}"]`);
+        if (again) openPopup(again);
+        return;
+    }
     const addc = e.target.closest("[data-addc]");
     if (addc) {
         const i = addc.dataset.addc;
