@@ -1258,7 +1258,7 @@ function fieldHighlights(key, row, id) {
         const okButton = st.color && st.color !== "green"
             ? `<span class="sr-hl-ok" title="Looks right" aria-label="Looks right">✓</span>` : "";
         let cutButton = "";
-        const spellCut = sp && id && sp.clean.includes(id) && sp.bad.length;
+        const spellCut = sp && id && sp.clean.includes(id) && entriesOf(row).some(e => idOf(e) !== id && (sp.on[idOf(e)] || []).some(m => m.kind === "possible") && sp.uses(idOf(e)));
         if (pf.part !== "continuation" && (st.differ || st.color === "orange" || spellCut)) {
             const c = choice(key, row);
             const from = id ? byId(row, id) : entriesOf(row).find(e => idOf(e) !== idOf(c.sheet));
@@ -1268,9 +1268,10 @@ function fieldHighlights(key, row, id) {
                 cutButton = `<span class="sr-hl-cut${on ? " on" : ""}" data-from="${esc(idOf(from))}" title="${on ? "Using" : "Use"} ${esc(from.set)}'s ${esc(label)} on the result page${on ? " (click to stop)" : ""}" aria-label="Use this copy's field">⇄</span>`;
             }
         }
-        const spellCls = mine.length ? (sp.uses(id) || sp.wrongText ? " spell" : " spell-off") : "";
+        const scanOnly = mine.length && !sp.wrongText;
+        const spellCls = mine.length ? (!scanOnly || sp.uses(id) ? " spell" : " spell-off") : "";
         const spellTip = mine.length ? "\nSpelling: " + mine.map(m => m.w + (m.right ? " (" + (m.kind === "possible" ? "possible typo; " : "") + "the other copy: " + m.right + ")" : m.kind === "possible" ? " (possible typo)" : "")).join(", ")
-            + (sp.uses(id) || sp.wrongText ? "" : "\nThe result doesn't use this copy's field") : "";
+            + (sp.wrongText ? "\nThe text has it: add a correction (or fix the text if it was read wrong)" : sp.uses(id) ? "\nA typo on this copy's scan only: the text is right. Use the other copy's field (⇄) if you like" : "\nA typo on this copy's scan only, and the result doesn't use it: nothing to do") : "";
         const marks = mine.filter(m => m.box).map(m => `<span class="sr-spellword${m.kind === "possible" ? " maybe" : ""}" style="left:${m.box[0] * 100}%;top:${m.box[1] * 100}%;width:${(m.box[2] - m.box[0]) * 100}%;height:${(m.box[3] - m.box[1]) * 100}%" title="${esc(m.w)}"></span>`).join("");
         return f.boxes.map((b, bi) => `<button type="button" class="sr-hl ${st.color || "empty"}${spellCls}" data-part="${pf.part}" data-f="${esc(f.group ? "group:" + f.group : f.key)}"
             style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%"
@@ -1329,11 +1330,12 @@ function spellOf(key, row, part, f) {
     }
     const res = fieldSpelling(cell.v || "", f.boxes, ids);
     const on = res.copies;
-    const bad = ids.filter(id => on[id].length), clean = ids.filter(id => !on[id].length && res.read[id]);
+    // Text misspellings are on every copy; a copy is clean when OCR finds no typo of its own there
+    const bad = ids.filter(id => on[id].length), clean = ids.filter(id => res.read[id] && !on[id].some(m => m.kind === "possible"));
     if (!bad.length && !res.wrong.length) return null;
     const c = part === "continuation" ? null : choice(key, row);
     const usedId = c ? idOf(c.fields[f.key] || c.sheet) : null;
-    // A misspelling in the text that a copy has right still needs the text fixed
+    // A misspelling in the text needs a correction (or the text fixed), whichever copy is used
     const wrongText = res.wrong.length > 0;
     return { res, on, bad, clean, wrongText, uses: id => id === usedId };
 }
@@ -1347,8 +1349,8 @@ function fixSpelling(key, row, part, f, fromId) {
     const res = fieldSpelling(cell.v || "", fl.boxes, entriesOf(row).map(idOf));
     let n = 0;
     res.wrong.forEach(function (m) {
-        const right = res.right[m.w];
-        if (!right || (fromId && (res.copies[fromId] || []).some(x => x.w === m.w))) return;
+        const right = fromId ? (res.rightBy[fromId] || {})[m.w] : res.right[m.w];
+        if (!right) return;
         const v = cell.v.replace(new RegExp("\\b" + m.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b"), right);
         if (v !== cell.v) { cell.v = v; n++; }
     });
@@ -1375,17 +1377,17 @@ function spellHtml(key, row, part, fl) {
     const items = [];
     sp.res.wrong.forEach(function (m) {
         const right = sp.res.right[m.w];
-        const has = sp.corr ? [] : entriesOf(row).filter(e => (sp.on[idOf(e)] || []).some(x => x.w === m.w)).map(e => e.set);
+        const hintBy = sp.corr ? [] : entriesOf(row).filter(e => ((sp.res.rightBy || {})[idOf(e)] || {})[m.w]).map(e => e.set);
         const words = Array.from(new Set([right].concat(suggest(m.w, 4)).filter(Boolean))).slice(0, 4);
-        const where = sp.corr ? " in the correction" : has.length ? ` on ${esc(has.join(" and "))}` : "";
-        const note = right ? ` · the other copy has <b>${esc(right)}</b>` : "";
+        const where = sp.corr ? " in the correction" : " in the text";
+        const note = right && hintBy.length ? ` · OCR may read <b>${esc(right)}</b> on ${esc(hintBy.join(" and "))}: check the scan` : "";
         const choices = words.map(x => `<span class="sr-sp-choice"><b>${esc(x)}</b>
             <button type="button" data-sp="corr" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Keep what the form says, and add a correction with this spelling (source: ${esc(SPELL_SOURCE)})">Correction</button>${sp.corr ? "" : `<button type="button" data-sp="fix" data-w="${esc(m.w)}" data-to="${esc(x)}" title="Change the text itself: for when it was read wrong, or the copy you're keeping has this spelling">Fix text</button>`}</span>`).join("");
         items.push(`<li><b class="sr-sp-bad">${esc(m.w)}</b>${where}${note}<div class="sr-sp-choices">${choices || `<span class="sr-sp-none">No suggestions: type the correction below</span>`}
             <button type="button" data-sp="add" data-w="${esc(m.w)}" title="It's spelled right: don't flag it again anywhere">Add to dictionary</button></div></li>`);
     });
     if (!sp.corr) entriesOf(row).forEach(function (e) {
-        (sp.on[idOf(e)] || []).filter(m => m.kind === "possible").forEach(m => items.push(`<li>Possible typo on ${esc(e.set)}: <b class="sr-sp-bad">${esc(m.w)}</b> for <b>${esc(m.right)}</b>${sp.clean.length ? ` · use the other copy's field with ⇄` : ""}</li>`));
+        (sp.on[idOf(e)] || []).filter(m => m.kind === "possible").forEach(m => items.push(`<li>Possible typo on ${esc(e.set)}'s scan: <b class="sr-sp-bad">${esc(m.w)}</b> for <b>${esc(m.right)}</b>. The text is right, so nothing needs correcting${sp.uses(idOf(e)) && sp.clean.length ? `; the result uses this copy's field, so you could use the other copy's with ⇄` : ": the result doesn't use this copy's field"}</li>`));
     });
     return `<div class="sr-pop-spell"><div class="sr-pop-spelltext">${sp.corr ? "<i>Correction:</i> " : ""}${marked || "&nbsp;"}</div><ul>${items.join("")}</ul>
         <button type="button" data-sp="ok" title="Stop flagging this field">Not a mistake</button></div>`;
@@ -1487,7 +1489,7 @@ function popupClick(e) {
             markDirty(pop.key, pop.part, k);
         }
         else if (sp.dataset.sp === "add") addWord(sp.dataset.w);
-        else if (sp.dataset.sp === "ok") { cell.spellok = true; markDirty(pop.key, pop.part, k); }
+        else if (sp.dataset.sp === "ok") { cell.spellok = true; markDirty(pop.key, pop.part, k); closePopup(); return; }
         const anchor = pop.anchor;
         closePopup();
         const again = el.querySelector(`.sr-hl[data-part="${anchor.dataset.part}"][data-f="${CSS.escape(anchor.dataset.f)}"]`);

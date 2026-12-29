@@ -146,21 +146,32 @@ export function fieldSpelling(text, boxes, ids) {
     res.wrong = misspelled(text);
     const seen = {};
     ids.forEach(function (id) { seen[id] = wordsIn(id, boxes); res.copies[id] = []; res.read[id] = !!ocr[id]; });
-    // 1. Which copies have each misspelling
+    // 1. A misspelling in the transcription is in the text, whichever copy it
+    // came from, so every copy is marked; the word is outlined where OCR finds
+    // something close to it. OCR "reads" known words into smudged or misspelled
+    // ones (tesseract leans on its own dictionary), so a copy whose OCR has the
+    // right spelling there is only a hint (rightBy), not proof.
+    res.rightBy = {};
+    const inText = new Set(tokens(text).map(t => letters(t.w)));
     res.wrong.forEach(function (m) {
         const ml = letters(m.w);
+        const near = Math.min(3, Math.max(1, Math.floor(ml.length / 4)));
         ids.forEach(function (id) {
-            let best = null, bestD = 99, right = null;
+            let best = null, bestD = 99;
             seen[id].forEach(function (o) {
                 const ol = letters(o[0]);
                 if (!ol) return;
-                const d = dist(ml, ol, 3);
+                const d = dist(ml, ol, 4);
                 if (d < bestD) { bestD = d; best = o; }
-                if (d <= 2 && d > 0 && ol.length >= 3 && isKnown(ol) && (!right || d < right.d)) right = { w: o[0].replace(/[^A-Za-z'-]/g, ""), d: d };
+                // Not a word the text has elsewhere ("this" later in the line, for "htis")
+                if (d >= 1 && d <= 2 && ol.length >= 3 && isKnown(ol) && !inText.has(ol)) {
+                    (res.rightBy[id] = res.rightBy[id] || {})[m.w] = (res.rightBy[id] || {})[m.w] || o[0].replace(/[^A-Za-z'-]/g, "");
+                }
             });
-            if (right && (!best || letters(best[0]) !== ml)) res.right[m.w] = res.right[m.w] || right.w;
-            else res.copies[id].push({ w: m.w, box: best && bestD <= Math.max(1, Math.floor(ml.length / 3)) ? best.slice(1, 5) : null, right: null, kind: "transcribed" });
+            res.copies[id].push({ w: m.w, box: best && bestD <= near ? best.slice(1, 5) : null, right: null, kind: "transcribed" });
         });
+        const hint = ids.map(id => (res.rightBy[id] || {})[m.w]).find(Boolean);
+        if (hint) res.right[m.w] = hint;
     });
     // 2. Possible typos that the transcription doesn't have
     const ours = tokens(text).map(t => letters(t.w)).filter(l => l.length >= 4 && isKnown(l));
