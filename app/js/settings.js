@@ -113,10 +113,13 @@ function readSharedLink() {
     if (["all", "lines", "off"].includes(lower("m"))) out.markers = lower("m").toUpperCase();
     if (["all", "hampstead", "off"].includes(lower("t"))) out.parcels = lower("t").toUpperCase();
     if (["all", "standing", "off"].includes(lower("k"))) out.landmarks = lower("k").toUpperCase();
+    if (["all", "standing", "off"].includes(lower("sv"))) out.survey = lower("sv").toUpperCase();
     const y = (q.get("y") || "").split("-").map(Number);
     if (y.length === 2 && y.every(Number.isInteger) && y[0] <= y[1]) out.planYears = y;
     const s = /^(plan|marker|landmark)-(\d+)$/.exec(lower("s"));
-    out.pick = s ? { kind: s[1], id: Number(s[2]), history: s[1] === "landmark" && q.get("h") === "1" } : null;
+    const sv = /^survey-(\d+[a-z]?)$/.exec(lower("s"));      // A 1980s Survey report (survey.js): its number, as 121a
+    out.pick = s ? { kind: s[1], id: Number(s[2]), history: s[1] === "landmark" && q.get("h") === "1" }
+        : sv ? { kind: "survey", key: sv[1], history: true } : null;
     const text = (q.get("q") || "").trim().slice(0, 100);
     out.search = text ? { q: text, mode: lower("qm") || "highlight" } : null;
 

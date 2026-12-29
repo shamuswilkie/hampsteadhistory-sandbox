@@ -18,6 +18,10 @@
 // surveyed it. A corrected fact has a small † with what the form says, and the
 // source, in its tooltip.
 // The panel's "1980s Survey" buttons: All, Standing (the gone ones hidden), Off.
+// A report's Share (the reading panel's) links to it: ?s=survey-<number>&h=1.
+// A building that has moved (survey-moves.json, in the generator) has its pin
+// where it stands now, a faded one at its old site and a dotted line between
+// them (from zoom MOVED_ZOOM); its report says where it moved from and to.
 // A survey of a building that's also a landmark (survey-landmarks.json, in the
 // generator) links to it from its report, and the landmark's card opens the
 // survey (landmarks.js); with the Landmarks layer on too, the landmark's pin
@@ -28,7 +32,7 @@
 // (that building, or its group) and in the browser (a group, or all listed).
 
 import { map } from "./map.js";
-import { saved, saveSettings } from "./settings.js";
+import { saved, saveSettings, sharedPick } from "./settings.js";
 import { fetchJSON } from "./utils.js";
 import { preset } from "./presets.js";
 import { openGallery, galleryKey, isGalleryOpen } from "../../assets/gallery/gallery.js";
@@ -51,6 +55,7 @@ const UNKNOWN_ERA = { key: "~", label: "Date not known", color: "#6d6a75" };
 const GONE_COLOR = "#9e9e9e";
 const HOUSE = "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z";
 const LABEL_ZOOM = 17;
+const MOVED_ZOOM = 15;
 const CLUSTER_RADIUS = 40;
 
 export function eraOf(s) {
@@ -154,6 +159,11 @@ function reportHtml(s) {
     const pics = pictures(s);
     let html = "";
     if (s.gone) html += `<p class="sv-gone">No longer standing</p>`;
+    if (s.moved) {
+        const mv = s.moved;
+        html += `<p class="sv-moved">Moved${mv.when ? " " + esc(mv.when) : ""}: it stood on <a href="#" data-sv-was="${esc(s.key)}">${esc(mv.from.label || "its old site")}</a>` +
+            `${mv.from.sure ? "" : " (its exact old site still to be placed)"} when surveyed, and now stands at ${esc(mv.to.label || "its pin")}.</p>`;
+    }
     if (s.landmark) {
         const lm = s.landmark;
         // On a page with the landmarks: there; elsewhere the landmarks page, at it, with its history open
@@ -189,7 +199,6 @@ const HELPERS = {
     galleryItem: i => (chosen ? pictures(chosen.s)[Number(i)] : null),
     photoUrls: () => ({}),
     galleryKey: props => "survey:" + props.key,
-    noShare: true,
     emptyNote: "",
     noGalleryButton: true,
     subtitle: props => [props.address, surveyLine(props.s)].filter(Boolean).join(" · "),
@@ -229,6 +238,50 @@ export function openSurveyKey() {
     const id = historyOpenId();
     return typeof id === "string" && id.startsWith("survey-") ? id.slice(7) : null;
 }
+
+// Moved buildings: the old site's faded pin and the dotted line to where it stands now
+const moved = L.layerGroup();
+const movedEntries = [];
+function wasIcon(s) {
+    return L.divIcon({
+        className: "sv-icon sv-was",
+        html: `<div class="sv-pin" style="--sv-color:${s.gone ? GONE_COLOR : eraOf(s).color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOUSE}"/></svg></div>` +
+              `<span class="sv-label">Old site</span>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+    });
+}
+function drawMoved() {
+    moved.clearLayers();
+    movedEntries.length = 0;
+    surveys.forEach(function (s) {
+        if (!s.moved || s.lat == null) return;
+        const from = [s.moved.from.lat, s.moved.from.lng];
+        const line = L.polyline([from, [s.lat, s.lng]], { className: "sv-move-line", color: eraOf(s).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
+        const was = L.marker(from, { icon: wasIcon(s), keyboard: false, title: "" });
+        if (canHover.matches) was.bindTooltip(() => `<b>${esc(s.title)}</b><div>Its site when surveyed: ${esc(s.moved.from.label)}</div><div>Now at ${esc(s.moved.to.label)}</div>`, { direction: "top", offset: [0, -10], className: "lm-tip" });
+        was.on("click", () => openSurvey(s, false));
+        movedEntries.push({ s: s, line: line, was: was });
+    });
+    showMoved();
+}
+function showMoved() {
+    const on = choice !== "OFF" && map.getZoom() >= MOVED_ZOOM;
+    movedEntries.forEach(function (m) {
+        const show = on && !(choice === "STANDING" && m.s.gone) && !(m.s.landmark && document.body.classList.contains("landmarks-on"));
+        [m.line, m.was].forEach(l => { if (show && !moved.hasLayer(l)) moved.addLayer(l); if (!show && moved.hasLayer(l)) moved.removeLayer(l); });
+    });
+    if (choice !== "OFF" && !map.hasLayer(moved)) moved.addTo(map);
+    if (choice === "OFF" && map.hasLayer(moved)) map.removeLayer(moved);
+}
+map.on("zoomend surveychange", showMoved);
+document.addEventListener("click", function (e) {
+    const a = e.target.closest && e.target.closest("[data-sv-was]");
+    if (!a) return;
+    e.preventDefault();
+    const s = surveys.find(x => x.key === a.dataset.svWas);
+    if (s && s.moved) map.setView([s.moved.from.lat, s.moved.from.lng], Math.max(map.getZoom(), 18));
+});
 
 // The landmark of the same building (landmarks.js shows it, when it's on this page)
 export function surveyForLandmark(id) {
@@ -373,7 +426,13 @@ function draw(data) {
         entries.push(entry);
     });
     refresh();
+    drawMoved();
     map.fire("surveyloaded");
+    // A shared link's report (?s=survey-12)
+    if (sharedPick && sharedPick.kind === "survey") {
+        const s = surveys.find(x => x.key.toLowerCase() === sharedPick.key);
+        if (s) setTimeout(() => openSurvey(s, !saved.center), 0);
+    }
 }
 if (available) fetchJSON(new URL("../data/Survey.json", import.meta.url), draw);
 

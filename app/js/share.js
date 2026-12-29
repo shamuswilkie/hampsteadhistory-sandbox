@@ -20,6 +20,7 @@ import { chosenPlanId } from "./plans.js";
 import { chosenMarkerId } from "./markers.js";
 import { chosenLandmarkId, landmarksAvailable } from "./landmarks.js";
 import { historyOpenId } from "./history.js";
+import { surveyAvailable, openSurveyKey } from "./survey.js";
 import { autoClose } from "./utils.js";
 import { searchForLink } from "./search.js";
 import { openContribute } from "../../assets/contribute/contribute.js";
@@ -45,13 +46,19 @@ export function shareLink() {
     const parcels = (s.parcels || d.parcels || "OFF").toLowerCase();
     if (parcels !== "off" && presetShows("parcels")) parts.push("t=" + parcels);
     if (landmarksAvailable) parts.push("k=" + (s.landmarks || d.landmarks || "ALL").toLowerCase());
+    if (surveyAvailable) parts.push("sv=" + (s.survey || d.survey || "ALL").toLowerCase());
     if (Array.isArray(s.planYears) && s.planYears.length === 2) parts.push("y=" + s.planYears.join("-"));
     const plan = chosenPlanId(), marker = chosenMarkerId(), landmark = chosenLandmarkId();
     if (plan !== null) parts.push("s=plan-" + plan);
     else if (marker !== null) parts.push("s=marker-" + marker);
     else if (landmark !== null && landmark !== undefined) parts.push("s=landmark-" + landmark);
     const history = historyOpenId();
-    if (history !== null) {
+    const survey = openSurveyKey();
+    if (survey !== null) {
+        // A 1980s Survey report open: its link (survey.js opens it)
+        parts = parts.filter(part => !/^s=/.test(part));
+        parts.push("s=survey-" + survey, "h=1");
+    } else if (history !== null) {
         if (landmark === null || landmark === undefined || landmark !== history || plan !== null || marker !== null) {
             parts = parts.filter(part => !/^s=/.test(part));
             parts.push("s=landmark-" + history);

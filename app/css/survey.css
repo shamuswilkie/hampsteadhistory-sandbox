@@ -207,3 +207,17 @@
 .sv-pdf-buttons .sv-pdf-go { background: #7a3b12; border-color: #7a3b12; color: #fff; }
 
 .history-body .sv-street-row { margin: -.3em 0 .8em; font-size: .92em; }
+
+/* A moved building's old site (survey-moves.json): a faded outline pin, a dotted line to where it is now */
+.sv-was .sv-pin {
+    background: rgba(255, 255, 255, .55);
+    color: var(--sv-color);
+    border: 2px dashed var(--sv-color);
+    box-shadow: none;
+}
+.history-body .sv-moved {
+    margin: 0 0 .7em;
+    padding: 4px 8px;
+    border-left: 3px solid #7a3b12;
+    background: #f6efe6;
+}

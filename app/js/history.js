@@ -147,7 +147,7 @@ export function historyHtml(props, text, helpers) {
 export function openHistory(props, helpers) {
     current = { props: props, helpers: helpers };
     panel.querySelector(".history-bar-title").textContent = props.Name || "";
-    panel.querySelector('[data-act="share"]').hidden = Boolean(helpers.noShare);   // A survey (survey.js) has no link of its own yet
+    panel.querySelector('[data-act="share"]').hidden = Boolean(helpers.noShare);   // A report with no link of its own
     panel.hidden = false;
     place();
     panel.querySelector(".history-scroll").scrollTop = 0;
