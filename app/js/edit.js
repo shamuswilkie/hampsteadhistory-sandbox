@@ -2898,7 +2898,7 @@ form.addEventListener("click", function (e) {
             cameraPicking = true;
             map.getContainer().classList.add("edit-picking-cameras");
             clearHover();
-            setNote(isLayerShown("photospots") ? `Click cameras on the map to tick or untick them for this ${LAYERS[kind].one}. Done picking (or Esc) when finished."
+            setNote(isLayerShown("photospots") ? `Click cameras on the map to tick or untick them for this ${LAYERS[kind].one}. Done picking (or Esc) when finished.`
                 : "Turn on Photos in the settings panel to see the cameras, then click them to tick or untick them.");
         }
         renderForm();
