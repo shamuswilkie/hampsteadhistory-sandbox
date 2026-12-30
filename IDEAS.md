@@ -36,9 +36,25 @@ A running list of things to add or fix. Check items off (`- [x]`) when done, or 
 ## Basemaps
 
 - [ ] **Decide which of the trial basemaps to keep** (listed in red): more NH aerials (NAIP 2003–2023, 2005, 1992–98 DOQs), USGS quads 1955/1968/1979–85 (Esri), the Chace 1857 county map (Harvard), and more LiDAR views (multi-direction, slope, surface, above-ground, 2011 seacoast). Then take off the red.
-- [ ] **Hurd 1892 atlas** (Hampstead page, David Rumsey): Rumsey's Georeferencer gives tile links only after signing in to a (free) account; with that link it could be added like the others.
+- [x] **Hurd 1892 atlas** (Hampstead page, David Rumsey): added from Old Maps Online with Shamus's own key, bent by its own pins.
 - [ ] **Chace 1857, other sheets**: only sheet 3 of 4 (southwest, covers Hampstead) is used; sheets 1, 2 and 4 cover the rest of Rockingham County.
 - [ ] **More old topo quads**: other years and neighbouring quads from GRANIT's scanned USGS maps (each quad has its own set of years, so it would need a quad-then-year chooser).
+
+## Old maps: fades and the Noyes map
+
+Each old map now fades out an even distance around its ink (Noyes and Hurd), or over its cut edges (Chace). Still to do:
+
+- [ ] **Larger scans with more paper around the ink**, so the edges where ink runs off the image fade like the rest instead of ending in a narrow (about 70 m) fade:
+  - Noyes: the railroad and roads off the left and right edges, the brook off the SE corner.
+  - Chace: the top, where the photo ends just above the town line (only about 120 px of fade there).
+  - Hurd: the east side, where Old Maps Online's cut goes through the Kingston area.
+- [ ] **Hurd as our own image**: host a copy of the David Rumsey page (larger, with its paper), placed and pinned like Noyes, so its fade is baked in (tools/oldmaps/fade.py) and nothing is worked out in the browser.
+- [ ] **Tune the fade per map** after a closer look (margin, width, how wide a gap is filled in): Noyes and Hurd use 90 m solid past the ink, then 260 m of fade; Hurd fills gaps up to 800 m, Noyes 160 m.
+- [ ] **Noyes labels**:
+  - Link each label to its landmark (none linked yet), so landmarks get their 1899 Noyes map names.
+  - Place the two corners that had no position on the map image: I (Ordway's) and T (Clough's).
+  - Run "Place from the map" now that the Noyes pins are done, then position, turn and pull away labels by hand.
+- [ ] **Copy to the local folder once all the old maps are finished**: the Noyes tiles (1,171), the new Chace image, tools/oldmaps/ and the code since v295.
 
 ## Parcels and NH walls
 
