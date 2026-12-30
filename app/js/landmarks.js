@@ -463,7 +463,19 @@ export function useAt(props, year) {
     (props._timeline || []).forEach(function (r) {
         if ((r.kind === "built" || r.kind === "use") && (use === null || r.yr == null || r.yr <= year)) use = r;
     });
-    return use ? { type: use.type || (props._timeline[0] || {}).type, name: use.name || null } : { type: props.Type, name: null };
+    return use ? { type: use.type || (props._timeline[0] || {}).type, name: rowName(props._timeline, use) } : { type: props.Type, name: null };
+}
+// A row's name in the timeline: its own, else the one before's while it's the
+// same type (a store changing hands without a new name keeps the old one);
+// none: the landmark's Name is used
+function rowName(tl, row) {
+    let name = null, type = null;
+    tl.forEach(function (r) {
+        if (r.i > row.i || !(r.kind === "built" || r.kind === "use")) return;
+        name = r.name || (r.type === type ? name : null);
+        type = r.type;
+    });
+    return name;
 }
 function placeAt(props, year) {
     const next = (props._timeline || []).find(r => r.kind === "move" && r.yr != null && r.yr > year && typeof r.lat === "number");
@@ -478,10 +490,10 @@ function oldSitesAt(props, year) {
             : moves[k + 1] ? [moves[k + 1].lat, moves[k + 1].lng] : [props._lat, props._lng];
         let then = tl[0];   // What it was when it left: the last use before the move
         tl.forEach(r => { if ((r.kind === "built" || r.kind === "use") && r.i < m.i) then = r; });
-        return { move: m, from: [m.lat, m.lng], to: to, via: Array.isArray(m.via) ? m.via : null, type: then.type || tl[0].type, name: then.name || null };
+        return { move: m, from: [m.lat, m.lng], to: to, via: Array.isArray(m.via) ? m.via : null, type: then.type || tl[0].type, name: rowName(tl, then) };
     });
 }
-// Its name as of the slider (a row's name, else its Name)
+// Its label as of the slider: the timeline's name then (rowName), else its Name
 function nameNow(props) {
     return (props._timeline ? useAt(props, yearRange()[1]).name : null) || props.Name;
 }
@@ -1025,7 +1037,7 @@ export function oldSiteIcon(props, editingIt, site) {
         const m = editingIt && typeof editingIt === "object" ? editingIt : tl.filter(r => r.kind === "move").pop() || {};
         let then = tl[0] || {};
         tl.forEach(r => { if ((r.kind === "built" || r.kind === "use") && r.i < m.i) then = r; });
-        site = { move: m, type: then.type, name: then.name };
+        site = { move: m, type: then.type, name: then.i != null ? rowName(tl, then) : then.name };
     }
     const t = TYPES[site.type] || TYPES.Other;
     const editStyle = Boolean(editingIt);

@@ -430,7 +430,10 @@ function makeBaseline(key, id) {
 
 // Changed meaningfully since it was chosen, with Updated left as it was: ask
 // whether Updated should be today (not for one added today)
+// Not asked until the site's first release (nothing shows as updated before it)
+const ASK_UPDATED = false;
 async function askUpdated() {
+    if (!ASK_UPDATED) return;
     if (!selected || !LAYERS[selected.key].dated || !selected.baseline) return;
     const { key, id } = selected;
     const f = data[key].byId.get(id);
