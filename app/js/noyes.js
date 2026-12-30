@@ -228,7 +228,7 @@ const NoyesLayer = L.Layer.extend({
                 if (!papers.sizes[reach]) {
                     papers.sizes[reach] = "noyes-feather-" + Object.keys(papers.sizes).length;
                     papers.filters += `<filter id="${papers.sizes[reach]}" x="-20%" y="-50%" width="140%" height="200%">` +
-                        `<feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, reach * ppm * 0.45).toFixed(2)}" result="soft"/>` +
+                        `<feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, reach * ppm * 0.45, style.fontMetres * ppm * 0.0375).toFixed(2)}" result="soft"/>` +
                         `<feComposite in="SourceGraphic" in2="soft" operator="in"/></filter>`;
                 }
                 papers.svg += parts.paper.replace("<rect ", `<rect filter="url(#${papers.sizes[reach]})" `);

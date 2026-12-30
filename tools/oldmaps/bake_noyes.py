@@ -319,21 +319,21 @@ def main():
         canvas[PAD + y0:PAD + y1, PAD:PAD + W0] = (im[y0:y1] * keep + part * (1 - keep)).astype(np.uint8)
 
     # ---- 1. Breaks in the ink: the map's paper there, clean ----
-    # The paper grain, brought to the paper's own brightness nearby (the scan's,
-    # judged from its lighter parts so ink and hatching don't darken it)
-    gray_small = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY).astype(np.float32)
-    level_small = cv2.GaussianBlur(ndi.percentile_filter(gray_small, 75, size=9), (0, 0), 12)
-    glevel = float(cv2.cvtColor(grain, cv2.COLOR_RGB2GRAY).mean())
+    # The paper grain, brought to the paper's own colour nearby (the scan's, each
+    # colour judged from its lighter parts so ink and hatching don't darken it)
+    level_small = np.dstack([cv2.GaussianBlur(ndi.percentile_filter(small[..., c].astype(np.float32), 80, size=15), (0, 0), 12)
+                             for c in range(3)])
+    glevel = grain.reshape(-1, 3).astype(np.float32).mean(0)
     def paper_at(x0, y0, x1, y1):
         g = grain_at(y0, y1, x0, x1).astype(np.float32)
-        scale = np.ones((y1 - y0, x1 - x0), np.float32)
+        scale = np.ones((y1 - y0, x1 - x0, 3), np.float32)
         sx0, sy0 = max(0, x0 - PAD), max(0, y0 - PAD); sx1, sy1 = min(W0, x1 - PAD), min(H0, y1 - PAD)
         if sx1 > sx0 and sy1 > sy0:
             sub = level_small[sy0 // S:sy1 // S + 2, sx0 // S:sx1 // S + 2]
             sub = cv2.resize(sub, ((sx1 // S + 2 - sx0 // S) * S, (sy1 // S + 2 - sy0 // S) * S), interpolation=cv2.INTER_LINEAR)
             ox, oy = sx0 - (sx0 // S) * S, sy0 - (sy0 // S) * S
-            scale[sy0 + PAD - y0:sy1 + PAD - y0, sx0 + PAD - x0:sx1 + PAD - x0] = np.clip(sub[oy:oy + sy1 - sy0, ox:ox + sx1 - sx0] / glevel, 0.85, 1.02)
-        return np.clip(g * scale[..., None], 0, 255)
+            scale[sy0 + PAD - y0:sy1 + PAD - y0, sx0 + PAD - x0:sx1 + PAD - x0] = np.clip(sub[oy:oy + sy1 - sy0, ox:ox + sx1 - sx0] / glevel, 0.85, 1.03)
+        return np.clip(g * scale, 0, 255)
     def box_of(pts, grow):
         x0, y0 = np.floor(pts.min(0) - grow).astype(int); x1, y1 = np.ceil(pts.max(0) + grow).astype(int)
         return max(0, x0), max(0, y0), min(W, x1), min(H, y1)
@@ -343,12 +343,19 @@ def main():
 
     # Under names with Paper: faded in from the edge as the editor's preview patch is
     # (the box times its own blur), so its corners round off and a 0 m reach still softens
+    # The edge fades across a band at least FADE_MIN of the names' size wide,
+    # half inside the box and half out, so even a 0 m reach softens into the ink
+    fade_min = font_w * 0.15 / mpp
     for poly, soft in (break_shapes if breaks else []):
-        x0, y0, x1, y1 = box_of(poly, 4 * soft)
+        band = max(fade_min, 4 * soft)
+        x0, y0, x1, y1 = box_of(poly, band + 2)
         if x1 <= x0 or y1 <= y0: continue
-        m = np.zeros((y1 - y0, x1 - x0), np.float32)
-        cv2.fillPoly(m, [np.round((poly - [x0, y0]) * 4).astype(np.int32)], 1.0, cv2.LINE_AA, shift=2)
-        lay_paper(x0, y0, x1, y1, m * cv2.GaussianBlur(m, (0, 0), soft))
+        inside = np.zeros((y1 - y0, x1 - x0), np.uint8)
+        cv2.fillPoly(inside, [np.round((poly - [x0, y0]) * 4).astype(np.int32)], 255, cv2.LINE_8, shift=2)
+        d_out = cv2.distanceTransform(255 - inside, cv2.DIST_L2, 5)
+        d_in = cv2.distanceTransform(inside, cv2.DIST_L2, 5)
+        tt = np.clip(((d_out - d_in) + band / 2) / band, 0, 1)
+        lay_paper(x0, y0, x1, y1, (1 - tt * tt * (3 - 2 * tt)).astype(np.float32))
 
     # Along leaders: clear for a line's width each side of the line, fading over another
     lw = font_w * LEADER_WIDTH / mpp
