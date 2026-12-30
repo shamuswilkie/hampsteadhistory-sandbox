@@ -127,6 +127,17 @@ def main():
                 pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
         return np.array(pts)
 
+    def rounded(cx, cy, ux, uy, x0, x1, y0, y1, r, steps=8):
+        """The same box with corners rounded r (noyes.js draws its preview patch so: rx = its reach)."""
+        r = max(0.0, min(r, (x1 - x0) / 2, (y1 - y0) / 2))
+        vx, vy = -uy, ux
+        pts = []
+        for (ax, ay, a0) in [(x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)]:
+            for t in np.linspace(a0, a0 + 90, steps):
+                a = ax + r * math.cos(math.radians(t)); b = ay + r * math.sin(math.radians(t))
+                pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
+        return np.array(pts)
+
     ink_shapes, break_shapes = [], []   # Polygons in padded image pixels; breaks with their soft edge (pixels)
     for f in labels:
         p = f["properties"]
@@ -158,7 +169,7 @@ def main():
             if p.get("Paper") is True:
                 reach = p.get("PaperMetres"); reach = PAPER_REACH if reach is None else max(0, float(reach))
                 rw = reach * k + font_w * 0.1
-                box = rect(start[0], start[1], u[0], u[1], -rw, tw + rw, -font_w / 2 - rw, font_w / 2 + rw)
+                box = rounded(start[0], start[1], u[0], u[1], -rw, tw + rw, -font_w / 2 - rw, font_w / 2 + rw, rw)
                 break_shapes.append((np.stack(to_image(box[:, 0], box[:, 1]), 1), max(1.0, reach * k * 0.45 / mpp)))
         if has_sq:
             sa = math.radians(p.get("Angle") or 0); su = (math.cos(sa), math.sin(sa))
@@ -196,8 +207,9 @@ def main():
         if x1 <= x0 or y1 <= y0: continue
         m = np.zeros((y1 - y0, x1 - x0), np.float32)
         cv2.fillPoly(m, [np.round(poly - [x0, y0]).astype(np.int32)], 1.0)
-        soft_m = cv2.GaussianBlur(m, (0, 0), soft)
-        m = np.minimum(m, soft_m * 2)[..., None]          # Soft inward, as the site's patch was
+        # Faded inward from its edge, as the editor's preview patch is (noyes.js:
+        # the box's alpha times its own alpha blurred), so its corners round off too
+        m = (m * cv2.GaussianBlur(m, (0, 0), soft))[..., None]
         g = grain_at(y0, y1, x0, x1).astype(np.float32)
         # The local paper colour (the scan's; the grain's own past its edges), plus the grain's texture
         colour = np.broadcast_to(gmean, g.shape).copy()
