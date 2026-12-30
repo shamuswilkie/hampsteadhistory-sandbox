@@ -224,4 +224,8 @@ font.load().then(f => { document.fonts.add(f); if (map.hasLayer(layer)) layer._d
 if (!editing) {
     fetchJSON(new URL("../data/NoyesLabels.geojson", import.meta.url), function (fc) { labels = (fc && fc.features) || []; sync(); map.fire("noyesloaded"); });
 }
-fetchJSON(new URL("../data/NoyesStyle.json", import.meta.url), function (s) { if (s) setNoyesStyle(s); });
+// The sizes (NoyesStyle.json): ready once read (the editor waits for it before its own)
+export const noyesStyleReady = new Promise(function (done) {
+    fetch(new URL("../data/NoyesStyle.json", import.meta.url), { cache: "no-cache" }).then(r => r.json())
+        .then(s => { if (s) setNoyesStyle(s); }).catch(() => {}).finally(done);
+});

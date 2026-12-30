@@ -51,7 +51,7 @@ import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGround, readyOldMapPins } from "./basemaps.js";
-import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP } from "./noyes.js";
+import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
          oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
@@ -915,6 +915,7 @@ function defaultHint() {
     if (active === "landmarks" && surveysWithoutLandmark()) return `Click a landmark to edit it, or + to add one. ${surveysWithoutLandmark()} of the 1980s Survey's buildings have no landmark yet: + then choose it under "1980s Survey".`;
     if (selected && selected.key === "photospots") return "Drag the camera to move it, and the round handle to aim it (or type its Direction). Unsaved changes show on the map as you type.";
     if (active === "photospots") return "Click a camera to edit it, or + (beside Photo locations) to add one where you stood. Only those shown for the year slider's years (and the Photos choice) can be clicked.";
+    if (selected && selected.key === "noyes") return "Drag it to move it; its handles turn its square (orange) and its name (blue: names nearby turn too, Alt: just this one), pull its name away (green) and bend the leader (white). Double-click green or white to put them back.";
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
     if (active === "landmarks") return "Click a landmark to edit it, or + (beside Landmarks) to add one. Only those shown for the year slider's years (and Standing) can be clicked: widen the years to reach the rest. \"Check all\" lists any with problems.";
     return selected
@@ -1288,6 +1289,7 @@ const EDIT_OPTIONS = { snappable: true, snapDistance: 15, allowSelfIntersection:
 // Geoman's own right-click removal is moved to an event that never happens
 const editOptions = key => LAYERS[key].twoPoints ? Object.assign({ hideMiddleMarkers: true }, EDIT_OPTIONS)
     : key === "walls" ? Object.assign({}, EDIT_OPTIONS, { removeVertexOn: "editNeverRemove" })
+    : key === "noyes" ? Object.assign({}, EDIT_OPTIONS, { snappable: false })   // The old map's places: no snapping to today's
     : EDIT_OPTIONS;
 
 // keepHistory: the same one again (after Undo, or adding points), keeping its Undo steps
@@ -1865,7 +1867,8 @@ async function placeNoyesFromMap() {
 const NOYES_STYLE_KEY = "hampsteadHistory.edit.noyesStyle";
 var noyesStyleTimer = null;
 var noyesStyleShown = false;   // The panel's sizes: read once, the first time the layer is edited
-function showNoyesStyle() {
+async function showNoyesStyle() {
+    await noyesStyleReady;
     const s = Object.assign({}, noyesStyle(), readLocal(NOYES_STYLE_KEY) || {});
     setNoyesStyle(s);
     panel.querySelectorAll("[data-ns]").forEach(function (el) {
