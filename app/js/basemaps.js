@@ -905,7 +905,7 @@ const darkBasemaps = new Set([
 // Keep each group's entries together and in this order.
 // When the Noyes map's images were last made (tools/oldmaps/bake_noyes.py): in
 // their addresses, so a browser never mixes them with copies it kept from before
-const NOYES_MADE = "2026-12-30-1705";
+const NOYES_MADE = "2026-12-30-1705b";
 const basemapLayers = {
     // --- Basic ---
     "ArcGIS Navigation": getV2Basemap("arcgis/navigation"),

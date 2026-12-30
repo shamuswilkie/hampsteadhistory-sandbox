@@ -206,26 +206,37 @@ def main():
     def screen(lat, lng):
         x, y = web(lng, lat); return np.array([x, -y])
 
-    def rect(cx, cy, ux, uy, x0, x1, y0, y1, steps=6):
-        """A box along u from x0 to x1 and across from y0 to y1 (screen frame), its edges densified."""
+    def rect(cx, cy, ux, uy, x0, x1, y0, y1, steps=None):
+        """A box along u from x0 to x1 and across from y0 to y1 (screen frame), its edges densified
+        (every 4 image pixels or so, unless steps is given)."""
         vx, vy = -uy, ux
         pts = []
         for (a0, b0), (a1, b1) in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
-            for t in np.linspace(0, 1, steps, endpoint=False):
+            n = steps or max(2, int(math.hypot(a1 - a0, b1 - b0) / (4 * mpp)))
+            for t in np.linspace(0, 1, n, endpoint=False):
                 a = a0 + (a1 - a0) * t; b = b0 + (b1 - b0) * t
                 pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
         return np.array(pts)
 
     def rounded(cx, cy, ux, uy, x0, x1, y0, y1, r, steps=8):
-        """The same box with corners rounded r (noyes.js draws its preview patch so: rx = its reach)."""
+        """The same box with corners rounded r (noyes.js draws its preview patch so: rx = its reach),
+        its sides cut into short steps too: where the pins bend the map sharply a long straight side
+        would not follow the bend once it is carried into the image."""
         r = max(0.0, min(r, (x1 - x0) / 2, (y1 - y0) / 2))
         vx, vy = -uy, ux
-        pts = []
-        for (ax, ay, a0) in [(x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)]:
+        local = []
+        corners = [(x1 - r, y0 + r, -90), (x1 - r, y1 - r, 0), (x0 + r, y1 - r, 90), (x0 + r, y0 + r, 180)]
+        for n_, (ax, ay, a0) in enumerate(corners):
             for t in np.linspace(a0, a0 + 90, steps):
-                a = ax + r * math.cos(math.radians(t)); b = ay + r * math.sin(math.radians(t))
-                pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
-        return np.array(pts)
+                local.append((ax + r * math.cos(math.radians(t)), ay + r * math.sin(math.radians(t))))
+            # The side to the next corner
+            bx, by, b0 = corners[(n_ + 1) % 4]
+            p0 = (ax + r * math.cos(math.radians(a0 + 90)), ay + r * math.sin(math.radians(a0 + 90)))
+            p1 = (bx + r * math.cos(math.radians(b0)), by + r * math.sin(math.radians(b0)))
+            n = max(1, int(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / (4 * mpp)))
+            for t in np.linspace(0, 1, n + 1)[1:-1]:
+                local.append((p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t))
+        return np.array([(cx + ux * a + vx * b_, cy + uy * a + vy * b_) for a, b_ in local])
 
     ink_shapes, break_shapes, leader_breaks = [], [], []
     drawn_labels = []   # What is inked, on the ground (screen frame): ("text", text, start, turn, left), ("square", poly, inner or None), ("leader", line)   # Polygons in padded image pixels; breaks with their soft edge (pixels)
@@ -262,6 +273,9 @@ def main():
                 drawn = [P0 + (A - P0) * r1 / L_, A + (P0 - A) * r2 / L_] if L_ > r1 + r2 else []
             if len(drawn) >= 2:
                 drawn = np.array(drawn)
+                if len(drawn) == 2:   # A straight leader, in short steps so it follows the bend into the image
+                    n = max(2, int(np.hypot(*(drawn[1] - drawn[0])) / (4 * mpp)))
+                    drawn = drawn[0] + (drawn[1] - drawn[0]) * np.linspace(0, 1, n + 1)[:, None]
                 line_px = np.stack(to_image(drawn[:, 0], drawn[:, 1]), 1)
                 leader_breaks.append(line_px)
                 drawn_labels.append(("leader", drawn))
