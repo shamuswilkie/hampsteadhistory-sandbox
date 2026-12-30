@@ -2167,7 +2167,7 @@ function showProblems() {
     const f = data[selected.key].byId.get(selected.id);
     const problems = cfg.check(f.properties, f);
     form.querySelectorAll(".edit-field").forEach(function (el) {
-        const problem = problems[el.dataset.field] || "";
+        const problem = problems[el.dataset.field] || problems[el.dataset.field + "Years"] || "";   // TimelineYears: a reminder, shown under the Timeline
         el.querySelector(".edit-problem").textContent = problem;
         el.classList.toggle("bad", !!problem);
     });
