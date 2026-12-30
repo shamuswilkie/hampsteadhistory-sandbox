@@ -903,6 +903,9 @@ const darkBasemaps = new Set([
 
 // Basemaps, grouped under the headings in basemapGroupStarts below.
 // Keep each group's entries together and in this order.
+// When the Noyes map's images were last made (tools/oldmaps/bake_noyes.py): in
+// their addresses, so a browser never mixes them with copies it kept from before
+const NOYES_MADE = "2026-12-30-1705";
 const basemapLayers = {
     // --- Basic ---
     "ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
@@ -995,7 +998,7 @@ const basemapLayers = {
     // and labels (tools/oldmaps/bake_noyes.py, which adds 1000 px of paper on
     // every side of the cleaned scan). Placed at first by the Meetinghouse (its town hall) and two
     // churches; its pins ("Noyes 1899") do the rest
-    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp", {
+    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp?made=" + NOYES_MADE, {
         attribution: "H. E. Noyes, A Memorial of the Town of Hampstead (1899)",
         place: { a: [1.3222712040197722, -0.3759067795838025], b: [-7929414.32784439, 5301305.053475633] },
         size: [11703, 8171],
@@ -1548,7 +1551,7 @@ export function oldMapLayer(name) {
 // bent by the map's pins, so the names keep their shapes), which noyes.js lays
 // over the map: made with the map by tools/oldmaps/bake_noyes.py
 const OLD_MAP_LABELS = {
-    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899-labels/", import.meta.url).href + "{z}/{x}_{y}.webp", {
+    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899-labels/", import.meta.url).href + "{z}/{x}_{y}.webp?made=" + NOYES_MADE, {
         place: { a: [1.3746661572603596, 0], b: [-7928876.175128743, 5299029.94700582] },
         size: [8752, 6932], levels: 7, minZoom: 10, maxNativeZoom: 18,
         bounds: L.latLngBounds([42.8521, -71.2264], [42.9150, -71.1182]) })
