@@ -345,6 +345,119 @@ function fitWarp({ points, keepRadius, keepCount }) {
     };
 }
 
+// ---------- Fading an old map out around its ink ----------
+// So a scanned map ends a even distance past what's drawn on it, not at the
+// paper's (or a cut's) edge: solid over the ink and everything it encloses
+// (gaps narrower than close metres closed) and margin metres beyond, then
+// fading out over width metres; and always clear at the image's own edge
+// (within edge metres of anything see-through). Sizes in ground metres.
+// The same as tools/oldmaps/fade.py, for maps whose image isn't ours to cut.
+const FADE_DEFAULTS = { margin: 90, width: 260, close: 160, edge: 70, ink: 130 };
+function inkFade(imageData, S, metres, options) {
+    const o = Object.assign({}, FADE_DEFAULTS, options);
+    const W = imageData.width, H = imageData.height, d = imageData.data;
+    const w = Math.floor(W / S), h = Math.floor(H / S), n = w * h;
+    const ink = new Uint8Array(n), clear = new Uint8Array(n);
+    for (let by = 0; by < h; by++) {
+        for (let bx = 0; bx < w; bx++) {
+            let dark = 255, solid = 0;
+            for (let j = 0; j < S; j++) {
+                for (let i = 0; i < S; i++) {
+                    const k = ((by * S + j) * W + bx * S + i) * 4;
+                    if (d[k + 3] < 128) continue;
+                    solid++;
+                    dark = Math.min(dark, 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]);
+                }
+            }
+            clear[by * w + bx] = solid * 2 < S * S ? 1 : 0;
+            ink[by * w + bx] = dark < o.ink ? 1 : 0;
+        }
+    }
+    // Distance (in cells) to the nearest set cell: two passes, 3-4 chamfer
+    const dist = function (set) {
+        const D = new Float32Array(n);
+        for (let i = 0; i < n; i++) D[i] = set[i] ? 0 : 1e9;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            let v = D[i];
+            if (x > 0) v = Math.min(v, D[i - 1] + 3);
+            if (y > 0) {
+                v = Math.min(v, D[i - w] + 3);
+                if (x > 0) v = Math.min(v, D[i - w - 1] + 4);
+                if (x < w - 1) v = Math.min(v, D[i - w + 1] + 4);
+            }
+            D[i] = v;
+        }
+        for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+            const i = y * w + x;
+            let v = D[i];
+            if (x < w - 1) v = Math.min(v, D[i + 1] + 3);
+            if (y < h - 1) {
+                v = Math.min(v, D[i + w] + 3);
+                if (x < w - 1) v = Math.min(v, D[i + w + 1] + 4);
+                if (x > 0) v = Math.min(v, D[i + w - 1] + 4);
+            }
+            D[i] = v;
+        }
+        for (let i = 0; i < n; i++) D[i] /= 3;
+        return D;
+    };
+    // What the ink covers: closed (grown then shrunk), its holes filled
+    const r = o.close / metres;
+    let D = dist(ink);
+    const grown = new Uint8Array(n);
+    for (let i = 0; i < n; i++) grown[i] = D[i] <= r ? 1 : 0;
+    const outside = new Uint8Array(n);
+    for (let i = 0; i < n; i++) outside[i] = grown[i] ? 0 : 1;
+    D = dist(outside);
+    const body = new Uint8Array(n);
+    for (let i = 0; i < n; i++) body[i] = D[i] > r ? 1 : 0;
+    // Holes: what the outside can't reach
+    const reach = new Uint8Array(n), stack = [];
+    for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+    while (stack.length) {
+        const i = stack.pop();
+        if (reach[i] || body[i]) continue;
+        reach[i] = 1;
+        const x = i % w;
+        if (x > 0) stack.push(i - 1);
+        if (x < w - 1) stack.push(i + 1);
+        if (i >= w) stack.push(i - w);
+        if (i < n - w) stack.push(i + w);
+    }
+    for (let i = 0; i < n; i++) if (!reach[i]) body[i] = 1;
+    const fromBody = dist(body);
+    // The image's edge: its own border and anything see-through
+    for (let x = 0; x < w; x++) { clear[x] = 1; clear[(h - 1) * w + x] = 1; }
+    for (let y = 0; y < h; y++) { clear[y * w] = 1; clear[y * w + w - 1] = 1; }
+    const fromEdge = dist(clear);
+    const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+    let alpha = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+        alpha[i] = (1 - smooth((fromBody[i] * metres - o.margin) / o.width)) * smooth(fromEdge[i] * metres / o.edge);
+    }
+    // Softened a little (two 3×3 box blurs)
+    for (let pass = 0; pass < 2; pass++) {
+        const next = new Float32Array(n);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            let sum = 0, c = 0;
+            for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++)
+                for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) { sum += alpha[j * w + i]; c++; }
+            next[y * w + x] = sum / c;
+        }
+        alpha = next;
+    }
+    return { alpha, w, h };
+}
+// Its alpha (0–1) at fade cell (x, y), in between interpolated
+function fadeAt(f, x, y) {
+    if (x < 0 || y < 0 || x > f.w - 1 || y > f.h - 1) return 0;
+    const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(f.w - 1, x0 + 1), y1 = Math.min(f.h - 1, y0 + 1);
+    const tx = x - x0, ty = y - y0, a = f.alpha, w = f.w;
+    return (a[y0 * w + x0] * (1 - tx) + a[y0 * w + x1] * tx) * (1 - ty) + (a[y1 * w + x0] * (1 - tx) + a[y1 * w + x1] * tx) * ty;
+}
+
 // ---------- Bent old maps from other sources ----------
 // Both use GeoTiffTiles' _source (the ground spot to its place on the old map,
 // bent by the map's pins) and draw each tile point by point the same way:
@@ -447,8 +560,37 @@ const PhotoTiles = GeoTiffTiles.extend({
 // the levels it serves.
 const WarpedTiles = GeoTiffTiles.extend({
     _open: function () {
-        if (!this._file) this._file = this.options.pins ? loadOldMapPins().then(() => ({})) : Promise.resolve({});
+        if (!this._file) {
+            const pins = this.options.pins ? loadOldMapPins() : Promise.resolve();
+            const fade = this.options.inkFade ? this._makeFade().catch(() => null) : Promise.resolve(null);
+            this._file = Promise.all([pins, fade]).then(([, f]) => { this._fade = f; return {}; });
+        }
         return this._file;
+    },
+
+    // options.inkFade: { zoom }: faded out evenly around the map's ink (see
+    // inkFade), worked out from the whole map at that source level
+    _makeFade: async function () {
+        const o = this.options, z = o.inkFade.zoom, ts = o.sourceTileSize || 256, b = o.sourceBounds;
+        const n = Math.pow(2, z);
+        const tx = lon => (lon + 180) / 360 * n;
+        const ty = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n; };
+        const x0 = Math.floor(tx(b.getWest())), x1 = Math.floor(tx(b.getEast()));
+        const y0 = Math.floor(ty(b.getNorth())), y1 = Math.floor(ty(b.getSouth()));
+        const canvas = document.createElement("canvas");
+        canvas.width = (x1 - x0 + 1) * ts; canvas.height = (y1 - y0 + 1) * ts;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const jobs = [];
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            jobs.push(this._sourceTile(z, x, y).then(im => { if (im) ctx.drawImage(im, (x - x0) * ts, (y - y0) * ts); }, () => {}));
+        }
+        await Promise.all(jobs);
+        // Ground metres per source pixel, in the map's middle
+        const lat = (b.getNorth() + b.getSouth()) / 2;
+        const metres = 2 * WORLD_HALF / (ts * n) * Math.cos(lat * Math.PI / 180);
+        const S = 2;
+        const f = inkFade(ctx.getImageData(0, 0, canvas.width, canvas.height), S, metres * S, o.inkFade);
+        return { alpha: f.alpha, w: f.w, h: f.h, z: z, ts: ts, ox: x0 * ts, oy: y0 * ts, S: S };
     },
 
     _sourceTile: function (z, x, y) {
@@ -519,11 +661,14 @@ const WarpedTiles = GeoTiffTiles.extend({
         const sw = scratch.width, sh = scratch.height;
         const data = sctx.getImageData(0, 0, sw, sh).data;
         const ox = x0 * ts, oy = y0 * ts;
+        const fade = this._fade, fk = fade ? Math.pow(2, fade.z - z) / fade.S : 0;
         paintTile(tile, grid, function (sx, sy, out, k) {
+            const gx = sx, gy = sy;
             sx -= ox; sy -= oy;
             if (sx < 0 || sy < 0 || sx >= sw || sy >= sh) return;
             const s = (sy * sw + sx) * 4;
             out[k] = data[s]; out[k + 1] = data[s + 1]; out[k + 2] = data[s + 2]; out[k + 3] = data[s + 3];
+            if (fade) out[k + 3] *= fadeAt(fade, (gx + 0.5) * fk - fade.ox / fade.S - 0.5, (gy + 0.5) * fk - fade.oy / fade.S - 0.5);
         });
     }
 });
@@ -597,7 +742,7 @@ function boundsFromMetres(xmin, ymin, xmax, ymax) {
 
 // Hampstead from a photo of the Chace map at the Hampstead Historical Society
 // (sharper than Harvard's scan), the other towns faded out beyond about
-// 1050-1950 m from the town line. Matched to Harvard's scan (333 points,
+// 1050-1950 m from the town line, and over its straight-cut edges. Matched to Harvard's scan (333 points,
 // about 12 m apart on average), so the Chace pins bend it the same way.
 function chaceHampstead1857() {
     return new PhotoTiles(new URL("../../assets/oldmaps/chace-hampstead-1857.webp", import.meta.url).href, {
@@ -821,6 +966,7 @@ const basemapLayers = {
             sourceBounds: L.latLngBounds([42.8511, -71.2388], [42.9200, -71.1026]),
             bounds: L.latLngBounds([42.835, -71.26], [42.935, -71.08]),
             pins: "Hurd 1892",
+            inkFade: { zoom: 13 },   // Faded out evenly around its ink (its cut edges too)
             keepRadius: 12000,
             keepCount: 16
         }),
@@ -845,7 +991,7 @@ const basemapLayers = {
     // The town map in H. E. Noyes's Memorial of the Town of Hampstead (1899),
     // cleaned up from a scan: its numbers, letters and building squares taken
     // off (the 1899 Noyes layer draws them again, edit.js / noyes.js), its own
-    // paper, faded out over its outer edges. Placed at first by the Meetinghouse (its town hall) and two
+    // paper, faded out evenly around its ink (tools/oldmaps/fade.py). Placed at first by the Meetinghouse (its town hall) and two
     // churches; its pins ("Noyes 1899") do the rest
     "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "H. E. Noyes, A Memorial of the Town of Hampstead (1899)",

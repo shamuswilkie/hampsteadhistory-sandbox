@@ -1,5 +1,6 @@
 """The clean Noyes map as old-map image tiles (basemaps.js ImageTiles): its own paper and ink,
-faded out over its outer edges (FADE pixels at full size). --ink: ink only, paper see-through (the old way).
+faded out over its outer edges (FADE pixels at full size). --ink: ink only, paper see-through (the old way);
+--alpha=fade.png: a fade made beforehand by fade.py (even around the ink).
 {level}/{x}_{y}.webp, level 0 full size, each level half the one before, 256-pixel tiles."""
 import os, sys, numpy as np
 from PIL import Image
@@ -13,6 +14,10 @@ if "--ink" in sys.argv:
     # Paper (light, ~225+) clear, ink (dark) solid; ink drawn in a dark sepia-black
     a = np.clip((215 - g) / (215 - 110), 0, 1)
     rgb = np.empty_like(im); rgb[..., 0] = 34; rgb[..., 1] = 26; rgb[..., 2] = 18
+elif any(x.startswith("--alpha=") for x in sys.argv):
+    # Its own colours, with a fade made beforehand (tools/oldmaps/fade.py: even around the ink)
+    a = np.asarray(Image.open([x for x in sys.argv if x.startswith("--alpha=")][0][8:]).convert("L")).astype(np.float32) / 255
+    rgb = im
 else:
     # Its own colours; clear at the very edge, solid FADE pixels in (smoothstep), the corners rounded
     h, w = im.shape[:2]
