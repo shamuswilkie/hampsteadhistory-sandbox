@@ -31,10 +31,10 @@ import { openContribute } from "../../assets/contribute/contribute.js";
 import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, folderOf, folderInfo, orderedFolders,
          decadeOf, yearSortKey, photoMatches } from "./photocatalog.js";
 import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
-         chosenLandmarkId, yearOf, TYPES, landmarkPhotos } from "./landmarks.js";
+         chosenLandmarkId, yearOf, TYPES, landmarkPhotos, landmarkListed } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
 import { allSurveys, browseSurvey, openSurveyKey, eraOf as surveyEra, ERAS, surveyLine, surveyThumb, SURVEY_NAME,
-         setPdfContext, openSurveyPdf } from "./survey.js";
+         setPdfContext, openSurveyPdf, surveyForLandmark } from "./survey.js";
 import { setSearchText, currentSearch } from "./search.js";
 import { historyOpenId } from "./history.js";
 import { smallScreen } from "./utils.js";
@@ -148,6 +148,7 @@ export function setupBrowse(which) {
         onCatalogChange(regroup);
     } else if (kind === "survey") {
         map.on("surveyloaded", regroup);
+        map.on("landmarkchosen", revealCurrent);
         // The PDF dialog offers the browser's groups and what it lists (survey.js, surveypdf.js)
         setPdfContext(function () {
             const g = GROUPS.survey.find(x => x.key === prefs.group);
@@ -476,7 +477,7 @@ function eraOf(props) {
 function landmarkGroups() {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const list = allLandmarks().filter(function (p) {
-        if (p.Test) return false;
+        if (p.Test || !landmarkListed(p)) return false;   // As the map's buttons show them (Featured; with a survey when its buttons are on)
         const text = [p.Name, landmarkType(p).label, p.Address, p.Summary, p.LaterUse, p.Built, p.Gone].join(" ").toLowerCase();
         if (!words.every(w => text.includes(w))) return false;
         return true;
@@ -701,7 +702,7 @@ function markCurrent(scroll) {
         });
         if (!showing && !(current && current.foreign)) setBrowsedPhoto(null);
     } else if (kind === "survey") {
-        const id = openSurveyKey();
+        const id = surveyKeyNow();
         panel.querySelectorAll(".browse-row").forEach(function (b) {
             const on = id != null && b.dataset.id === id;
             b.classList.toggle("current", on);
@@ -717,13 +718,20 @@ function markCurrent(scroll) {
     }
     if (scroll && el) el.scrollIntoView({ block: "nearest" });
 }
+// The survey open in the reading panel, or else of the landmark chosen on the map
+function surveyKeyNow() {
+    const open = openSurveyKey();
+    if (open != null) return open;
+    const s = chosenLandmarkId() != null ? surveyForLandmark(chosenLandmarkId()) : null;
+    return s ? s.key : null;
+}
 // A landmark or survey chosen on the map (or its report opened): its group in the
 // list opens if it was closed, so the list can show it. Only when the choice
 // changes, so a group closed by hand stays closed.
 let revealed = null;
 function revealCurrent() {
     if (!panel || panel.hidden || kind === "photos") return;
-    const id = kind === "survey" ? openSurveyKey() : (historyOpenId() != null ? historyOpenId() : chosenLandmarkId());
+    const id = kind === "survey" ? surveyKeyNow() : (historyOpenId() != null ? historyOpenId() : chosenLandmarkId());
     if (id == null || String(id) === revealed) { markCurrent(true); return; }
     revealed = String(id);
     const g = groups.find(x => x.items.some(p => String(kind === "survey" ? p.key : p.id) === String(id)));

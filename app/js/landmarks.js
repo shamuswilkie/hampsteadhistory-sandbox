@@ -39,6 +39,21 @@
 //
 // In the editor (edit.js) they're edited like the boundary markers: it hands
 // them over with setLandmarksData, and they aren't gathered.
+//
+// The 1980s Survey (survey.js): a landmark with Survey (its number in
+// Survey.json) is that survey's building. What it leaves blank comes from the
+// survey: its Name, Type (from the survey's functional type), Built (its best
+// estimate: the survey's date) and Address (today's: the survey's, until set).
+// Its reading panel ends with the survey's report, and its gallery has the
+// survey's photo and sketch after its own photos. Featured ones show with the
+// Landmarks buttons; ones with a survey (and not Featured) only with the 1980s
+// Survey's (setSurveyLandmarks); one with neither shows with the Landmarks.
+// Built (tax card): BuiltTaxCard; the name on the 1899 Noyes map: Noyes1899.
+// Moved (it stands at its pin now): OldLatitude/OldLongitude, where it stood,
+// shown as a faded pin and a dotted line (from zoom MOVED_ZOOM), OldSite (what
+// it's called), OldSiteApprox, MovedWhen, MovedNote. Every landmark's gallery
+// ends with Google Street View today, from the nearest panorama, facing it
+// (NoStreetView: not this one). ToCheck/CheckWhy: the editor's to-do.
 
 import { map } from "./map.js";
 import { saved, saveSettings, sharedPick } from "./settings.js";
@@ -50,7 +65,8 @@ import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
-import { surveyForLandmark, openSurveyByKey, surveyAvailable, SURVEY_NAME } from "./survey.js";
+import { surveyFacts, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
+import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
 
 // ---------- Types ----------
 
@@ -66,11 +82,16 @@ const ICONS = {
     tavern:   "M5 4h11v3h1.5A2.5 2.5 0 0 1 20 9.5v4a2.5 2.5 0 0 1-2.5 2.5H16v4H5zm11 5v5h1.5c.3 0 .5-.2.5-.5v-4c0-.3-.2-.5-.5-.5z",
     cemetery: "M12 2C8.1 2 5 5.1 5 9v13h14V9c0-3.9-3.1-7-7-7zm1 5v3h3v2h-3v6h-2v-6H8v-2h3V7z",
     monument: "M12 1l-2 2-1 14H7v2H5v3h14v-3h-2v-2h-2L14 3z",
-    other:    "M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"
+    other:    "M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
+    farm:     "M12 2L2 8v3h2v11h6v-6h4v6h6V11h2V8zm0 4.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
+    camp:     "M12 3L1 21h22zm0 7l5.5 9h-3.3L12 14.5 9.8 19H6.5z",
+    library:  "M4 4h4v16H4zm5 0h4v16H9zm5.2.6l3.8-1.3 4.6 15.4-3.8 1.3z"
 };
 
 export const TYPES = {
     House:    { label: "House",                icon: "house",    color: "#a0522d" },
+    Farm:     { label: "Farm",                 icon: "farm",     color: "#827717" },
+    Camp:     { label: "Summer camp",          icon: "camp",     color: "#0277bd" },
     School:   { label: "School",               icon: "school",   color: "#d32f2f" },
     Church:   { label: "Church / meetinghouse", icon: "church",  color: "#3949ab" },
     Town:     { label: "Town building",        icon: "town",     color: "#00897b" },
@@ -78,6 +99,7 @@ export const TYPES = {
     Railroad: { label: "Railroad",             icon: "railroad", color: "#455a64" },
     Store:    { label: "Store",                icon: "store",    color: "#ef6c00" },
     Tavern:   { label: "Tavern",               icon: "tavern",   color: "#ad1457" },
+    Library:  { label: "Library",              icon: "library",  color: "#5d4037" },
     Cemetery: { label: "Cemetery",             icon: "cemetery", color: "#2e7d32" },
     Monument: { label: "Monument / memorial",  icon: "monument", color: "#1e88e5" },
     Other:    { label: "Other",                icon: "other",    color: "#8e24aa" }
@@ -122,14 +144,17 @@ export function landmarkIconSvg(type, size) {
 
 // ---------- Settings ----------
 
-const available = preset.defaults.landmarks !== undefined;   // The main map only, for now
+// On pages with the Landmarks or the 1980s Survey (whose buildings are landmarks)
+const available = preset.defaults.landmarks !== undefined || preset.defaults.survey !== undefined;
+const ownButtons = preset.defaults.landmarks !== undefined;
 
 function landmarksChoice(val) {
     return ["ALL", "STANDING", "OFF"].includes(val) ? val : null;
 }
-export const startLandmarks = available ? (landmarksChoice(saved.landmarks) || landmarksChoice(preset.defaults.landmarks) || "ALL") : "OFF";
-export const landmarksAvailable = available;
-let choice = "OFF";
+export const startLandmarks = ownButtons ? (landmarksChoice(saved.landmarks) || landmarksChoice(preset.defaults.landmarks) || "ALL") : "OFF";
+export const landmarksAvailable = ownButtons;
+let choice = "OFF";      // The Landmarks buttons: the Featured ones (and those without a survey)
+let svChoice = "OFF";    // The 1980s Survey's buttons (survey.js): those with a survey
 
 // ---------- Photos (as for the boundary markers) ----------
 
@@ -195,6 +220,9 @@ function thumbnailOf(props) {
 // A photo's gallery item, with its Then & Now pair if it has one (photopairs.js),
 // and its title and details (photocatalog.js) under it
 export function landmarkGalleryItem(file) {
+    const sv = /^survey:([^:]+):(\d+)$/.exec(file);
+    if (sv) return surveyPictures(surveyFacts(sv[1]) || {})[Number(sv[2])] || null;
+    if (/^streetview:/.test(file)) return svItems.get(Number(file.slice(11))) || null;
     const u = landmarkPhotoUrls(file);
     const d = photoDetails(file), title = photoTitle(file);
     return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: title,
@@ -210,17 +238,61 @@ export function landmarkGalleryKey(props) {
     return "landmark:" + props.id;
 }
 
-// more: other gallery options (the photo browser's next and prev, browse.js)
+// Its gallery, as names: its own photos, the survey's photo and sketch
+// ("survey:12:0", "survey:12:1"), then Street View today ("streetview:7",
+// once found: findStreetView)
+export function landmarkGalleryList(props) {
+    const out = landmarkPhotos(props).slice();
+    if (props._survey) surveyPictures(props._survey).forEach((p, i) => out.push(`survey:${props._survey.key}:${i}`));
+    const sv = svFound.get(svKey(props));
+    if (sv) out.push("streetview:" + props.id);
+    return out;
+}
+
+// Google Street View today: the panorama nearest it (within STREET_VIEW_REACH m,
+// for buildings set back from the road), facing its pin. Found once per place.
+const STREET_VIEW_REACH = 90;
+const svFound = new Map();   // "id lat lng" -> its gallery item, or null (none)
+const svAsking = new Map();
+const svItems = new Map();   // id -> its gallery item
+function svKey(props) { return `${props.id} ${props._lat} ${props._lng}`; }
+function findStreetView(props) {
+    const key = svKey(props);
+    if (!streetViewOn || props.NoStreetView === true || props._lat == null) return Promise.resolve(null);
+    if (svFound.has(key)) return Promise.resolve(svFound.get(key));
+    if (svAsking.has(key)) return svAsking.get(key);
+    const ask = streetViewAt(props._lat, props._lng, STREET_VIEW_REACH).then(function (found) {
+        if (!found.ok || found.lat == null) return null;
+        const item = streetViewGalleryItem(found.lat, found.lng, headingTo(found.lat, found.lng, props._lat, props._lng), found);
+        if (props.Gone) item.caption = item.caption.replace(/^Google Street View/, "The site today, Google Street View");
+        item.info = { title: props.Name || "Landmark", line: item.caption };
+        return item;
+    }).catch(() => null).then(function (item) {
+        svFound.set(key, item);
+        svAsking.delete(key);
+        if (item) svItems.set(props.id, item);
+        refreshButtons();
+        return item;
+    });
+    svAsking.set(key, ask);
+    return ask;
+}
+
+// more: other gallery options (the photo browser's next and prev, browse.js);
+// start: a number, or a name in its gallery (e.g. "streetview:7")
 function showPhotos(props, start, layout, more) {
-    const photos = landmarkPhotos(props);
-    if (!photos.length) return;
-    openGallery(Object.assign({
-        title: props.Name || "Landmark",
-        key: landmarkGalleryKey(props),
-        items: photos.map(landmarkGalleryItem),
-        start: start || 0,
-        layout: layout || (start === undefined && photos.length > 1 ? "tiles" : "single")
-    }, more || {}));
+    findStreetView(props).then(function () {
+        const list = landmarkGalleryList(props);
+        if (!list.length) return;
+        const at = typeof start === "string" ? Math.max(0, list.indexOf(start)) : start;
+        openGallery(Object.assign({
+            title: props.Name || "Landmark",
+            key: landmarkGalleryKey(props),
+            items: list.map(landmarkGalleryItem),
+            start: at || 0,
+            layout: layout || (at === undefined && list.length > 1 ? "tiles" : "single")
+        }, more || {}));
+    });
 }
 
 // Chosen with the history or the gallery open: they show this one instead
@@ -229,7 +301,7 @@ function showPhotos(props, start, layout, more) {
 function followChoice(props) {
     if (isHistoryOpen() && historyOpenId() !== props.id) readHistory(props);
     if (isGalleryOpen() && galleryKey() !== landmarkGalleryKey(props)) {
-        if (landmarkPhotos(props).length) showPhotos(props, undefined, "same");
+        if (landmarkGalleryList(props).length || (streetViewOn && props.NoStreetView !== true)) showPhotos(props, undefined, "same");
         else showGalleryMessage(props.Name || "Landmark", "No photos for this landmark yet.");
     }
 }
@@ -249,6 +321,11 @@ function tipPhotoHtml(file) {
     return `<img class="marker-tip-photo" src="${esc(u.thumb)}"${size} alt="">`;
 }
 
+function surveyTipPhoto(s) {
+    const p = surveyPictures(s)[0];
+    return p ? `<img class="marker-tip-photo" src="${esc(p.thumb)}"${tipSize(p.width, p.height)} alt="">` : "";
+}
+
 function tipSize(width, height) {
     if (!width || !height) return "";
     const scale = Math.min(TIP_PHOTO_MAX.width / width, TIP_PHOTO_MAX.height / height);
@@ -257,6 +334,10 @@ function tipSize(width, height) {
 
 // The card's photo (a Then & Now pair fades)
 function cardPhotoHtml(file, name) {
+    if (/^survey:/.test(file)) {
+        const p = landmarkGalleryItem(file);
+        return p ? `<img class="marker-tip-photo" src="${esc(p.thumb)}" alt="Photo of ${esc(name)}">` : "";
+    }
     const pair = landmarkGalleryItem(file).compare;
     const alt = `alt="Photo of ${esc(name)}"`;
     return pair ? pairFadeHtml(pair, `class="marker-tip-photo" ${alt}`, true)
@@ -270,10 +351,12 @@ export function yearOf(text) {
     return m ? Number(m[1]) : null;
 }
 
+const GONE_NO_YEAR = 1984;   // Gone with no year given (e.g. "after the survey", 1981–83): gone from then
 // As of the slider's later year: "hidden" (not built yet), "gone" or "standing"
 function stateOf(props) {
     const to = yearRange()[1];
-    const built = yearOf(props.Built), gone = yearOf(props.Gone);
+    const built = yearOf(props.Built);
+    const gone = yearOf(props.Gone) || (props.Gone ? GONE_NO_YEAR : null);   // e.g. "after the survey"
     if (built && built > to) return "hidden";
     if (gone && gone <= to) return "gone";
     return "standing";
@@ -286,6 +369,34 @@ function yearsText(props) {
     if (built) return `Built ${built}`;
     if (gone) return `Gone ${gone}${how}`;
     return "";
+}
+
+// ---------- From the 1980s Survey ----------
+
+// What a landmark with a survey leaves blank, from the survey (a copy; the
+// editor's data stays as it is). _survey: the survey's facts.
+export function effectiveProps(props) {
+    if (!props) return props;
+    const s = props.Survey ? surveyFacts(props.Survey) : null;
+    if (!s) return Object.assign({}, props);
+    return Object.assign({}, props, {
+        Name: props.Name || s.title,
+        Type: props.Type || surveyLandmarkType(s),
+        Built: props.Built || s.date || null,
+        Address: props.Address || s.address || null,
+        _survey: s
+    });
+}
+
+// Shown with the Landmarks buttons (Featured, or no survey), with the 1980s Survey's (a survey)
+function inLandmarks(props) { return props.Featured === true || !props.Survey; }
+function inSurvey(props) { return Boolean(props.Survey); }
+
+// Whether the buttons now show it (by Featured / Survey and Standing), ignoring the years
+export function landmarkListed(props) {
+    const gone = Boolean(props.Gone);
+    const ok = c => c !== "OFF" && !(c === "STANDING" && gone);
+    return (inLandmarks(props) && ok(choice)) || (inSurvey(props) && ok(svChoice));
 }
 
 // ---------- Look ----------
@@ -305,14 +416,15 @@ function iconFor(props, look) {
               `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
               (accessOf(props) && accessOf(props).badge
                   ? `<span class="lm-badge lm-badge-${accessOf(props).badge}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${BADGES[accessOf(props).badge]}"/></svg></span>` : "") +
-              `<span class="lm-label">${esc(props.Name)}</span>`,
+              `<span class="lm-label">${esc(props.Name)}${editing && props.Survey ? ` (#${esc(props.Survey)})` : ""}</span>`,   // The editor: its survey's number too
         iconSize: [26, 26],
         iconAnchor: [13, 13]
     });
 }
 
 // The one being edited (edit.js): its pin, ringed, as of the slider's years
-export function landmarkEditIcon(props) {
+export function landmarkEditIcon(raw) {
+    const props = effectiveProps(raw);
     const icon = iconFor(props, { state: stateOf(props) === "gone" ? "gone" : "standing", chosen: true });
     icon.options.className += " lm-editing";
     return icon;
@@ -364,7 +476,9 @@ function refresh() {
     all.forEach(function (entry) {
         const state = stateOf(entry.props);
         const search = searchLook(entry);
-        const show = choice !== "OFF" && state !== "hidden" && !(choice === "STANDING" && state === "gone") && search !== "hidden";
+        const ok = c => c !== "OFF" && !(c === "STANDING" && state === "gone");
+        const show = state !== "hidden" && search !== "hidden" &&
+            ((inLandmarks(entry.props) && ok(choice)) || (inSurvey(entry.props) && ok(svChoice)));
         const look = { state: state, chosen: entry === chosen, search: search };
         if (lookKey(look) !== lookKey(entry.look)) {
             if (look.search !== entry.look.search) looksChanged = true;
@@ -394,7 +508,9 @@ function pointOf(geometry) {
     return null;
 }
 
+let lastData = null;
 function draw(data) {
+    lastData = data;
     const chosenId = chosen ? chosen.props.id : null;
     all.forEach(e => cluster.removeLayer(e.marker));
     all.length = 0;
@@ -403,12 +519,16 @@ function draw(data) {
         const point = pointOf(f.geometry);
         if (!point) return;
         const [lng, lat] = point;
-        const props = f.properties || {};
+        const props = effectiveProps(f.properties || {});
+        props._lat = lat;
+        props._lng = lng;
         // What search looks through (a copy: the editor's data stays as it is)
         const search = Object.assign({}, props, {
             TypeLabel: typeOf(props).label,
             AccessLabel: accessOf(props) ? accessOf(props).label : null,
-            Review: props.Seed ? "to check" : null
+            Review: props.Seed || props.ToCheck ? "to check" : null,
+            SurveyNo: props.Survey ? "#" + props.Survey : null,
+            Style: props._survey ? props._survey.style || null : null
         });
         const entry = { props: props, search: search, look: {} };
         const marker = L.marker([lat, lng], { icon: iconFor(props, { state: "standing" }), keyboard: true, title: "" , riseOnHover: true });
@@ -424,7 +544,8 @@ function draw(data) {
                        (props.Address ? `<div class="lm-tip-address">${esc(props.Address)}</div>` : "") +
                        (props.Summary ? `<div class="lm-tip-summary">${esc(props.Summary)}</div>` : "") +
                        (props.LaterUse ? `<div class="lm-tip-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : "") +
-                       (thumb ? tipPhotoHtml(thumb) : "");
+                       (props.Moved && props.OldSite ? `<div class="lm-tip-later"><b>Moved</b> from ${esc(props.OldSite)}</div>` : "") +
+                       (thumb ? tipPhotoHtml(thumb) : props._survey && props._survey.photo ? surveyTipPhoto(props._survey) : "");
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
             // A photo whose size wasn't known: the tooltip moves up to fit it once it's in
             marker.on("tooltipopen", function (e) {
@@ -450,7 +571,14 @@ function draw(data) {
         if (props.id === chosenId) chosen = entry;
     });
     refresh();
+    drawMoved();
     if (chosen) card.innerHTML = cardHtml(chosen.props);
+    map.fire("landmarksloaded");
+    if (sharedPick && sharedPick.kind === "survey" && !sharedDone && surveyFacts(sharedPick.key) !== undefined && all.length) {
+        // An old link to a survey's report (?s=survey-12): its landmark
+        const found = all.find(e => e.props.Survey && String(e.props.Survey).toLowerCase() === sharedPick.key);
+        if (found) { sharedDone = true; setTimeout(() => browseLandmark(found.props.id, { onMap: !saved.center, photos: false }), 0); }
+    }
     if (sharedPick && sharedPick.kind === "landmark" && !chosen && !sharedDone) {
         sharedDone = true;
         const found = all.find(e => e.props.id === sharedPick.id);
@@ -483,7 +611,8 @@ function holdDoubleClickZoom() {
     zoomHold = setTimeout(function () { zoomHold = null; map.doubleClickZoom.enable(); }, DOUBLE_CLICK_MS + 150);
 }
 let sharedDone = false;   // A shared link's landmark is opened once
-if (!editing) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
+if (!editing && available) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
+map.on("surveyfacts", function () { if (lastData) draw(lastData); });   // Survey.json came in: the blanks from the surveys
 
 // ---------- For the editor (edit.js) ----------
 
@@ -499,7 +628,7 @@ export function overrideLandmarkChoice(fn) {
 
 // Whether they're on, and which are showing now (by the year slider and Standing)
 export function landmarksShown() {
-    return choice !== "OFF";
+    return choice !== "OFF" || svChoice !== "OFF";
 }
 
 export function shownLandmarkIds() {
@@ -527,8 +656,8 @@ document.body.appendChild(card);
 function cardHtml(props) {
     const t = typeOf(props);
     const years = yearsText(props);
-    const photos = landmarkPhotos(props);
-    const thumb = thumbnailOf(props);
+    const photos = landmarkGalleryList(props);
+    const thumb = thumbnailOf(props) || (props._survey && props._survey.photo ? `survey:${props._survey.key}:0` : null);
     const gone = stateOf(props) === "gone";
     return `
         <div class="lm-card-head">
@@ -542,6 +671,7 @@ function cardHtml(props) {
         ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
         ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
+        ${props.Moved && props.OldSite ? `<div class="lm-card-later"><b>Moved</b>${props.MovedWhen ? " " + esc(props.MovedWhen) : ""} from ${esc(props.OldSite)}</div>` : ""}
         ${thumb ? `<a href="#" data-lm-photos="${photos.indexOf(thumb)}" title="View the photo${photos.length > 1 ? "s" : ""}">${cardPhotoHtml(thumb, props.Name)}</a>` : ""}
         <div class="lm-card-buttons">${buttonsHtml(props)}</div>
         ${props.Sources ? `<div class="lm-card-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}
@@ -555,15 +685,15 @@ function cardHtml(props) {
 // open already; Open Both only where the two sit side by side
 function buttonsHtml(props) {
     const history = Boolean(props.History) && historyOpenId() !== props.id;
-    const count = landmarkPhotos(props).length;
+    const count = landmarkGalleryList(props).length;
     const photos = count > 0 && galleryKey() !== landmarkGalleryKey(props);
     const both = history && photos && !SMALL_SCREEN.matches && !galleryCoversPage();
-    // The 1980s Survey's report on the same building (survey.js), where that layer is on this page
-    const sv = surveyAvailable ? surveyForLandmark(props.id) : null;
+    // Its details and the 1980s Survey's report, in the reading panel, when no history is written
+    const details = !props.History && props._survey && historyOpenId() !== props.id;
     return (history ? `<button type="button" data-lm-history>Read History</button>` : "") +
+        (details ? `<button type="button" data-lm-history title="Its report in the regional council's survey, 1981–83">${esc(SURVEY_NAME)}</button>` : "") +
         (photos ? `<button type="button" data-lm-photos>Open ${count} photo${count > 1 ? "s" : ""}</button>` : "") +
-        (both ? `<button type="button" data-lm-both>Open Both</button>` : "") +
-        (sv ? `<button type="button" data-lm-survey="${esc(sv.key)}" title="Its report in the regional council's survey, 1981–83">${esc(SURVEY_NAME)}</button>` : "");
+        (both ? `<button type="button" data-lm-both>Open Both</button>` : "");
 }
 
 function refreshButtons() {
@@ -579,7 +709,7 @@ SMALL_SCREEN.addEventListener("change", refreshButtons);
 // (beside each other on wide screens)
 function openBoth(props) {
     if (historyOpenId() !== props.id) readHistory(props);   // Its details there, if no history is written
-    if (landmarkPhotos(props).length && galleryKey() !== landmarkGalleryKey(props)) showPhotos(props);
+    if (landmarkGalleryList(props).length && galleryKey() !== landmarkGalleryKey(props)) showPhotos(props);
     keepInView(props);
 }
 
@@ -599,8 +729,6 @@ card.addEventListener("click", function (e) {
     if (e.target.closest(".plan-info-close")) { e.preventDefault(); unchoose(); return; }
     if (e.target.closest("[data-lm-history]") && chosen) { readHistory(chosen.props); keepInView(chosen.props); return; }
     if (e.target.closest("[data-lm-both]") && chosen) { openBoth(chosen.props); return; }
-    const sv = e.target.closest("[data-lm-survey]");
-    if (sv) { openSurveyByKey(sv.dataset.lmSurvey); return; }
     const photos = e.target.closest("[data-lm-photos]");
     if (photos && chosen) {
         e.preventDefault();
@@ -617,6 +745,7 @@ function choose(entry) {
     map.fire("landmarkchosen");   // A marker's or parcel's card closes (markers.js, parcels.js)
     card.innerHTML = cardHtml(entry.props);
     card.classList.add("visible");
+    findStreetView(entry.props);   // Its gallery's last photo, ready for when it opens
     card.scrollTop = 0;
     if (was && was !== entry) refreshOne(was);
     refreshOne(entry);
@@ -643,12 +772,16 @@ export function chosenLandmarkId() {
 
 // What the reading panel needs to know about landmarks
 export const HISTORY_HELPERS = {
-    photos: landmarkPhotos,
+    photos: landmarkGalleryList,
     photoUrls: landmarkPhotoUrls,
     galleryKey: landmarkGalleryKey,
     galleryItem: landmarkGalleryItem,
     articleUrls: articleUrls,
     articleItem: articleGalleryItem,
+    // After its history (or its details): its facts, then the 1980s Survey's report
+    after: function (props) {
+        return factsHtml(props) + (props._survey ? surveySectionHtml(props._survey, props) : "");
+    },
     details: function (props) {
         return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +
             (props.LaterUse ? `<p><b>Later:</b> ${esc(props.LaterUse)}</p>` : "") +
@@ -662,8 +795,96 @@ export const HISTORY_HELPERS = {
     }
 };
 
+// The facts under its history: built (best estimate, tax card, the survey's),
+// the 1899 Noyes map, today's address, and a move
+function factsHtml(props) {
+    const s = props._survey;
+    const rows = [
+        ["Built (best estimate)", props.Built],
+        ["Built (tax card)", props.BuiltTaxCard],
+        ["Built (1980s survey)", s && s.date],
+        ["On the 1899 Noyes map", props.Noyes1899],
+        ["Address today", props.Address]
+    ].filter(r => r[1]);
+    let html = "";
+    if (props.Moved && props.OldSite) {
+        html += `<p class="lm-moved">Moved${props.MovedWhen ? " " + esc(props.MovedWhen) : ""}: it stood at ` +
+            `<a href="#" data-lm-was="${esc(props.id)}">${esc(props.OldSite)}</a>${props.OldSiteApprox ? " (its exact old site still to be placed)" : ""}` +
+            `${props.Address ? `, and now stands at ${esc(props.Address)}` : ""}.${props.MovedNote ? " " + esc(props.MovedNote) : ""}</p>`;
+    }
+    if (rows.length) html += `<table class="lm-facts"><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`;
+    return html;
+}
+
 function readHistory(props) {
     openHistory(props, HISTORY_HELPERS);
+    findStreetView(props);
+}
+
+// Its old site (the moved note's link): the map goes there
+document.addEventListener("click", function (e) {
+    const a = e.target.closest && e.target.closest("[data-lm-was]");
+    if (!a) return;
+    e.preventDefault();
+    const entry = all.find(x => String(x.props.id) === a.dataset.lmWas);
+    if (entry && entry.props.OldLatitude != null) map.setView([entry.props.OldLatitude, entry.props.OldLongitude], Math.max(map.getZoom(), 18));
+});
+// A picture in the survey's report: its gallery, there
+document.addEventListener("click", function (e) {
+    const a = e.target.closest && e.target.closest("[data-lm-picture]");
+    if (!a) return;
+    e.preventDefault();
+    const entry = all.find(x => x.props.id === historyOpenId());
+    if (entry) showPhotos(entry.props, a.dataset.lmPicture, "single");
+});
+
+// ---------- Moved: the old site's faded pin, and a dotted line to where it stands now ----------
+
+const MOVED_ZOOM = 15;
+const moved = L.layerGroup();
+function drawMoved() {
+    moved.clearLayers();
+    all.forEach(function (entry) {
+        const p = entry.props;
+        if (!p.Moved || typeof p.OldLatitude !== "number" || typeof p.OldLongitude !== "number") return;
+        const from = [p.OldLatitude, p.OldLongitude];
+        const color = p.Gone ? GONE_COLOR : typeOf(p).color;
+        entry.was = L.marker(from, { icon: oldSiteIcon(p), keyboard: false, title: "" });
+        entry.wasLine = L.polyline([from, entry.marker.getLatLng()], { className: "lm-move-line", color: color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
+        if (canHover.matches && !editing) entry.was.bindTooltip(`<b>${esc(p.Name)}</b><div>Where it stood: ${esc(p.OldSite || "")}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
+            { direction: "top", offset: [0, -10], className: "lm-tip" });
+        entry.was.on("click", function (e) {
+            if (choiceOverride) { choiceOverride({ latlng: entry.marker.getLatLng(), originalEvent: e.originalEvent }); return; }
+            choose(entry);
+            followChoice(entry.props);
+        });
+    });
+    showMoved();
+}
+function showMoved() {
+    const zoomed = map.getZoom() >= MOVED_ZOOM;
+    all.forEach(function (entry) {
+        if (!entry.was) return;
+        const show = zoomed && cluster.hasLayer(entry.marker);
+        [entry.was, entry.wasLine].forEach(function (l) {
+            if (show && !moved.hasLayer(l)) moved.addLayer(l);
+            if (!show && moved.hasLayer(l)) moved.removeLayer(l);
+        });
+    });
+    if (!map.hasLayer(moved)) moved.addTo(map);
+}
+map.on("zoomend landmarkschange", showMoved);
+
+// A moved one's old site: faded, labelled "Old site"
+export function oldSiteIcon(props, editingIt) {
+    const t = typeOf(props);
+    return L.divIcon({
+        className: "lm-icon lm-was" + (editingIt ? " lm-editing lm-was-editing" : ""),
+        html: `<div class="lm-pin" style="--lm-color:${props.Gone ? GONE_COLOR : t.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
+              `<span class="lm-label">${editingIt ? "Old site: " + esc(props.Name || "") : "Old site"}</span>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+    });
 }
 
 // [words](landmark:12) in a history: go there and open its card (and its
@@ -722,29 +943,41 @@ export function browseLandmark(id, options) {
 
 registerSearch({
     key: "landmarks", one: "landmark", many: "landmarks", mapOnly: true, order: 2,
-    hint: "Landmarks: names, types or addresses (\"to check\" finds the ones still to be checked)",
+    hint: "Landmarks: names, types, addresses or styles (#12 finds the 1980s Survey's no. 12; \"to check\" finds the ones still to be checked)",
     fields: [
         { field: "Name", label: "Name" },
         { field: "TypeLabel", label: "Type" },
         { field: "Address", label: "Address" },
         { field: "AccessLabel", label: "Access" },
+        { field: "SurveyNo", label: "1980s Survey" },   // #12: survey 12
+        { field: "Style", label: "Style" },
         { field: "Review", label: "Review" }      // "to check": the ones entered from sources (Seed)
     ],
     features: () => all.map(e => e.search),
-    on: () => choice !== "OFF",
-    shown: props => { const s = stateOf(props); return s !== "hidden" && !(choice === "STANDING" && s === "gone"); }
+    on: () => choice !== "OFF" || svChoice !== "OFF",
+    shown: props => { const s = stateOf(props); return s !== "hidden" && landmarkListed(props); }
 });
 
 // ---------- On / off ----------
 
 // "ALL", "STANDING" or "OFF"
 export function setLandmarks(val) {
-    choice = available ? (landmarksChoice(val) || "OFF") : "OFF";
-    const on = choice !== "OFF";
+    choice = ownButtons ? (landmarksChoice(val) || "OFF") : "OFF";
+    turnOn();
+    if (ownButtons) saveSettings({ landmarks: choice });
+}
+
+// The 1980s Survey's buttons (survey.js): its buildings
+export function setSurveyLandmarks(val) {
+    svChoice = available ? (landmarksChoice(val) || "OFF") : "OFF";
+    turnOn();
+}
+
+function turnOn() {
+    const on = choice !== "OFF" || svChoice !== "OFF";
     if (on && !map.hasLayer(cluster)) cluster.addTo(map);
     if (!on && map.hasLayer(cluster)) { map.removeLayer(cluster); unchoose(); }
     document.body.classList.toggle("landmarks-on", on);   // Shows the year slider (plans.css)
     setYearFloor(on);   // The landmarks' early years
     refresh();
-    if (available) saveSettings({ landmarks: choice });
 }

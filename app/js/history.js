@@ -140,6 +140,7 @@ export function historyHtml(props, text, helpers) {
         </header>
         ${photos.length && !helpers.noGalleryButton ? `<button type="button" class="history-gallery-button" data-act="gallery">Open Photo Gallery (${photos.length})</button>` : ""}
         <div class="history-body">${body}</div>
+        ${helpers.after ? `<div class="history-body history-after">${helpers.after(props)}</div>` : ""}
         ${props.Sources && !(text && text.trim()) ? `<div class="history-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}`;   // A written history gives its own (footnotes)
 }
 
@@ -158,7 +159,7 @@ export function openHistory(props, helpers) {
         const note = helpers.emptyNote !== undefined ? helpers.emptyNote : "No full history has been written for this landmark yet.";
         article.innerHTML = historyHtml(props, "", helpers)
             .replace(/<div class="history-body">[\s\S]*?<\/div>/, () => `<div class="history-body">${helpers.details(props)}` +
-                (note ? `<p class="history-empty">${esc(note)}</p>` : "") + `</div>`);
+                (note && !(helpers.after && props._survey) ? `<p class="history-empty">${esc(note)}</p>` : "") + `</div>`);   // A survey's report says plenty
         galleryButton();
         map.fire("historychange");
         return;

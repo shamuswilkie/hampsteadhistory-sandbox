@@ -566,7 +566,7 @@ function renderList() {
         const st = saved.surveys[s.key] || {};
         return `<button type="button" class="sr-item${s.key === view.key ? " current" : ""}" data-key="${esc(s.key)}">` +
             `<span class="sr-mark">${houseDone(s) ? "✓" : doneCount(s) ? `<small>${doneCount(s)}/${rowsOf(s).length}</small>` : ""}</span><b>#${esc(s.key)}</b> ${esc(s.name || "(no name)")}` +
-            `<span class="sr-addr">${data && metaOf(s.key, "gone") ? '<span class="sr-gone-mark">Gone</span> ' : ""}${esc(data ? todayAddress(s) : s.address)}</span>${(st.notes || "").trim() ? `<span class="sr-note-mark" title="Has notes">✎</span>` : ""}</button>`;
+            `<span class="sr-addr">${esc(s.address)}</span>${(st.notes || "").trim() ? `<span class="sr-note-mark" title="Has notes">✎</span>` : ""}</button>`;
     }).join("") || `<p class="sr-none">Nothing matches.</p>`;
     const cur = el.querySelector(".sr-item.current");
     if (cur) cur.scrollIntoView({ block: "nearest" });
@@ -612,11 +612,6 @@ function renderHead() {
         <button type="button" data-sr="prev" title="Previous survey (←)">◀</button>
         <button type="button" data-sr="next" title="Next survey (→)">▶</button>
         <div class="sr-title"><b>#${esc(s.key)} ${esc(s.name || "(no name)")}</b><span>Survey: ${esc(s.address)}</span></div>
-        ${data ? `<div class="sr-today">
-            <label class="sr-gone${metaOf(s.key, "gone") ? " on" : ""}" title="The building no longer exists"><input type="checkbox" data-sr="gone"${metaOf(s.key, "gone") ? " checked" : ""}> Gone</label>
-            <label title="Today's street address (starts as the survey's)">Today's address <input type="text" data-sr="addr" value="${esc(todayAddress(s))}" placeholder="${esc(s.address)}"${todayAddress(s) !== s.address ? ' class="changed"' : ""}></label>
-            <label title="The year built on the town's tax card">Tax card year built <input type="text" class="sr-year" data-sr="taxyear" value="${esc(metaOf(s.key, "taxYear") || "")}" placeholder="—"></label>
-            <label title="The name shown at this place on the 1899 Noyes map">1899 Noyes map <input type="text" class="sr-noyes" data-sr="noyes" value="${esc(metaOf(s.key, "noyes1899") || "")}" placeholder="—"></label></div>` : ""}
         <div class="sr-modes" role="group" aria-label="View">${modes.map(([m, icon, name, title]) =>
             `<button type="button" data-mode="${m}" class="${view.mode === m ? "on" : ""}" title="${title}" aria-pressed="${view.mode === m}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}</div>
         <div class="sr-pagebtns" role="group" aria-label="Pages (↑ ↓)">Page ${rows.map((r, n) => `<button type="button" data-page="${r}" class="${r === view.r ? "on" : ""}${pageDone(s.key, r) ? " done" : ""}" title="${esc(s.rows[r].label)}${pageDone(s.key, r) ? " (reviewed)" : ""}" aria-pressed="${r === view.r}">${n + 1}${pageDone(s.key, r) ? " ✓" : ""}</button>`).join("")}</div>

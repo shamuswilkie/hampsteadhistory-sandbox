@@ -53,9 +53,9 @@ export function shareLink() {
     else if (marker !== null) parts.push("s=marker-" + marker);
     else if (landmark !== null && landmark !== undefined) parts.push("s=landmark-" + landmark);
     const history = historyOpenId();
-    const survey = openSurveyKey();
+    const survey = typeof history === "string" && history.startsWith("survey-") ? openSurveyKey() : null;   // A survey's own report (no landmark yet)
     if (survey !== null) {
-        // A 1980s Survey report open: its link (survey.js opens it)
+        // A 1980s Survey report open: its link (a landmark's opens as the landmark's)
         parts = parts.filter(part => !/^s=/.test(part));
         parts.push("s=survey-" + survey, "h=1");
     } else if (history !== null) {

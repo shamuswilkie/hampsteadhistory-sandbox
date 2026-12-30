@@ -124,12 +124,12 @@
 
 .sv-description section { break-inside: avoid; }
 
-.history-body .sv-description h3 {
+.history-body .sv-description h4 {
     font-size: 1.02em;
     margin: .6em 0 .2em;
 }
 
-.sv-description h3 small { font-weight: 400; color: #6b6459; }
+.sv-description h4 small { font-weight: 400; color: #6b6459; }
 
 .sv-cont { white-space: pre-wrap; }
 
@@ -229,3 +229,10 @@
 .sv-editing .sv-pin { cursor: move; }
 .sv-editing .sv-label { font-weight: 700; }
 .leaflet-container .sv-icon.sv-editing { z-index: 1000 !important; }
+
+/* The survey's report at the end of its landmark's reading panel (landmarks.js) */
+.history-body .sv-report { margin-top: 1.6em; padding-top: .8em; border-top: 2px solid #d8cfc0; }
+.history-body .sv-report-title { margin: 0 0 .1em; }
+.history-body .sv-report-sub { margin: 0 0 .7em; color: #6b6459; }
+.history-body .sv-report h3 { font-size: 1.08em; margin: 1em 0 .3em; }
+.history-body .sv-source { color: #6b6459; font-size: .88em; margin-top: 1em; }

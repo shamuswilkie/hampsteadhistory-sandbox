@@ -52,16 +52,17 @@ import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
-         landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS } from "./landmarks.js";
+         landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
+         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames, yearInName } from "./photopairs.js";
 import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIMING } from "../../assets/gallery/compare.js";
 import { makeFadeGif } from "./gifmaker.js";
-import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl } from "./streetview.js";
+import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl, headingTo } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
 import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
-import { setSurveyPlaces, overrideSurveyChoice, surveysShown, shownSurveyIds, surveyFacts, allSurveyFacts, surveyEditIcon, surveyOldSiteIcon } from "./survey.js";
+import { surveyFacts, allSurveyFacts, surveyLandmarkType } from "./survey.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -252,43 +253,76 @@ const LAYERS = {
         label: "Landmarks", one: "landmark", file: "Landmarks.geojson", shape: "Point",
         photoFolder: "photos", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,   // All of them, the hidden too (👁)
         editIcon: p => landmarkEditIcon(p),   // The one being edited looks like itself
+        cameras: true,
+        reminders: ["ToCheck"],   // Listed by Check all, but saving with it is fine
         fields: [
-            { key: "Name", label: "Name", type: "text", hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house" },
+            { key: "Survey", label: "1980s Survey", type: "select", get options() { return landmarkSurveyChoices(); }, optionLabel: k => landmarkSurveyLabel(k), empty: "None",
+              hint: "The survey of this building, 1981–83 (only those not on another landmark). Its blanks below then come from the survey (shown in gray), and its reading panel ends with the survey's report" },
+            { key: "SurveyWhat", label: "In the survey", type: "shown", value: p => landmarkSurveyWhat(p) },
+            { key: "Featured", label: "Featured", type: "checkbox",
+              hint: "Shown with the Landmarks buttons. Unticked, one with a survey shows only with the 1980s Survey's buttons (one without a survey always shows)" },
+            { key: "Name", label: "Name", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).title : "",
+              hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house. With a survey, blank: the survey's (in gray)" },
             { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label,
+              empty: p => landmarkSurvey(p) ? `From the survey: ${LANDMARK_TYPES[surveyLandmarkType(landmarkSurvey(p))].label}` : "",
               hint: "Its original use (an old school that's now a house is a School: say what it became under Later use)" },
-            { key: "Built", label: "Built", type: "text", hint: "As you'd write it: 1790, c. 1790, by 1857... The year in it decides when it appears on the year slider; leave empty if not known" },
-            { key: "Gone", label: "Gone", type: "text", hint: "When it burned, was razed or moved away (empty if it's still there). From then on its pin is gray" },
-            { key: "GoneHow", label: "How it went", type: "text", hint: "e.g. burned, razed, moved (a moved building: add it again where it went)" },
+            { key: "Built", label: "Built (best estimate)", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).date || "" : "",
+              hint: "As you'd write it: 1790, c. 1790, by 1857... The year in it decides when it appears on the year slider. With a survey, blank: the survey's date (in gray)" },
+            { key: "BuiltTaxCard", label: "Built (tax card)", type: "text", hint: "The year built on the town's tax card" },
+            { key: "Built1980s", label: "Built (1980s survey)", type: "shown", value: p => landmarkSurvey(p) ? landmarkSurvey(p).date || "" : "" },
+            { key: "Noyes1899", label: "1899 Noyes map", type: "text", hint: "The name shown at this place on the 1899 Noyes map" },
+            { key: "Gone", label: "Gone", type: "text", hint: "When it burned, was razed or moved away (empty if it's still there), e.g. 1931, or after the survey. From then on its pin is gray (no year: from 1984)" },
+            { key: "GoneHow", label: "How it went", type: "text", hint: "e.g. burned, razed" },
             { key: "LaterUse", label: "Later use", type: "textarea", hint: "What it became, e.g. a house since 1920; the town hall since 1958" },
-            { key: "Address", label: "Address", type: "text" },
+            { key: "Address", label: "Address", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).address || "" : "",
+              hint: "Today's street address. With a survey, blank: the survey's (in gray)" },
+            { key: "Moved", label: "Moved", type: "checkbox", hint: "It stands at its pin now. Ticked: a faded \"Old site\" pin shows: drag it to where it stood" },
+            { key: "OldSite", label: "Where it stood", type: "text", hint: "As its page should say, e.g. 130 Central Street" },
+            { key: "OldSiteApprox", label: "Old site approximate", type: "checkbox", hint: "Its page says the exact old site is still to be placed" },
+            { key: "MovedWhen", label: "When it moved", type: "text", hint: "e.g. in 1990, or after the survey" },
+            { key: "MovedNote", label: "About the move", type: "textarea" },
+            { key: "Approx", label: "Its place is approximate", type: "checkbox" },
             { key: "Access", label: "Access", type: "select", options: Object.keys(ACCESS), optionLabel: a => ACCESS[a].label, empty: "Not known",
               hint: "Public: open to visit. View from road: on private land, but it can be seen from a public road. Private: no public access" },
             { key: "AccessNote", label: "Access note", type: "text", hint: "Optional, e.g. open Saturdays 1–4; ask at the town office" },
             { key: "Summary", label: "Summary", type: "textarea", hint: "A sentence or two for its card" },
             { key: "Sources", label: "Sources", type: "textarea", hint: "Where the facts come from, separated by semicolons" },
+            { key: "ToCheck", label: "To check", type: "checkbox", hint: "Something to look at (why: below). Listed by Check all; doesn't stop saving" },
+            { key: "CheckWhy", label: "What to check", type: "text" },
             { key: "Seed", label: "Still to be checked", type: "checkbox", hint: "Ticked on the ones Claude entered from published sources and the 1892 atlas: untick it once you've checked its place and details" },
             { key: "Cameras", label: "Cameras", type: "cameras",
               hint: "The photo locations whose photos it shows: they're added to its photos (and kept added as the cameras change). The likeliest first; point at one to see it on the map" },
-            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order; the starred one shows on its card. 👁 hides one on the website (and shows it again); 📷: from one of its cameras" }
+            { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order (the survey's photo and sketch come after them, then Street View); the starred one shows on its card. 👁 hides one on the website (and shows it again); 📷: from one of its cameras" },
+            { key: "NoStreetView", label: "No Street View", type: "checkbox", hint: "Leave Google's Street View out of its gallery (e.g. when the nearest view doesn't show it)" }
         ],
-        order: ["id", "Name", "Type", "Built", "Gone", "GoneHow", "LaterUse", "Address", "Access", "AccessNote", "Summary", "Sources", "Cameras", "Photos", "Photo", "HiddenPhotos", "History", "Seed", "Test"],
+        order: ["id", "Name", "Type", "Featured", "Survey", "Built", "BuiltTaxCard", "Noyes1899", "Gone", "GoneHow", "LaterUse", "Address",
+                "Moved", "OldLongitude", "OldLatitude", "OldSite", "OldSiteApprox", "MovedWhen", "MovedNote", "Approx", "ToCheck", "CheckWhy",
+                "Summary", "Sources", "Access", "AccessNote", "History", "Cameras", "Photos", "Photo", "HiddenPhotos", "NoStreetView", "Seed", "Test"],
         // The hover card's order (as on the map's hover and card); the photo last
-        tipOrder: ["Name", "Type", "Built", "Gone", "GoneHow", "Access", "AccessNote", "Address", "Summary", "LaterUse", "Sources", "Seed", "Photos"],
-        blank: { Name: "", Type: "", Built: null, Gone: null, GoneHow: null, LaterUse: null, Address: null, Access: null, AccessNote: null,
-                 Summary: null, Sources: null, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null, Seed: false },
-        check: function (p) {
+        tipOrder: ["Name", "SurveyWhat", "Type", "Built", "BuiltTaxCard", "Gone", "GoneHow", "Access", "AccessNote", "Address", "OldSite", "Summary", "LaterUse", "CheckWhy", "Seed", "Photos"],
+        blank: { Name: "", Type: "", Featured: true, Survey: null, Built: null, BuiltTaxCard: null, Noyes1899: null, Gone: null, GoneHow: null, LaterUse: null, Address: null,
+                 Moved: false, OldLongitude: null, OldLatitude: null, OldSite: null, OldSiteApprox: false, MovedWhen: null, MovedNote: null, Approx: false,
+                 ToCheck: false, CheckWhy: null, Access: null, AccessNote: null, Summary: null, Sources: null, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null,
+                 NoStreetView: false, Seed: false },
+        check: function (p, f) {
             const problems = {};
-            if (!String(p.Name || "").trim()) problems.Name = "Enter its name";
-            if (!LANDMARK_TYPES[p.Type]) problems.Type = p.Type ? `"${p.Type}" isn't one of the types: choose one` : "Choose its type";
+            const s = landmarkSurvey(p);
+            if (!String(p.Name || "").trim() && !s) problems.Name = "Enter its name";
+            if (p.Type ? !LANDMARK_TYPES[p.Type] : !s) problems.Type = p.Type ? `"${p.Type}" isn't one of the types: choose one` : "Choose its type";
+            if (p.Survey && allSurveyFacts().length && !s) problems.Survey = `There's no survey #${p.Survey}`;
+            else if (p.Survey && data.landmarks && data.landmarks.features.some(g => g !== f && !data.landmarks.removed.has(g.properties.id) && String(g.properties.Survey) === String(p.Survey)))
+                problems.Survey = `Survey #${p.Survey} is on another landmark too`;
             const built = yearOf(p.Built), gone = yearOf(p.Gone);
             if (p.Built && !built) problems.Built = "Put a year in it (e.g. 1790 or c. 1790), or leave it empty";
-            if (p.Gone && !gone) problems.Gone = "Put a year in it (e.g. 1931), or leave it empty if it's still there";
+            if (p.BuiltTaxCard && !yearOf(p.BuiltTaxCard)) problems.BuiltTaxCard = "Put a year in it, or leave it empty";
             if (built && gone && gone < built) problems.Gone = `Gone (${gone}) before it was built (${built})`;
             if (p.GoneHow && !p.Gone) problems.Gone = "Say when it went (or clear How it went)";
+            if (p.Moved && !String(p.OldSite || "").trim()) problems.OldSite = "Say where it stood (for its page)";
+            if (p.ToCheck) problems.ToCheck = p.CheckWhy ? `To check: ${p.CheckWhy}` : "To check: untick it once it's done";
             if (p.Access && !ACCESS[p.Access]) problems.Access = `"${p.Access}" isn't one of the choices`;
             return problems;
         },
-        name: function (p) { return p.Name ? String(p.Name) : `Landmark ${p.id}`; },
+        name: p => landmarkName(p),
         show: setLandmarksData,
         style: { color: "#00B7FF", weight: 3 }
     },
@@ -320,63 +354,6 @@ const LAYERS = {
         },
         name: function (p) { return p.Description ? String(p.Description).slice(0, 50) : `Photo location ${p.id}`; },
         show: setPhotoSpotsData,
-        style: { color: "#00B7FF", weight: 3 }
-    },
-    // The 1980s Survey (survey.js): where each survey's building is, from
-    // SurveyPlaces.geojson (the survey's facts are Survey.json's, from the House
-    // survey window and make_survey_site.py). One pin a survey: drag it onto
-    // its building (with Snap to buildings, it lands on the centre of the
-    // building it's dropped on, from FEMA's footprints); + places one that
-    // isn't on the map yet; Delete takes a pin off (the survey stays, not on
-    // the map). Moved: a faded pin for where it stood when surveyed, to drag
-    // to its old site (surveyOldSite below). Cameras and photos as a landmark's.
-    surveys: {
-        label: "1980s Survey", one: "survey pin", file: "SurveyPlaces.geojson", shape: "Point",
-        photoFolder: "photos", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,
-        editIcon: p => surveyEditIcon(p),
-        cameras: true,
-        reminders: ["ToCheck"],   // Listed by Check all, but saving with it is fine
-        fields: [
-            { key: "Key", label: "Survey", type: "select", get options() { return surveyKeyChoices(); }, optionLabel: k => surveyKeyLabel(k),
-              hint: "Which survey this pin is (for a new pin: one of those not on the map yet)" },
-            { key: "Address1981", label: "In the survey", type: "shown", value: p => surveyWhat(p) },
-            { key: "ToCheck", label: "Still to be checked", type: "checkbox", hint: "Its place needs a look (why: below). Untick it once it's right" },
-            { key: "CheckWhy", label: "Why", type: "text", hint: "What to check (the generator's notes, or your own)" },
-            { key: "Approx", label: "Its place is approximate", type: "checkbox", hint: "Its report says so" },
-            { key: "Moved", label: "Moved since the survey", type: "checkbox", hint: "Its pin is where it stands now. Ticked: a faded \"Old site\" pin shows: drag it to where it stood when surveyed" },
-            { key: "OldSite", label: "Where it stood", type: "text", hint: "As its report should say, e.g. Central Street" },
-            { key: "OldSiteApprox", label: "Old site approximate", type: "checkbox", hint: "Its report says the exact old site is still to be placed" },
-            { key: "NowAt", label: "Where it stands now", type: "text", hint: "Its address today, e.g. 10 Munroe Drive" },
-            { key: "MovedWhen", label: "When it moved", type: "text", hint: "e.g. in 1990, or after the survey" },
-            { key: "MovedNote", label: "About the move", type: "textarea" },
-            { key: "Landmark", label: "Landmark", type: "select", get options() { return surveyLandmarkChoices(); }, optionLabel: id => surveyLandmarkLabel(id), empty: "None",
-              hint: "The landmark of the same building: each links to the other, and with Landmarks on the landmark's pin stands for both" },
-            { key: "LandmarkProbable", label: "Probably the same building", type: "checkbox", hint: "Not sure yet: its report says \"probably\"" },
-            { key: "Cameras", label: "Cameras", type: "cameras",
-              hint: "The photo locations whose photos it shows: they're added to its photos (and kept added as the cameras change). The likeliest first; point at one to see it on the map" },
-            { key: "Photos", label: "Photos", type: "photos", hint: "Its own (interiors, other views...), after the survey's photo and sketch, in gallery order. 👁 hides one on the website; 📷: from one of its cameras" }
-        ],
-        order: ["id", "Key", "ToCheck", "CheckWhy", "Approx", "Moved", "OldLongitude", "OldLatitude", "OldSite", "OldSiteApprox", "NowAt", "MovedWhen", "MovedNote",
-                "Landmark", "LandmarkProbable", "Cameras", "Photos", "Photo", "HiddenPhotos"],
-        tipOrder: ["Address1981", "ToCheck", "CheckWhy", "Approx", "Moved", "OldSite", "NowAt", "Landmark", "Photos"],
-        blank: { Key: null, ToCheck: false, CheckWhy: null, Approx: false, Moved: false, OldLongitude: null, OldLatitude: null, OldSite: null, OldSiteApprox: false,
-                 NowAt: null, MovedWhen: null, MovedNote: null, Landmark: null, LandmarkProbable: false, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null },
-        check: function (p, f) {
-            const problems = {};
-            const key = p.Key == null ? "" : String(p.Key);
-            if (!key) problems.Key = "Choose which survey this is";
-            else if (allSurveyFacts().length && !surveyFacts(key)) problems.Key = `There's no survey #${key}`;
-            else if (data.surveys && data.surveys.features.some(g => g !== f && !data.surveys.removed.has(g.properties.id) && String(g.properties.Key) === key)) problems.Key = `Survey #${key} has another pin too`;
-            if (p.ToCheck) problems.ToCheck = p.CheckWhy ? `To check: ${p.CheckWhy}` : "Still to be checked: untick it once its place is right";
-            if (p.Moved) {
-                if (!String(p.OldSite || "").trim()) problems.OldSite = "Say where it stood (for its report)";
-                if (!String(p.NowAt || "").trim()) problems.NowAt = "Say where it stands now (for its report)";
-            }
-            if (p.Landmark && data.landmarks && !data.landmarks.byId.has(Number(p.Landmark))) problems.Landmark = `There's no landmark ${p.Landmark}`;
-            return problems;
-        },
-        name: p => surveyPinName(p),
-        show: setSurveyPlaces,
         style: { color: "#00B7FF", weight: 3 }
     },
     // Pins fitting an old map (basemaps.js) to today's ground: a line of two
@@ -901,9 +878,8 @@ function defaultHint() {
             : "Pins bend an old map to fit today's: each goes from a spot on the old map to the same spot today. Choose the old map below (and show it from the basemap list, overlaid on an aerial or topo). With \"Show fitted\" off, it shows where its source puts it: + then click the spot on the old map, then the same spot today. Click a pin to change it.";
     }
     if (!isLayerShown(active)) return `${cfg.label} are turned off in the settings panel: turn them on to edit them.`;
-    if (selected && selected.key === "landmarks") return "Drag it to move it. Unsaved changes show on the map as you type.";
-    if (selected && selected.key === "surveys") return "Drag it onto its building" + (surveySnap ? " (it snaps to the building it's dropped on)" : "") + ". A moved one: drag its faded Old site pin to where it stood.";
-    if (active === "surveys") return "Click a survey's pin to edit it (orange rings: still to be checked), or + to place one that isn't on the map yet. \"Check all\" lists those to check.";
+    if (selected && selected.key === "landmarks") return "Drag it to move it (Street View, lower right, shows the view from the nearest road). A moved one: drag its faded Old site pin to where it stood.";
+    if (active === "landmarks" && surveysWithoutLandmark()) return `Click a landmark to edit it, or + to add one. ${surveysWithoutLandmark()} of the 1980s Survey's buildings have no landmark yet: + then choose it under "1980s Survey".`;
     if (selected && selected.key === "photospots") return "Drag the camera to move it, and the round handle to aim it (or type its Direction). Unsaved changes show on the map as you type.";
     if (active === "photospots") return "Click a camera to edit it, or + (beside Photo locations) to add one where you stood. Only those shown for the year slider's years (and the Photos choice) can be clicked.";
     if (selected && LAYERS[selected.key].shape === "Point") return "Drag the marker to move it (it snaps to nearby walls, plans and markers). Typing its GPS position moves it there.";
@@ -1050,7 +1026,7 @@ function nextId(key) {
 }
 
 function changed(key) {
-    if (key === "photospots") queueStreetView();
+    if (key === "photospots" || key === "landmarks") queueStreetView();
     storeEdits(key);
     bboxCache.delete(key);
     refreshPanel();
@@ -1077,7 +1053,6 @@ function isLayerShown(key) {
     if (key === "markers") return markersShown();
     if (key === "landmarks") return landmarksShown();
     if (key === "photospots") return photoSpotsShown();
-    if (key === "surveys") return surveysShown();
     if (key === "pins") return active === "pins";
     return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
@@ -1088,7 +1063,6 @@ function shownIds(key) {
     if (key === "markers") return markersShown() ? null : new Set();
     if (key === "landmarks") return landmarksShown() ? shownLandmarkIds() : new Set();   // By the year slider and Standing
     if (key === "photospots") return photoSpotsShown() ? shownPhotoSpotIds() : new Set();   // By the year slider and Then & Now
-    if (key === "surveys") return surveysShown() ? shownSurveyIds() : new Set();   // By All / Standing
     if (key === "pins") {
         if (active !== "pins" || !data.pins) return new Set();
         return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
@@ -1222,7 +1196,7 @@ document.addEventListener("pointerdown", function (e) {
 // marker), then lines, then shapes. While something is being edited, a shape
 // counts only when the click is on its edge: a click inside one just lets go
 // (as a click on empty map does).
-const PICK_ORDER = ["landmarks", "surveys", "photospots", "markers", "walls", "plans", "nhdot"];
+const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot"];
 
 function otherAt(latlng, first) {
     const keys = first ? [first].concat(PICK_ORDER.filter(k => k !== first)) : PICK_ORDER;
@@ -1265,7 +1239,6 @@ overridePlanChoice(function (e) { onPick(e.latlng, e.originalEvent.target); });
 overrideMarkerChoice(function (e) { onPick(e.latlng, e.originalEvent.target, "markers"); });
 overrideLandmarkChoice(function (e) { onPick(e.latlng, null, "landmarks"); });
 overridePhotoSpotChoice(function (e) { onPick(e.latlng, null, "photospots"); });
-overrideSurveyChoice(function (e) { onPick(e.latlng, null, "surveys"); });
 setMarkerTooltips(false);   // The form shows the details
 setPlanHover(false);   // The editor does its own highlighting
 
@@ -1337,10 +1310,10 @@ function select(key, id, zoom, keepHistory) {
     });
     redraw(key);
     if (key === "photospots") showAimHandle();
-    if (key === "surveys") {
+    if (key === "landmarks") {
         showOldSite();
-        layer.on("pm:drag", oldSiteFollow);
-        layer.on("pm:dragend", snapSurveyPin);
+        queueStreetView();
+        layer.on("pm:drag", function () { oldSiteFollow(); queueStreetView(); });
     }
     if (zoom && layer.getBounds) map.fitBounds(layer.getBounds(), { maxZoom: 19, padding: [80, 80] });
     else if (zoom) map.setView(layer.getLatLng(), Math.max(map.getZoom(), 17));
@@ -1358,105 +1331,44 @@ function geometryEdited() {
     if (LAYERS[selected.key].shape === "Point" || LAYERS[selected.key].keepEdited) redraw(selected.key);   // The town line follows; an old map refits
 }
 
-// ---------- The 1980s Survey's pins ----------
+// ---------- Landmarks and the 1980s Survey ----------
 
-// Its name: its address in the survey and its number, e.g. 85 Brown Hill Road (#2)
-function surveyPinName(p) {
-    const s = p.Key ? surveyFacts(p.Key) : null;
-    return s ? `${s.address || s.title} (#${s.key})` : p.Key ? `Survey #${p.Key}` : "New survey pin";
+// What a landmark with a survey (Survey) leaves blank comes from the survey
+// (landmarks.js): the form shows it in gray
+function landmarkSurvey(p) {
+    return p && p.Survey ? surveyFacts(p.Survey) : null;
 }
-// What the survey is: its name and address (and gone, if it is)
-function surveyWhat(p) {
-    const s = p.Key ? surveyFacts(p.Key) : null;
+function landmarkName(p) {
+    const s = landmarkSurvey(p);
+    const name = p.Name ? String(p.Name) : s ? s.title : `Landmark ${p.id}`;
+    return p.Survey ? `${name} (#${p.Survey})` : name;
+}
+// What the survey says, for the form
+function landmarkSurveyWhat(p) {
+    const s = landmarkSurvey(p);
     if (!s) return "";
-    return [s.title !== s.address ? s.title : "", s.address].filter(Boolean).join(", ") + (s.gone ? " (no longer standing)" : "");
+    return [s.title !== s.address ? s.title : "", s.address, s.date ? "built " + s.date : "", s.style, s.type].filter(Boolean).join(" · ");
 }
-// The surveys a pin can be: those without one, and its own
-function surveyKeyChoices() {
-    const own = selected && selected.key === "surveys" ? data.surveys.byId.get(selected.id).properties.Key : null;
-    const taken = new Set(data.surveys ? data.surveys.features.filter(f => !data.surveys.removed.has(f.properties.id)).map(f => String(f.properties.Key)) : []);
+// The surveys a landmark can be: those without a landmark, and its own
+function landmarkSurveyChoices() {
+    const own = selected && selected.key === "landmarks" ? data.landmarks.byId.get(selected.id).properties.Survey : null;
+    const taken = new Set(data.landmarks ? data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && f.properties.Survey)
+        .map(f => String(f.properties.Survey)) : []);
     return allSurveyFacts().map(s => s.key).filter(k => !taken.has(k) || k === String(own));
 }
-function surveyKeyLabel(k) {
+function landmarkSurveyLabel(k) {
     const s = surveyFacts(k);
     return s ? `#${k} ${s.address || s.title}` : `#${k}`;
 }
-function surveyLandmarkChoices() {
-    if (!data.landmarks) return [];
-    return data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id))
-        .sort((a, b) => LAYERS.landmarks.name(a.properties).localeCompare(LAYERS.landmarks.name(b.properties)))
-        .map(f => String(f.properties.id));
-}
-function surveyLandmarkLabel(id) {
-    const f = data.landmarks && data.landmarks.byId.get(Number(id));
-    return f ? LAYERS.landmarks.name(f.properties) : `Landmark ${id}`;
+// Surveys with no landmark yet
+function surveysWithoutLandmark() {
+    if (!data.landmarks) return 0;
+    const taken = new Set(data.landmarks.features.filter(f => !data.landmarks.removed.has(f.properties.id) && f.properties.Survey).map(f => String(f.properties.Survey)));
+    return allSurveyFacts().filter(s => !taken.has(s.key)).length;
 }
 
-// Snap to buildings: a dropped pin goes to the centre of the building it's on
-// (or the nearest within 20 m), from FEMA's USA Structures footprints
-var SURVEY_SNAP_KEY = "hampsteadHistory.edit.surveySnap";   // var: the hint can ask before this line runs
-var surveySnap = readLocal(SURVEY_SNAP_KEY) !== false;
-const FEMA_STRUCTURES = "https://services2.arcgis.com/FiaPA4ga0iQKduv3/ArcGIS/rest/services/USA_Structures_View/FeatureServer/0/query";
-async function buildingCentre(ll) {
-    const d = 0.0003;
-    const q = new URLSearchParams({ geometry: [ll.lng - d, ll.lat - d, ll.lng + d, ll.lat + d].join(","), geometryType: "esriGeometryEnvelope",
-        inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "OBJECTID", returnGeometry: true, outSR: 4326, f: "json" });
-    const r = await (await fetch(FEMA_STRUCTURES + "?" + q)).json();
-    const kx = 81500, ky = 111000;   // Metres a degree here
-    const centre = ring => {   // In metres about its first point (degrees lose too much)
-        const [ox, oy] = ring[0];
-        let a = 0, x = 0, y = 0;
-        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-            const xj = (ring[j][0] - ox) * kx, yj = (ring[j][1] - oy) * ky, xi = (ring[i][0] - ox) * kx, yi = (ring[i][1] - oy) * ky;
-            const f = xj * yi - xi * yj;
-            a += f; x += (xj + xi) * f; y += (yj + yi) * f;
-        }
-        a /= 2;
-        return a ? [ox + x / (6 * a) / kx, oy + y / (6 * a) / ky] : ring[0];
-    };
-    const inside = (pt, ring) => {
-        let c = false;
-        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-            const [xi, yi] = ring[i], [xj, yj] = ring[j];
-            if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) c = !c;
-        }
-        return c;
-    };
-    let best = null, bestD = 20;
-    (r.features || []).forEach(function (f) {
-        const ring = f.geometry.rings[0], c = centre(ring);
-        const dist = inside([ll.lng, ll.lat], ring) ? 0 : Math.hypot((c[0] - ll.lng) * kx, (c[1] - ll.lat) * ky);
-        if (dist < bestD) { bestD = dist; best = c; }
-    });
-    return best ? L.latLng(+best[1].toFixed(6), +best[0].toFixed(6)) : null;
-}
-async function snapSurveyPin() {
-    if (!surveySnap || !selected || selected.key !== "surveys") return;
-    const { id, layer } = selected;
-    let at = null;
-    try { at = await buildingCentre(layer.getLatLng()); } catch (err) { console.warn("Couldn't reach the building footprints:", err); }
-    if (!selected || selected.key !== "surveys" || selected.id !== id) return;
-    if (!at) { setNote("No building there to snap to: left where it was dropped."); return; }
-    layer.setLatLng(at);
-    geometryEdited();
-    record(true);
-    oldSiteFollow();
-    setNote("");
-}
-function surveyFormTop(key) {
-    if (key !== "surveys") return "";
-    return `<div class="edit-field edit-checkbox"><label><input type="checkbox" class="edit-survey-snap"${surveySnap ? " checked" : ""}> Snap to buildings when dropped</label>` +
-        `<div class="edit-field-hint">It lands on the centre of the building it's dropped on (FEMA's building outlines)</div><div class="edit-problem"></div></div>`;
-}
-form.addEventListener("change", function (e) {
-    if (!e.target.classList.contains("edit-survey-snap")) return;
-    surveySnap = e.target.checked;
-    writeLocal(SURVEY_SNAP_KEY, surveySnap);
-    setHint(defaultHint());
-});
-
-// A moved one's old site: a faded pin (dragged to where it stood when surveyed)
-// and a dotted line to where it stands now. Ticking Moved puts it beside the pin.
+// A moved one's old site: a faded pin (dragged to where it stood) and a dotted
+// line to where it stands now. Ticking Moved puts it beside the pin.
 var oldSite = null;   // { marker, line } (var: finish can run before this line)
 function hideOldSite() {
     if (!oldSite) return;
@@ -1466,8 +1378,8 @@ function hideOldSite() {
 }
 function showOldSite() {
     hideOldSite();
-    if (!selected || selected.key !== "surveys") return;
-    const p = data.surveys.byId.get(selected.id).properties;
+    if (!selected || selected.key !== "landmarks") return;
+    const p = data.landmarks.byId.get(selected.id).properties;
     if (!p.Moved) return;
     const here = selected.layer.getLatLng();
     if (typeof p.OldLatitude !== "number" || typeof p.OldLongitude !== "number") {
@@ -1476,18 +1388,18 @@ function showOldSite() {
         p.OldLongitude = +at.lng.toFixed(6);
     }
     const ll = L.latLng(p.OldLatitude, p.OldLongitude);
-    const marker = L.marker(ll, { icon: surveyOldSiteIcon(p), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
+    const marker = L.marker(ll, { icon: landmarkOldSiteIcon(effectiveLandmark(p), true), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
     const line = L.polyline([ll, here], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
     marker.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
     marker.on("drag", oldSiteFollow);
     marker.on("dragend", function () {
         dragging = false;
         lastDrag = Date.now();
-        if (!selected || selected.key !== "surveys") return;
-        const q = data.surveys.byId.get(selected.id).properties, at = marker.getLatLng();
+        if (!selected || selected.key !== "landmarks") return;
+        const q = data.landmarks.byId.get(selected.id).properties, at = marker.getLatLng();
         q.OldLatitude = +at.lat.toFixed(6);
         q.OldLongitude = +at.lng.toFixed(6);
-        changed("surveys");
+        changed("landmarks");
         record(true);
         refreshPanel();
     });
@@ -1609,7 +1521,10 @@ function queueStreetView() {
 
 function updateStreetView() {
     clearTimeout(svTimer);
-    const props = selected && selected.key === "photospots" && data.photospots && data.photospots.byId.get(selected.id);
+    // A camera: from where it is, facing its Direction. A landmark: from the
+    // panorama nearest it (within 90 m), facing it, as its gallery's
+    const kind = selected && (selected.key === "photospots" || selected.key === "landmarks") ? selected.key : null;
+    const props = kind && data[kind] && data[kind].byId.get(selected.id);
     if (!props || !selected.layer.getLatLng) {
         svBox.hidden = true;
         return;
@@ -1620,9 +1535,10 @@ function updateStreetView() {
     svBox.querySelector(".edit-sv-maps").href = streetViewMapsUrl(ll.lat, ll.lng, p.Direction);
     const body = svBox.querySelector(".edit-sv-body");
     if (svPrefs.folded) return;
-    if (p.NoStreetView === true) {   // Ticked off for this camera
+    const what = kind === "landmarks" ? "landmark" : "camera";
+    if (p.NoStreetView === true) {   // Ticked off for this one
         svBox.querySelector(".edit-sv-title").textContent = "Street View";
-        if (svUrl !== "off") body.innerHTML = `<p class="edit-sv-note">Turned off for this camera ("No Street View" is ticked), so its gallery won't have one.</p>`;
+        if (svUrl !== "off") body.innerHTML = `<p class="edit-sv-note">Turned off for this ${what} ("No Street View" is ticked), so its gallery won't have one.</p>`;
         svUrl = "off";
         svAsked = {};
         return;
@@ -1634,18 +1550,23 @@ function updateStreetView() {
         return;
     }
     const asked = svAsked = {};
-    streetViewAt(ll.lat, ll.lng).then(function (found) {
+    streetViewAt(ll.lat, ll.lng, kind === "landmarks" ? 90 : undefined).then(function (found) {
         if (asked !== svAsked || svPrefs.folded) return;   // Moved on since
         const title = svBox.querySelector(".edit-sv-title");
         const when = found.ok && streetViewDate(found.date);
         title.textContent = when ? "Street View · " + when : "Street View";
         if (!found.ok) {
-            if (svUrl !== "nothing") body.innerHTML = `<p class="edit-sv-note">No Street View within 50 m of here, so this camera's gallery won't have one. ` +
-                `Move the camera near a road with Street View and it shows here.</p>`;
+            if (svUrl !== "nothing") body.innerHTML = kind === "landmarks"
+                ? `<p class="edit-sv-note">No Street View within 90 m of here, so this landmark's gallery won't have one.</p>`
+                : `<p class="edit-sv-note">No Street View within 50 m of here, so this camera's gallery won't have one. ` +
+                  `Move the camera near a road with Street View and it shows here.</p>`;
             svUrl = "nothing";
             return;
         }
-        const url = streetViewEmbedUrl(ll.lat, ll.lng, p.Direction, found.pano);
+        const url = kind === "landmarks" && found.lat != null
+            ? streetViewEmbedUrl(found.lat, found.lng, headingTo(found.lat, found.lng, ll.lat, ll.lng), found.pano)
+            : streetViewEmbedUrl(ll.lat, ll.lng, p.Direction, found.pano);
+        if (kind === "landmarks" && found.lat != null) svBox.querySelector(".edit-sv-maps").href = streetViewMapsUrl(found.lat, found.lng, headingTo(found.lat, found.lng, ll.lat, ll.lng));
         if (url === svUrl && body.querySelector("iframe")) return;
         svUrl = url;
         body.innerHTML = `<iframe src="${esc(url)}" title="Google Street View" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
@@ -1982,24 +1903,29 @@ function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// A select's empty choice: its text (field.empty: text, or from the feature)
+function emptyOf(field, p) {
+    return typeof field.empty === "function" ? field.empty(p) : field.empty;
+}
+
 function renderForm() {
     if (!selected) { form.innerHTML = ""; syncPhotoDock(); return; }
     const cfg = LAYERS[selected.key];
     const p = data[selected.key].byId.get(selected.id).properties;
-    let html = surveyFormTop(selected.key);
+    let html = "";
     cfg.fields.forEach(function (field) {
         const value = field.value ? field.value(p) : p[field.key];
         let input;
         if (field.type === "select") {
             const options = field.options.includes(value) || !value ? field.options : [value].concat(field.options);
             input = `<select name="${field.key}">
-                ${field.empty ? `<option value=""${value ? "" : " selected"}>${esc(field.empty)}</option>` : value ? "" : `<option value="" selected>Choose…</option>`}
+                ${emptyOf(field, p) ? `<option value=""${value ? "" : " selected"}>${esc(emptyOf(field, p))}</option>` : value ? "" : `<option value="" selected>Choose…</option>`}
                 ${options.map(o => `<option value="${esc(o)}"${o === value ? " selected" : ""}>${esc(field.optionLabel ? field.optionLabel(o) : o)}${field.options.includes(o) ? "" : " (no longer used)"}</option>`).join("")}
             </select>`;
         } else if (field.type === "checkbox") {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
         } else if (field.type === "textarea") {
-            input = `<textarea name="${field.key}" rows="3">${esc(value)}</textarea>`;
+            input = `<textarea name="${field.key}" rows="3"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>${esc(value)}</textarea>`;
         } else if (field.type === "photos") {
             input = photosHtml(p);
         } else if (field.type === "cameras") {
@@ -2010,7 +1936,7 @@ function renderForm() {
         } else if (field.type === "shown") {
             input = `<span class="edit-value">${value == null || value === "" ? "–" : esc(typeof value === "number" ? value.toFixed(3) : value)}</span>`;
         } else {
-            input = `<input type="text" name="${field.key}" value="${esc(value)}">`;
+            input = `<input type="text" name="${field.key}" value="${esc(value)}"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>`;
         }
         const checkbox = field.type === "checkbox";
         html += `<div class="edit-field${checkbox ? " edit-checkbox" : ""}" data-field="${field.key}">
@@ -2815,7 +2741,7 @@ const STOP_WORDS = new Set(["from", "the", "with", "hampstead", "north", "south"
 const words = t => new Set(String(t || "").toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w)));
 function cameraCandidates(f) {
     const p = f.properties, here = pointLatLng(f);
-    const mine = new Set(layerPhotos(selected ? selected.key : "landmarks", p)), name = words(p.Name || surveyWhat(p));
+    const mine = new Set(layerPhotos(selected ? selected.key : "landmarks", p)), name = words(p.Name || (landmarkSurvey(p) ? landmarkSurvey(p).title + " " + landmarkSurvey(p).address : ""));
     return data.photospots.features.filter(c => !data.photospots.removed.has(c.properties.id)).map(function (c) {
         const q = c.properties, at = pointLatLng(c);
         const dist = map.distance(here, at);
@@ -3890,7 +3816,12 @@ form.addEventListener("input", function (e) {
     props[field.key] = fieldValue(field, e.target);
     if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
     if (field.key === "Direction") placeAimHandle();
-    if (selected.key === "surveys" && field.key === "Moved") showOldSite();
+    if (selected.key === "landmarks" && field.key === "Moved") {
+        if (!props.Moved) { props.OldLatitude = null; props.OldLongitude = null; }   // Unticked: no old site
+        showOldSite();
+    }
+    if (selected.key === "landmarks" && field.key === "Survey") renderForm();   // Its blanks from the new survey (gray)
+    if (selected.key === "landmarks" && field.key === "NoStreetView") queueStreetView();
     showProblems();
     changed(selected.key);
 
@@ -4122,11 +4053,11 @@ const CATALOG_API = {
     fillImages: root => fillLocalPhotos(root),
     usedBy: function (file) {
         const out = [];
-        ["landmarks", "surveys", "photospots"].forEach(function (key) {
+        ["landmarks", "photospots"].forEach(function (key) {
             if (!data[key]) return;
             data[key].features.forEach(function (f) {
                 if (data[key].removed.has(f.properties.id)) return;
-                if (layerPhotos(key, f.properties).includes(file)) out.push(`${LAYERS[key].name(f.properties)} (${key === "landmarks" ? "landmark" : key === "surveys" ? "1980s Survey" : "camera"})`);
+                if (layerPhotos(key, f.properties).includes(file)) out.push(`${LAYERS[key].name(f.properties)} (${key === "landmarks" ? "landmark" : "camera"})`);
             });
         });
         return out;
@@ -4147,13 +4078,13 @@ const CATALOG_API = {
 // written histories that show or link it (photo:…)
 async function photoReferences(file) {
     const out = { landmarks: [], cameras: [], pair: [], histories: [] };
-    ["landmarks", "surveys", "photospots"].forEach(function (key) {
+    ["landmarks", "photospots"].forEach(function (key) {
         if (!data[key]) return;
         data[key].features.forEach(function (f) {
             const p = f.properties;
             if (data[key].removed.has(p.id)) return;
             if (layerPhotos(key, p).includes(file) || p.Photo === file || hiddenOf(p).includes(file)) {
-                out[key === "photospots" ? "cameras" : "landmarks"].push(LAYERS[key].name(p) + (key === "surveys" ? " (1980s Survey)" : ""));
+                out[key === "photospots" ? "cameras" : "landmarks"].push(LAYERS[key].name(p));
             }
         });
     });
@@ -4187,8 +4118,8 @@ async function deletePhotoEverywhere(file) {
     const pair = filePair("photos", file);
     const files = [file].concat(pair ? [pair.then, ...pair.more.map(m => m.file), pair.now].filter(Boolean) : []);
     const gone = new Set(files);
-    // Off the landmarks, surveys and cameras
-    ["landmarks", "surveys", "photospots"].forEach(function (key) {
+    // Off the landmarks and cameras
+    ["landmarks", "photospots"].forEach(function (key) {
         if (!data[key]) return;
         let touched = false;
         data[key].features.forEach(function (f) {
