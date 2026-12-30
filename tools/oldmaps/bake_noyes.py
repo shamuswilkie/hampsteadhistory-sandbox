@@ -1,7 +1,4 @@
-"""Bake the Noyes 1899 map's labels into its image, then fade it.
-
-The labels themselves stay drawn by the site (app/js/noyes.js), crisp at every
-zoom. What this bakes into the map's image is what they need from it:
+"""Make the Noyes 1899 map's images from its cleaned scan and its labels.
 
 1. A break in the map's ink under each name whose label has Paper ticked: the
    ink there painted over with the map's own paper (its local colour, with the
@@ -9,15 +6,17 @@ zoom. What this bakes into the map's image is what they need from it:
    (12 m when blank), with soft edges; and a narrow one along every leader
    line (a line's width clear each side of it, fading over another), so a
    leader crossing a road reads as its own line.
-3. The labels themselves, inked in: names, squares (corners rounded a pixel)
-   and leaders, with ragged edges and uneven ink like the map's own printing
-   (the site draws them only in the editor).
 2. Paper around every label, as if the labels were ink: the whole image is
    faded out evenly around its ink and its labels (fade.py's rule), so a label
    off the scanned page still sits on the map's paper, which fades out around
    it like it does around a river or a name printed on the map. Past the
    scan's own edges the paper is made from the grain sample, so the map can
    reach out to labels placed beyond them.
+3. The labels themselves, inked: names, squares (corners rounded a pixel) and
+   leaders, with ragged edges and uneven ink like the map's own printing, in an
+   image of their own laid on the ground (out-labels.png, north up, not bent by
+   the pins, so the names keep their shapes); the website lays it over the map
+   (the editor draws live labels instead while its 1899 Noyes layer is edited).
 
 The image grows by PAD pixels on every side for that; the map's placement in
 basemaps.js (place.b, size, bounds) and each label's Px, Py go with it. Run it
@@ -25,6 +24,7 @@ again whenever labels move, then retile:
 
   python bake_noyes.py cleaned.png site_folder out.png
   python tile_noyes.py out.png site_folder/assets/oldmaps/noyes-1899 --rgba
+  python tile_noyes.py out-labels.png site_folder/assets/oldmaps/noyes-1899-labels --rgba
   python bake_noyes.py cleaned.png site_folder out-nobreaks.png --no-breaks
   python tile_noyes.py out-nobreaks.png site_folder/assets/oldmaps/noyes-1899-nobreaks --rgba
 
@@ -88,10 +88,11 @@ def fit_warp(points):
         return mx + dx * keep, my + dy * keep
     return warp
 
-def ink_label(canvas, parts, font, font_w, mpp, to_image, lw, W, H):
-    """Names, squares and leaders drawn into one mask (4× over, then down), then
-    made to look printed: edges roughened by fine noise, the ink a little uneven,
-    a touch of spread; laid on in the map's own ink colour."""
+def ink_label(parts, font, font_w, mpp, to_image, lw, W, H):
+    """Names, squares and leaders (in pixels of the image they go in, to_image
+    from the screen frame) drawn into one mask (4× over, then down), then made
+    to look printed: edges roughened by fine noise, the ink a little uneven, a
+    touch of spread. Returns the ink's alpha."""
     SS = 4
     mask = np.zeros((H, W), np.uint8)
     fpx = font_w / mpp                                    # The names' size in image pixels
@@ -143,14 +144,10 @@ def ink_label(canvas, parts, font, font_w, mpp, to_image, lw, W, H):
             crop = cv2.resize(crop, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
             mask[y0:y1, x0:x1] = np.maximum(mask[y0:y1, x0:x1], crop)
 
-    # Printed, not drawn: only near the labels (the rest of the map is left as it is)
-    ys, xs = np.nonzero(mask)
-    if not len(ys): return
+    # Printed, not drawn: returned as how much ink there is at each pixel (0–255)
+    out = np.zeros((H, W), np.uint8)
+    if not mask.any(): return out
     rng = np.random.default_rng(1899)
-    # The map's own ink colour: its darkest strokes
-    sample = canvas[::7, ::7].reshape(-1, 3)
-    darkest = sample[sample.sum(1) < np.percentile(sample.sum(1), 1.5)]
-    ink = np.median(darkest, 0).astype(np.float32) if len(darkest) else np.array([34, 26, 18], np.float32)
     for y0 in range(0, H, 1024):
         y1 = min(H, y0 + 1024)
         band = mask[max(0, y0 - 16):min(H, y1 + 16)]
@@ -169,9 +166,8 @@ def ink_label(canvas, parts, font, font_w, mpp, to_image, lw, W, H):
         # Uneven ink: a little lighter here and there, with specks of paper showing through
         density = np.clip(0.97 + 0.03 * coarse - 0.08 * np.clip(fine - 2.2, 0, None), 0.8, 1)
         a = cv2.GaussianBlur(edge * density, (0, 0), 0.45)[top:top + (y1 - y0)]
-        a = a[..., None]
-        region = canvas[y0:y1].astype(np.float32)
-        canvas[y0:y1] = (region * (1 - a) + ink * a).astype(np.uint8)
+        out[y0:y1] = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+    return out
 
 
 def main():
@@ -232,7 +228,7 @@ def main():
         return np.array(pts)
 
     ink_shapes, break_shapes, leader_breaks = [], [], []
-    drawn_labels = []   # What is inked in: ("text", text, start, turn, left), ("square", poly, inner poly or None), ("leader", line)   # Polygons in padded image pixels; breaks with their soft edge (pixels)
+    drawn_labels = []   # What is inked, on the ground (screen frame): ("text", text, start, turn, left), ("square", poly, inner or None), ("leader", line)   # Polygons in padded image pixels; breaks with their soft edge (pixels)
     for f in labels:
         p = f["properties"]
         g = f.get("geometry")
@@ -251,7 +247,14 @@ def main():
             line = (1 - ts) ** 2 * P0 + 2 * (1 - ts) * ts * ctrl + ts ** 2 * A
             ink_shapes.append(("line", np.stack(to_image(line[:, 0], line[:, 1]), 1), max(2, font_w * 0.05 / mpp)))
             # The leader as noyes.js draws it (curve()): from the square's edge to just short of the name
-            r1 = s * 0.75 if s else font_w * 0.3; r2 = font_w * 0.25
+            # It leaves the square a clear gap from its edge, whichever way it goes (noyes.js)
+            r2 = font_w * 0.25
+            if s:
+                toward = ctrl if isinstance(p.get("Via"), list) else A
+                tt_ = math.atan2(toward[1] - P0[1], toward[0] - P0[0]) - math.radians(p.get("Angle") or 0)
+                r1 = (s / 2) / max(abs(math.cos(tt_)), abs(math.sin(tt_))) + font_w * LEADER_WIDTH * 1.5
+            else:
+                r1 = font_w * 0.3
             if isinstance(p.get("Via"), list):
                 drawn = [q for q in line if np.hypot(*(q - P0)) >= r1 and np.hypot(*(q - A)) >= r2]
             else:
@@ -261,7 +264,7 @@ def main():
                 drawn = np.array(drawn)
                 line_px = np.stack(to_image(drawn[:, 0], drawn[:, 1]), 1)
                 leader_breaks.append(line_px)
-                drawn_labels.append(("leader", line_px))
+                drawn_labels.append(("leader", drawn))
         else:
             A = P0; gap = s * 0.75 + font_w * 0.15 if s else font_w * 0.25
         start = A + np.array(u) * gap
@@ -289,8 +292,7 @@ def main():
             if kind != "house":
                 sw = max(mpp, s * SQ_LINE)
                 inner = rounded(P0[0], P0[1], su[0], su[1], -s / 2 + sw, s / 2 - sw, -s / 2 + sw, s / 2 - sw, mpp * 0.5, 4)
-                inner = np.stack(to_image(inner[:, 0], inner[:, 1]), 1)
-            drawn_labels.append(("square", np.stack(to_image(outer[:, 0], outer[:, 1]), 1), inner))
+            drawn_labels.append(("square", outer, inner))
 
     # ---- The canvas: the scan in the middle, paper grain round it (uint8, in strips: it is large) ----
     grain = np.asarray(Image.open(f"{site}/assets/oldmaps/noyes-paper.webp").convert("RGB"))
@@ -359,9 +361,10 @@ def main():
         tt = np.clip((d - 1.5 * lw) / lw, 0, 1)
         lay_paper(x0, y0, x1, y1, (1 - tt * tt * (3 - 2 * tt)).astype(np.float32))
 
-    # ---- The labels, inked in ----
-    if breaks:
-        ink_label(canvas, drawn_labels, font, font_w, mpp, to_image, lw, W, H)
+    # ---- The labels, inked: on the ground, in an image of their own (see the end) ----
+    sample = canvas[::7, ::7].reshape(-1, 3)
+    darkest = sample[sample.sum(1) < np.percentile(sample.sum(1), 1.5)]
+    ink_colour = np.median(darkest, 0).astype(np.float32) if len(darkest) else np.array([34, 26, 18], np.float32)
 
     # ---- 2. The fade, around the ink and the labels ----
     hs, ws = H // S, W // S
@@ -394,6 +397,37 @@ def main():
     alpha = (cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR) * 255).astype(np.uint8)
     rgba = np.dstack([canvas, alpha]); del canvas, alpha
     Image.fromarray(rgba, "RGBA").save(out)
+    del rgba
+
+    # The labels' own image, on the ground: not bent by the pins (the website lays
+    # it over the map), so the names keep their shapes; MPP web metres a pixel, north up
+    labels_out = None
+    if breaks:
+        pts = []
+        for part in drawn_labels:
+            if part[0] == "text":
+                r_ = (font.getlength(part[1]) / 1000 + 1) * font_w
+                pts += [part[2] - r_, part[2] + r_]
+            else:
+                pts += [part[1].min(0), part[1].max(0)]
+        pts = np.array(pts)
+        X0, Y0 = pts.min(0) - 40; X1, Y1 = pts.max(0) + 40
+        W2, H2 = int(math.ceil((X1 - X0) / mpp)), int(math.ceil((Y1 - Y0) / mpp))
+        to_px = lambda X, Y: ((np.asarray(X) - X0) / mpp, (np.asarray(Y) - Y0) / mpp)
+        parts_px = []
+        for part in drawn_labels:
+            if part[0] == "text": parts_px.append(part)
+            elif part[0] == "square":
+                parts_px.append(("square", np.stack(to_px(part[1][:, 0], part[1][:, 1]), 1),
+                                 None if part[2] is None else np.stack(to_px(part[2][:, 0], part[2][:, 1]), 1)))
+            else: parts_px.append(("leader", np.stack(to_px(part[1][:, 0], part[1][:, 1]), 1)))
+        a2 = ink_label(parts_px, font, font_w, mpp, to_px, lw, W2, H2)
+        rgb2 = np.empty((H2, W2, 3), np.uint8); rgb2[:] = ink_colour.astype(np.uint8)
+        labels_out = out[:-4] + "-labels.png"
+        Image.fromarray(np.dstack([rgb2, a2]), "RGBA").save(labels_out)
+        lc = lambda X, Y: (math.degrees(2 * math.atan(math.exp(-Y * math.pi / WORLD_HALF))) - 90, X * 180 / WORLD_HALF)
+        labels_info = {"size": [W2, H2], "place": {"a": [mpp, 0], "b": [X0, -Y0]},
+                       "bounds": [lc(X0, Y1), lc(X1, Y0)], "file": labels_out}
 
     # The placement of the padded image: b' = b − a·(PAD − i·PAD)
     nb = (br - (ar * PAD + ai * PAD), bi - (ai * PAD - ar * PAD))
@@ -402,7 +436,8 @@ def main():
         wx_, wy_ = ar * x + ai * y + nb[0], ai * x - ar * y + nb[1]
         corners.append((math.degrees(2 * math.atan(math.exp(wy_ * math.pi / WORLD_HALF))) - 90, wx_ * 180 / WORLD_HALF))
     print(json.dumps({"size": [W, H], "place_b": nb, "bounds": [[min(c[0] for c in corners), min(c[1] for c in corners)],
-                      [max(c[0] for c in corners), max(c[1] for c in corners)]], "breaks": len(break_shapes), "leaders": len(leader_breaks), "labels": len(labels)}))
+                      [max(c[0] for c in corners), max(c[1] for c in corners)]], "breaks": len(break_shapes), "leaders": len(leader_breaks), "labels": len(labels),
+                      "labels_image": labels_info if labels_out else None}))
 
 if __name__ == "__main__":
     main()

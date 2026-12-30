@@ -28,7 +28,7 @@
 import { map } from "./map.js";
 import { fetchJSON } from "./utils.js";
 import { presetName } from "./presets.js";
-import { oldMapLayer } from "./basemaps.js";
+import { oldMapLayer, oldMapLabels } from "./basemaps.js";
 
 export const NOYES_MAP = "Noyes Hampstead (1899)";
 export const NOYES_KINDS = {
@@ -102,8 +102,16 @@ export function noyesLayout(props, latlng, ppm) {
     if (Array.isArray(props.Label)) {
         anchor = map.latLngToLayerPoint(L.latLng(props.Label[0], props.Label[1]));
         gap = fontPx * 0.15;
-        leader = curve(p, anchor, Array.isArray(props.Via) ? map.latLngToLayerPoint(L.latLng(props.Via[0], props.Via[1])) : null,
-            s ? s * 0.75 : fontPx * 0.3, fontPx * 0.25);
+        const via = Array.isArray(props.Via) ? map.latLngToLayerPoint(L.latLng(props.Via[0], props.Via[1])) : null;
+        // It leaves the square a clear gap from its edge, whichever way it goes (a corner is further out)
+        let r1 = fontPx * 0.3;
+        if (s) {
+            const toward = via ? via.multiplyBy(2).subtract(p.add(anchor).divideBy(2)) : anchor;   // Its first direction
+            const t = Math.atan2(toward.y - p.y, toward.x - p.x) - rad(props.Angle == null ? 0 : Number(props.Angle));
+            const lw = fontPx * LEADER_WIDTH;
+            r1 = (s / 2) / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))) + lw * 1.5;
+        }
+        leader = curve(p, anchor, via, r1, fontPx * 0.25);
     } else {
         gap = s ? s * 0.75 + fontPx * 0.15 : fontPx * 0.25;
     }
@@ -305,19 +313,45 @@ let published = false;
 function sync() {
     const on = Boolean(labels && forced && !published);
     useTiles(forced && !published ? "/noyes-1899-nobreaks/" : "/noyes-1899/");
+    // The inked labels (their own image, on the ground) over the map, whenever it shows as published
+    const tiles = oldMapLayer(NOYES_MAP), inked = oldMapLabels(NOYES_MAP);
+    if (inked) {
+        const want = Boolean(tiles && map.hasLayer(tiles) && !(forced && !published));
+        if (want && !map.hasLayer(inked)) layInked();
+        if (!want && map.hasLayer(inked)) map.removeLayer(inked);
+    }
     if (on && !map.hasLayer(layer)) layer.addTo(map);
     if (!on && map.hasLayer(layer)) map.removeLayer(layer);
     if (on) layer._draw();
 }
+// The inked labels go just over the map, as see-through as it and stacked with it
+function layInked() {
+    const tiles = oldMapLayer(NOYES_MAP), inked = oldMapLabels(NOYES_MAP);
+    if (!tiles || !inked) return;
+    if (map.hasLayer(inked)) map.removeLayer(inked);
+    inked.setOpacity(tiles.options.opacity == null ? 1 : tiles.options.opacity);
+    if (tiles.options.zIndex != null) inked.setZIndex(tiles.options.zIndex);
+    inked.addTo(map);   // Added after the map, so over it at the same level
+}
 const tiles = oldMapLayer(NOYES_MAP);
 if (tiles) {
-    tiles.on("add remove", () => setTimeout(sync, 0));
-    // The paper behind names goes as see-through as the map
+    tiles.on("add", () => setTimeout(function () { const inked = oldMapLabels(NOYES_MAP); if (inked && map.hasLayer(inked)) layInked(); sync(); }, 0));
+    tiles.on("remove", () => setTimeout(sync, 0));
+    // The paper behind names, and the inked labels, go as see-through as the map
     const setOpacity = tiles.setOpacity;
     tiles.setOpacity = function (o) {
         const back = setOpacity.apply(this, arguments);
         const g = layer._svg && layer._svg.querySelector(".noyes-papers");
         if (g) g.setAttribute("opacity", o);
+        const inked = oldMapLabels(NOYES_MAP);
+        if (inked) inked.setOpacity(o);
+        return back;
+    };
+    const setZIndex = tiles.setZIndex;
+    tiles.setZIndex = function (z) {
+        const back = setZIndex.apply(this, arguments);
+        const inked = oldMapLabels(NOYES_MAP);
+        if (inked) inked.setZIndex(z);
         return back;
     };
 }

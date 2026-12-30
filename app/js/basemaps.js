@@ -1544,6 +1544,17 @@ export function oldMapLayer(name) {
     return basemapLayers[name] || null;
 }
 
+// An old map's labels, inked in an image of their own laid on the ground (not
+// bent by the map's pins, so the names keep their shapes), which noyes.js lays
+// over the map: made with the map by tools/oldmaps/bake_noyes.py
+const OLD_MAP_LABELS = {
+    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899-labels/", import.meta.url).href + "{z}/{x}_{y}.webp", {
+        place: { a: [1.3746661572603596, 0], b: [-7928876.175128743, 5299029.94700582] },
+        size: [8752, 6932], levels: 7, minZoom: 10, maxNativeZoom: 18,
+        bounds: L.latLngBounds([42.8521, -71.2264], [42.9150, -71.1182]) })
+};
+export function oldMapLabels(name) { return OLD_MAP_LABELS[name] || null; }
+
 // The old map's pins, loaded (the editor's unsaved ones once it's handed them over)
 export function readyOldMapPins() {
     return loadOldMapPins();
