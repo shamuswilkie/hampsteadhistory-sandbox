@@ -131,6 +131,16 @@
 {"type":"Feature","properties":{"id":132,"Map":"Noyes 1899","Name":"Wash Pond River Dam"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.19381895307365,42.879271486340116],[-71.19553348687106,42.88302942853567]]]}},
 {"type":"Feature","properties":{"id":133,"Map":"Noyes 1899","Name":"Island Pond East"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.20818614959718,42.87266180780587],[-71.19986057281496,42.87266180780587]]]}},
 {"type":"Feature","properties":{"id":134,"Map":"Noyes 1899","Name":"Governor's Island"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.21809959411623,42.876278597411904],[-71.21166229248048,42.873416633573896]]]}},
-{"type":"Feature","properties":{"id":135,"Map":"Noyes 1899","Name":"Main & Old County Road"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1972025020721,42.8850639585328],[-71.19336376710972,42.88529742489664]]]}}
+{"type":"Feature","properties":{"id":135,"Map":"Noyes 1899","Name":"Main & Old County Road"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1972025020721,42.8850639585328],[-71.19336376710972,42.88529742489664]]]}},
+{"type":"Feature","properties":{"id":136,"Map":"Noyes 1899","Name":"Main & Railroad"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.21590554714204,42.90218748037546],[-71.2167799472809,42.9019281310536]]]}},
+{"type":"Feature","properties":{"id":137,"Map":"Noyes 1899","Name":"Main @ Ordway"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.21690869331361,42.89950748477372],[-71.21626496315004,42.89968825060404]]]}},
+{"type":"Feature","properties":{"id":138,"Map":"Noyes 1899","Name":"Main Bend 1"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.20652318000795,42.89204060703642],[-71.20530009269716,42.89218995345155]]]}},
+{"type":"Feature","properties":{"id":139,"Map":"Noyes 1899","Name":"Main Bend 2"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.20864748954774,42.892103489781604],[-71.2069094181061,42.892441483438496]]]}},
+{"type":"Feature","properties":{"id":140,"Map":"Noyes 1899","Name":"Main Bend 3"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.2000094821829,42.88729852891394],[-71.19908393738962,42.888610328543315]]]}},
+{"type":"Feature","properties":{"id":141,"Map":"Noyes 1899","Name":"Main Bend 44"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.19850736850198,42.88622016425877],[-71.19632247587519,42.88575323763192]]]}},
+{"type":"Feature","properties":{"id":142,"Map":"Noyes 1899","Name":"West Road @ Brown"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.19185686111452,42.861409091743795],[-71.19076251983644,42.86147986995292]]]}},
+{"type":"Feature","properties":{"id":143,"Map":"Noyes 1899","Name":"Stage Road bend"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.17426112949066,42.860133562314104],[-71.17348731335198,42.859799902650806]]]}},
+{"type":"Feature","properties":{"id":144,"Map":"Noyes 1899","Name":"East Road bend 1"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.16465670565196,42.874562617362514],[-71.16261595524708,42.87495735335351]]]}},
+{"type":"Feature","properties":{"id":145,"Map":"Noyes 1899","Name":"East Road bend 2"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.15306463643755,42.868429986054416],[-71.15192667152773,42.86880808067805]]]}}
 ]
 }
