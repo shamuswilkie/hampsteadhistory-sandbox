@@ -1001,7 +1001,7 @@ export function movePath(from, to, via, rFrom, rTo) {
     const v = via ? map.latLngToLayerPoint(via) : a.add(b).divideBy(2);
     const c = v.multiplyBy(2).subtract(a.add(b).divideBy(2));   // The control point that puts v at the middle
     const at = s => L.point((1 - s) * (1 - s) * a.x + 2 * (1 - s) * s * c.x + s * s * b.x, (1 - s) * (1 - s) * a.y + 2 * (1 - s) * s * c.y + s * s * b.y);
-    const steps = via ? 48 : 1;
+    const steps = via ? Math.max(48, Math.ceil((a.distanceTo(v) + v.distanceTo(b)) / 2)) : 1;   // A point every 2 px or so: its ends land close to the pins' edges
     let pts = [];
     for (let i = 0; i <= steps; i++) pts.push(at(i / steps));
     if (!via) {   // Straight: just its ends, moved in
