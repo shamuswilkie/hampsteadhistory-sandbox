@@ -306,8 +306,21 @@ export function setNoyesShown(on) {
     forced = on;
     sync();
 }
+// The preview also swaps the map's image for the one made without the breaks
+// (assets/oldmaps/noyes-1899-nobreaks: faded round the labels as they were
+// when it was made, its ink whole), so the patches show where breaks would go
 export function setNoyesPaper(on) {
     paperOn = on;
+    const tiles = oldMapLayer(NOYES_MAP);
+    if (tiles && tiles._fileUrl) {
+        const base = tiles._baseUrl || (tiles._baseUrl = tiles._fileUrl);
+        const url = on ? base.replace("/noyes-1899/", "/noyes-1899-nobreaks/") : base;
+        if (url !== tiles._fileUrl) {
+            tiles._fileUrl = url;
+            tiles._cache = new Map();
+            if (map.hasLayer(tiles)) tiles.redraw();
+        }
+    }
     if (map.hasLayer(layer)) layer._draw();
 }
 export function setNoyesPick(fn) {

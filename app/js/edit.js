@@ -591,7 +591,7 @@ panel.innerHTML = `
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
-        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper> Preview the paper under names (the map has it baked in as it was last made)</label>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper> Preview the paper under names (on the map made without its breaks)</label>
         <div class="edit-noyes-buttons">
             <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
             <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>

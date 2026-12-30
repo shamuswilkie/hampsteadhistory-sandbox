@@ -20,6 +20,11 @@ again whenever labels move, then retile:
 
   python bake_noyes.py cleaned.png site_folder out.png
   python tile_noyes.py out.png site_folder/assets/oldmaps/noyes-1899 --rgba
+  python bake_noyes.py cleaned.png site_folder out-nobreaks.png --no-breaks
+  python tile_noyes.py out-nobreaks.png site_folder/assets/oldmaps/noyes-1899-nobreaks --rgba
+
+--no-breaks: the same, with the ink left whole (the editor's preview of the
+paper under names shows the map made this way, for judging where breaks go).
 
 site_folder is the website folder (its app/data/NoyesLabels.geojson,
 NoyesStyle.json, OldMapPins.geojson and assets/fonts/IMFellEnglish-Regular.ttf
@@ -77,7 +82,9 @@ def fit_warp(points):
     return warp
 
 def main():
-    src, site, out = sys.argv[1:4]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    src, site, out = args[:3]
+    breaks = "--no-breaks" not in sys.argv
     labels = json.load(open(f"{site}/app/data/NoyesLabels.geojson", encoding="utf-8"))["features"]
     style = json.load(open(f"{site}/app/data/NoyesStyle.json", encoding="utf-8"))
     pins = []
@@ -183,7 +190,7 @@ def main():
         canvas[PAD + y0:PAD + y1, PAD:PAD + W0] = (im[y0:y1] * keep + part * (1 - keep)).astype(np.uint8)
 
     # ---- 1. Breaks in the ink under names with Paper: the paper's colour there, with the grain ----
-    for poly, soft in break_shapes:
+    for poly, soft in (break_shapes if breaks else []):
         x0, y0 = np.floor(poly.min(0) - 4 * soft).astype(int); x1, y1 = np.ceil(poly.max(0) + 4 * soft).astype(int)
         x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(W, x1), min(H, y1)
         if x1 <= x0 or y1 <= y0: continue
