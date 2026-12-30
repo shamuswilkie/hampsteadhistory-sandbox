@@ -2,7 +2,7 @@
 //
 // Two checks on each field:
 //   1. The transcription (survey-data.json's v: the 2-7 reading, copied
-//      verbatim) against a word list: TEMP-HouseInventory/words.txt (the
+//      verbatim) against a word list: sources/1980s-survey/words.txt (the
 //      hunspell US English dictionary, every form spelled out),
 //      words-survey.txt (the survey's own vocabulary and local names) and the
 //      words added with "Add to dictionary" (review.json's words). A word the

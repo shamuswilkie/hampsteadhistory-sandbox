@@ -3,11 +3,11 @@
 // up each house's own PDF.
 //
 // Opened from the editor panel's "House survey…" button. Needs the website
-// folder (chosen in the editor): it reads the scans from TEMP-HouseInventory/
+// folder (chosen in the editor): it reads the scans from sources/1980s-survey/
 // 2-18 and /2-7 there (drawn with pdf.js), the straightened copies Claude made
-// from TEMP-HouseInventory/straight (every page squared up and centered on one
+// from sources/1980s-survey/straight (every page squared up and centered on one
 // reference copy of its form; "Straightened" off shows the scans as they
-// are), and each survey's pages from TEMP-HouseInventory/review-index.json
+// are), and each survey's pages from sources/1980s-survey/review-index.json
 // (made by Claude from the scan index: each survey's pages, sorted into front
 // page, second page, continuation sheets and other pages).
 //
@@ -27,7 +27,7 @@
 // done; "Reviewed, next" marks this page and goes on to the next one left;
 // "Next" goes on to the next page without marking this one),
 // and a house is reviewed once all its pages are. Notes are per house. Every change is saved at once to
-// TEMP-HouseInventory/review.json (and kept in this browser too, in case the
+// sources/1980s-survey/review.json (and kept in this browser too, in case the
 // folder can't be written): its "pages" list, in order, is what each house's
 // PDF is made from.
 //
@@ -36,7 +36,7 @@
 // one over the other: 2-18 on the left of the slider, 2-7 on the right).
 //
 // The text: the master copy of every survey's text is
-// TEMP-HouseInventory/survey-data.json (started by Claude from its readings of
+// sources/1980s-survey/survey-data.json (started by Claude from its readings of
 // the scans; this tool keeps it from then on, and the house PDFs' hidden text
 // and the site's search come from it). In One page and Overlay, on the
 // straightened pages, each field's answer is highlighted (where each sits:
@@ -64,7 +64,8 @@
 // B blinks the overlay, Esc closes.
 // Editor only, not published.
 
-const FOLDER = "TEMP-HouseInventory";
+const FOLDER = "sources/1980s-survey";
+const OLD_FOLDER = "TEMP-HouseInventory";   // Where it was: still read until it's moved
 const INDEX_FILE = "review-index.json";
 const SAVE_FILE = "review.json";
 const REGIONS_FILE = "regions.json";       // In straight/
@@ -83,7 +84,7 @@ let regions = {};        // straight/regions.json: "set|file|page" → { map, ph
 let saved = null;        // review.json: { version, updated, surveys: { key: { reviewed, done: { rowLabel: true }, notes, rows, rot, align, pages } } }
 let el = null;
 let view = { show: "all", q: "", key: null, straight: true, mode: "pages", r: 0, zoom: false };
-let hasStraight = false;     // TEMP-HouseInventory/straight is there
+let hasStraight = false;     // sources/1980s-survey/straight is there
 let pdfjs = null;
 const docs = new Map();      // "set/file" → pdf.js document (promise)
 const images = new Map();    // "s|o/set/file/page/rot/scale" → object URL (promise)
@@ -107,9 +108,15 @@ export function setupSurveyReview(theApi) {
 
 async function folder() {
     const top = api.websiteFolder();
-    if (!top) throw new Error("Choose your website folder first (Folder… in the editor panel): the survey scans are read from its TEMP-HouseInventory folder.");
-    try { return await top.getDirectoryHandle(FOLDER); }
-    catch (err) { throw new Error(`There's no ${FOLDER} folder in your website folder.`); }
+    if (!top) throw new Error(`Choose your website folder first (Folder… in the editor panel): the survey scans are read from its ${FOLDER} folder.`);
+    for (const path of [FOLDER, OLD_FOLDER]) {
+        try {
+            let dir = top;
+            for (const part of path.split("/")) dir = await dir.getDirectoryHandle(part);
+            return dir;
+        } catch (err) { /* Not there: the next */ }
+    }
+    throw new Error(`There's no ${FOLDER} folder in your website folder.`);
 }
 
 async function readJson(name, sub) {
@@ -486,15 +493,18 @@ function resultNote(c) {
 
 // ---------- The window ----------
 
-export async function openSurveyReview() {
+// key: open at that survey (the editor's landmark form: "Review its survey")
+export async function openSurveyReview(key) {
     try { await load(); }
     catch (err) { alert(err.message); return; }
     if (!el) build();
     const sw = el.querySelector('[data-sr="straight"]');
     sw.disabled = !hasStraight;
     sw.checked = useStraight();
-    if (!hasStraight) sw.parentElement.title = "No straightened copies yet (TEMP-HouseInventory/straight)";
+    if (!hasStraight) sw.parentElement.title = "No straightened copies yet (sources/1980s-survey/straight)";
     el.hidden = false;
+    const asked = key != null && index.surveys.find(s => s.key === String(key));
+    if (asked && view.key !== asked.key) { view.key = asked.key; view.r = rowsOf(asked)[0] ?? 0; }
     if (!view.key) {
         const s = index.surveys.find(s => !houseDone(s)) || index.surveys[0];
         view.key = s.key;

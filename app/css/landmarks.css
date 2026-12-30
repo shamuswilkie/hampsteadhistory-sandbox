@@ -250,7 +250,7 @@ body.history-open .plan-info.landmark-card { display: none; }
 }
 
 /* A moved landmark's old site: faded, labelled "Old site"; a dotted line to where it stands now */
-.lm-was .lm-pin { opacity: .55; transform: scale(.85); }
+.lm-was .lm-pin { opacity: .55; transform: scale(.8); transform-origin: 50% 50%; }   /* Smaller, about its middle (its point) */
 .lm-was .lm-label { font-style: italic; }
 .lm-was-editing .lm-pin { opacity: .75; }
 .lm-was-editing .lm-label { display: block; font-weight: 700; }

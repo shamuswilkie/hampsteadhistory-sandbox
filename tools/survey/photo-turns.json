@@ -1,0 +1,20 @@
+{
+  "note": "The survey photos are pasted on sideways: the clean edition turns each one 90 degrees clockwise, except those listed here (degrees clockwise, 0 = as it is). Checked by eye, Dec 29 2026. asIs: photos not straightened or cut out (left as the form box shows them). tilt: a photo's tilt set by hand (degrees, as found: 0 = leave it level).",
+  "turn": 90,
+  "except": {
+    "30": 0,
+    "54": 0,
+    "92": 0,
+    "130": 0,
+    "144": 0,
+    "147": 0,
+    "196": 0,
+    "216": 0
+  },
+  "asIs": [
+    "92"
+  ],
+  "tilt": {
+    "164": 0
+  }
+}

@@ -3,3 +3,6 @@ app/data/backups/
 # Removed NHDOT sheets' pictures stay in the website folder only (the editor reads them there)
 assets/images/plans/NHDOT/removed/
 __pycache__/
+
+# The 1980s Survey's scans and review files (tools/survey reads them): kept in the website folder only
+sources/

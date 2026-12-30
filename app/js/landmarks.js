@@ -478,7 +478,7 @@ function oldSitesAt(props, year) {
             : moves[k + 1] ? [moves[k + 1].lat, moves[k + 1].lng] : [props._lat, props._lng];
         let then = tl[0];   // What it was when it left: the last use before the move
         tl.forEach(r => { if ((r.kind === "built" || r.kind === "use") && r.i < m.i) then = r; });
-        return { move: m, from: [m.lat, m.lng], to: to, type: then.type || tl[0].type, name: then.name || null };
+        return { move: m, from: [m.lat, m.lng], to: to, via: Array.isArray(m.via) ? m.via : null, type: then.type || tl[0].type, name: then.name || null };
     });
 }
 // Its name as of the slider (a row's name, else its Name)
@@ -974,7 +974,8 @@ function drawMoved() {
         if (!p.Moved || !cluster.hasLayer(entry.marker)) return;
         oldSitesAt(p, now).forEach(function (site) {
             const was = L.marker(site.from, { icon: oldSiteIcon(p, false, site), keyboard: false, title: "" });
-            const line = L.polyline([site.from, site.to], { className: "lm-move-line", color: (TYPES[site.type] || TYPES.Other).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
+            const line = L.polyline(movePath(site.from, site.to, site.via, OLD_SITE_RADIUS + (site.move.remains ? 6 : 0), PIN_RADIUS),
+                { className: "lm-move-line", color: (TYPES[site.type] || TYPES.Other).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
             if (canHover.matches && !editing) was.bindTooltip(`<b>${esc(site.name || p.Name)}</b><div>Stood here until ${esc(site.move.year || "it moved")}` +
                 `${site.move.remains ? ` (${esc((REMAINS[site.move.remains] || site.move.remains).toLowerCase())} left)` : ""}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
                 { direction: "top", offset: [0, -10], className: "lm-tip" });
@@ -990,6 +991,29 @@ function drawMoved() {
     if (!map.hasLayer(moved)) moved.addTo(map);
 }
 map.on("zoomend", drawMoved);
+
+// A move's line: from its old site to where it went, straight or curved
+// through via (the editor's middle handle: the curve passes through it), cut
+// back to the edges of the two pins (radii in pixels, at this zoom)
+export const PIN_RADIUS = 14, OLD_SITE_RADIUS = 11;
+export function movePath(from, to, via, rFrom, rTo) {
+    const a = map.latLngToLayerPoint(from), b = map.latLngToLayerPoint(to);
+    const v = via ? map.latLngToLayerPoint(via) : a.add(b).divideBy(2);
+    const c = v.multiplyBy(2).subtract(a.add(b).divideBy(2));   // The control point that puts v at the middle
+    const at = s => L.point((1 - s) * (1 - s) * a.x + 2 * (1 - s) * s * c.x + s * s * b.x, (1 - s) * (1 - s) * a.y + 2 * (1 - s) * s * c.y + s * s * b.y);
+    const steps = via ? 48 : 1;
+    let pts = [];
+    for (let i = 0; i <= steps; i++) pts.push(at(i / steps));
+    if (!via) {   // Straight: just its ends, moved in
+        const len = a.distanceTo(b);
+        if (len <= rFrom + rTo) return [from, from];
+        pts = [a.add(b.subtract(a).multiplyBy(rFrom / len)), b.add(a.subtract(b).multiplyBy(rTo / len))];
+    } else {
+        pts = pts.filter(p => p.distanceTo(a) >= rFrom && p.distanceTo(b) >= rTo);
+        if (pts.length < 2) return [from, from];
+    }
+    return pts.map(p => map.layerPointToLatLng(p));
+}
 
 // A move's old site: a gray pin of what it was when it left, labelled with its
 // name then (or "Old site"); ringed when something's left there.
@@ -1008,9 +1032,9 @@ export function oldSiteIcon(props, editingIt, site) {
     return L.divIcon({
         className: "lm-icon lm-was lm-gone" + (site.move && site.move.remains ? " lm-remains" : "") + (editStyle ? " lm-editing lm-was-editing" : ""),
         html: `<div class="lm-pin" style="--lm-color:${GONE_COLOR}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
-              `<span class="lm-label">${editStyle ? "Old site: " + esc(site.move && site.move.site || p.Name || "") : esc(site.name || "Old site")}</span>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11]
+              `<span class="lm-label">${esc(site.name || p.Name || "Old site")}</span>`,   // Its last name before it moved
+        iconSize: [26, 26],   // As a pin's, so it shrinks about the same middle (landmarks.css)
+        iconAnchor: [13, 13]
     });
 }
 

@@ -11,7 +11,7 @@
 //   Original      the scanned form pages (assets/images/survey/pages/: the
 //                 copies chosen in the review), with our reading of each
 //                 answer laid invisibly over it, so it can be searched and
-//                 copied (pages/<key>.json, made by TEMP-HouseInventory/tools/
+//                 copied (pages/<key>.json, made by tools/survey/
 //                 make_survey_pages.py).
 // Both have bookmarks: street, then building.
 //

@@ -1,0 +1,20 @@
+{
+  "note": "DRAFT, to be checked: which village each survey belongs to, for build_pdfs.py --village. A street rule may give a range of house numbers (from / to, inclusive); a house matches the first rule that fits, and anything left over is the default.",
+  "default": "Hampstead",
+  "villages": [
+    { "name": "East Hampstead", "streets": [
+        { "street": "East Main Street" },
+        { "street": "Route 111" },
+        { "street": "Route 121A" },
+        { "street": "Danville Road" },
+        { "street": "Hadley Road" }
+    ] },
+    { "name": "West Hampstead", "streets": [
+        { "street": "Main Street", "from": 450 },
+        { "street": "Derry Road" },
+        { "street": "Sandown Road" },
+        { "street": "West Road" },
+        { "street": "Island Pond camps" }
+    ] }
+  ]
+}

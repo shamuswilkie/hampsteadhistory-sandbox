@@ -1381,3 +1381,33 @@ body.gallery-docked .edit-writer {
 .edit-mapname { display: flex; gap: 6px; align-items: center; font-size: 12px; }
 .edit-mapname span { flex: 0 0 82px; color: #5a5148; }
 .edit-mapname input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 12px; padding: 2px 4px; }
+
+/* A question beside the editor panel (edit.js ask) */
+.edit-ask {
+    position: fixed;
+    z-index: 5000;
+    width: min(340px, calc(100vw - 16px));
+    box-sizing: border-box;
+    background: #fff;
+    color: #222;
+    border: 1px solid #b9ad9a;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    padding: 12px 14px 10px;
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.edit-ask p { margin: 0 0 8px; }
+.edit-ask-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+.edit-ask-buttons button { font: inherit; padding: 4px 14px; }
+
+/* A move line's middle handle (drag: a curve through it; double-click: straight) */
+.edit-move-mid {
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #7a3b12;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+    cursor: move;
+}
+.edit-survey-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.edit-survey-buttons button { font-size: 12px; padding: 3px 8px; }

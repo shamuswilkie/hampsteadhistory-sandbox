@@ -53,7 +53,8 @@ import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, 
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
-         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS } from "./landmarks.js";
+         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
+         movePath, PIN_RADIUS, OLD_SITE_RADIUS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames, yearInName } from "./photopairs.js";
@@ -62,7 +63,7 @@ import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl, headingTo } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
 import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
-import { surveyFacts, allSurveyFacts, surveyLandmarkType, surveyTitle } from "./survey.js";
+import { surveyFacts, allSurveyFacts, surveyLandmarkType, surveyTitle, browseSurvey } from "./survey.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -259,6 +260,7 @@ const LAYERS = {
             { key: "Survey", label: "1980s Survey", type: "select", get options() { return landmarkSurveyChoices(); }, optionLabel: k => landmarkSurveyLabel(k), empty: "None",
               hint: "The survey of this building, 1981–83 (only those not on another landmark). Its blanks below then come from the survey (shown in gray), and its reading panel ends with the survey's report" },
             { key: "SurveyWhat", label: "In the survey", type: "shown", value: p => landmarkSurveyWhat(p) },
+            { key: "SurveyOpen", label: "", type: "surveybuttons" },
             { key: "Featured", label: "Featured", type: "checkbox",
               hint: "Shown with the Landmarks buttons. Unticked, one with a survey shows only with the 1980s Survey's buttons (one without a survey always shows)" },
             { key: "Name", label: "Name", type: "text", placeholder: p => landmarkSurvey(p) ? surveyTitle(landmarkSurvey(p)) : "",
@@ -428,7 +430,7 @@ function makeBaseline(key, id) {
 
 // Changed meaningfully since it was chosen, with Updated left as it was: ask
 // whether Updated should be today (not for one added today)
-function askUpdated() {
+async function askUpdated() {
     if (!selected || !LAYERS[selected.key].dated || !selected.baseline) return;
     const { key, id } = selected;
     const f = data[key].byId.get(id);
@@ -436,17 +438,17 @@ function askUpdated() {
     const p = f.properties, t = today();
     const writing = typeof writerOpenText === "string" && !writer.hidden && writerId === id && writerText.value !== writerOpenText;
     const major = majorSig(key, p) !== selected.baseline.sig || selected.historyChanged || writing;
-    if (major && (p.Updated || null) === selected.baseline.updated && p.Updated !== t && p.Added !== t) {
-        if (confirm(`You changed ${LAYERS[key].name(p)}. Set its "Last updated" date to today (${t})?\n\n` +
-            `OK: yes (it'll show as updated). Cancel: leave it ${p.Updated ? "at " + p.Updated : "empty"} (a small fix, say).`)) {
-            p.Updated = t;
-            changed(key);
-            record(true);
-        }
-    }
+    const question = major && (p.Updated || null) === selected.baseline.updated && p.Updated !== t && p.Added !== t;
     selected.baseline = makeBaseline(key, id);
     selected.historyChanged = false;
     if (writing) writerOpenText = writerText.value;
+    if (question && await ask(`You changed ${LAYERS[key].name(p)}. Set its "Last updated" date to today (${t})?\n\n` +
+        `OK: yes (it'll show as updated). Cancel: leave it ${p.Updated ? "at " + p.Updated : "empty"} (a small fix, say).`)) {
+        p.Updated = t;
+        changed(key);
+        if (selected && selected.key === key && selected.id === id) record(true);
+        refreshPanel();
+    }
 }
 
 // An NHDOT sheet's plan number and year, from its project
@@ -1433,6 +1435,11 @@ form.addEventListener("input", function (e) {
     }
 });
 form.addEventListener("click", function (e) {
+    const review = e.target.closest("[data-survey-review]"), report = e.target.closest("[data-survey-report]");
+    if (review) { e.preventDefault(); openSurveyReview(review.dataset.surveyReview); return; }
+    if (report) { e.preventDefault(); browseSurvey(report.dataset.surveyReport, { onMap: false }); return; }
+});
+form.addEventListener("click", function (e) {
     const add = e.target.closest("[data-tl-add]"), del = e.target.closest("[data-tl-del]");
     if (!add && !del) return;
     e.preventDefault();
@@ -1475,16 +1482,34 @@ function showOldSite() {
     const moves = rows.map((r, i) => Object.assign({ i: i }, r)).filter(r => r.kind === "move" && typeof r.lat === "number");
     if (!moves.length) return;
     const eff = effectiveLandmark(p);
-    const layers = [], lines = [];
-    const target = k => moves[k + 1] ? L.latLng(moves[k + 1].lat, moves[k + 1].lng) : selected.layer.getLatLng();
+    const layers = [], lines = [], pins = [], mids = [];
+    const target = k => moves[k + 1] ? pins[k + 1].getLatLng() : selected.layer.getLatLng();
+    const viaOf = k => moves[k].via ? L.latLng(moves[k].via[0], moves[k].via[1]) : null;
+    const pathOf = k => movePath(pins[k].getLatLng(), target(k), viaOf(k), OLD_SITE_RADIUS + (moves[k].remains ? 6 : 0), k + 1 < moves.length ? OLD_SITE_RADIUS : PIN_RADIUS);
+    const midOf = function (k) {   // The middle of its line: via, or halfway
+        const v = viaOf(k);
+        if (v) return v;
+        const a = map.latLngToLayerPoint(pins[k].getLatLng()), b = map.latLngToLayerPoint(target(k));
+        return map.layerPointToLatLng(a.add(b).divideBy(2));
+    };
+    function redrawLine(k) {
+        if (k < 0 || k >= moves.length) return;
+        lines[k].setLatLngs(pathOf(k));
+        if (!moves[k].via) mids[k].setLatLng(midOf(k));
+    }
     moves.forEach(function (m, k) {
-        const marker = L.marker([m.lat, m.lng], { icon: landmarkOldSiteIcon(eff, Object.assign({}, eff._timeline[m.i])), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
-        const line = L.polyline([[m.lat, m.lng], target(k)], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
+        // Gray, as what it was when it left, labelled with its name then
+        pins[k] = L.marker([m.lat, m.lng], { icon: landmarkOldSiteIcon(eff, Object.assign({}, eff._timeline[m.i])), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true });
+    });
+    moves.forEach(function (m, k) {
+        const marker = pins[k].addTo(map);
+        const line = L.polyline([[m.lat, m.lng], [m.lat, m.lng]], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
+        lines[k] = line;
+        const mid = L.marker([m.lat, m.lng], { icon: L.divIcon({ className: "edit-move-mid", iconSize: [14, 14], iconAnchor: [7, 7] }), draggable: true, zIndexOffset: 950,
+            snapIgnore: true, pmIgnore: true, title: "Drag to curve this move's line through here (behind buildings, say); double-click to straighten it" }).addTo(map);
+        mids[k] = mid;
         marker.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
-        marker.on("drag", function () {
-            line.setLatLngs([marker.getLatLng(), target(k)]);
-            if (k > 0) lines[k - 1].setLatLngs([lines[k - 1].getLatLngs()[0], marker.getLatLng()]);
-        });
+        marker.on("drag", function () { redrawLine(k); redrawLine(k - 1); });
         marker.on("dragend", function () {
             dragging = false;
             lastDrag = Date.now();
@@ -1493,16 +1518,30 @@ function showOldSite() {
             record(true);
             refreshPanel();
         });
-        layers.push(marker, line);
-        lines.push(line);
+        mid.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
+        mid.on("drag", function () { const v = mid.getLatLng(); moves[k].via = [v.lat, v.lng]; redrawLine(k); });
+        mid.on("dragend", function () {
+            dragging = false;
+            lastDrag = Date.now();
+            const v = mid.getLatLng();
+            editTimeline(function (rs) { rs[m.i].via = [+v.lat.toFixed(6), +v.lng.toFixed(6)]; });
+            record(true);
+            refreshPanel();
+        });
+        mid.on("dblclick", function (e) {
+            L.DomEvent.stop(e);
+            editTimeline(function (rs) { delete rs[m.i].via; });
+            record(true);
+            refreshPanel();
+        });
+        layers.push(line, marker, mid);
     });
-    oldSite = { layers: layers, lines: lines };
+    moves.forEach((m, k) => { lines[k].setLatLngs(pathOf(k)); mids[k].setLatLng(midOf(k)); });
+    oldSite = { layers: layers, lines: lines, redraw: redrawLine, count: moves.length };
 }
+map.on("zoomend", function () { if (oldSite && selected && selected.key === "landmarks") showOldSite(); });   // Its lines' ends: in pixels
 function oldSiteFollow() {   // The pin dragged: the last move's line follows it
-    if (oldSite && selected && oldSite.lines.length) {
-        const l = oldSite.lines[oldSite.lines.length - 1];
-        l.setLatLngs([l.getLatLngs()[0], selected.layer.getLatLng()]);
-    }
+    if (oldSite && selected && oldSite.count) oldSite.redraw(oldSite.count - 1);
 }
 
 // ---------- Aiming a photo location ----------
@@ -1997,6 +2036,39 @@ map.on("mouseout", function () { clearHover(); if (!drawing) clearGhosts(); });
 
 // ---------- The form ----------
 
+// A question beside the editor panel (the browser's own would be at the top
+// of the page): OK (Enter) or Cancel (Esc). One at a time, in turn.
+let asking = Promise.resolve();
+function ask(message) {
+    const run = () => new Promise(function (resolve) {
+        const box = document.createElement("div");
+        box.className = "edit-ask";
+        box.setAttribute("role", "alertdialog");
+        box.innerHTML = String(message).split(/\n\n/).map(x => `<p>${esc(x).replace(/\n/g, "<br>")}</p>`).join("") +
+            `<div class="edit-ask-buttons"><button type="button" data-ask="ok">OK</button><button type="button" data-ask="cancel">Cancel</button></div>`;
+        document.body.appendChild(box);
+        const r = panel.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+        let left = r.right + 10;
+        if (left + w > innerWidth - 8) left = Math.max(8, Math.min(r.left + 10, innerWidth - w - 8));
+        box.style.left = left + "px";
+        box.style.top = Math.max(8, Math.min(r.top + 40, innerHeight - h - 8)) + "px";
+        function done(v) {
+            box.remove();
+            document.removeEventListener("keydown", onKey, true);
+            resolve(v);
+        }
+        function onKey(e) {
+            if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); done(e.key === "Enter"); }
+        }
+        box.addEventListener("click", function (e) { const b = e.target.closest("[data-ask]"); if (b) done(b.dataset.ask === "ok"); });
+        document.addEventListener("keydown", onKey, true);
+        box.querySelector('[data-ask="ok"]').focus();
+    });
+    const answer = asking.then(run);
+    asking = answer.catch(() => {});
+    return answer;
+}
+
 function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
@@ -2024,6 +2096,9 @@ function renderForm() {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
         } else if (field.type === "textarea") {
             input = `<textarea name="${field.key}" rows="3"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>${esc(value)}</textarea>`;
+        } else if (field.type === "surveybuttons") {
+            input = p.Survey ? `<div class="edit-survey-buttons"><button type="button" data-survey-review="${esc(p.Survey)}" title="The House survey window at this survey: its scans and the fields as read">Review its survey…</button>` +
+                `<button type="button" data-survey-report="${esc(p.Survey)}" title="Its page, with the survey's report, in the reading panel">Its page</button></div>` : "";
         } else if (field.type === "timeline") {
             input = timelineFormHtml(p);
         } else if (field.type === "mapnames") {
@@ -2517,7 +2592,7 @@ async function offerConversion(folder, files, existing) {
     if (others) parts.push(`${own.length ? "and " : ""}${others}${own.length ? " more" : ""} picture${others > 1 ? "s" : ""} for this ${where} ` +
         `(Then & Now pictures, or photos already on it) ${others > 1 ? "are PNGs" : "is a PNG"}${own.length ? " too" : ""}`);
     const it = pngs.length === 1 ? "it" : pngs.length === 2 ? "both" : `all ${pngs.length}`;
-    if (!confirm(`${parts.join(", ")}. Convert ${it} to JPEG?\n\n` +
+    if (!await ask(`${parts.join(", ")}. Convert ${it} to JPEG?\n\n` +
         `OK: a high-quality JPEG is made of each, the PNG is deleted from the website folder (keep your original elsewhere), and the JPEG is used instead.\n` +
         `Cancel: leave ${pngs.length === 1 ? "it as it is" : "them as they are"} (the Convert button can do it later).`)) return files;
     const map = await convertPngs(folder, pngs);
@@ -2544,7 +2619,7 @@ async function convertAttached() {
     const folder = LAYERS[key].photoFolder;
     const pngs = pngsOf(folder, layerPhotos(key, data[key].byId.get(selected.id).properties));
     if (!pngs.length) return;
-    if (!confirm(`Convert ${pngs.length} PNG photo${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
+    if (!await ask(`Convert ${pngs.length} PNG photo${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
         `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
     await convertPngs(folder, pngs);
 }
@@ -2687,7 +2762,7 @@ async function checkLeftoverPngs() {
     const found = (await leftoverPngs()).filter(f => !kept.includes(f.path));
     if (!found.length) return;
     const list = found.slice(0, 8).map(f => "  " + f.path).join("\n") + (found.length > 8 ? `\n  …and ${found.length - 8} more` : "");
-    if (!confirm(`${found.length} PNG${found.length > 1 ? "s have" : " has"} been converted to JPEG for the website, and the JPEG${found.length > 1 ? "s are" : " is"} now beside ${found.length > 1 ? "them" : "it"} in your website folder:\n\n${list}\n\n` +
+    if (!await ask(`${found.length} PNG${found.length > 1 ? "s have" : " has"} been converted to JPEG for the website, and the JPEG${found.length > 1 ? "s are" : " is"} now beside ${found.length > 1 ? "them" : "it"} in your website folder:\n\n${list}\n\n` +
         `Delete the PNG${found.length > 1 ? "s" : ""} from the website folder? (Keep your originals somewhere else.)\nCancel keeps them, and won't ask about these again.`)) {
         try { localStorage.setItem(LEFTOVER_KEY, JSON.stringify(kept.concat(found.map(f => f.path)))); } catch (err) { /* Fine */ }
         return;
@@ -2733,7 +2808,7 @@ async function checkOrphanCopies() {
     if (!found.length) return;
     const shown = [...new Set(found.map(f => f.path))];
     const list = shown.slice(0, 8).map(p => "  " + p).join("\n") + (shown.length > 8 ? `\n  …and ${shown.length - 8} more` : "");
-    if (!confirm(`${found.length} of the site's smaller copies (in screen and thumbs) are of photos no longer in your website folder (deleted or renamed):\n\n${list}\n\n` +
+    if (!await ask(`${found.length} of the site's smaller copies (in screen and thumbs) are of photos no longer in your website folder (deleted or renamed):\n\n${list}\n\n` +
         "Delete these copies from the website folder? (The site's own are removed when it next builds them.)")) return;
     const failed = [];
     for (const f of found) {
@@ -2883,7 +2958,7 @@ function camerasHtml(p) {
 }
 
 // Ticking or unticking a camera (or clicking one while picking)
-function toggleCamera(id, on) {
+async function toggleCamera(id, on) {
     if (!selected || !hasCameras(selected.key)) return;
     const kind = selected.key;
     const p = data[kind].byId.get(selected.id).properties;
@@ -2896,7 +2971,7 @@ function toggleCamera(id, on) {
         const others = new Set(cams.flatMap(cameraPhotos));
         const only = cameraPhotos(id).filter(x => !others.has(x));
         const onIt = only.filter(x => photos.includes(x));
-        if (onIt.length && confirm(`Also take this camera's ${onIt.length} photo${onIt.length > 1 ? "s" : ""} off ${LAYERS[kind].name(p)}?\n\nOK: take ${onIt.length > 1 ? "them" : "it"} off. Cancel: keep ${onIt.length > 1 ? "them" : "it"} as photos of its own.`)) {
+        if (onIt.length && await ask(`Also take this camera's ${onIt.length} photo${onIt.length > 1 ? "s" : ""} off ${LAYERS[kind].name(p)}?\n\nOK: take ${onIt.length > 1 ? "them" : "it"} off. Cancel: keep ${onIt.length > 1 ? "them" : "it"} as photos of its own.`)) {
             photos = photos.filter(x => !onIt.includes(x));
         }
         setHidden(p, hiddenOf(p).filter(x => photos.includes(x)));
@@ -3003,18 +3078,20 @@ function syncCamera(id, before) {
     const names = list => list.map(f => LAYERS[kindOf.get(f)].name(f.properties)).join(", ");
     if (loseOld.length) {
         const n = new Set(loseOld.flatMap(x => x.lose)).size;
-        if (confirm(`You took ${n} photo${n > 1 ? "s" : ""} off this camera. Take ${n > 1 ? "them" : "it"} off ${names(loseOld.map(x => x.f))} too?\n\nOK: yes. Cancel: keep ${n > 1 ? "them" : "it"} there.`)) {
+        ask(`You took ${n} photo${n > 1 ? "s" : ""} off this camera. Take ${n > 1 ? "them" : "it"} off ${names(loseOld.map(x => x.f))} too?\n\nOK: yes. Cancel: keep ${n > 1 ? "them" : "it"} there.`).then(function (yes) {
+            if (!yes) return;
             loseOld.forEach(function (x) {
                 const p = x.f.properties;
                 setLandmarkPhotos(p, layerPhotos(kindOf.get(x.f), p).filter(y => !x.lose.includes(y)));
                 setHidden(p, hiddenOf(p).filter(y => !x.lose.includes(y)));
             });
-        }
+            new Set(loseOld.map(x => kindOf.get(x.f))).forEach(k => { changed(k); redraw(k); });
+        });
     }
     new Set(gotNew.concat(loseOld.map(x => x.f)).map(f => kindOf.get(f))).forEach(k => { changed(k); redraw(k); });
     if (!gotNew.length) return null;
-    return function () {
-        if (!confirm(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS[kindOf.get(gotNew[0])].name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
+    return async function () {
+        if (!await ask(`${added.length} new photo${added.length > 1 ? "s" : ""} from this camera ${added.length > 1 ? "were" : "was"} added to the end of ${names(gotNew)}'s photos.\n\nGo to ${LAYERS[kindOf.get(gotNew[0])].name(gotNew[0].properties)} now to put ${added.length > 1 ? "them" : "it"} in order?`)) return;
         setActive(kindOf.get(gotNew[0]));
         select(kindOf.get(gotNew[0]), gotNew[0].properties.id, true);   // Its photos panel opens with it
     };
@@ -3338,7 +3415,7 @@ async function tnDropThen2() {
     const pair = filePair(tn.folder, tn.file);
     if (!pair || !pair.then2) return;
     const name = pair.then2.split("/").pop();
-    if (!confirm(`Take Then2 out of this Then & Now?\n\nThis deletes ${name} from the website folder.`)) return;
+    if (!await ask(`Take Then2 out of this Then & Now?\n\nThis deletes ${name} from the website folder.`)) return;
     try {
         let dir = await photoDir(tn.folder);
         for (const part of pair.then2.split("/").slice(0, -1)) dir = await dir.getDirectoryHandle(part);
@@ -3630,7 +3707,7 @@ function sorterAddList() {
 async function sorterConvert() {
     const folder = LAYERS[sorter.key].photoFolder;
     const pngs = pngsOf(folder, sorterOrder());
-    if (!pngs.length || !confirm(`Convert ${pngs.length} PNG${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
+    if (!pngs.length || !await ask(`Convert ${pngs.length} PNG${pngs.length > 1 ? "s" : ""} to JPEG?\n\n` +
         `A high-quality JPEG is made of each in the same folder, the PNG${pngs.length > 1 ? "s are" : " is"} deleted from the website folder (keep your originals elsewhere), and every feature showing ${pngs.length > 1 ? "them" : "it"} uses the JPEG instead (unsaved changes until you Save).`)) return;
     await convertPngs(folder, pngs);
     if (!sorter) return;
@@ -4059,10 +4136,10 @@ map.on("pm:drawend", function () { if (drawing) stopDrawing(); });
 
 // ---------- Delete, revert, discard ----------
 
-function deleteSelected() {
+async function deleteSelected() {
     const { key, id } = selected;
     const cfg = LAYERS[key];
-    if (!confirm(`Delete ${cfg.name(data[key].byId.get(id).properties)}? (It isn't gone from the file until you save; Discard all brings it back.)`)) return;
+    if (!await ask(`Delete ${cfg.name(data[key].byId.get(id).properties)}? (It isn't gone from the file until you save; Discard all brings it back.)`)) return;
     finish();
     if (isNew(key, id)) {
         const f = data[key].byId.get(id);
@@ -4100,9 +4177,9 @@ function revertSelected() {
     if (data[key].byId.has(id)) select(key, id);   // Starts a fresh Undo list
 }
 
-function discardAll() {
+async function discardAll() {
     const n = Object.keys(LAYERS).reduce((sum, k) => sum + changedIds(k).length, 0) + unsavedExtras();
-    if (!confirm(`Undo all ${n} unsaved change${n > 1 ? "s" : ""}? This can't be undone.`)) return;
+    if (!await ask(`Undo all ${n} unsaved change${n > 1 ? "s" : ""}? This can't be undone.`)) return;
     stopPlacing();
     finish();
     sheetRemovals = {};
@@ -4167,7 +4244,7 @@ const CATALOG_API = {
     references: photoReferences,
     deletePhoto: deletePhotoEverywhere,
     canDelete: () => !!photosDir,
-    websiteFolder: () => photosDir    // The website folder, if chosen (surveyreview.js reads TEMP-HouseInventory there)
+    websiteFolder: () => photosDir    // The website folder, if chosen (surveyreview.js reads sources/1980s-survey there)
 };
 
 // ---------- Deleting a photo (Photo details: Delete photo…) ----------
@@ -5165,7 +5242,7 @@ async function save() {
 }
 
 async function saveAll() {
-    askUpdated();   // The one being edited, before it's saved
+    await askUpdated();   // The one being edited, before it's saved
     const keys = Object.keys(LAYERS).filter(k => changedIds(k).length);
     if (!keys.length && !unsavedExtras()) return;
     setNote("Saving…");
@@ -5205,7 +5282,7 @@ async function saveAll() {
                 const handle = await dataDir.getFileHandle(cfg.file, { create: true });
                 const current = await handle.getFile();
                 if (data[key].source === "folder" && current.lastModified !== data[key].lastModified &&
-                    !confirm(`${cfg.file} in your folder has changed since the editor opened it (maybe edited elsewhere). Save over it anyway?`)) {
+                    !await ask(`${cfg.file} in your folder has changed since the editor opened it (maybe edited elsewhere). Save over it anyway?`)) {
                     continue;
                 }
                 const backups = await dataDir.getDirectoryHandle("backups", { create: true });
