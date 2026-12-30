@@ -844,8 +844,8 @@ const basemapLayers = {
     }),
     // The town map in H. E. Noyes's Memorial of the Town of Hampstead (1899),
     // cleaned up from a scan: its numbers, letters and building squares taken
-    // off (the 1899 Noyes layer draws them again, edit.js / noyes.js), the paper
-    // see-through. Placed at first by the Meetinghouse (its town hall) and two
+    // off (the 1899 Noyes layer draws them again, edit.js / noyes.js), its own
+    // paper, faded out over its outer edges. Placed at first by the Meetinghouse (its town hall) and two
     // churches; its pins ("Noyes 1899") do the rest
     "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "H. E. Noyes, A Memorial of the Town of Hampstead (1899)",
