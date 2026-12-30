@@ -10,7 +10,7 @@
 // square's turn, degrees clockwise from east), TextAngle (the name's: it runs
 // out from the square that way, turned the other way up when it points left so
 // it reads left to right), Label (where a name pulled away from its square
-// starts, [lat, lng]: a dashed leader joins them, curved through Via when set),
+// starts, [lat, lng]: a leader joins them, curved through Via when set),
 // Landmark (the landmark it is: its 1899 Noyes map name, landmarks.js),
 // Placed (moved in the editor: "Place from the map" leaves it), Px, Py (where
 // it is on the map's image).
@@ -42,6 +42,7 @@ export const NOYES_KINDS = {
     place: { label: "Place name (just its name)", square: null }
 };
 const INK = "#221a12";
+const LEADER_WIDTH = 0.12;   // A leader line's width, as a share of the names' size (tools/oldmaps/bake_noyes.py clears ink round it)
 const FONT = "'IM Fell English', Georgia, serif";
 const editing = presetName === "edit";
 
@@ -264,7 +265,7 @@ function labelSvg(props, latlng, ppm) {
     }
     if (k.leader) {
         svg += `<path d="M${k.leader.map(q => q.x.toFixed(1) + " " + q.y.toFixed(1)).join(" L")}" fill="none" stroke="${INK}" ` +
-            `stroke-width="${Math.max(0.6, k.fontPx * 0.06).toFixed(2)}" stroke-dasharray="${(k.fontPx * 0.25).toFixed(1)} ${(k.fontPx * 0.2).toFixed(1)}"/>`;
+            `stroke-width="${Math.max(1.2, k.fontPx * LEADER_WIDTH).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
     const text = props.Kind === "corner" ? String(props.Text || "").toUpperCase() : String(props.Text || "");
     if (text && k.fontPx >= 2.5) {

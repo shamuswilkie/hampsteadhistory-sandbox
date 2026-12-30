@@ -348,7 +348,7 @@ const LAYERS = {
     // its cleaned image: drag one to move it; its handles turn its square
     // (orange), turn its name (blue: names nearby turn with it, NoyesStyle's
     // nearMetres / nearDegrees; Alt: just this one), pull its name away with a
-    // dashed leader (green; double-click: back) and bend the leader (white, in
+    // leader (green; double-click: back) and bend the leader (white, in
     // its middle; double-click: straight). "Place from the map" (the panel)
     // puts the ones not yet placed by hand where the map, as its pins bend it,
     // shows them. The panel's Undo takes back a whole move or turn, nearby
@@ -1736,7 +1736,7 @@ function showNoyesHandles() {
     const titles = {
         rotate: "Turn its square",
         turn: "Turn its name (names nearby turn with it; hold Alt for just this one)",
-        pull: "Pull its name away from its square (a dashed leader joins them); double-click: back",
+        pull: "Pull its name away from its square (a leader joins them); double-click: back",
         mid: "Bend the leader through here; double-click: straight"
     };
     Object.keys(spots).forEach(function (k) {

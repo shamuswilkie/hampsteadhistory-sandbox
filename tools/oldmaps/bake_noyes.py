@@ -168,7 +168,7 @@ def main():
                 drawn = [P0 + (A - P0) * r1 / L_, A + (P0 - A) * r2 / L_] if L_ > r1 + r2 else []
             if len(drawn) >= 2:
                 drawn = np.array(drawn)
-                half = (font_w * 0.06 / 2 + LEADER_CLEAR * k) / mpp
+                half = (font_w * 0.12 / 2 + LEADER_CLEAR * k) / mpp   # noyes.js LEADER_WIDTH
                 leader_breaks.append((np.stack(to_image(drawn[:, 0], drawn[:, 1]), 1), half))
         else:
             A = P0; gap = s * 0.75 + font_w * 0.15 if s else font_w * 0.25
