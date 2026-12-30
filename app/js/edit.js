@@ -51,7 +51,7 @@ import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGround, readyOldMapPins } from "./basemaps.js";
-import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick } from "./noyes.js";
+import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick, PAPER_REACH } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
          oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
@@ -363,12 +363,14 @@ const LAYERS = {
               hint: "A house: a filled square; a school, store, church, town hall or depot: an open one; a corner or place: just its name" },
             { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None",
               hint: "The landmark it is (the nearest first): the landmark's 1899 Noyes map name comes from this name" },
-            { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "Covers the map's ink under its name with the map's paper (how far: Paper, in the panel above). Best avoided by placing the name clear of ink" },
+            { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "Covers the map's ink under its name with the map's paper. Best avoided by placing the name clear of ink" },
+            { key: "PaperMetres", label: "Paper past its name", type: "range", min: 0, max: 60, step: 1, unit: "m", empty: () => PAPER_REACH,
+              showIf: p => p.Paper === true, hint: "How far the paper reaches past the name" },
             { key: "NoyesTools", label: "", type: "noyesbuttons" }
         ],
-        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Paper", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
+        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Paper", "PaperMetres", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
         tipOrder: ["Text", "Kind", "Landmark"],
-        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Paper: false, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
+        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Paper: false, PaperMetres: null, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
         check: function (p) {
             const problems = {};
             if (!String(p.Text || "").trim()) problems.Text = "Enter its name";
@@ -587,7 +589,6 @@ panel.innerHTML = `
     <div class="edit-noyes-tools" hidden>
         <label class="edit-noyes-size">Names <input type="range" min="4" max="80" step="1" data-ns="fontMetres"> <span data-ns-out="fontMetres"></span> m</label>
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
-        <label class="edit-noyes-size">Paper <input type="range" min="0" max="60" step="1" data-ns="paperMetres"> <span data-ns-out="paperMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
         <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper checked> Show the paper behind names (off: see the map's ink under them)</label>
@@ -1909,10 +1910,10 @@ panel.addEventListener("input", function (e) {
 });
 async function saveNoyesStyle() {
     const s = noyesStyle();
-    const keep = { fontMetres: s.fontMetres, squareMetres: s.squareMetres, paperMetres: s.paperMetres, nearMetres: s.nearMetres, nearDegrees: s.nearDegrees };
+    const keep = { fontMetres: s.fontMetres, squareMetres: s.squareMetres, nearMetres: s.nearMetres, nearDegrees: s.nearDegrees };
     writeLocal(NOYES_STYLE_KEY, keep);
     if (!dataDir) { setNote("The sizes are kept in this browser: choose your website folder to keep them in NoyesStyle.json."); return; }
-    const text = JSON.stringify(Object.assign({ note: "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; paperMetres: how far the paper behind a name reaches past it; nearMetres, nearDegrees: which labels turn with the one being turned" }, keep), null, 1) + "\n";
+    const text = JSON.stringify(Object.assign({ note: "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; nearMetres, nearDegrees: which labels turn with the one being turned" }, keep), null, 1) + "\n";
     try { await writeFile(await dataDir.getFileHandle("NoyesStyle.json", { create: true }), text); }
     catch (err) { setNote("Couldn't save NoyesStyle.json: " + err.message); }
 }
@@ -2460,6 +2461,7 @@ function renderForm() {
     const p = data[selected.key].byId.get(selected.id).properties;
     let html = "";
     cfg.fields.forEach(function (field) {
+        if (field.showIf && !field.showIf(p)) return;   // Only when it applies (e.g. a Noyes label's paper reach)
         const value = field.value ? field.value(p) : p[field.key];
         let input;
         if (field.type === "select") {
@@ -2470,6 +2472,10 @@ function renderForm() {
             </select>`;
         } else if (field.type === "checkbox") {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
+        } else if (field.type === "range") {   // A slider; blank: its empty(p)
+            const v = value == null || value === "" ? field.empty(p) : value;
+            input = `<span class="edit-range"><input type="range" name="${field.key}" min="${field.min}" max="${field.max}" step="${field.step}" value="${esc(v)}">` +
+                ` <span data-range-out="${field.key}">${esc(v)}</span> ${esc(field.unit || "")}</span>`;
         } else if (field.type === "textarea") {
             input = `<textarea name="${field.key}" rows="3"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>${esc(value)}</textarea>`;
         } else if (field.type === "noyesbuttons") {
@@ -2631,6 +2637,7 @@ function showProblems() {
 
 function fieldValue(field, el) {
     if (field.type === "checkbox") return el.checked;
+    if (field.type === "range") return Number(el.value);
     const text = el.value.trim();
     if (!text) return field.key in LAYERS[selected.key].blank ? LAYERS[selected.key].blank[field.key] : null;
     if (field.type === "number") return isFinite(Number(text)) ? Number(text) : text;   // Not a number: kept, and flagged
@@ -4378,6 +4385,9 @@ form.addEventListener("input", function (e) {
     if (field.key === "Direction") placeAimHandle();
     if (selected.key === "landmarks" && field.key === "Survey") renderForm();   // Its blanks from the new survey (gray)
     if (selected.key === "landmarks" && field.key === "NoStreetView") queueStreetView();
+    if (field.type === "range") { const out = form.querySelector(`[data-range-out="${field.key}"]`); if (out) out.textContent = e.target.value; }
+    if (selected.key === "noyes") redraw("noyes");   // Its paper, as it changes
+    if (selected.key === "noyes" && field.key === "Paper") renderForm();   // Its paper's reach, shown or not
     showProblems();
     changed(selected.key);
 

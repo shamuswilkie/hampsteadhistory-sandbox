@@ -20,8 +20,9 @@
 // nearDegrees (which names turn with the one being turned).
 // A label with Paper set has its name on a patch of the map's own paper
 // (assets/oldmaps/noyes-paper.webp, cut from a blank part of the scan), faded
-// at its edges, so the map's ink doesn't run through it; NoyesStyle's
-// paperMetres is how far the patch reaches past the name. The editor can take
+// at its edges, so the map's ink doesn't run through it; its PaperMetres is
+// how far the patch reaches past the name (PAPER_METRES when blank). The
+// patches are as see-through as the Noyes map is set to be. The editor can take
 // the patches off to see under them.
 
 import { map } from "./map.js";
@@ -45,7 +46,8 @@ const FONT = "'IM Fell English', Georgia, serif";
 const editing = presetName === "edit";
 
 let labels = null;     // NoyesLabels.geojson's features (the editor's, while editing)
-let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10, paperMetres: 12 };
+let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10 };
+export const PAPER_REACH = 12;   // Metres the paper reaches past a name, when its PaperMetres is blank
 let live = null;       // The editor's: { id, latlng } of the one being dragged
 let paperOn = true;
 let hoverId = null;    // The one under the pointer (the editor)    // The paper behind each name (the editor can take it off)
@@ -183,7 +185,8 @@ const NoyesLayer = L.Layer.extend({
         svg.setAttribute("viewBox", `${min.x} ${min.y} ${w} ${h}`);
         const ppm = pxPerMetre();
         const bounds = map.getBounds().pad(pad);
-        let papers = "", out = "";
+        const papers = { svg: "", filters: "", sizes: {} };
+        let out = "";
         const fontPx = style.fontMetres * ppm;
         (labels || []).forEach(function (f) {
             const pr = f.properties;
@@ -191,18 +194,29 @@ const NoyesLayer = L.Layer.extend({
             if (!ll || !bounds.contains(ll)) return;
             const props = live && live.id === pr.id && live.props ? live.props : pr;
             const parts = labelSvg(props, ll, ppm);
-            papers += parts.paper;
+            if (parts.paper) {
+                // One soft edge for each reach: as wide as the paper reaches past the name
+                const reach = parts.reach;
+                if (!papers.sizes[reach]) {
+                    papers.sizes[reach] = "noyes-feather-" + Object.keys(papers.sizes).length;
+                    papers.filters += `<filter id="${papers.sizes[reach]}" x="-20%" y="-50%" width="140%" height="200%">` +
+                        `<feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, reach * ppm * 0.45).toFixed(2)}" result="soft"/>` +
+                        `<feComposite in="SourceGraphic" in2="soft" operator="in"/></filter>`;
+                }
+                papers.svg += parts.paper.replace("<rect ", `<rect filter="url(#${papers.sizes[reach]})" `);
+            }
             out += `<g data-id="${pr.id}"${pr.id === hoverId ? ' class="noyes-hover"' : ""}>${parts.svg}</g>`;
         });
         const tile = PAPER_SIZE * PAPER_METRES * ppm;
         const defs = `<defs><pattern id="noyes-paper" patternUnits="userSpaceOnUse" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}">` +
             `<image href="${PAPER}" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}" preserveAspectRatio="none"/></pattern>` +
-            `<filter id="noyes-feather" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, (style.paperMetres || 0) * ppm * 0.45).toFixed(2)}" result="soft"/>` +
-            `<feComposite in="SourceGraphic" in2="soft" operator="in"/></filter></defs>` +
+            papers.filters + `</defs>` +
             `<style>.noyes-svg .noyes-hit{pointer-events:${pick ? "all" : "none"};cursor:pointer}` +
             `.noyes-svg .noyes-ring{display:none}.noyes-svg .noyes-hover .noyes-ring{display:inline}` +
             `.noyes-svg .noyes-hover text{fill:#c0392b}.noyes-svg .noyes-hover rect.noyes-sq{fill:#c0392b;stroke:#c0392b}</style>`;
-        svg.innerHTML = defs + (paperOn ? `<g filter="url(#noyes-feather)">${papers}</g>` : "") + out;
+        const tiles = oldMapLayer(NOYES_MAP);
+        const seeThrough = tiles && tiles.options.opacity != null ? tiles.options.opacity : 1;
+        svg.innerHTML = defs + (paperOn ? `<g class="noyes-papers" opacity="${seeThrough}">${papers.svg}</g>` : "") + out;
     }
 });
 
@@ -214,7 +228,7 @@ function esc(s) {
 // and a ring at its point) and paper (the patch under its name)
 function labelSvg(props, latlng, ppm) {
     const k = noyesLayout(props, latlng, ppm);
-    let svg = "", paper = "";
+    let svg = "", paper = "", reach = 0;
     const f1 = v => v.toFixed(1);
     if (k.s) {
         const a = props.Angle == null ? 0 : Number(props.Angle);
@@ -244,7 +258,10 @@ function labelSvg(props, latlng, ppm) {
             const x0 = (left ? k.start.x - tw : k.start.x) - pad, y0 = k.start.y - k.fontPx * 0.5 - pad;
             return `x="${f1(x0)}" y="${f1(y0)}" width="${f1(tw + 2 * pad)}" height="${f1(k.fontPx + 2 * pad)}" rx="${f1(pad)}" ${rot}`;
         };
-        if (props.Paper === true) paper += `<rect ${boxOf(Math.max(1, (style.paperMetres || 0) * ppm + k.fontPx * 0.1))} fill="url(#noyes-paper)"/>`;
+        if (props.Paper === true) {
+            reach = props.PaperMetres == null || !isFinite(props.PaperMetres) ? PAPER_REACH : Math.max(0, Number(props.PaperMetres));
+            paper += `<rect ${boxOf(Math.max(1, reach * ppm + k.fontPx * 0.1))} fill="url(#noyes-paper)"/>`;
+        }
         if (pick) svg += `<rect class="noyes-hit" ${boxOf(k.fontPx * 0.15)} fill="none"/>`;
         svg += `<text x="${k.start.x.toFixed(1)}" y="${k.start.y.toFixed(1)}" font-size="${k.fontPx.toFixed(1)}" ` +
             `text-anchor="${left ? "end" : "start"}" dominant-baseline="central" fill="${INK}" font-family="${FONT}" ` +
@@ -252,7 +269,7 @@ function labelSvg(props, latlng, ppm) {
     }
     // Where it is: a ring at its point, shown while the pointer is over it (the editor)
     if (pick) svg += `<circle class="noyes-ring" cx="${f1(k.p.x)}" cy="${f1(k.p.y)}" r="${f1(Math.max(9, (k.s || 0) * 0.75 + 5))}" fill="none" stroke="#c0392b" stroke-width="2.5"/>`;
-    return { svg: svg, paper: paper };
+    return { svg: svg, paper: paper, reach: reach };
 }
 
 const layer = new NoyesLayer();
@@ -268,7 +285,17 @@ function sync() {
     if (on) layer._draw();
 }
 const tiles = oldMapLayer(NOYES_MAP);
-if (tiles) tiles.on("add remove", () => setTimeout(sync, 0));
+if (tiles) {
+    tiles.on("add remove", () => setTimeout(sync, 0));
+    // The paper behind names goes as see-through as the map
+    const setOpacity = tiles.setOpacity;
+    tiles.setOpacity = function (o) {
+        const back = setOpacity.apply(this, arguments);
+        const g = layer._svg && layer._svg.querySelector(".noyes-papers");
+        if (g) g.setAttribute("opacity", o);
+        return back;
+    };
+}
 
 // The editor (edit.js) hands its labels over, and the one being dragged
 export function setNoyesData(features) {
