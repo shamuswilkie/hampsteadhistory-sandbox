@@ -574,7 +574,7 @@ function draw(data) {
     drawMoved();
     if (chosen) card.innerHTML = cardHtml(chosen.props);
     map.fire("landmarksloaded");
-    if (sharedPick && sharedPick.kind === "survey" && !sharedDone && surveyFacts(sharedPick.key) !== undefined && all.length) {
+    if (sharedPick && sharedPick.kind === "survey" && !sharedDone && surveyFacts(sharedPick.key) && all.length) {   // Once Survey.json is in
         // An old link to a survey's report (?s=survey-12): its landmark
         const found = all.find(e => e.props.Survey && String(e.props.Survey).toLowerCase() === sharedPick.key);
         if (found) { sharedDone = true; setTimeout(() => browseLandmark(found.props.id, { onMap: !saved.center, photos: false }), 0); }
@@ -582,7 +582,7 @@ function draw(data) {
     if (sharedPick && sharedPick.kind === "landmark" && !chosen && !sharedDone) {
         sharedDone = true;
         const found = all.find(e => e.props.id === sharedPick.id);
-        if (found && sharedPick.history && found.props.History) readHistory(found.props);
+        if (found && sharedPick.history && (found.props.History || found.props.Survey)) readHistory(found.props);   // Its history, or its survey's report
         if (found) choose(found);
     }
 }
@@ -612,7 +612,12 @@ function holdDoubleClickZoom() {
 }
 let sharedDone = false;   // A shared link's landmark is opened once
 if (!editing && available) fetchJSON(new URL("../data/Landmarks.geojson", import.meta.url), draw);   // The editor hands them over (setLandmarksData)
-map.on("surveyfacts", function () { if (lastData) draw(lastData); });   // Survey.json came in: the blanks from the surveys
+map.on("surveyfacts", function () {   // Survey.json came in: the blanks from the surveys
+    if (!lastData) return;
+    draw(lastData);
+    const open = all.find(x => x.props.id === historyOpenId());
+    if (open) readHistory(open.props);   // Opened before: again, with its survey
+});
 
 // ---------- For the editor (edit.js) ----------
 
