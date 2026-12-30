@@ -504,7 +504,7 @@ const STREET_LAST = s => (s.number == null ? 1 : 0);
 function surveyGroups() {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const list = allSurveys().filter(function (s) {
-        const text = [s.title, s.common, s.address, s.surveyed, s.style, s.date, s.area, s.type, s.use, "#" + s.key].join(" ").toLowerCase();
+        const text = [s.title, s.name, s.common, s.address, s.surveyed, s.style, s.date, s.area, s.type, s.use, "#" + s.key].join(" ").toLowerCase();
         return words.every(w => text.includes(w));
     });
     const by = {};
@@ -571,7 +571,8 @@ function groupBody(g) {
         return note + `<div class="browse-rows">${g.items.map((s, i) => {
             const thumb = surveyThumb(s);
             const name = prefs.group === "street" && s.number != null ? s.number + (s.suffix || "") + " " + s.street : s.address;
-            const sub = [s.title !== s.address ? s.title : "", surveyLine(s), s.gone ? "Gone" : ""].filter(Boolean).join(" · ");
+            const lmName = s.name || s.title;   // Its landmark's name (survey.js), else the survey's
+            const sub = [lmName !== s.address ? lmName : "", surveyLine(s), s.gone ? "Gone" : ""].filter(Boolean).join(" · ");
             return `<button type="button" class="browse-row browse-sv-row" data-item="${i}" data-id="${esc(s.key)}">` +
                 (thumb ? `<img class="browse-sv-thumb" src="${esc(thumb)}" alt="" loading="lazy">` : `<span class="browse-sv-thumb"></span>`) +
                 `<span class="browse-dot" style="background:${s.gone ? "#9a958c" : surveyEra(s).color}"></span>` +
