@@ -363,11 +363,12 @@ const LAYERS = {
               hint: "A house: a filled square; a school, store, church, town hall or depot: an open one; a corner or place: just its name" },
             { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None",
               hint: "The landmark it is (the nearest first): the landmark's 1899 Noyes map name comes from this name" },
+            { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "Covers the map's ink under its name with the map's paper (how far: Paper, in the panel above). Best avoided by placing the name clear of ink" },
             { key: "NoyesTools", label: "", type: "noyesbuttons" }
         ],
-        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
+        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Paper", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
         tipOrder: ["Text", "Kind", "Landmark"],
-        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
+        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Paper: false, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
         check: function (p) {
             const problems = {};
             if (!String(p.Text || "").trim()) problems.Text = "Enter its name";
@@ -586,9 +587,10 @@ panel.innerHTML = `
     <div class="edit-noyes-tools" hidden>
         <label class="edit-noyes-size">Names <input type="range" min="4" max="80" step="1" data-ns="fontMetres"> <span data-ns-out="fontMetres"></span> m</label>
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
+        <label class="edit-noyes-size">Paper <input type="range" min="0" max="60" step="1" data-ns="paperMetres"> <span data-ns-out="paperMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
-        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper checked> Paper behind the names (off: see the map's ink under them)</label>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper checked> Show the paper behind names (off: see the map's ink under them)</label>
         <div class="edit-noyes-buttons">
             <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
             <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>
@@ -1907,10 +1909,10 @@ panel.addEventListener("input", function (e) {
 });
 async function saveNoyesStyle() {
     const s = noyesStyle();
-    const keep = { fontMetres: s.fontMetres, squareMetres: s.squareMetres, nearMetres: s.nearMetres, nearDegrees: s.nearDegrees };
+    const keep = { fontMetres: s.fontMetres, squareMetres: s.squareMetres, paperMetres: s.paperMetres, nearMetres: s.nearMetres, nearDegrees: s.nearDegrees };
     writeLocal(NOYES_STYLE_KEY, keep);
     if (!dataDir) { setNote("The sizes are kept in this browser: choose your website folder to keep them in NoyesStyle.json."); return; }
-    const text = JSON.stringify(Object.assign({ note: "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; nearMetres, nearDegrees: which labels turn with the one being turned" }, keep), null, 1) + "\n";
+    const text = JSON.stringify(Object.assign({ note: "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; paperMetres: how far the paper behind a name reaches past it; nearMetres, nearDegrees: which labels turn with the one being turned" }, keep), null, 1) + "\n";
     try { await writeFile(await dataDir.getFileHandle("NoyesStyle.json", { create: true }), text); }
     catch (err) { setNote("Couldn't save NoyesStyle.json: " + err.message); }
 }

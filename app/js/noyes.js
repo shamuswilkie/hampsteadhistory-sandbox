@@ -18,9 +18,11 @@
 // app/data/NoyesStyle.json: fontMetres and squareMetres, sizes on the ground
 // (so they grow and shrink with the map), and the editor's nearMetres and
 // nearDegrees (which names turn with the one being turned).
-// Each name sits on a patch of the map's own paper (assets/oldmaps/noyes-paper.webp,
-// cut from a blank part of the scan), faded at its edges, so the map's ink
-// doesn't run through it; the editor can take the patches off to see under them.
+// A label with Paper set has its name on a patch of the map's own paper
+// (assets/oldmaps/noyes-paper.webp, cut from a blank part of the scan), faded
+// at its edges, so the map's ink doesn't run through it; NoyesStyle's
+// paperMetres is how far the patch reaches past the name. The editor can take
+// the patches off to see under them.
 
 import { map } from "./map.js";
 import { fetchJSON } from "./utils.js";
@@ -43,7 +45,7 @@ const FONT = "'IM Fell English', Georgia, serif";
 const editing = presetName === "edit";
 
 let labels = null;     // NoyesLabels.geojson's features (the editor's, while editing)
-let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10 };
+let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10, paperMetres: 12 };
 let live = null;       // The editor's: { id, latlng } of the one being dragged
 let paperOn = true;
 let hoverId = null;    // The one under the pointer (the editor)    // The paper behind each name (the editor can take it off)
@@ -195,7 +197,7 @@ const NoyesLayer = L.Layer.extend({
         const tile = PAPER_SIZE * PAPER_METRES * ppm;
         const defs = `<defs><pattern id="noyes-paper" patternUnits="userSpaceOnUse" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}">` +
             `<image href="${PAPER}" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}" preserveAspectRatio="none"/></pattern>` +
-            `<filter id="noyes-feather" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, fontPx * 0.16).toFixed(2)}" result="soft"/>` +
+            `<filter id="noyes-feather" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, (style.paperMetres || 0) * ppm * 0.45).toFixed(2)}" result="soft"/>` +
             `<feComposite in="SourceGraphic" in2="soft" operator="in"/></filter></defs>` +
             `<style>.noyes-svg .noyes-hit{pointer-events:${pick ? "all" : "none"};cursor:pointer}` +
             `.noyes-svg .noyes-ring{display:none}.noyes-svg .noyes-hover .noyes-ring{display:inline}` +
@@ -236,12 +238,14 @@ function labelSvg(props, latlng, ppm) {
         const left = Math.cos(rad(k.angle)) < -1e-6;   // Pointing left: the other way up, reading left to right
         const turn = left ? k.angle + 180 : k.angle;
         // The name's box, turned with it: the paper under it, and the spot to click
-        const tw = noyesTextWidth(text, k.fontPx), padX = k.fontPx * 0.45, padY = k.fontPx * 0.32;
-        const x0 = (left ? k.start.x - tw : k.start.x) - padX, y0 = k.start.y - k.fontPx * 0.5 - padY;
-        const box = `x="${f1(x0)}" y="${f1(y0)}" width="${f1(tw + 2 * padX)}" height="${f1(k.fontPx + 2 * padY)}" rx="${f1(padY)}" ` +
-            `transform="rotate(${f1(turn)} ${f1(k.start.x)} ${f1(k.start.y)})"`;
-        paper += `<rect ${box} fill="url(#noyes-paper)"/>`;
-        if (pick) svg += `<rect class="noyes-hit" ${box} fill="none"/>`;
+        const tw = noyesTextWidth(text, k.fontPx);
+        const rot = `transform="rotate(${f1(turn)} ${f1(k.start.x)} ${f1(k.start.y)})"`;
+        const boxOf = function (pad) {
+            const x0 = (left ? k.start.x - tw : k.start.x) - pad, y0 = k.start.y - k.fontPx * 0.5 - pad;
+            return `x="${f1(x0)}" y="${f1(y0)}" width="${f1(tw + 2 * pad)}" height="${f1(k.fontPx + 2 * pad)}" rx="${f1(pad)}" ${rot}`;
+        };
+        if (props.Paper === true) paper += `<rect ${boxOf(Math.max(1, (style.paperMetres || 0) * ppm + k.fontPx * 0.1))} fill="url(#noyes-paper)"/>`;
+        if (pick) svg += `<rect class="noyes-hit" ${boxOf(k.fontPx * 0.15)} fill="none"/>`;
         svg += `<text x="${k.start.x.toFixed(1)}" y="${k.start.y.toFixed(1)}" font-size="${k.fontPx.toFixed(1)}" ` +
             `text-anchor="${left ? "end" : "start"}" dominant-baseline="central" fill="${INK}" font-family="${FONT}" ` +
             `transform="rotate(${turn.toFixed(1)} ${k.start.x.toFixed(1)} ${k.start.y.toFixed(1)})">${esc(text)}</text>`;
