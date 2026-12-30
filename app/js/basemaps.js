@@ -635,7 +635,7 @@ function chace1857() {
 // app/data/OldMapPins.geojson (Map: which old map; Name: what the spot is) and
 // placed in the editor, which hands its unsaved changes here as they happen.
 
-export const OLD_MAPS = ["Chace 1857", "Hurd 1892", "HSS Pin Map"];   // The Map values pins can have
+export const OLD_MAPS = ["Chace 1857", "Hurd 1892", "HSS Pin Map", "Noyes 1899"];   // The Map values pins can have
 
 let pinFeatures = [];          // The pins' features
 let pinsVersion = 0;           // Goes up when they change (layers then fit again)
@@ -840,6 +840,23 @@ const basemapLayers = {
         bounds: L.latLngBounds([42.66, -71.38], [43.06, -70.80]),
         pins: "HSS Pin Map",
         keepRadius: 30000,
+        keepCount: 16
+    }),
+    // The town map in H. E. Noyes's Memorial of the Town of Hampstead (1899),
+    // cleaned up from a scan: its numbers, letters and building squares taken
+    // off (the 1899 Noyes layer draws them again, edit.js / noyes.js), the paper
+    // see-through. Placed at first by the Meetinghouse (its town hall) and two
+    // churches; its pins ("Noyes 1899") do the rest
+    "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp", {
+        attribution: "H. E. Noyes, A Memorial of the Town of Hampstead (1899)",
+        place: { a: [1.3222712040197722, -0.3759067795838025], b: [-7928467.963419953, 5299606.87549203] },
+        size: [9703, 6171],
+        levels: 7,
+        minZoom: 10,
+        maxNativeZoom: 18,
+        bounds: L.latLngBounds([42.8310, -71.2535], [42.9287, -71.0974]),
+        pins: "Noyes 1899",
+        keepRadius: 12000,
         keepCount: 16
     }),
     // --- Terrain ---
