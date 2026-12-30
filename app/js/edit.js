@@ -51,7 +51,7 @@ import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGround, readyOldMapPins } from "./basemaps.js";
-import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick, PAPER_REACH } from "./noyes.js";
+import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick, setNoyesPublished, PAPER_REACH } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
          oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
@@ -591,7 +591,8 @@ panel.innerHTML = `
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
-        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper> Preview the paper under names (on the map made without its breaks)</label>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper> Preview the paper under names</label>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-published> Show the map as published (its labels inked in when it was last made)</label>
         <div class="edit-noyes-buttons">
             <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
             <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>
@@ -1667,6 +1668,10 @@ const NOYES_PAPER_KEY = "hampsteadHistory.edit.noyesPaperPreview";
         box.checked = on;
         box.addEventListener("change", function () { setNoyesPaper(box.checked); writeLocal(NOYES_PAPER_KEY, box.checked); });
     }
+    // The map as the website shows it (labels inked in), in place of the live
+    // labels over the map made without them: for this visit only
+    const pub = panel.querySelector("[data-noyes-published]");
+    if (pub) pub.addEventListener("change", () => setNoyesPublished(pub.checked));
 }
 
 // Undo: each move or turn keeps how the labels it changed were (nearby names too)

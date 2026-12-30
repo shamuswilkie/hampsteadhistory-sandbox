@@ -254,7 +254,7 @@ function labelSvg(props, latlng, ppm) {
         const a = props.Angle == null ? 0 : Number(props.Angle);
         const rot = `transform="rotate(${f1(a)} ${f1(k.p.x)} ${f1(k.p.y)})"`;
         if (k.kind.square === "filled") {
-            svg += `<rect class="noyes-sq" x="${f1(k.p.x - k.s / 2)}" y="${f1(k.p.y - k.s / 2)}" width="${f1(k.s)}" height="${f1(k.s)}" ${rot} fill="${INK}"/>`;
+            svg += `<rect class="noyes-sq" x="${f1(k.p.x - k.s / 2)}" y="${f1(k.p.y - k.s / 2)}" width="${f1(k.s)}" height="${f1(k.s)}" rx="${f1(ppm)}" ${rot} fill="${INK}"/>`;
         } else {
             // Its line inside the square's edge, so it is as big as a filled one
             const sw = Math.max(0.8, k.s * 0.13), s = Math.max(0.5, k.s - sw);
@@ -297,9 +297,14 @@ const layer = new NoyesLayer();
 // ---------- Showing it: with its map, or in the editor ----------
 
 let forced = false;   // The editor's 1899 Noyes layer is being edited: shown with or without the map
+// The website shows the labels inked into the map's image (tools/oldmaps/bake_noyes.py),
+// so this layer draws them only in the editor, while its 1899 Noyes layer is
+// edited, over the map made without them (noyes-1899-nobreaks: no labels, no
+// breaks), unless the editor asks to see the map as published
+let published = false;
 function sync() {
-    const tiles = oldMapLayer(NOYES_MAP);
-    const on = Boolean(labels && ((tiles && map.hasLayer(tiles)) || forced));
+    const on = Boolean(labels && forced && !published);
+    useTiles(forced && !published ? "/noyes-1899-nobreaks/" : "/noyes-1899/");
     if (on && !map.hasLayer(layer)) layer.addTo(map);
     if (!on && map.hasLayer(layer)) map.removeLayer(layer);
     if (on) layer._draw();
@@ -326,21 +331,23 @@ export function setNoyesShown(on) {
     forced = on;
     sync();
 }
-// The preview also swaps the map's image for the one made without the breaks
-// (assets/oldmaps/noyes-1899-nobreaks: faded round the labels as they were
-// when it was made, its ink whole), so the patches show where breaks would go
+export function setNoyesPublished(on) {
+    published = on;
+    sync();
+}
+// Which of the map's images it shows: as published, or without labels and breaks
+function useTiles(folder) {
+    const tiles = oldMapLayer(NOYES_MAP);
+    if (!tiles || !tiles._fileUrl) return;
+    const base = tiles._baseUrl || (tiles._baseUrl = tiles._fileUrl);
+    const url = base.replace("/noyes-1899/", folder);
+    if (url === tiles._fileUrl) return;
+    tiles._fileUrl = url;
+    tiles._cache = new Map();
+    if (map.hasLayer(tiles)) tiles.redraw();
+}
 export function setNoyesPaper(on) {
     paperOn = on;
-    const tiles = oldMapLayer(NOYES_MAP);
-    if (tiles && tiles._fileUrl) {
-        const base = tiles._baseUrl || (tiles._baseUrl = tiles._fileUrl);
-        const url = on ? base.replace("/noyes-1899/", "/noyes-1899-nobreaks/") : base;
-        if (url !== tiles._fileUrl) {
-            tiles._fileUrl = url;
-            tiles._cache = new Map();
-            if (map.hasLayer(tiles)) tiles.redraw();
-        }
-    }
     if (map.hasLayer(layer)) layer._draw();
 }
 export function setNoyesPick(fn) {
