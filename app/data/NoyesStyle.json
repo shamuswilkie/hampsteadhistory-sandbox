@@ -1,6 +1,6 @@
 {
  "note": "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; nearMetres, nearDegrees: which labels turn with the one being turned",
- "fontMetres": 26,
+ "fontMetres": 62,
  "squareMetres": 40,
  "nearMetres": 150,
  "nearDegrees": 10

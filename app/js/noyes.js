@@ -18,6 +18,9 @@
 // app/data/NoyesStyle.json: fontMetres and squareMetres, sizes on the ground
 // (so they grow and shrink with the map), and the editor's nearMetres and
 // nearDegrees (which names turn with the one being turned).
+// Each name sits on a patch of the map's own paper (assets/oldmaps/noyes-paper.webp,
+// cut from a blank part of the scan), faded at its edges, so the map's ink
+// doesn't run through it; the editor can take the patches off to see under them.
 
 import { map } from "./map.js";
 import { fetchJSON } from "./utils.js";
@@ -42,6 +45,18 @@ const editing = presetName === "edit";
 let labels = null;     // NoyesLabels.geojson's features (the editor's, while editing)
 let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10 };
 let live = null;       // The editor's: { id, latlng } of the one being dragged
+let paperOn = true;
+let hoverId = null;    // The one under the pointer (the editor)    // The paper behind each name (the editor can take it off)
+let pick = null;       // The editor's: called with a label's id when its name or square is clicked
+const PAPER = new URL("../../assets/oldmaps/noyes-paper.webp", import.meta.url).href;
+const PAPER_SIZE = 1024, PAPER_METRES = 1.007;   // Its pixels, and ground metres per pixel (the scan's)
+
+// A name's width in pixels, in the map's font
+const measure = document.createElement("canvas").getContext("2d");
+export function noyesTextWidth(text, px) {
+    measure.font = `${px}px ${FONT}`;
+    return measure.measureText(text).width;
+}
 
 export function noyesStyle() { return style; }
 export function noyesLabels() { return labels || []; }
@@ -123,6 +138,30 @@ const NoyesLayer = L.Layer.extend({
         this._svg = document.createElementNS(SVG, "svg");
         this._svg.setAttribute("class", "noyes-svg leaflet-zoom-hide");
         map.getPane("noyesPane").appendChild(this._svg);
+        // The editor: the pointer over a name or square marks its point, a click picks it
+        const svg = this._svg;
+        let down = null;
+        const idOf = e => { const g = e.target.closest && e.target.closest("g[data-id]"); return g ? Number(g.getAttribute("data-id")) : null; };
+        svg.addEventListener("mouseover", function (e) {
+            const id = idOf(e);
+            if (id === hoverId) return;
+            hoverId = id;
+            svg.querySelectorAll("g.noyes-hover").forEach(g => g.classList.remove("noyes-hover"));
+            const g = id != null ? svg.querySelector(`g[data-id="${id}"]`) : null;
+            if (g) g.classList.add("noyes-hover");
+        });
+        svg.addEventListener("mouseout", function (e) {
+            if (e.relatedTarget && svg.contains(e.relatedTarget) && idOf({ target: e.relatedTarget }) === hoverId) return;
+            hoverId = null;
+            svg.querySelectorAll("g.noyes-hover").forEach(g => g.classList.remove("noyes-hover"));
+        });
+        svg.addEventListener("mousedown", e => { down = [e.clientX, e.clientY]; });
+        svg.addEventListener("click", function (e) {
+            const id = idOf(e);
+            if (id == null || !pick || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+            e.stopPropagation();   // Not a click on the map too
+            pick(id);
+        });
         map.on("zoomend viewreset moveend resize", this._draw, this);
         this._draw();
     },
@@ -142,15 +181,26 @@ const NoyesLayer = L.Layer.extend({
         svg.setAttribute("viewBox", `${min.x} ${min.y} ${w} ${h}`);
         const ppm = pxPerMetre();
         const bounds = map.getBounds().pad(pad);
-        let out = "";
+        let papers = "", out = "";
+        const fontPx = style.fontMetres * ppm;
         (labels || []).forEach(function (f) {
             const pr = f.properties;
             const ll = live && live.id === pr.id ? live.latlng : pointOf(f);
             if (!ll || !bounds.contains(ll)) return;
             const props = live && live.id === pr.id && live.props ? live.props : pr;
-            out += labelSvg(props, ll, ppm);
+            const parts = labelSvg(props, ll, ppm);
+            papers += parts.paper;
+            out += `<g data-id="${pr.id}"${pr.id === hoverId ? ' class="noyes-hover"' : ""}>${parts.svg}</g>`;
         });
-        svg.innerHTML = out;
+        const tile = PAPER_SIZE * PAPER_METRES * ppm;
+        const defs = `<defs><pattern id="noyes-paper" patternUnits="userSpaceOnUse" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}">` +
+            `<image href="${PAPER}" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}" preserveAspectRatio="none"/></pattern>` +
+            `<filter id="noyes-feather" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="${Math.max(0.5, fontPx * 0.16).toFixed(2)}" result="soft"/>` +
+            `<feComposite in="SourceGraphic" in2="soft" operator="in"/></filter></defs>` +
+            `<style>.noyes-svg .noyes-hit{pointer-events:${pick ? "all" : "none"};cursor:pointer}` +
+            `.noyes-svg .noyes-ring{display:none}.noyes-svg .noyes-hover .noyes-ring{display:inline}` +
+            `.noyes-svg .noyes-hover text{fill:#c0392b}.noyes-svg .noyes-hover rect.noyes-sq{fill:#c0392b;stroke:#c0392b}</style>`;
+        svg.innerHTML = defs + (paperOn ? `<g filter="url(#noyes-feather)">${papers}</g>` : "") + out;
     }
 });
 
@@ -158,16 +208,24 @@ function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// Its parts: svg (square, leader, name, and in the editor a spot to click
+// and a ring at its point) and paper (the patch under its name)
 function labelSvg(props, latlng, ppm) {
     const k = noyesLayout(props, latlng, ppm);
-    let svg = "";
+    let svg = "", paper = "";
+    const f1 = v => v.toFixed(1);
     if (k.s) {
         const a = props.Angle == null ? 0 : Number(props.Angle);
-        const half = k.s / 2;
-        const sw = Math.max(0.8, k.s * 0.13);
-        svg += `<rect x="${(k.p.x - half).toFixed(1)}" y="${(k.p.y - half).toFixed(1)}" width="${k.s.toFixed(1)}" height="${k.s.toFixed(1)}" ` +
-            `transform="rotate(${a.toFixed(1)} ${k.p.x.toFixed(1)} ${k.p.y.toFixed(1)})" ` +
-            (k.kind.square === "filled" ? `fill="${INK}"` : `fill="none" stroke="${INK}" stroke-width="${sw.toFixed(2)}"`) + `/>`;
+        const rot = `transform="rotate(${f1(a)} ${f1(k.p.x)} ${f1(k.p.y)})"`;
+        if (k.kind.square === "filled") {
+            svg += `<rect class="noyes-sq" x="${f1(k.p.x - k.s / 2)}" y="${f1(k.p.y - k.s / 2)}" width="${f1(k.s)}" height="${f1(k.s)}" ${rot} fill="${INK}"/>`;
+        } else {
+            // Its line inside the square's edge, so it is as big as a filled one
+            const sw = Math.max(0.8, k.s * 0.13), s = Math.max(0.5, k.s - sw);
+            svg += `<rect class="noyes-sq" x="${f1(k.p.x - s / 2)}" y="${f1(k.p.y - s / 2)}" width="${f1(s)}" height="${f1(s)}" ${rot} ` +
+                `fill="none" stroke="${INK}" stroke-width="${sw.toFixed(2)}"/>`;
+        }
+        if (pick) svg += `<rect class="noyes-hit" x="${f1(k.p.x - k.s / 2)}" y="${f1(k.p.y - k.s / 2)}" width="${f1(k.s)}" height="${f1(k.s)}" ${rot} fill="none"/>`;
     }
     if (k.leader) {
         svg += `<path d="M${k.leader.map(q => q.x.toFixed(1) + " " + q.y.toFixed(1)).join(" L")}" fill="none" stroke="${INK}" ` +
@@ -177,11 +235,20 @@ function labelSvg(props, latlng, ppm) {
     if (text && k.fontPx >= 2.5) {
         const left = Math.cos(rad(k.angle)) < -1e-6;   // Pointing left: the other way up, reading left to right
         const turn = left ? k.angle + 180 : k.angle;
+        // The name's box, turned with it: the paper under it, and the spot to click
+        const tw = noyesTextWidth(text, k.fontPx), padX = k.fontPx * 0.45, padY = k.fontPx * 0.32;
+        const x0 = (left ? k.start.x - tw : k.start.x) - padX, y0 = k.start.y - k.fontPx * 0.5 - padY;
+        const box = `x="${f1(x0)}" y="${f1(y0)}" width="${f1(tw + 2 * padX)}" height="${f1(k.fontPx + 2 * padY)}" rx="${f1(padY)}" ` +
+            `transform="rotate(${f1(turn)} ${f1(k.start.x)} ${f1(k.start.y)})"`;
+        paper += `<rect ${box} fill="url(#noyes-paper)"/>`;
+        if (pick) svg += `<rect class="noyes-hit" ${box} fill="none"/>`;
         svg += `<text x="${k.start.x.toFixed(1)}" y="${k.start.y.toFixed(1)}" font-size="${k.fontPx.toFixed(1)}" ` +
             `text-anchor="${left ? "end" : "start"}" dominant-baseline="central" fill="${INK}" font-family="${FONT}" ` +
             `transform="rotate(${turn.toFixed(1)} ${k.start.x.toFixed(1)} ${k.start.y.toFixed(1)})">${esc(text)}</text>`;
     }
-    return svg;
+    // Where it is: a ring at its point, shown while the pointer is over it (the editor)
+    if (pick) svg += `<circle class="noyes-ring" cx="${f1(k.p.x)}" cy="${f1(k.p.y)}" r="${f1(Math.max(9, (k.s || 0) * 0.75 + 5))}" fill="none" stroke="#c0392b" stroke-width="2.5"/>`;
+    return { svg: svg, paper: paper };
 }
 
 const layer = new NoyesLayer();
@@ -207,6 +274,16 @@ export function setNoyesData(features) {
 export function setNoyesShown(on) {
     forced = on;
     sync();
+}
+export function setNoyesPaper(on) {
+    paperOn = on;
+    if (map.hasLayer(layer)) layer._draw();
+}
+export function setNoyesPick(fn) {
+    if (pick === fn) return;
+    pick = fn;
+    if (!fn) hoverId = null;
+    if (map.hasLayer(layer)) layer._draw();
 }
 export function setNoyesLive(state) {
     live = state;

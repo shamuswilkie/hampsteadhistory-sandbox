@@ -51,7 +51,7 @@ import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGround, readyOldMapPins } from "./basemaps.js";
-import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady } from "./noyes.js";
+import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
          oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
@@ -588,6 +588,7 @@ panel.innerHTML = `
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper checked> Paper behind the names (off: see the map's ink under them)</label>
         <div class="edit-noyes-buttons">
             <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
             <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>
@@ -966,6 +967,7 @@ function refreshPanel() {
     $(".edit-fitted").hidden = active !== "pins";
     $(".edit-noyes-tools").hidden = active !== "noyes";
     setNoyesShown(active === "noyes");
+    setNoyesPick(active === "noyes" ? pickNoyes : null);
     if (active === "noyes" && !noyesStyleShown) { noyesStyleShown = true; showNoyesStyle(); }
     refreshSheets();
     if (!drawing) setHint(defaultHint());
@@ -1645,6 +1647,24 @@ function noyesLandmarkLabel(id) {
     return LAYERS.landmarks.name(g.properties) + (d != null ? ` (${d} m)` : "");
 }
 
+// A click on a name or square (noyes.js) picks it, as a click on its point does
+function pickNoyes(id) {
+    if (drawing || dragging || Date.now() - lastDrag < 400) return;
+    if (!selected || selected.key !== "noyes" || selected.id !== id) select("noyes", id);
+}
+
+// The paper behind the names: kept in this browser (the website always shows it)
+const NOYES_PAPER_KEY = "hampsteadHistory.edit.noyesPaper";
+{
+    const on = readLocal(NOYES_PAPER_KEY) !== false;
+    setNoyesPaper(on);
+    const box = panel.querySelector("[data-noyes-paper]");
+    if (box) {
+        box.checked = on;
+        box.addEventListener("change", function () { setNoyesPaper(box.checked); writeLocal(NOYES_PAPER_KEY, box.checked); });
+    }
+}
+
 // Undo: each move or turn keeps how the labels it changed were (nearby names too)
 const noyesUndo = [];
 function pushNoyesUndo(ids) {
@@ -1680,11 +1700,7 @@ function hideNoyesHandles() {
     noyesHandles = null;
     noyesWorking = null;
 }
-const measureCanvas = document.createElement("canvas").getContext("2d");
-function textWidth(text, px) {
-    measureCanvas.font = `${px}px 'IM Fell English', Georgia, serif`;
-    return measureCanvas.measureText(text).width;
-}
+const textWidth = noyesTextWidth;
 function noyesHandleSpots(props, latlng) {
     const k = noyesLayout(props, latlng);
     const ll = pt => map.layerPointToLatLng(pt);
