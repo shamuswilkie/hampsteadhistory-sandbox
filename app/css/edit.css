@@ -1411,3 +1411,17 @@ body.gallery-docked .edit-writer {
 }
 .edit-survey-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 .edit-survey-buttons button { font-size: 12px; padding: 3px 8px; }
+
+/* The 1899 Noyes layer: its point, its handles and the panel's sizes */
+.edit-noyes-dot { border-radius: 50%; background: #00B7FF; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); box-sizing: border-box; }
+.edit-noyes-handle { border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); box-sizing: border-box; cursor: grab; }
+.edit-noyes-rotate { background: #F28C28; }
+.edit-noyes-turn { background: #2F6FDE; }
+.edit-noyes-pull { background: #2E9E4F; }
+.edit-noyes-mid { background: #fff; border-color: #555; }
+.edit-noyes-tools { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-bottom: 1px solid rgba(0,0,0,.12); font-size: 13px; }
+.edit-noyes-tools[hidden] { display: none; }
+.edit-noyes-size { display: flex; align-items: center; gap: 6px; }
+.edit-noyes-size input { flex: 1; }
+.edit-noyes-near input { width: 4.5em; }
+.edit-noyes-buttons { display: flex; gap: 6px; }

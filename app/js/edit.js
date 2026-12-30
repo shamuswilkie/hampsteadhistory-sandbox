@@ -50,7 +50,8 @@ import { highlight, HIGHLIGHT } from "./highlight.js";
 import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
 import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, townLine, photosOf, photoUrls } from "./markers.js";
-import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
+import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGround, readyOldMapPins } from "./basemaps.js";
+import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
          oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
@@ -343,6 +344,41 @@ const LAYERS = {
     // Pins fitting an old map (basemaps.js) to today's ground: a line of two
     // points, the spot on the old map (as its file places it), then the same
     // spot today. Shown only while they're being edited.
+    // The 1899 Noyes map's building squares and names (noyes.js), drawn over
+    // its cleaned image: drag one to move it; its handles turn its square
+    // (orange), turn its name (blue: names nearby turn with it, NoyesStyle's
+    // nearMetres / nearDegrees; Alt: just this one), pull its name away with a
+    // dashed leader (green; double-click: back) and bend the leader (white, in
+    // its middle; double-click: straight). "Place from the map" (the panel)
+    // puts the ones not yet placed by hand where the map, as its pins bend it,
+    // shows them. The panel's Undo takes back a whole move or turn, nearby
+    // names included.
+    noyes: {
+        label: "1899 Noyes", one: "Noyes label", file: "NoyesLabels.geojson", shape: "Point",
+        editIcon: () => L.divIcon({ className: "edit-noyes-dot", iconSize: [14, 14], iconAnchor: [7, 7] }),
+        keepEdited: true,   // noyes.js draws it too (its square and name), with its handles over it
+        fields: [
+            { key: "Text", label: "Name", type: "text", hint: "As the map has it (a corner's shows in capitals)" },
+            { key: "Kind", label: "Kind", type: "select", options: Object.keys(NOYES_KINDS), optionLabel: k => NOYES_KINDS[k].label,
+              hint: "A house: a filled square; a school, store, church, town hall or depot: an open one; a corner or place: just its name" },
+            { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None",
+              hint: "The landmark it is (the nearest first): the landmark's 1899 Noyes map name comes from this name" },
+            { key: "NoyesTools", label: "", type: "noyesbuttons" }
+        ],
+        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
+        tipOrder: ["Text", "Kind", "Landmark"],
+        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
+        check: function (p) {
+            const problems = {};
+            if (!String(p.Text || "").trim()) problems.Text = "Enter its name";
+            if (!NOYES_KINDS[p.Kind]) problems.Kind = "Choose what it is";
+            if (p.Landmark && data.landmarks && !data.landmarks.byId.has(Number(p.Landmark))) problems.Landmark = `There's no landmark ${p.Landmark}`;
+            return problems;
+        },
+        name: p => p.Text ? String(p.Text) : "(no name)",
+        show: fc => setNoyesData(fc.features),
+        style: { color: "#00B7FF", weight: 3 }
+    },
     pins: {
         label: "Old map pins", one: "pin", file: "OldMapPins.geojson", shape: "Line",
         twoPoints: true,      // Drawing stops at the second point; no + at the ends
@@ -546,6 +582,16 @@ panel.innerHTML = `
     <div class="edit-row edit-fitted" hidden>
         <label class="edit-pin-map-label">Old map: <select class="edit-pin-map">${OLD_MAPS.map(m => `<option>${esc(m)}</option>`).join("")}</select></label>
         <label><input type="checkbox" class="edit-fitted-box"> Show fitted (bent to fit the pins)</label>
+    </div>
+    <div class="edit-noyes-tools" hidden>
+        <label class="edit-noyes-size">Names <input type="range" min="4" max="80" step="1" data-ns="fontMetres"> <span data-ns-out="fontMetres"></span> m</label>
+        <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
+        <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
+            that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
+        <div class="edit-noyes-buttons">
+            <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
+            <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>
+        </div>
     </div>
     <div class="edit-sheets" hidden>
         <div class="edit-sheets-head">
@@ -917,6 +963,9 @@ function refreshPanel() {
     panel.classList.toggle("needs-folder", "showDirectoryPicker" in window && !dataDir);
 
     $(".edit-fitted").hidden = active !== "pins";
+    $(".edit-noyes-tools").hidden = active !== "noyes";
+    setNoyesShown(active === "noyes");
+    if (active === "noyes" && !noyesStyleShown) { noyesStyleShown = true; showNoyesStyle(); }
     refreshSheets();
     if (!drawing) setHint(defaultHint());
     refreshCheckList();
@@ -1041,6 +1090,7 @@ function isLayerShown(key) {
     if (key === "landmarks") return landmarksShown();
     if (key === "photospots") return photoSpotsShown();
     if (key === "pins") return active === "pins";
+    if (key === "noyes") return active === "noyes";
     return shownPlanIds().size > 0 || (selected && selected.key === key);
 }
 
@@ -1050,6 +1100,7 @@ function shownIds(key) {
     if (key === "markers") return markersShown() ? null : new Set();
     if (key === "landmarks") return landmarksShown() ? shownLandmarkIds() : new Set();   // By the year slider and Standing
     if (key === "photospots") return photoSpotsShown() ? shownPhotoSpotIds() : new Set();   // By the year slider and Then & Now
+    if (key === "noyes") return active === "noyes" ? null : new Set();
     if (key === "pins") {
         if (active !== "pins" || !data.pins) return new Set();
         return new Set(data.pins.features.filter(f => f.properties.Map === pinMap).map(f => f.properties.id));
@@ -1183,7 +1234,7 @@ document.addEventListener("pointerdown", function (e) {
 // marker), then lines, then shapes. While something is being edited, a shape
 // counts only when the click is on its edge: a click inside one just lets go
 // (as a click on empty map does).
-const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot"];
+const PICK_ORDER = ["landmarks", "photospots", "markers", "walls", "plans", "nhdot", "noyes"];
 
 function otherAt(latlng, first) {
     const keys = first ? [first].concat(PICK_ORDER.filter(k => k !== first)) : PICK_ORDER;
@@ -1297,6 +1348,22 @@ function select(key, id, zoom, keepHistory) {
     });
     redraw(key);
     if (key === "photospots") showAimHandle();
+    if (key === "noyes") {
+        showNoyesHandles();
+        layer.on("pm:dragstart", () => pushNoyesUndo([id]));
+        layer.on("pm:drag", function () {
+            setNoyesLive({ id: id, latlng: layer.getLatLng() });
+            placeNoyesHandles(null, layer.getLatLng());
+        });
+        layer.on("pm:dragend", function () {
+            const p = data.noyes.byId.get(id).properties;
+            p.Placed = true;
+            setNoyesLive(null);
+            changed("noyes");
+            redraw("noyes");
+            showNoyesHandles();
+        });
+    }
     if (key === "landmarks") {
         showOldSite();
         queueStreetView();
@@ -1408,7 +1475,7 @@ function mapNamesFormHtml(p) {
     const own = p.MapNames || {};
     const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
     return `<div class="edit-mapnames">` + NAMED_MAPS.map(function (m) {
-        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || "" : "";
+        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || "" : m.noyes ? noyesNameFor(p.id) || "" : "";
         return `<label class="edit-mapname"><span>${esc(m.key)}</span><input type="text" data-map="${esc(m.key)}" value="${esc(own[m.key] || "")}" placeholder="${esc(fromSurvey)}"></label>`;
     }).join("") + `</div>`;
 }
@@ -1546,6 +1613,290 @@ map.on("zoomend", function () { if (oldSite && selected && selected.key === "lan
 function oldSiteFollow() {   // The pin dragged: the last move's line follows it
     if (oldSite && selected && oldSite.count) oldSite.redraw(oldSite.count - 1);
 }
+
+// ---------- The 1899 Noyes layer (noyes.js) ----------
+
+let altDown = false;   // Alt held: a name turns by itself
+document.addEventListener("keydown", e => { if (e.key === "Alt") altDown = true; });
+document.addEventListener("keyup", e => { if (e.key === "Alt") altDown = false; });
+window.addEventListener("blur", () => { altDown = false; });
+
+function noyesFeature() {
+    return selected && selected.key === "noyes" ? data.noyes.byId.get(selected.id) : null;
+}
+const toRad = d => d * Math.PI / 180, toDeg = r => ((r * 180 / Math.PI) % 360 + 360) % 360;
+const round1 = x => Math.round(x * 10) / 10;
+
+// The landmarks it could be, the nearest first
+function noyesLandmarkChoices() {
+    const f = noyesFeature();
+    if (!data.landmarks) return [];
+    const here = f ? pointLatLng(f) : null;
+    return data.landmarks.features.filter(g => !data.landmarks.removed.has(g.properties.id))
+        .map(g => [g, here ? here.distanceTo(pointLatLng(g)) : 0]).sort((a, b) => a[1] - b[1]).map(x => String(x[0].properties.id));
+}
+function noyesLandmarkLabel(id) {
+    const g = data.landmarks && data.landmarks.byId.get(Number(id));
+    if (!g) return `Landmark ${id}`;
+    const f = noyesFeature();
+    const d = f ? Math.round(pointLatLng(f).distanceTo(pointLatLng(g))) : null;
+    return LAYERS.landmarks.name(g.properties) + (d != null ? ` (${d} m)` : "");
+}
+
+// Undo: each move or turn keeps how the labels it changed were (nearby names too)
+const noyesUndo = [];
+function pushNoyesUndo(ids) {
+    noyesUndo.push(ids.map(id => [id, JSON.stringify(data.noyes.byId.get(id))]));
+    if (noyesUndo.length > 100) noyesUndo.shift();
+}
+function undoNoyes() {
+    const step = noyesUndo.pop();
+    if (!step) { setNote("Nothing to undo in the 1899 Noyes layer."); return; }
+    step.forEach(function ([id, json]) {
+        const f = data.noyes.byId.get(id), was = JSON.parse(json);
+        if (!f) return;
+        f.properties = was.properties;
+        f.geometry = was.geometry;
+        if (selected && selected.key === "noyes" && selected.id === id) {
+            const c = was.geometry.coordinates[0];
+            selected.layer.setLatLng([c[1], c[0]]);
+        }
+    });
+    changed("noyes");
+    redraw("noyes");
+    if (noyesFeature()) { record(true); renderForm(); showNoyesHandles(); }
+    setNote(`Took back the last change (${step.length} label${step.length > 1 ? "s" : ""}).`);
+}
+
+// Its handles: turn the square (orange), turn the name (blue), pull the name
+// away (green), bend its leader (white)
+var noyesHandles = null;   // { marks: { rotate, turn, pull, mid } } (var: finish can run before this line)
+let noyesWorking = null;   // The props being dragged (a copy), shown live
+function hideNoyesHandles() {
+    if (!noyesHandles) return;
+    Object.values(noyesHandles.marks).forEach(m => map.removeLayer(m));
+    noyesHandles = null;
+    noyesWorking = null;
+}
+const measureCanvas = document.createElement("canvas").getContext("2d");
+function textWidth(text, px) {
+    measureCanvas.font = `${px}px 'IM Fell English', Georgia, serif`;
+    return measureCanvas.measureText(text).width;
+}
+function noyesHandleSpots(props, latlng) {
+    const k = noyesLayout(props, latlng);
+    const ll = pt => map.layerPointToLatLng(pt);
+    const spots = {};
+    if (k.s) {
+        const a = toRad(props.Angle || 0);
+        spots.rotate = ll(k.p.add(L.point(Math.cos(a), Math.sin(a)).multiplyBy(k.s * 0.71 + 12)));
+        spots.pull = ll(k.leader ? k.anchor : k.start);   // Pulled away: where its name hangs
+    }
+    const text = props.Kind === "corner" ? String(props.Text || "").toUpperCase() : String(props.Text || "");
+    spots.turn = ll(k.start.add(k.u.multiplyBy(Math.max(24, textWidth(text, k.fontPx)) + 12)));
+    if (k.leader) spots.mid = Array.isArray(props.Via) ? L.latLng(props.Via[0], props.Via[1]) : ll(k.p.add(k.anchor).divideBy(2));
+    return spots;
+}
+function placeNoyesHandles(props, latlng) {
+    if (!noyesHandles) return;
+    const f = noyesFeature();
+    if (!f) return;
+    const spots = noyesHandleSpots(props || noyesWorking || f.properties, latlng || selected.layer.getLatLng());
+    Object.entries(noyesHandles.marks).forEach(([k, m]) => { if (spots[k] && !m.dragging_) m.setLatLng(spots[k]); });
+}
+function showNoyesHandles() {
+    hideNoyesHandles();
+    const f = noyesFeature();
+    if (!f) return;
+    const id = selected.id;
+    const spots = noyesHandleSpots(f.properties, selected.layer.getLatLng());
+    const marks = {};
+    const titles = {
+        rotate: "Turn its square",
+        turn: "Turn its name (names nearby turn with it; hold Alt for just this one)",
+        pull: "Pull its name away from its square (a dashed leader joins them); double-click: back",
+        mid: "Bend the leader through here; double-click: straight"
+    };
+    Object.keys(spots).forEach(function (k) {
+        const m = L.marker(spots[k], { icon: L.divIcon({ className: "edit-noyes-handle edit-noyes-" + k, iconSize: [14, 14], iconAnchor: [7, 7] }),
+            draggable: true, zIndexOffset: 1000, snapIgnore: true, pmIgnore: true, title: titles[k] }).addTo(map);
+        m.on("dragstart", e => noyesHandleStart(k, id, m));
+        m.on("drag", e => noyesHandleDrag(k, id, m));
+        m.on("dragend", e => noyesHandleEnd(k, id, m));
+        if (k === "pull" || k === "mid") m.on("dblclick", function (e) {
+            L.DomEvent.stop(e);
+            noyesAct(k === "pull" ? "back" : "straight");
+        });
+        marks[k] = m;
+    });
+    noyesHandles = { marks: marks };
+}
+
+let turnGroup = null;   // While turning a name: [{ f, from }] of names turning with it
+function noyesHandleStart(k, id, m) {
+    dragging = true;
+    lastDrag = Date.now();
+    m.dragging_ = true;
+    const f = data.noyes.byId.get(id), p = f.properties;
+    noyesWorking = Object.assign({}, p);
+    const ids = [id];
+    turnGroup = null;
+    if (k === "turn" && !altDown) {
+        const s = noyesStyle(), here = pointLatLng(f), base = Number(p.TextAngle) || 0;
+        turnGroup = data.noyes.features.filter(function (g) {
+            const q = g.properties;
+            if (g === f || data.noyes.removed.has(q.id) || Array.isArray(q.Label)) return false;
+            const diff = Math.abs(((Number(q.TextAngle) || 0) - base + 540) % 360 - 180);
+            return diff <= s.nearDegrees && here.distanceTo(pointLatLng(g)) <= s.nearMetres;
+        }).map(g => ({ f: g, from: Number(g.properties.TextAngle) || 0 }));
+        turnGroup.forEach(t => ids.push(t.f.properties.id));
+    }
+    pushNoyesUndo(ids);
+}
+function noyesHandleDrag(k, id, m) {
+    const f = data.noyes.byId.get(id), w = noyesWorking;
+    if (!f || !w) return;
+    const here = selected.layer.getLatLng();
+    const pt = map.latLngToLayerPoint(m.getLatLng());
+    const k0 = noyesLayout(w, here);
+    if (k === "rotate") {
+        w.Angle = round1(toDeg(Math.atan2(pt.y - k0.p.y, pt.x - k0.p.x)));
+    } else if (k === "turn") {
+        const before = Number(w.TextAngle) || 0;
+        w.TextAngle = round1(toDeg(Math.atan2(pt.y - k0.anchor.y, pt.x - k0.anchor.x)));
+        if (turnGroup && turnGroup.length) {
+            const delta = w.TextAngle - (Number(f.properties.TextAngle) || 0);
+            turnGroup.forEach(t => { t.f.properties.TextAngle = round1(((t.from + delta) % 360 + 360) % 360); });
+            redraw("noyes");
+        }
+    } else if (k === "pull") {
+        const at = m.getLatLng();
+        w.Label = k0.s && pt.distanceTo(k0.p) < k0.s * 0.8 ? null : [round6(at.lat), round6(at.lng)];
+        if (!w.Label) w.Via = null;
+    } else if (k === "mid") {
+        const at = m.getLatLng();
+        w.Via = [round6(at.lat), round6(at.lng)];
+    }
+    setNoyesLive({ id: id, latlng: here, props: w });
+    placeNoyesHandles(w, here);
+}
+function round6(x) { return Math.round(x * 1e6) / 1e6; }
+function noyesHandleEnd(k, id, m) {
+    dragging = false;
+    lastDrag = Date.now();
+    m.dragging_ = false;
+    const f = data.noyes.byId.get(id), w = noyesWorking;
+    if (!f || !w) return;
+    const p = f.properties;
+    ["Angle", "TextAngle", "Label", "Via"].forEach(key => { p[key] = w[key]; });
+    p.Placed = true;
+    if (turnGroup) turnGroup.forEach(t => { t.f.properties.Placed = true; });
+    turnGroup = null;
+    noyesWorking = null;
+    setNoyesLive(null);
+    changed("noyes");
+    record(true);
+    redraw("noyes");
+    showNoyesHandles();
+    renderForm();
+}
+
+// The form's buttons: its name back by its square, a straight leader, back where the map has it
+function noyesAct(act) {
+    const f = noyesFeature();
+    if (!f) return;
+    const p = f.properties;
+    pushNoyesUndo([p.id]);
+    if (act === "back") { p.Label = null; p.Via = null; }
+    if (act === "straight") p.Via = null;
+    if (act === "refit") {
+        if (!fitNoyes(f)) { noyesUndo.pop(); setNote("It has no place on the map's image to go back to."); return; }
+        const c = f.geometry.coordinates[0];
+        selected.layer.setLatLng([c[1], c[0]]);
+    }
+    changed("noyes");
+    record(true);
+    redraw("noyes");
+    showNoyesHandles();
+    renderForm();
+}
+form.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-noyes-act]");
+    if (!b) return;
+    e.preventDefault();
+    noyesAct(b.dataset.noyesAct);
+});
+
+// Where the map, as its pins bend it, shows one: its point and its turns
+function fitNoyes(f) {
+    const p = f.properties;
+    if (p.Px == null || p.Py == null) return false;
+    const ll = oldMapToGround(NOYES_MAP, p.Px, p.Py);
+    if (!ll) return false;
+    const turn = function (deg) {   // A direction on the image, on the map
+        const a = map.latLngToLayerPoint(ll);
+        const b = map.latLngToLayerPoint(oldMapToGround(NOYES_MAP, p.Px + 20 * Math.cos(toRad(deg)), p.Py + 20 * Math.sin(toRad(deg))));
+        return round1(toDeg(Math.atan2(b.y - a.y, b.x - a.x)));
+    };
+    f.geometry = { type: "MultiPoint", coordinates: [[Math.round(ll.lng * 1e7) / 1e7, Math.round(ll.lat * 1e7) / 1e7]] };
+    if (p.ImgAngle != null) p.Angle = turn(p.ImgAngle);
+    if (p.ImgTextAngle != null) p.TextAngle = turn(p.ImgTextAngle);
+    if (p.Label) { p.Label = null; p.Via = null; }
+    return true;
+}
+async function placeNoyesFromMap() {
+    if (!data.noyes) return;
+    await readyOldMapPins();
+    const todo = data.noyes.features.filter(f => !data.noyes.removed.has(f.properties.id) && !f.properties.Placed && f.properties.Px != null);
+    if (!todo.length) { setNote("Every Noyes label has been placed by hand: none to place from the map."); return; }
+    if (!await ask(`Place ${todo.length} Noyes label${todo.length > 1 ? "s" : ""} where the map shows ${todo.length > 1 ? "them" : "it"}, as its pins now bend it?\n\n` +
+        `Ones you've moved, turned or pulled away are left as they are. Undo takes it back.`)) return;
+    pushNoyesUndo(todo.map(f => f.properties.id));
+    todo.forEach(fitNoyes);
+    const f = noyesFeature();
+    if (f && todo.includes(f)) { const c = f.geometry.coordinates[0]; selected.layer.setLatLng([c[1], c[0]]); showNoyesHandles(); }
+    changed("noyes");
+    redraw("noyes");
+    setNote(`Placed ${todo.length} from the map. Undo takes it back.`);
+}
+
+// The panel's sizes and turning settings (NoyesStyle.json: written to the
+// website folder as they change, else kept in this browser)
+const NOYES_STYLE_KEY = "hampsteadHistory.edit.noyesStyle";
+var noyesStyleTimer = null;
+var noyesStyleShown = false;   // The panel's sizes: read once, the first time the layer is edited
+function showNoyesStyle() {
+    const s = Object.assign({}, noyesStyle(), readLocal(NOYES_STYLE_KEY) || {});
+    setNoyesStyle(s);
+    panel.querySelectorAll("[data-ns]").forEach(function (el) {
+        el.value = s[el.dataset.ns];
+        const out = panel.querySelector(`[data-ns-out="${el.dataset.ns}"]`);
+        if (out) out.textContent = s[el.dataset.ns];
+    });
+}
+panel.addEventListener("input", function (e) {
+    const el = e.target.closest("[data-ns]");
+    if (!el) return;
+    const v = Number(el.value);
+    if (!isFinite(v)) return;
+    setNoyesStyle({ [el.dataset.ns]: v });
+    const out = panel.querySelector(`[data-ns-out="${el.dataset.ns}"]`);
+    if (out) out.textContent = v;
+    if (noyesFeature()) placeNoyesHandles();
+    clearTimeout(noyesStyleTimer);
+    noyesStyleTimer = setTimeout(saveNoyesStyle, 800);
+});
+async function saveNoyesStyle() {
+    const s = noyesStyle();
+    const keep = { fontMetres: s.fontMetres, squareMetres: s.squareMetres, nearMetres: s.nearMetres, nearDegrees: s.nearDegrees };
+    writeLocal(NOYES_STYLE_KEY, keep);
+    if (!dataDir) { setNote("The sizes are kept in this browser: choose your website folder to keep them in NoyesStyle.json."); return; }
+    const text = JSON.stringify(Object.assign({ note: "The 1899 Noyes layer's sizes, in metres on the ground (noyes.js), set in the editor's 1899 Noyes layer; nearMetres, nearDegrees: which labels turn with the one being turned" }, keep), null, 1) + "\n";
+    try { await writeFile(await dataDir.getFileHandle("NoyesStyle.json", { create: true }), text); }
+    catch (err) { setNote("Couldn't save NoyesStyle.json: " + err.message); }
+}
+
+map.on("zoomend", function () { if (noyesHandles) placeNoyesHandles(); });   // The handles keep their places on screen
 
 // ---------- Aiming a photo location ----------
 // The one being edited has a round handle out in front of its lens: dragging
@@ -1728,6 +2079,7 @@ function finish(options) {
     map.removeLayer(layer);
     hideAimHandle();
     hideOldSite();
+    hideNoyesHandles();
     selected = null;
     endHandles.clearLayers();
     clearGhosts();
@@ -2099,6 +2451,11 @@ function renderForm() {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
         } else if (field.type === "textarea") {
             input = `<textarea name="${field.key}" rows="3"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>${esc(value)}</textarea>`;
+        } else if (field.type === "noyesbuttons") {
+            input = `<div class="edit-survey-buttons">` +
+                (Array.isArray(p.Label) ? `<button type="button" data-noyes-act="back" title="Its name next to its square again (or double-click the green handle)">Put the name back</button>` : "") +
+                (Array.isArray(p.Via) ? `<button type="button" data-noyes-act="straight" title="A straight leader (or double-click its white handle)">Straight leader</button>` : "") +
+                `<button type="button" data-noyes-act="refit" title="Back where the map shows it, as its pins now bend it (its turns too)">From the map</button></div>`;
         } else if (field.type === "surveybuttons") {
             input = p.Survey ? `<div class="edit-survey-buttons"><button type="button" data-survey-review="${esc(p.Survey)}" title="The House survey window at this survey: its scans and the fields as read">Review its survey…</button>` +
                 `<button type="button" data-survey-report="${esc(p.Survey)}" title="Its page, with the survey's report, in the reading panel">Its page</button></div>` : "";
@@ -5610,6 +5967,8 @@ panel.addEventListener("click", function (e) {
     if (act === "catalog") openCatalogEditor();
     if (act === "bookpictures") openBookPictures();
     if (act === "surveyreview") openSurveyReview();
+    if (act === "noyes-place") placeNoyesFromMap();
+    if (act === "noyes-undo") undoNoyes();
     if (act === "new") { if (drawing === "new") stopDrawing(); else if (!drawing) startDrawing("new"); }
     if (act === "delete") { if (pickedVertex) deletePickedVertex(); else deleteSelected(); }
     if (act === "revert") revertSelected();

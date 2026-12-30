@@ -1388,3 +1388,35 @@ new ResizeObserver(() => requestAnimationFrame(measureBasemapButton)).observe(la
 map.on("resize", function () {
     if (layersBox.classList.contains("leaflet-control-layers-expanded")) layersControl.expand();
 });
+
+// ---------- For the 1899 Noyes layer (noyes.js, edit.js) ----------
+
+// A basemap by its name in the list
+export function oldMapLayer(name) {
+    return basemapLayers[name] || null;
+}
+
+// The old map's pins, loaded (the editor's unsaved ones once it's handed them over)
+export function readyOldMapPins() {
+    return loadOldMapPins();
+}
+
+// Where a spot on an image old map (ImageTiles: its pixels x, y) is on the
+// ground today, as bent by its pins: its file's placement, then the pins'
+// bending undone (they map the ground onto the old map) by a few steps
+export function oldMapToGround(name, x, y) {
+    const layer = basemapLayers[name];
+    if (!layer || !layer.options.place) return null;
+    const [ar, ai] = layer.options.place.a, [br, bi] = layer.options.place.b;
+    // a × (x − i·y) + b
+    const ox = ar * x + ai * y + br, oy = ai * x - ar * y + bi;
+    let gx = ox, gy = oy;
+    for (let i = 0; i < 30; i++) {
+        const [sx, sy] = layer._source(gx, gy);
+        const dx = ox - sx, dy = oy - sy;
+        gx += dx;
+        gy += dy;
+        if (Math.abs(dx) + Math.abs(dy) < 0.01) break;
+    }
+    return L.CRS.EPSG3857.unproject(L.point(gx, gy));
+}

@@ -74,6 +74,7 @@ import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
 import { surveyFacts, surveyTitle, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
+import { noyesNameFor } from "./noyes.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
 
 // ---------- Types ----------
@@ -423,13 +424,13 @@ export const REMAINS = { foundation: "Foundation or cellar hole", ruins: "Ruins"
 export const MAPS = [
     { key: "1857 Chace", survey: "1857 Chace map" },
     { key: "1892 Hurd", survey: "1892 Hurd map" },
-    { key: "1899 Noyes", survey: null }
+    { key: "1899 Noyes", survey: null, noyes: true }   // Blank: the name on the Noyes label linked to it (noyes.js)
 ];
 export function mapNamesOf(props, s) {
     const own = props.MapNames || {};
     const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
     return MAPS.map(function (m) {
-        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || null : null;
+        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || null : m.noyes ? noyesNameFor(props.id) : null;
         return { key: m.key, name: own[m.key] || fromSurvey || null, own: Boolean(own[m.key]), fromSurvey: fromSurvey };
     }).filter(m => m.name);
 }
