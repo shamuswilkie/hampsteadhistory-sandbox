@@ -966,7 +966,7 @@ const basemapLayers = {
             sourceBounds: L.latLngBounds([42.8511, -71.2388], [42.9200, -71.1026]),
             bounds: L.latLngBounds([42.835, -71.26], [42.935, -71.08]),
             pins: "Hurd 1892",
-            inkFade: { zoom: 13 },   // Faded out evenly around its ink (its cut edges too)
+            inkFade: { zoom: 13, close: 450 },   // Faded out evenly around its ink (its cut edges too); its open paper filled in
             keepRadius: 12000,
             keepCount: 16
         }),
