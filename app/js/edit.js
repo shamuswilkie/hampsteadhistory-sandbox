@@ -53,7 +53,7 @@ import { setMarkersData, markersShown, overrideMarkerChoice, setMarkerTooltips, 
 import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS } from "./basemaps.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
-         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark } from "./landmarks.js";
+         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames, yearInName } from "./photopairs.js";
@@ -254,7 +254,7 @@ const LAYERS = {
         photoFolder: "photos", photos: p => splitList(p.Photos), photoUrls: landmarkPhotoUrls,   // All of them, the hidden too (👁)
         editIcon: p => landmarkEditIcon(p),   // The one being edited looks like itself
         cameras: true,
-        reminders: ["ToCheck"],   // Listed by Check all, but saving with it is fine
+        reminders: ["ToCheck", "TimelineYears"],   // Listed by Check all, but saving with them is fine
         fields: [
             { key: "Survey", label: "1980s Survey", type: "select", get options() { return landmarkSurveyChoices(); }, optionLabel: k => landmarkSurveyLabel(k), empty: "None",
               hint: "The survey of this building, 1981–83 (only those not on another landmark). Its blanks below then come from the survey (shown in gray), and its reading panel ends with the survey's report" },
@@ -263,24 +263,13 @@ const LAYERS = {
               hint: "Shown with the Landmarks buttons. Unticked, one with a survey shows only with the 1980s Survey's buttons (one without a survey always shows)" },
             { key: "Name", label: "Name", type: "text", placeholder: p => landmarkSurvey(p) ? surveyTitle(landmarkSurvey(p)) : "",
               hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house. With a survey, blank: the survey's (in gray)" },
-            { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label,
-              empty: p => landmarkSurvey(p) ? `From the survey: ${LANDMARK_TYPES[surveyLandmarkType(landmarkSurvey(p))].label}` : "",
-              hint: "Its original use (an old school that's now a house is a School: say what it became under Later use)" },
-            { key: "Built", label: "Built (best estimate)", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).date || "" : "",
-              hint: "As you'd write it: 1790, c. 1790, by 1857... The year in it decides when it appears on the year slider. With a survey, blank: the survey's date (in gray)" },
+            { key: "Timeline", label: "Timeline", type: "timeline",
+              hint: "Built first (year, type, the name it was known by then: optional), then + for each change: a new use or owner (same type, new name), a move (drag its gray Old site pin to where it stood) or gone. The map's icon, label and place follow the year slider. A year can be 1790, c. 1790 or by 1857; with none, the row before's" },
             { key: "BuiltTaxCard", label: "Built (tax card)", type: "text", hint: "The year built on the town's tax card" },
             { key: "Built1980s", label: "Built (1980s survey)", type: "shown", value: p => landmarkSurvey(p) ? landmarkSurvey(p).date || "" : "" },
-            { key: "Noyes1899", label: "1899 Noyes map", type: "text", hint: "The name shown at this place on the 1899 Noyes map" },
-            { key: "Gone", label: "Gone", type: "text", hint: "When it burned, was razed or moved away (empty if it's still there), e.g. 1931, or after the survey. From then on its pin is gray (no year: from 1984)" },
-            { key: "GoneHow", label: "How it went", type: "text", hint: "e.g. burned, razed" },
-            { key: "LaterUse", label: "Later use", type: "textarea", hint: "What it became, e.g. a house since 1920; the town hall since 1958" },
+            { key: "MapNames", label: "On the old maps", type: "mapnames", hint: "The name shown at this place on each map. With a survey, blank: the survey's (in gray)" },
             { key: "Address", label: "Address", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).address || "" : "",
               hint: "Today's street address. With a survey, blank: the survey's (in gray)" },
-            { key: "Moved", label: "Moved", type: "checkbox", hint: "It stands at its pin now. Ticked: a faded \"Old site\" pin shows: drag it to where it stood" },
-            { key: "OldSite", label: "Where it stood", type: "text", hint: "As its page should say, e.g. 130 Central Street" },
-            { key: "OldSiteApprox", label: "Old site approximate", type: "checkbox", hint: "Its page says the exact old site is still to be placed" },
-            { key: "MovedWhen", label: "When it moved", type: "text", hint: "e.g. in 1990, or after the survey" },
-            { key: "MovedNote", label: "About the move", type: "textarea" },
             { key: "Approx", label: "Its place is approximate", type: "checkbox" },
             { key: "Access", label: "Access", type: "select", options: Object.keys(ACCESS), optionLabel: a => ACCESS[a].label, empty: "Not known",
               hint: "Public: open to visit. View from road: on private land, but it can be seen from a public road. Private: no public access" },
@@ -295,29 +284,22 @@ const LAYERS = {
             { key: "Photos", label: "Photos", type: "photos", hint: "In gallery order (the survey's photo and sketch come after them, then Street View); the starred one shows on its card. 👁 hides one on the website (and shows it again); 📷: from one of its cameras" },
             { key: "NoStreetView", label: "No Street View", type: "checkbox", hint: "Leave Google's Street View out of its gallery (e.g. when the nearest view doesn't show it)" }
         ],
-        order: ["id", "Name", "Type", "Featured", "Survey", "Built", "BuiltTaxCard", "Noyes1899", "Gone", "GoneHow", "LaterUse", "Address",
-                "Moved", "OldLongitude", "OldLatitude", "OldSite", "OldSiteApprox", "MovedWhen", "MovedNote", "Approx", "ToCheck", "CheckWhy",
+        order: ["id", "Name", "Featured", "Survey", "Timeline", "BuiltTaxCard", "MapNames", "Address", "Approx", "ToCheck", "CheckWhy",
                 "Summary", "Sources", "Access", "AccessNote", "History", "Cameras", "Photos", "Photo", "HiddenPhotos", "NoStreetView", "Seed", "Test"],
         // The hover card's order (as on the map's hover and card); the photo last
-        tipOrder: ["Name", "SurveyWhat", "Type", "Built", "BuiltTaxCard", "Gone", "GoneHow", "Access", "AccessNote", "Address", "OldSite", "Summary", "LaterUse", "CheckWhy", "Seed", "Photos"],
-        blank: { Name: "", Type: "", Featured: true, Survey: null, Built: null, BuiltTaxCard: null, Noyes1899: null, Gone: null, GoneHow: null, LaterUse: null, Address: null,
-                 Moved: false, OldLongitude: null, OldLatitude: null, OldSite: null, OldSiteApprox: false, MovedWhen: null, MovedNote: null, Approx: false,
-                 ToCheck: false, CheckWhy: null, Access: null, AccessNote: null, Summary: null, Sources: null, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null,
+        tipOrder: ["Name", "SurveyWhat", "Timeline", "BuiltTaxCard", "Access", "AccessNote", "Address", "Summary", "CheckWhy", "Seed", "Photos"],
+        blank: { Name: "", Featured: true, Survey: null, Timeline: [{ kind: "built", year: null, type: null, name: null }], BuiltTaxCard: null, MapNames: null, Address: null,
+                 Approx: false, ToCheck: false, CheckWhy: null, Access: null, AccessNote: null, Summary: null, Sources: null, Cameras: null, Photos: null, Photo: null, HiddenPhotos: null,
                  NoStreetView: false, Seed: false },
         check: function (p, f) {
             const problems = {};
             const s = landmarkSurvey(p);
             if (!String(p.Name || "").trim() && !s) problems.Name = "Enter its name";
-            if (p.Type ? !LANDMARK_TYPES[p.Type] : !s) problems.Type = p.Type ? `"${p.Type}" isn't one of the types: choose one` : "Choose its type";
+            Object.assign(problems, timelineProblems(p, s));
             if (p.Survey && allSurveyFacts().length && !s) problems.Survey = `There's no survey #${p.Survey}`;
             else if (p.Survey && data.landmarks && data.landmarks.features.some(g => g !== f && !data.landmarks.removed.has(g.properties.id) && String(g.properties.Survey) === String(p.Survey)))
                 problems.Survey = `Survey #${p.Survey} is on another landmark too`;
-            const built = yearOf(p.Built), gone = yearOf(p.Gone);
-            if (p.Built && !built) problems.Built = "Put a year in it (e.g. 1790 or c. 1790), or leave it empty";
             if (p.BuiltTaxCard && !yearOf(p.BuiltTaxCard)) problems.BuiltTaxCard = "Put a year in it, or leave it empty";
-            if (built && gone && gone < built) problems.Gone = `Gone (${gone}) before it was built (${built})`;
-            if (p.GoneHow && !p.Gone) problems.Gone = "Say when it went (or clear How it went)";
-            if (p.Moved && !String(p.OldSite || "").trim()) problems.OldSite = "Say where it stood (for its page)";
             if (p.ToCheck) problems.ToCheck = p.CheckWhy ? `To check: ${p.CheckWhy}` : "To check: untick it once it's done";
             if (p.Access && !ACCESS[p.Access]) problems.Access = `"${p.Access}" isn't one of the choices`;
             return problems;
@@ -1367,46 +1349,160 @@ function surveysWithoutLandmark() {
     return allSurveyFacts().filter(s => !taken.has(s.key)).length;
 }
 
-// A moved one's old site: a faded pin (dragged to where it stood) and a dotted
-// line to where it stands now. Ticking Moved puts it beside the pin.
-var oldSite = null;   // { marker, line } (var: finish can run before this line)
+// ---------- A landmark's timeline (landmarks.js: Timeline) ----------
+
+// Its rows, the built row first
+function timelineRows(p) {
+    const rows = Array.isArray(p.Timeline) ? p.Timeline : [];
+    return rows.length && rows[0].kind === "built" ? rows : [{ kind: "built", year: null, type: null, name: null }].concat(rows);
+}
+const TL_LABEL = { built: "Built", use: "Then", move: "Moved", gone: "Gone" };
+function timelineFormHtml(p) {
+    const s = landmarkSurvey(p);
+    const rows = timelineRows(p);
+    const types = (i, v, empty) => `<select data-tl="${i}" data-tl-key="type" title="Type">${empty ? `<option value=""${v ? "" : " selected"}>${esc(empty)}</option>` : ""}` +
+        Object.keys(LANDMARK_TYPES).map(k => `<option value="${k}"${k === v ? " selected" : ""}>${esc(LANDMARK_TYPES[k].label)}</option>`).join("") + `</select>`;
+    const remains = (i, v, none) => `<select data-tl="${i}" data-tl-key="remains" title="What's left there"><option value="">${esc(none)}</option>` +
+        Object.keys(REMAINS).map(k => `<option value="${k}"${k === v ? " selected" : ""}>${esc(REMAINS[k])}</option>`).join("") + `</select>`;
+    const text = (i, key, v, ph, title) => `<input type="text" class="edit-tl-${key}" data-tl="${i}" data-tl-key="${key}" value="${esc(v || "")}" placeholder="${esc(ph || "")}" title="${esc(title)}">`;
+    const body = rows.map(function (r, i) {
+        let cells = text(i, "year", r.year, r.kind === "built" && s && s.date ? s.date : "Year", "Year: 1790, c. 1790, by 1857...");
+        if (r.kind === "built") cells += types(i, r.type, s ? `From the survey: ${LANDMARK_TYPES[surveyLandmarkType(s)].label}` : r.type ? "" : "Type…") +
+            text(i, "name", r.name, "Known then as (optional)", "Its name then, if not its Name");
+        else if (r.kind === "use") cells += types(i, r.type, r.type ? "" : "Type…") + text(i, "name", r.name, "Known then as (optional)", "Its name then, e.g. a new owner's store");
+        else if (r.kind === "move") cells += text(i, "site", r.site, "Where it stood, e.g. 130 Central Street", "Where it stood before (its gray Old site pin: drag it there)") + remains(i, r.remains, "Nothing left there");
+        else if (r.kind === "gone") cells += text(i, "how", r.how, "How: burned, razed...", "How it went") + remains(i, r.remains, "Nothing left");
+        return `<div class="edit-tl-row edit-tl-${r.kind}"><span class="edit-tl-kind">${TL_LABEL[r.kind]}</span>${cells}` +
+            (i ? `<button type="button" class="edit-icon" data-tl-del="${i}" title="Remove this row">×</button>` : `<span class="edit-tl-gap"></span>`) + `</div>`;
+    }).join("");
+    const hasGone = rows.some(r => r.kind === "gone");
+    return `<div class="edit-timeline">${body}<div class="edit-tl-add">` +
+        `<button type="button" data-tl-add="use" title="A new use, or a new name (e.g. the store changed hands)">+ Use change</button>` +
+        `<button type="button" data-tl-add="move" title="It was moved: then drag its gray Old site pin to where it stood">+ Move</button>` +
+        (hasGone ? "" : `<button type="button" data-tl-add="gone" title="It burned, was razed...">+ Gone</button>`) + `</div></div>`;
+}
+function timelineProblems(p, s) {
+    const problems = {};
+    const rows = timelineRows(p);
+    const b = rows[0];
+    if (!b.type && !s) problems.Timeline = "Choose its type (the built row)";
+    else if (b.type && !LANDMARK_TYPES[b.type]) problems.Timeline = `"${b.type}" isn't one of the types: choose one`;
+    else if (b.year && !yearOf(b.year)) problems.Timeline = "Built: put a year in it (e.g. 1790 or c. 1790), or leave it empty";
+    else if (rows.some(r => r.kind === "use" && !r.type)) problems.Timeline = "A use change needs its type";
+    else if (rows.some(r => r.kind === "move" && !String(r.site || "").trim())) problems.Timeline = "A move needs where it stood (for its page)";
+    else {
+        let prev = null, back = null;
+        rows.forEach(function (r) { const y = yearOf(r.year); if (y && prev && y < prev && !back) back = r; if (y) prev = y; });
+        if (back) problems.Timeline = `${TL_LABEL[back.kind]} ${back.year} is before the row above it: put the rows in order (remove and add again)`;
+    }
+    if (rows.slice(1).some(r => !String(r.year || "").trim())) problems.TimelineYears = "A timeline row has no year (it takes the row before's)";
+    return problems;
+}
+function mapNamesFormHtml(p) {
+    const s = landmarkSurvey(p);
+    const own = p.MapNames || {};
+    const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
+    return `<div class="edit-mapnames">` + NAMED_MAPS.map(function (m) {
+        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || "" : "";
+        return `<label class="edit-mapname"><span>${esc(m.key)}</span><input type="text" data-map="${esc(m.key)}" value="${esc(own[m.key] || "")}" placeholder="${esc(fromSurvey)}"></label>`;
+    }).join("") + `</div>`;
+}
+
+// Changing it: the rows, then the pin, the old sites and the problems
+function editTimeline(fn) {
+    if (!selected || selected.key !== "landmarks") return;
+    const p = data.landmarks.byId.get(selected.id).properties;
+    const rows = JSON.parse(JSON.stringify(timelineRows(p)));
+    fn(rows, p);
+    p.Timeline = rows;
+    selected.layer.setIcon(LAYERS.landmarks.editIcon(p));
+    showOldSite();
+    showProblems();
+    changed("landmarks");
+}
+form.addEventListener("input", function (e) {
+    const el = e.target;
+    if (el.dataset.tl !== undefined) {
+        editTimeline(function (rows) { rows[Number(el.dataset.tl)][el.dataset.tlKey] = el.value.trim() ? el.value : null; });
+    } else if (el.dataset.map !== undefined && selected && selected.key === "landmarks") {
+        const p = data.landmarks.byId.get(selected.id).properties;
+        const names = Object.assign({}, p.MapNames || {});
+        if (el.value.trim()) names[el.dataset.map] = el.value; else delete names[el.dataset.map];
+        p.MapNames = Object.keys(names).length ? names : null;
+        changed("landmarks");
+    }
+});
+form.addEventListener("click", function (e) {
+    const add = e.target.closest("[data-tl-add]"), del = e.target.closest("[data-tl-del]");
+    if (!add && !del) return;
+    e.preventDefault();
+    editTimeline(function (rows, p) {
+        if (del) { rows.splice(Number(del.dataset.tlDel), 1); return; }
+        const kind = add.dataset.tlAdd;
+        const gone = rows.findIndex(r => r.kind === "gone");
+        const at = kind === "gone" || gone < 0 ? rows.length : gone;   // Gone stays last
+        let last = rows[0];
+        rows.slice(0, at).forEach(r => { if (r.kind === "built" || r.kind === "use") last = r; });
+        const row = kind === "use" ? { kind: "use", year: null, type: last.type || null, name: null }
+            : kind === "move" ? { kind: "move", year: null, site: null, lat: null, lng: null, remains: null, approx: false }
+            : { kind: "gone", year: null, how: null, remains: null };
+        if (kind === "move") {   // Its old site beside the pin, to drag
+            const here = selected.layer.getLatLng();
+            const ll = map.containerPointToLatLng(map.latLngToContainerPoint(here).add([-80, 0]));
+            row.lat = +ll.lat.toFixed(6);
+            row.lng = +ll.lng.toFixed(6);
+        }
+        rows.splice(at, 0, row);
+    });
+    renderForm();
+    const focus = add ? form.querySelectorAll(`.edit-tl-row`)[add.dataset.tlAdd === "gone" ? form.querySelectorAll(".edit-tl-row").length - 1 : 0] : null;
+    if (add) { const rows = form.querySelectorAll(".edit-tl-row"); const r = [...rows].reverse().find(x => x.classList.contains("edit-tl-" + add.dataset.tlAdd)); if (r) r.querySelector("input").focus(); }
+});
+
+// Its moves' old sites: gray pins (dragged to where it stood) and dotted lines
+// to where it went next
+var oldSite = null;   // { layers } (var: finish can run before this line)
 function hideOldSite() {
     if (!oldSite) return;
-    map.removeLayer(oldSite.marker);
-    map.removeLayer(oldSite.line);
+    oldSite.layers.forEach(l => map.removeLayer(l));
     oldSite = null;
 }
 function showOldSite() {
     hideOldSite();
     if (!selected || selected.key !== "landmarks") return;
     const p = data.landmarks.byId.get(selected.id).properties;
-    if (!p.Moved) return;
-    const here = selected.layer.getLatLng();
-    if (typeof p.OldLatitude !== "number" || typeof p.OldLongitude !== "number") {
-        const at = map.containerPointToLatLng(map.latLngToContainerPoint(here).add([-80, 0]));
-        p.OldLatitude = +at.lat.toFixed(6);
-        p.OldLongitude = +at.lng.toFixed(6);
-    }
-    const ll = L.latLng(p.OldLatitude, p.OldLongitude);
-    const marker = L.marker(ll, { icon: landmarkOldSiteIcon(effectiveLandmark(p), true), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
-    const line = L.polyline([ll, here], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
-    marker.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
-    marker.on("drag", oldSiteFollow);
-    marker.on("dragend", function () {
-        dragging = false;
-        lastDrag = Date.now();
-        if (!selected || selected.key !== "landmarks") return;
-        const q = data.landmarks.byId.get(selected.id).properties, at = marker.getLatLng();
-        q.OldLatitude = +at.lat.toFixed(6);
-        q.OldLongitude = +at.lng.toFixed(6);
-        changed("landmarks");
-        record(true);
-        refreshPanel();
+    const rows = timelineRows(p);
+    const moves = rows.map((r, i) => Object.assign({ i: i }, r)).filter(r => r.kind === "move" && typeof r.lat === "number");
+    if (!moves.length) return;
+    const eff = effectiveLandmark(p);
+    const layers = [], lines = [];
+    const target = k => moves[k + 1] ? L.latLng(moves[k + 1].lat, moves[k + 1].lng) : selected.layer.getLatLng();
+    moves.forEach(function (m, k) {
+        const marker = L.marker([m.lat, m.lng], { icon: landmarkOldSiteIcon(eff, Object.assign({}, eff._timeline[m.i])), draggable: true, zIndexOffset: 900, snapIgnore: true, pmIgnore: true }).addTo(map);
+        const line = L.polyline([[m.lat, m.lng], target(k)], { color: "#7a3b12", weight: 3, dashArray: "2 7", interactive: false, pmIgnore: true }).addTo(map);
+        marker.on("dragstart", function () { dragging = true; lastDrag = Date.now(); });
+        marker.on("drag", function () {
+            line.setLatLngs([marker.getLatLng(), target(k)]);
+            if (k > 0) lines[k - 1].setLatLngs([lines[k - 1].getLatLngs()[0], marker.getLatLng()]);
+        });
+        marker.on("dragend", function () {
+            dragging = false;
+            lastDrag = Date.now();
+            const at = marker.getLatLng();
+            editTimeline(function (rs) { rs[m.i].lat = +at.lat.toFixed(6); rs[m.i].lng = +at.lng.toFixed(6); });
+            record(true);
+            refreshPanel();
+        });
+        layers.push(marker, line);
+        lines.push(line);
     });
-    oldSite = { marker: marker, line: line };
+    oldSite = { layers: layers, lines: lines };
 }
-function oldSiteFollow() {
-    if (oldSite && selected) oldSite.line.setLatLngs([oldSite.marker.getLatLng(), selected.layer.getLatLng()]);
+function oldSiteFollow() {   // The pin dragged: the last move's line follows it
+    if (oldSite && selected && oldSite.lines.length) {
+        const l = oldSite.lines[oldSite.lines.length - 1];
+        l.setLatLngs([l.getLatLngs()[0], selected.layer.getLatLng()]);
+    }
 }
 
 // ---------- Aiming a photo location ----------
@@ -1749,6 +1845,8 @@ document.body.appendChild(hoverCard);
 
 function shownValue(field, value) {
     if (field.type === "checkbox") return value === true ? "Yes" : "";
+    if (field.type === "timeline") return Array.isArray(value) ? value.map(r => [r.year, r.kind === "move" ? "moved from " + (r.site || "?") : r.kind === "gone" ? "gone" : r.type && LANDMARK_TYPES[r.type] ? LANDMARK_TYPES[r.type].label : "", r.name].filter(Boolean).join(" ")).filter(Boolean).join("; ") : "";
+    if (field.type === "mapnames") return value ? Object.entries(value).map(([k, v]) => `${k}: ${v}`).join("; ") : "";
     if (value == null || value === "") return "";
     if (field.type === "shown" && typeof value === "number") return value.toFixed(3);
     if (field.type === "list") return splitList(value).join(", ");
@@ -1926,6 +2024,10 @@ function renderForm() {
             input = `<input type="checkbox" name="${field.key}"${value === true ? " checked" : ""}>`;
         } else if (field.type === "textarea") {
             input = `<textarea name="${field.key}" rows="3"${field.placeholder ? ` placeholder="${esc(field.placeholder(p))}"` : ""}>${esc(value)}</textarea>`;
+        } else if (field.type === "timeline") {
+            input = timelineFormHtml(p);
+        } else if (field.type === "mapnames") {
+            input = mapNamesFormHtml(p);
         } else if (field.type === "photos") {
             input = photosHtml(p);
         } else if (field.type === "cameras") {
@@ -3816,10 +3918,6 @@ form.addEventListener("input", function (e) {
     props[field.key] = fieldValue(field, e.target);
     if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
     if (field.key === "Direction") placeAimHandle();
-    if (selected.key === "landmarks" && field.key === "Moved") {
-        if (!props.Moved) { props.OldLatitude = null; props.OldLongitude = null; }   // Unticked: no old site
-        showOldSite();
-    }
     if (selected.key === "landmarks" && field.key === "Survey") renderForm();   // Its blanks from the new survey (gray)
     if (selected.key === "landmarks" && field.key === "NoStreetView") queueStreetView();
     showProblems();

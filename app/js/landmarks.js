@@ -48,10 +48,18 @@
 // survey's photo and sketch after its own photos. Featured ones show with the
 // Landmarks buttons; ones with a survey (and not Featured) only with the 1980s
 // Survey's (setSurveyLandmarks); one with neither shows with the Landmarks.
-// Built (tax card): BuiltTaxCard; the name on the 1899 Noyes map: Noyes1899.
-// Moved (it stands at its pin now): OldLatitude/OldLongitude, where it stood,
-// shown as a faded pin and a dotted line (from zoom MOVED_ZOOM), OldSite (what
-// it's called), OldSiteApprox, MovedWhen, MovedNote. Every landmark's gallery
+// Timeline: its life, oldest first (the editor's table): the built row (year,
+// type, name: Built and Type, the survey's when blank), use changes (year,
+// type, name: a store changing hands keeps its type, with a new name), moves
+// (year, where it stood: site, lat/lng, what remains there) and gone (year,
+// how, what remains: REMAINS). Its pin is where it stands now (or last stood).
+// As of the year slider's later year its icon is the type then, its label the
+// name then (else Name), and it stands where it stood then; a move's old site
+// shows (from then) as a gray pin of what it was when it left, with a dotted
+// line to where it went (from zoom MOVED_ZOOM). A row with no year takes the
+// row before's ("after the survey": 1984). Gone with something left (a cellar
+// hole, ruins): a dashed ring. MapNames: its name on the old maps (MAPS; with a
+// survey, blank: the survey's). Built (tax card): BuiltTaxCard. Every landmark's gallery
 // ends with Google Street View today, from the nearest panorama, facing it
 // (NoStreetView: not this one). ToCheck/CheckWhy: the editor's to-do.
 
@@ -85,7 +93,8 @@ const ICONS = {
     other:    "M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z",
     farm:     "M12 2L2 8v3h2v11h6v-6h4v6h6V11h2V8zm0 4.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z",
     camp:     "M12 3L1 21h22zm0 7l5.5 9h-3.3L12 14.5 9.8 19H6.5z",
-    library:  "M4 4h4v16H4zm5 0h4v16H9zm5.2.6l3.8-1.3 4.6 15.4-3.8 1.3z"
+    library:  "M4 4h4v16H4zm5 0h4v16H9zm5.2.6l3.8-1.3 4.6 15.4-3.8 1.3z",
+    museum:   "M12 2L2 7v2h20V7zM4 10v8h3v-8zm6.5 0v8h3v-8zM17 10v8h3v-8zM2 19v3h20v-3z"
 };
 
 export const TYPES = {
@@ -100,6 +109,7 @@ export const TYPES = {
     Store:    { label: "Store",                icon: "store",    color: "#ef6c00" },
     Tavern:   { label: "Tavern",               icon: "tavern",   color: "#ad1457" },
     Library:  { label: "Library",              icon: "library",  color: "#5d4037" },
+    Museum:   { label: "Museum",               icon: "museum",   color: "#6a1b9a" },
     Cemetery: { label: "Cemetery",             icon: "cemetery", color: "#2e7d32" },
     Monument: { label: "Monument / memorial",  icon: "monument", color: "#1e88e5" },
     Other:    { label: "Other",                icon: "other",    color: "#8e24aa" }
@@ -133,8 +143,13 @@ const SMALL_SCREEN = window.matchMedia("(max-width: 768px), (hover: none) and (p
 const LABEL_ZOOM = 16.5;          // Names beside the icons from this zoom in
 const CLUSTER_RADIUS = 45;        // Pixels: icons closer than this gather (zoomed out)
 
+// Its type as of the year slider's later year (the timeline's)
 function typeOf(props) {
-    return TYPES[props.Type] || TYPES.Other;
+    return TYPES[landmarkTypeKey(props)] || TYPES.Other;
+}
+export function landmarkTypeKey(props) {
+    const type = props._timeline ? useAt(props, yearRange()[1]).type : props.Type;
+    return TYPES[type] ? type : "Other";
 }
 
 export function landmarkIconSvg(type, size) {
@@ -355,8 +370,8 @@ const GONE_NO_YEAR = 1984;   // Gone with no year given (e.g. "after the survey"
 // As of the slider's later year: "hidden" (not built yet), "gone" or "standing"
 function stateOf(props) {
     const to = yearRange()[1];
-    const built = yearOf(props.Built);
-    const gone = yearOf(props.Gone) || (props.Gone ? GONE_NO_YEAR : null);   // e.g. "after the survey"
+    const built = props._timeline ? props._builtYr : yearOf(props.Built);
+    const gone = props._timeline ? props._goneYr : yearOf(props.Gone) || (props.Gone ? GONE_NO_YEAR : null);
     if (built && built > to) return "hidden";
     if (gone && gone <= to) return "gone";
     return "standing";
@@ -378,14 +393,97 @@ function yearsText(props) {
 export function effectiveProps(props) {
     if (!props) return props;
     const s = props.Survey ? surveyFacts(props.Survey) : null;
-    if (!s) return Object.assign({}, props);
-    return Object.assign({}, props, {
-        Name: props.Name || surveyTitle(s),
-        Type: props.Type || surveyLandmarkType(s),
-        Built: props.Built || s.date || null,
-        Address: props.Address || s.address || null,
-        _survey: s
+    const out = Object.assign({}, props);
+    if (s) {
+        out.Name = props.Name || surveyTitle(s);
+        out.Address = props.Address || s.address || null;
+        out._survey = s;
+    }
+    const tl = timelineOf(props, s);
+    const built = tl[0], gone = tl.find(r => r.kind === "gone"), moves = tl.filter(r => r.kind === "move");
+    Object.assign(out, {
+        _timeline: tl,
+        _builtYr: built.yr,
+        _goneYr: gone ? gone.yr : null,
+        Type: built.type,                       // Its first use (the icon follows the timeline: typeOf)
+        Built: built.year || null,
+        Gone: gone ? gone.year || "gone" : null,
+        GoneHow: gone ? gone.how || null : null,
+        Remains: gone ? gone.remains || null : null,
+        Moved: moves.length > 0,
+        OldSite: moves.length ? moves[moves.length - 1].site || "" : null,
+        _maps: mapNamesOf(props, s)
     });
+    return out;
+}
+
+// What can be left of one that's gone (or at a moved one's old site)
+export const REMAINS = { foundation: "Foundation or cellar hole", ruins: "Ruins" };
+// The old maps a landmark can be named on (survey: the survey's row for it)
+export const MAPS = [
+    { key: "1857 Chace", survey: "1857 Chace map" },
+    { key: "1892 Hurd", survey: "1892 Hurd map" },
+    { key: "1899 Noyes", survey: null }
+];
+export function mapNamesOf(props, s) {
+    const own = props.MapNames || {};
+    const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
+    return MAPS.map(function (m) {
+        const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || null : null;
+        return { key: m.key, name: own[m.key] || fromSurvey || null, own: Boolean(own[m.key]), fromSurvey: fromSurvey };
+    }).filter(m => m.name);
+}
+
+// Its timeline, with each row's year (yr: a number; a row with no year takes
+// the row before's) and the built row's blanks from the survey
+const NO_YEAR_SURVEY = 1984;   // "after the survey" (1981–83)
+export function timelineOf(props, s) {
+    const rows = Array.isArray(props.Timeline) ? props.Timeline.map(r => Object.assign({}, r)) : [];
+    if (!rows.length || rows[0].kind !== "built") rows.unshift({ kind: "built", year: props.Built || null, type: props.Type || null, name: null });
+    const b = rows[0];
+    if (s) {
+        if (!b.year) b.year = s.date || null;
+        if (!b.type) b.type = surveyLandmarkType(s);
+    }
+    if (!b.type) b.type = "Other";
+    let prev = null;
+    rows.forEach(function (r, i) {
+        r.i = i;
+        const y = yearOf(r.year);
+        r.yr = y || (r.year && /survey/i.test(r.year) ? Math.max(prev || 0, NO_YEAR_SURVEY) : prev);
+        prev = r.yr;
+    });
+    return rows;
+}
+
+// As of a year: its use (type and name: the last built/use row by then), where
+// it stood (a move after then: that move's old site), and the old sites by then
+export function useAt(props, year) {
+    let use = null;
+    (props._timeline || []).forEach(function (r) {
+        if ((r.kind === "built" || r.kind === "use") && (use === null || r.yr == null || r.yr <= year)) use = r;
+    });
+    return use ? { type: use.type || (props._timeline[0] || {}).type, name: use.name || null } : { type: props.Type, name: null };
+}
+function placeAt(props, year) {
+    const next = (props._timeline || []).find(r => r.kind === "move" && r.yr != null && r.yr > year && typeof r.lat === "number");
+    return next ? [next.lat, next.lng] : [props._lat, props._lng];
+}
+function oldSitesAt(props, year) {
+    const tl = props._timeline || [];
+    const moves = tl.filter(r => r.kind === "move" && typeof r.lat === "number");
+    return moves.filter(m => m.yr == null || m.yr <= year).map(function (m) {
+        const k = moves.indexOf(m);
+        const to = moves[k + 1] && !(moves[k + 1].yr == null || moves[k + 1].yr <= year) ? [moves[k + 1].lat, moves[k + 1].lng]
+            : moves[k + 1] ? [moves[k + 1].lat, moves[k + 1].lng] : [props._lat, props._lng];
+        let then = tl[0];   // What it was when it left: the last use before the move
+        tl.forEach(r => { if ((r.kind === "built" || r.kind === "use") && r.i < m.i) then = r; });
+        return { move: m, from: [m.lat, m.lng], to: to, type: then.type || tl[0].type, name: then.name || null };
+    });
+}
+// Its name as of the slider (a row's name, else its Name)
+function nameNow(props) {
+    return (props._timeline ? useAt(props, yearRange()[1]).name : null) || props.Name;
 }
 
 // Shown with the Landmarks buttons (Featured, or no survey), with the 1980s Survey's (a survey)
@@ -408,6 +506,7 @@ function esc(s) {
 function iconFor(props, look) {
     const t = typeOf(props);
     const cls = ["lm-icon", "lm-" + look.state];
+    if (look.state === "gone" && props.Remains) cls.push("lm-remains");   // A cellar hole or ruins: a dashed ring
     if (look.chosen) cls.push("lm-chosen");
     if (look.search) cls.push("lm-" + look.search);
     return L.divIcon({
@@ -416,7 +515,7 @@ function iconFor(props, look) {
               `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
               (accessOf(props) && accessOf(props).badge
                   ? `<span class="lm-badge lm-badge-${accessOf(props).badge}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${BADGES[accessOf(props).badge]}"/></svg></span>` : "") +
-              `<span class="lm-label">${esc(props.Name)}${editing && props.Survey ? ` (#${esc(props.Survey)})` : ""}</span>`,   // The editor: its survey's number too
+              `<span class="lm-label">${esc(nameNow(props))}${editing && props.Survey ? ` (#${esc(props.Survey)})` : ""}</span>`,   // The editor: its survey's number too
         iconSize: [26, 26],
         iconAnchor: [13, 13]
     });
@@ -459,6 +558,7 @@ export function clusterSearchClass(c) {
 let chosen = null;               // The entry whose card is open
 
 function lookKey(look) {
+    if (look && look.type !== undefined) return [look.state, look.chosen, look.search, look.type, look.name].join("|");
     return [look.state, look.chosen, look.search].join("|");
 }
 
@@ -479,7 +579,15 @@ function refresh() {
         const ok = c => c !== "OFF" && !(c === "STANDING" && state === "gone");
         const show = state !== "hidden" && search !== "hidden" &&
             ((inLandmarks(entry.props) && ok(choice)) || (inSurvey(entry.props) && ok(svChoice)));
-        const look = { state: state, chosen: entry === chosen, search: search };
+        const now = yearRange()[1];
+        const use = useAt(entry.props, now);
+        const look = { state: state, chosen: entry === chosen, search: search, type: use.type, name: use.name };
+        const at = placeAt(entry.props, now);   // Before a move: where it stood
+        const ll = entry.marker.getLatLng();
+        if (at[0] != null && (ll.lat !== at[0] || ll.lng !== at[1])) {
+            if (cluster.hasLayer(entry.marker)) cluster.removeLayer(entry.marker);
+            entry.marker.setLatLng(at);
+        }
         if (lookKey(look) !== lookKey(entry.look)) {
             if (look.search !== entry.look.search) looksChanged = true;
             entry.look = look;
@@ -498,6 +606,7 @@ function refresh() {
     if (add.length) cluster.addLayers ? cluster.addLayers(add) : add.forEach(m => cluster.addLayer(m));
     // Their circles' rings and fading (only while on the map: markercluster has no circles otherwise)
     if (looksChanged && cluster.refreshClusters && map.hasLayer(cluster)) cluster.refreshClusters();
+    drawMoved();
     map.fire("landmarkschange");   // Search's count (search.js)
 }
 
@@ -524,7 +633,8 @@ function draw(data) {
         props._lng = lng;
         // What search looks through (a copy: the editor's data stays as it is)
         const search = Object.assign({}, props, {
-            TypeLabel: typeOf(props).label,
+            TypeLabel: [...new Set(props._timeline.filter(r => r.type).map(r => (TYPES[r.type] || TYPES.Other).label))].join(" "),
+            Names: props._timeline.map(r => r.name || r.site).filter(Boolean).join(" ") || null,
             AccessLabel: accessOf(props) ? accessOf(props).label : null,
             Review: props.Seed || props.ToCheck ? "to check" : null,
             SurveyNo: props.Survey ? "#" + props.Survey : null,
@@ -539,11 +649,11 @@ function draw(data) {
                 const years = yearsText(props);
                 const access = accessText(props);
                 const thumb = thumbnailOf(props);
-                return `<b>${esc(props.Name)}</b><br>${esc(typeOf(props).label)}${years ? " · " + esc(years) : ""}` +
+                const then = nameNow(props) !== props.Name ? `<div class="lm-tip-later">${esc(nameNow(props))}</div>` : "";
+                return `<b>${esc(props.Name)}</b>${then}${esc(typeOf(props).label)}${years ? " · " + esc(years) : ""}` +
                        (access ? `<br><span class="lm-tip-access">${esc(access)}</span>` : "") +
                        (props.Address ? `<div class="lm-tip-address">${esc(props.Address)}</div>` : "") +
                        (props.Summary ? `<div class="lm-tip-summary">${esc(props.Summary)}</div>` : "") +
-                       (props.LaterUse ? `<div class="lm-tip-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : "") +
                        (props.Moved && props.OldSite ? `<div class="lm-tip-later"><b>Moved</b> from ${esc(props.OldSite)}</div>` : "") +
                        (thumb ? tipPhotoHtml(thumb) : props._survey && props._survey.photo ? surveyTipPhoto(props._survey) : "");
             }, { direction: "top", offset: [0, -12], className: "lm-tip" });
@@ -571,7 +681,6 @@ function draw(data) {
         if (props.id === chosenId) chosen = entry;
     });
     refresh();
-    drawMoved();
     if (chosen) card.innerHTML = cardHtml(chosen.props);
     map.fire("landmarksloaded");
     if (sharedPick && sharedPick.kind === "survey" && !sharedDone && surveyFacts(sharedPick.key) && all.length) {   // Once Survey.json is in
@@ -666,17 +775,16 @@ function cardHtml(props) {
     const gone = stateOf(props) === "gone";
     return `
         <div class="lm-card-head">
-            <span class="lm-card-icon" style="--lm-color:${gone ? GONE_COLOR : t.color}">${landmarkIconSvg(props.Type, 16)}</span>
+            <span class="lm-card-icon" style="--lm-color:${gone ? GONE_COLOR : t.color}">${landmarkIconSvg(landmarkTypeKey(props), 16)}</span>
             <div>
                 <div class="plan-info-title">${esc(props.Name || "Landmark")}</div>
-                <div class="plan-info-owner">${esc(t.label)}${years ? " · " + esc(years) : ""}</div>
+                <div class="plan-info-owner">${nameNow(props) !== props.Name ? esc(nameNow(props)) + " · " : ""}${esc(t.label)}${years ? " · " + esc(years) : ""}</div>
             </div>
         </div>
         ${accessText(props) ? `<div class="lm-card-access${accessOf(props) && accessOf(props).badge ? " lm-card-private" : ""}">${esc(accessText(props))}</div>` : ""}
         ${props.Address ? `<div class="lm-card-address">${esc(props.Address)}</div>` : ""}
         ${props.Summary ? `<div class="lm-card-summary">${esc(props.Summary)}</div>` : ""}
-        ${props.LaterUse ? `<div class="lm-card-later"><b>Later:</b> ${esc(props.LaterUse)}</div>` : ""}
-        ${props.Moved && props.OldSite ? `<div class="lm-card-later"><b>Moved</b>${props.MovedWhen ? " " + esc(props.MovedWhen) : ""} from ${esc(props.OldSite)}</div>` : ""}
+        ${props.Moved && props.OldSite ? `<div class="lm-card-later"><b>Moved</b> from ${esc(props.OldSite)}</div>` : ""}
         ${thumb ? `<a href="#" data-lm-photos="${photos.indexOf(thumb)}" title="View the photo${photos.length > 1 ? "s" : ""}">${cardPhotoHtml(thumb, props.Name)}</a>` : ""}
         <div class="lm-card-buttons">${buttonsHtml(props)}</div>
         ${props.Sources ? `<div class="lm-card-sources"><b>Sources:</b> ${esc(props.Sources)}</div>` : ""}
@@ -789,7 +897,6 @@ export const HISTORY_HELPERS = {
     },
     details: function (props) {
         return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +
-            (props.LaterUse ? `<p><b>Later:</b> ${esc(props.LaterUse)}</p>` : "") +
             (props.Test ? `<div class="lm-card-seed">Test entry: delete before going live.</div>` :
              props.Seed ? `<div class="lm-card-seed">Entered from published sources: its place and dates are still to be checked.</div>` : "");
     },
@@ -800,23 +907,33 @@ export const HISTORY_HELPERS = {
     }
 };
 
-// The facts under its history: built (best estimate, tax card, the survey's),
-// the 1899 Noyes map, today's address, and a move
+// The facts under its history: its timeline, the tax card's and the survey's
+// built years, its names on the old maps, and today's address
+export function timelineHtml(props) {
+    const tl = props._timeline || [];
+    const label = type => (TYPES[type] || TYPES.Other).label;
+    return tl.map(function (r) {
+        const year = r.year ? esc(r.year) : "";
+        let what = "";
+        if (r.kind === "built") what = `Built: ${esc(label(r.type))}${r.name ? ` (${esc(r.name)})` : ""}`;
+        else if (r.kind === "use") what = `${esc(label(r.type))}${r.name ? ` (${esc(r.name)})` : ""}`;
+        else if (r.kind === "move") what = `Moved from <a href="#" data-lm-was="${esc(props.id)}" data-lm-was-at="${r.i}">${esc(r.site || "its old site")}</a>` +
+            `${r.approx ? " (exact old site still to be placed)" : ""}${r.remains ? ` (${esc(REMAINS[r.remains] ? REMAINS[r.remains].toLowerCase() : r.remains)} left there)` : ""}`;
+        else if (r.kind === "gone") what = `Gone${r.how ? `: ${esc(r.how)}` : ""}${r.remains ? ` (${esc(REMAINS[r.remains] ? REMAINS[r.remains].toLowerCase() : r.remains)} left)` : ""}`;
+        return `<tr><th>${year}</th><td>${what}</td></tr>`;
+    }).join("");
+}
 function factsHtml(props) {
     const s = props._survey;
     const rows = [
-        ["Built (best estimate)", props.Built],
         ["Built (tax card)", props.BuiltTaxCard],
         ["Built (1980s survey)", s && s.date],
-        ["On the 1899 Noyes map", props.Noyes1899],
+        ...(props._maps || []).map(m => [`On the ${m.key} map`, m.name]),
         ["Address today", props.Address]
     ].filter(r => r[1]);
     let html = "";
-    if (props.Moved && props.OldSite) {
-        html += `<p class="lm-moved">Moved${props.MovedWhen ? " " + esc(props.MovedWhen) : ""}: it stood at ` +
-            `<a href="#" data-lm-was="${esc(props.id)}">${esc(props.OldSite)}</a>${props.OldSiteApprox ? " (its exact old site still to be placed)" : ""}` +
-            `${props.Address ? `, and now stands at ${esc(props.Address)}` : ""}.${props.MovedNote ? " " + esc(props.MovedNote) : ""}</p>`;
-    }
+    const tl = props._timeline || [];
+    if (tl.length > 1 || (tl[0] && tl[0].year)) html += `<h3 class="lm-facts-head">Timeline</h3><table class="lm-facts lm-timeline"><tbody>${timelineHtml(props)}</tbody></table>`;
     if (rows.length) html += `<table class="lm-facts"><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`;
     return html;
 }
@@ -832,7 +949,8 @@ document.addEventListener("click", function (e) {
     if (!a) return;
     e.preventDefault();
     const entry = all.find(x => String(x.props.id) === a.dataset.lmWas);
-    if (entry && entry.props.OldLatitude != null) map.setView([entry.props.OldLatitude, entry.props.OldLongitude], Math.max(map.getZoom(), 18));
+    const m = entry && entry.props._timeline[Number(a.dataset.lmWasAt)];
+    if (m && typeof m.lat === "number") map.setView([m.lat, m.lng], Math.max(map.getZoom(), 18));
 });
 // A picture in the survey's report: its gallery, there
 document.addEventListener("click", function (e) {
@@ -849,44 +967,48 @@ const MOVED_ZOOM = 15;
 const moved = L.layerGroup();
 function drawMoved() {
     moved.clearLayers();
+    if (map.getZoom() < MOVED_ZOOM) { if (!map.hasLayer(moved)) moved.addTo(map); return; }
+    const now = yearRange()[1];
     all.forEach(function (entry) {
         const p = entry.props;
-        if (!p.Moved || typeof p.OldLatitude !== "number" || typeof p.OldLongitude !== "number") return;
-        const from = [p.OldLatitude, p.OldLongitude];
-        const color = p.Gone ? GONE_COLOR : typeOf(p).color;
-        entry.was = L.marker(from, { icon: oldSiteIcon(p), keyboard: false, title: "" });
-        entry.wasLine = L.polyline([from, entry.marker.getLatLng()], { className: "lm-move-line", color: color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
-        if (canHover.matches && !editing) entry.was.bindTooltip(`<b>${esc(p.Name)}</b><div>Where it stood: ${esc(p.OldSite || "")}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
-            { direction: "top", offset: [0, -10], className: "lm-tip" });
-        entry.was.on("click", function (e) {
-            if (choiceOverride) { choiceOverride({ latlng: entry.marker.getLatLng(), originalEvent: e.originalEvent }); return; }
-            choose(entry);
-            followChoice(entry.props);
-        });
-    });
-    showMoved();
-}
-function showMoved() {
-    const zoomed = map.getZoom() >= MOVED_ZOOM;
-    all.forEach(function (entry) {
-        if (!entry.was) return;
-        const show = zoomed && cluster.hasLayer(entry.marker);
-        [entry.was, entry.wasLine].forEach(function (l) {
-            if (show && !moved.hasLayer(l)) moved.addLayer(l);
-            if (!show && moved.hasLayer(l)) moved.removeLayer(l);
+        if (!p.Moved || !cluster.hasLayer(entry.marker)) return;
+        oldSitesAt(p, now).forEach(function (site) {
+            const was = L.marker(site.from, { icon: oldSiteIcon(p, false, site), keyboard: false, title: "" });
+            const line = L.polyline([site.from, site.to], { className: "lm-move-line", color: (TYPES[site.type] || TYPES.Other).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
+            if (canHover.matches && !editing) was.bindTooltip(`<b>${esc(site.name || p.Name)}</b><div>Stood here until ${esc(site.move.year || "it moved")}` +
+                `${site.move.remains ? ` (${esc((REMAINS[site.move.remains] || site.move.remains).toLowerCase())} left)` : ""}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
+                { direction: "top", offset: [0, -10], className: "lm-tip" });
+            was.on("click", function (e) {
+                if (choiceOverride) { choiceOverride({ latlng: entry.marker.getLatLng(), originalEvent: e.originalEvent }); return; }
+                choose(entry);
+                followChoice(entry.props);
+            });
+            moved.addLayer(line);
+            moved.addLayer(was);
         });
     });
     if (!map.hasLayer(moved)) moved.addTo(map);
 }
-map.on("zoomend landmarkschange", showMoved);
+map.on("zoomend", drawMoved);
 
-// A moved one's old site: faded, labelled "Old site"
-export function oldSiteIcon(props, editingIt) {
-    const t = typeOf(props);
+// A move's old site: a gray pin of what it was when it left, labelled with its
+// name then (or "Old site"); ringed when something's left there.
+// site: oldSitesAt's (else the last move); editingIt: the editor's draggable one
+export function oldSiteIcon(props, editingIt, site) {
+    const p = props._timeline ? props : effectiveProps(props);
+    if (!site) {
+        const tl = p._timeline || [];
+        const m = editingIt && typeof editingIt === "object" ? editingIt : tl.filter(r => r.kind === "move").pop() || {};
+        let then = tl[0] || {};
+        tl.forEach(r => { if ((r.kind === "built" || r.kind === "use") && r.i < m.i) then = r; });
+        site = { move: m, type: then.type, name: then.name };
+    }
+    const t = TYPES[site.type] || TYPES.Other;
+    const editStyle = Boolean(editingIt);
     return L.divIcon({
-        className: "lm-icon lm-was" + (editingIt ? " lm-editing lm-was-editing" : ""),
-        html: `<div class="lm-pin" style="--lm-color:${props.Gone ? GONE_COLOR : t.color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
-              `<span class="lm-label">${editingIt ? "Old site: " + esc(props.Name || "") : "Old site"}</span>`,
+        className: "lm-icon lm-was lm-gone" + (site.move && site.move.remains ? " lm-remains" : "") + (editStyle ? " lm-editing lm-was-editing" : ""),
+        html: `<div class="lm-pin" style="--lm-color:${GONE_COLOR}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
+              `<span class="lm-label">${editStyle ? "Old site: " + esc(site.move && site.move.site || p.Name || "") : esc(site.name || "Old site")}</span>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11]
     });

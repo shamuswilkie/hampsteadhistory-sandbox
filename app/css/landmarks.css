@@ -262,3 +262,19 @@ body.history-open .plan-info.landmark-card { display: none; }
 .history-body .lm-facts th { width: 42%; font-weight: 600; color: #6b6459; }
 .history-body .lm-facts tr:last-child th, .history-body .lm-facts tr:last-child td { border-bottom: none; }
 .history-body .lm-moved { margin: .4em 0 .7em; padding: 4px 8px; border-left: 3px solid #7a3b12; background: #f6efe6; }
+
+/* Gone, with something left (a cellar hole, ruins), and old sites with something left: a dashed ring */
+.lm-remains .lm-pin { position: relative; }
+.lm-remains .lm-pin::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 2px dashed #3e3a35;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.lm-was.lm-remains .lm-pin { opacity: .8; }
+
+/* The timeline in the reading panel */
+.history-body .lm-facts-head { font-size: 1.05em; margin: 1em 0 .2em; }
+.history-body .lm-timeline th { width: 22%; white-space: nowrap; }

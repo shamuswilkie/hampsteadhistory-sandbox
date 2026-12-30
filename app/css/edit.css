@@ -1363,3 +1363,21 @@ body.gallery-docked .edit-writer {
 .sr-pop-spell .sr-sp-choice { white-space: nowrap; }
 .sr-pop-spell .sr-sp-choice b { margin-right: 2px; }
 .sr-pop-spell .sr-sp-none { color: #aaa; font-style: italic; }
+
+/* A landmark's timeline (edit.js): a row per event; + adds one */
+.edit-timeline { display: flex; flex-direction: column; gap: 4px; }
+.edit-tl-row { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.edit-tl-kind { flex: 0 0 52px; font-size: 12px; font-weight: 600; color: #5a5148; }
+.edit-tl-row input, .edit-tl-row select { min-width: 0; font: inherit; font-size: 12px; padding: 2px 4px; }
+.edit-tl-row .edit-tl-year { flex: 0 0 72px; }
+.edit-tl-row select { flex: 0 1 110px; }
+.edit-tl-row .edit-tl-name, .edit-tl-row .edit-tl-site, .edit-tl-row .edit-tl-how { flex: 1 1 120px; }
+.edit-tl-row .edit-icon, .edit-tl-gap { flex: 0 0 22px; }
+.edit-tl-move { background: #f6efe6; border-radius: 3px; }
+.edit-tl-gone { background: #eeeae4; border-radius: 3px; }
+.edit-tl-add { display: flex; gap: 6px; margin-top: 2px; }
+.edit-tl-add button { font-size: 12px; padding: 2px 8px; }
+.edit-mapnames { display: flex; flex-direction: column; gap: 3px; }
+.edit-mapname { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.edit-mapname span { flex: 0 0 82px; color: #5a5148; }
+.edit-mapname input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 12px; padding: 2px 4px; }

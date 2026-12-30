@@ -30,7 +30,7 @@ import { openGallery, galleryKey } from "../../assets/gallery/gallery.js";
 import { openContribute } from "../../assets/contribute/contribute.js";
 import { loadCatalog, onCatalogChange, catalogPhotos, photoDetails, photoTitle, folderOf, folderInfo, orderedFolders,
          decadeOf, yearSortKey, photoMatches } from "./photocatalog.js";
-import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkYears, browseLandmark,
+import { landmarkGalleryItem, landmarkPhotoUrls, allLandmarks, landmarkType, landmarkTypeKey, landmarkYears, browseLandmark,
          chosenLandmarkId, yearOf, TYPES, landmarkPhotos, landmarkListed } from "./landmarks.js";
 import { photoSpotsWithPhotos, setBrowsedPhoto } from "./photospots.js";
 import { allSurveys, browseSurvey, openSurveyKey, eraOf as surveyEra, ERAS, surveyLine, surveyThumb, SURVEY_NAME,
@@ -478,13 +478,13 @@ function landmarkGroups() {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     const list = allLandmarks().filter(function (p) {
         if (p.Test || !landmarkListed(p)) return false;   // As the map's buttons show them (Featured; with a survey when its buttons are on)
-        const text = [p.Name, landmarkType(p).label, p.Address, p.Summary, p.LaterUse, p.Built, p.Gone].join(" ").toLowerCase();
+        const text = [p.Name, landmarkType(p).label, p.Address, p.Summary, p.Built, p.Gone, ...(p._timeline || []).map(r => [r.name, r.site, r.how].join(" "))].join(" ").toLowerCase();
         if (!words.every(w => text.includes(w))) return false;
         return true;
     });
     const by = {};
     list.forEach(function (p) {
-        const k = prefs.group === "type" ? (TYPES[p.Type] ? p.Type : "Other") : prefs.group === "era" ? eraOf(p) : (p.Gone ? "gone" : "standing");
+        const k = prefs.group === "type" ? landmarkTypeKey(p) : prefs.group === "era" ? eraOf(p) : (p.Gone ? "gone" : "standing");   // Its type as of the year slider
         (by[k] = by[k] || []).push(p);
     });
     let keys = Object.keys(by);
