@@ -1,0 +1,248 @@
+"""Bake the Noyes 1899 map's labels into its image, then fade it.
+
+The labels themselves stay drawn by the site (app/js/noyes.js), crisp at every
+zoom. What this bakes into the map's image is what they need from it:
+
+1. A break in the map's ink under each name whose label has Paper ticked: the
+   ink there painted over with the map's own paper (its local colour, with the
+   grain of assets/oldmaps/noyes-paper.webp), PaperMetres past the name
+   (12 m when blank), with soft edges.
+2. Paper around every label, as if the labels were ink: the whole image is
+   faded out evenly around its ink and its labels (fade.py's rule), so a label
+   off the scanned page still sits on the map's paper, which fades out around
+   it like it does around a river or a name printed on the map. Past the
+   scan's own edges the paper is made from the grain sample, so the map can
+   reach out to labels placed beyond them.
+
+The image grows by PAD pixels on every side for that; the map's placement in
+basemaps.js (place.b, size, bounds) and each label's Px, Py go with it. Run it
+again whenever labels move, then retile:
+
+  python bake_noyes.py cleaned.png site_folder out.png
+  python tile_noyes.py out.png site_folder/assets/oldmaps/noyes-1899 --rgba
+
+site_folder is the website folder (its app/data/NoyesLabels.geojson,
+NoyesStyle.json, OldMapPins.geojson and assets/fonts/IMFellEnglish-Regular.ttf
+are read). The placement below is the cleaned image's own (PAD = 0).
+"""
+import json, math, sys
+import numpy as np, cv2
+from scipy import ndimage as ndi
+from PIL import Image, ImageFont
+Image.MAX_IMAGE_PIXELS = None
+
+PAD = 1000                     # Pixels of paper added on every side (fixed: basemaps.js and the labels' Px, Py assume it)
+PLACE_A = (1.3222712040197722, -0.3759067795838025)   # web metres = a × (x − i·y) + b, x, y in the cleaned image's pixels
+PLACE_B = (-7928467.963419953, 5299606.87549203)
+MAP = "Noyes 1899"
+KEEP_RADIUS, KEEP_COUNT = 12000, 16
+PAPER_REACH = 12               # Metres past a name, when its PaperMetres is blank (noyes.js PAPER_REACH)
+# The fade (metres on the ground), as fade.py and basemaps.js inkFade
+MARGIN, WIDTH, CLOSE, EDGE = 90, 260, 160, 70
+WORLD_HALF = 20037508.342789244
+
+def web(lng, lat):
+    x = lng * WORLD_HALF / 180
+    y = math.log(math.tan((90 + lat) * math.pi / 360)) * WORLD_HALF / math.pi
+    return x, y
+
+def fit_warp(points):
+    """basemaps.js fitWarp: ground web metres -> old-map web metres (thin-plate spline)."""
+    ground, shift = [], []
+    for lng, lat, olng, olat in points:
+        g, o = web(lng, lat), web(olng, olat)
+        ground.append(g); shift.append((o[0] - g[0], o[1] - g[1]))
+    cx = sum(p[0] for p in ground) / len(ground); cy = sum(p[1] for p in ground) / len(ground)
+    for i in range(KEEP_COUNT):
+        a = 2 * math.pi * i / KEEP_COUNT
+        ground.append((cx + KEEP_RADIUS * math.cos(a), cy + KEEP_RADIUS * math.sin(a))); shift.append((0, 0))
+    P = np.array([((x - cx) / 1000, (y - cy) / 1000) for x, y in ground])
+    N = len(P)
+    U = lambda r: np.where(r > 0, r * r * np.log(np.where(r > 0, r, 1)), 0)
+    A = np.zeros((N + 3, N + 3))
+    A[:N, :N] = U(np.hypot(P[:, None, 0] - P[None, :, 0], P[:, None, 1] - P[None, :, 1]))
+    A[:N, N] = A[N, :N] = 1; A[:N, N + 1] = A[N + 1, :N] = P[:, 0]; A[:N, N + 2] = A[N + 2, :N] = P[:, 1]
+    S = np.array(shift)
+    wx = np.linalg.solve(A, np.concatenate([S[:, 0], [0, 0, 0]]))
+    wy = np.linalg.solve(A, np.concatenate([S[:, 1], [0, 0, 0]]))
+    f0, f1 = KEEP_RADIUS / 1000, 1.5 * KEEP_RADIUS / 1000
+    def warp(mx, my):
+        mx = np.asarray(mx, float); my = np.asarray(my, float)
+        x = (mx - cx) / 1000; y = (my - cy) / 1000; r = np.hypot(x, y)
+        u = U(np.hypot(x[..., None] - P[:, 0], y[..., None] - P[:, 1]))
+        dx = wx[N] + wx[N + 1] * x + wx[N + 2] * y + (u * wx[:N]).sum(-1)
+        dy = wy[N] + wy[N + 1] * x + wy[N + 2] * y + (u * wy[:N]).sum(-1)
+        t = np.clip((r - f0) / (f1 - f0), 0, 1); keep = 1 - t * t * (3 - 2 * t)
+        return mx + dx * keep, my + dy * keep
+    return warp
+
+def main():
+    src, site, out = sys.argv[1:4]
+    labels = json.load(open(f"{site}/app/data/NoyesLabels.geojson", encoding="utf-8"))["features"]
+    style = json.load(open(f"{site}/app/data/NoyesStyle.json", encoding="utf-8"))
+    pins = []
+    for f in json.load(open(f"{site}/app/data/OldMapPins.geojson", encoding="utf-8"))["features"]:
+        if f["properties"].get("Map") != MAP or not f.get("geometry"): continue
+        g = f["geometry"]; line = g["coordinates"][0] if g["type"] == "MultiLineString" else g["coordinates"]
+        if len(line) == 2: pins.append((line[1][0], line[1][1], line[0][0], line[0][1]))
+    warp = fit_warp(pins)
+    font = ImageFont.truetype(f"{site}/assets/fonts/IMFellEnglish-Regular.ttf", 1000)
+
+    im = np.asarray(Image.open(src).convert("RGB"))
+    H0, W0 = im.shape[:2]
+    H, W = H0 + 2 * PAD, W0 + 2 * PAD
+    ar, ai = PLACE_A; br, bi = PLACE_B
+    mpp = math.hypot(ar, ai)   # Web metres per image pixel
+
+    def to_image(X, Y):
+        """Screen-like ground coordinates (web x, −web y) -> padded image pixels, through the pins' bend."""
+        ox, oy = warp(np.asarray(X), -np.asarray(Y))
+        # o − b = a·(x − i·y)  ->  x − i·y = (o − b)/a
+        zr, zi = ox - br, oy - bi
+        d = ar * ar + ai * ai
+        qr, qi = (zr * ar + zi * ai) / d, (zi * ar - zr * ai) / d
+        return qr + PAD, -qi + PAD
+
+    lat0 = 42.88
+    k = 1 / math.cos(math.radians(lat0))           # Web metres per ground metre
+    font_w = style["fontMetres"] * k; sq_w = style["squareMetres"] * k
+
+    def screen(lat, lng):
+        x, y = web(lng, lat); return np.array([x, -y])
+
+    def rect(cx, cy, ux, uy, x0, x1, y0, y1, steps=6):
+        """A box along u from x0 to x1 and across from y0 to y1 (screen frame), its edges densified."""
+        vx, vy = -uy, ux
+        pts = []
+        for (a0, b0), (a1, b1) in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
+            for t in np.linspace(0, 1, steps, endpoint=False):
+                a = a0 + (a1 - a0) * t; b = b0 + (b1 - b0) * t
+                pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
+        return np.array(pts)
+
+    ink_shapes, break_shapes = [], []   # Polygons in padded image pixels; breaks with their soft edge (pixels)
+    for f in labels:
+        p = f["properties"]
+        g = f.get("geometry")
+        if not g: continue
+        c = g["coordinates"][0] if g["type"] == "MultiPoint" else g["coordinates"]
+        P0 = screen(c[1], c[0])
+        kind = p.get("Kind") or "house"
+        has_sq = kind not in ("corner", "place")
+        s = sq_w if has_sq else 0
+        ang = math.radians(p.get("TextAngle") or 0); u = (math.cos(ang), math.sin(ang))
+        if isinstance(p.get("Label"), list):
+            A = screen(p["Label"][0], p["Label"][1]); gap = font_w * 0.15
+            via = screen(p["Via"][0], p["Via"][1]) if isinstance(p.get("Via"), list) else (P0 + A) / 2
+            ctrl = 2 * via - (P0 + A) / 2
+            ts = np.linspace(0, 1, 40)[:, None]
+            line = (1 - ts) ** 2 * P0 + 2 * (1 - ts) * ts * ctrl + ts ** 2 * A
+            ink_shapes.append(("line", np.stack(to_image(line[:, 0], line[:, 1]), 1), max(2, font_w * 0.05 / mpp)))
+        else:
+            A = P0; gap = s * 0.75 + font_w * 0.15 if s else font_w * 0.25
+        start = A + np.array(u) * gap
+        text = str(p.get("Text") or "")
+        if kind == "corner": text = text.upper()
+        if text:
+            tw = font.getlength(text) / 1000 * font_w
+            pad = font_w * 0.15
+            box = rect(start[0], start[1], u[0], u[1], -pad, tw + pad, -font_w / 2 - pad, font_w / 2 + pad)
+            ink_shapes.append(("poly", np.stack(to_image(box[:, 0], box[:, 1]), 1), 0))
+            if p.get("Paper") is True:
+                reach = p.get("PaperMetres"); reach = PAPER_REACH if reach is None else max(0, float(reach))
+                rw = reach * k + font_w * 0.1
+                box = rect(start[0], start[1], u[0], u[1], -rw, tw + rw, -font_w / 2 - rw, font_w / 2 + rw)
+                break_shapes.append((np.stack(to_image(box[:, 0], box[:, 1]), 1), max(1.0, reach * k * 0.45 / mpp)))
+        if has_sq:
+            sa = math.radians(p.get("Angle") or 0); su = (math.cos(sa), math.sin(sa))
+            box = rect(P0[0], P0[1], su[0], su[1], -s / 2, s / 2, -s / 2, s / 2, 2)
+            ink_shapes.append(("poly", np.stack(to_image(box[:, 0], box[:, 1]), 1), 0))
+
+    # ---- The canvas: the scan in the middle, paper grain round it (uint8, in strips: it is large) ----
+    grain = np.asarray(Image.open(f"{site}/assets/oldmaps/noyes-paper.webp").convert("RGB"))
+    gh, gw = grain.shape[:2]
+    gmean = grain.reshape(-1, 3).mean(0).astype(np.float32)
+    def grain_at(y0, y1, x0, x1):
+        return grain[np.arange(y0, y1)[:, None] % gh, np.arange(x0, x1)[None, :] % gw]
+    canvas = np.empty((H, W, 3), np.uint8)
+    for y0 in range(0, H, 512):
+        y1 = min(H, y0 + 512)
+        canvas[y0:y1] = grain_at(y0, y1, 0, W)
+    # The scan, meeting the grain softly over its outer EDGE_PX
+    S = 4
+    small = cv2.resize(im, (W0 // S, H0 // S), interpolation=cv2.INTER_AREA)
+    paper_small = cv2.medianBlur(small, 51)          # The scan's paper colour, without its ink
+    edge_px = 60
+    xx = np.minimum(np.arange(W0), W0 - 1 - np.arange(W0))[None, :]
+    for y0 in range(0, H0, 512):
+        y1 = min(H0, y0 + 512)
+        yy = np.minimum(np.arange(y0, y1), H0 - 1 - np.arange(y0, y1))[:, None]
+        keep = np.clip(np.minimum(xx, yy) / edge_px, 0, 1).astype(np.float32)[..., None]
+        keep = keep * keep * (3 - 2 * keep)
+        part = canvas[PAD + y0:PAD + y1, PAD:PAD + W0].astype(np.float32)
+        canvas[PAD + y0:PAD + y1, PAD:PAD + W0] = (im[y0:y1] * keep + part * (1 - keep)).astype(np.uint8)
+
+    # ---- 1. Breaks in the ink under names with Paper: the paper's colour there, with the grain ----
+    for poly, soft in break_shapes:
+        x0, y0 = np.floor(poly.min(0) - 4 * soft).astype(int); x1, y1 = np.ceil(poly.max(0) + 4 * soft).astype(int)
+        x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(W, x1), min(H, y1)
+        if x1 <= x0 or y1 <= y0: continue
+        m = np.zeros((y1 - y0, x1 - x0), np.float32)
+        cv2.fillPoly(m, [np.round(poly - [x0, y0]).astype(np.int32)], 1.0)
+        soft_m = cv2.GaussianBlur(m, (0, 0), soft)
+        m = np.minimum(m, soft_m * 2)[..., None]          # Soft inward, as the site's patch was
+        g = grain_at(y0, y1, x0, x1).astype(np.float32)
+        # The local paper colour (the scan's; the grain's own past its edges), plus the grain's texture
+        colour = np.broadcast_to(gmean, g.shape).copy()
+        sx0, sy0 = max(0, x0 - PAD), max(0, y0 - PAD); sx1, sy1 = min(W0, x1 - PAD), min(H0, y1 - PAD)
+        if sx1 > sx0 and sy1 > sy0:
+            sub = paper_small[sy0 // S:sy1 // S + 2, sx0 // S:sx1 // S + 2].astype(np.float32)
+            sub = cv2.resize(sub, ((sx1 // S + 2 - sx0 // S) * S, (sy1 // S + 2 - sy0 // S) * S), interpolation=cv2.INTER_LINEAR)
+            ox, oy = sx0 - (sx0 // S) * S, sy0 - (sy0 // S) * S
+            colour[sy0 + PAD - y0:sy1 + PAD - y0, sx0 + PAD - x0:sx1 + PAD - x0] = sub[oy:oy + sy1 - sy0, ox:ox + sx1 - sx0]
+        fill = np.clip(colour + g - gmean, 0, 255)
+        canvas[y0:y1, x0:x1] = (canvas[y0:y1, x0:x1] * (1 - m) + fill * m).astype(np.uint8)
+
+    # ---- 2. The fade, around the ink and the labels ----
+    hs, ws = H // S, W // S
+    gs = cv2.resize(cv2.cvtColor(canvas, cv2.COLOR_RGB2GRAY), (ws, hs), interpolation=cv2.INTER_AREA).astype(np.float32)
+    local = cv2.medianBlur(gs.astype(np.uint8), 51).astype(np.float32)
+    ink = (local - gs) > 60
+    ink = ndi.binary_opening(ink, iterations=1)
+    lab, n = ndi.label(ink)
+    sizes = ndi.sum(ink, lab, range(1, n + 1))
+    ink = np.isin(lab, 1 + np.nonzero(sizes >= 40)[0])
+    marks = np.zeros((hs, ws), np.uint8)
+    for kind, pts, width in ink_shapes:
+        q = np.round(pts / S).astype(np.int32)
+        if kind == "poly": cv2.fillPoly(marks, [q], 1)
+        else: cv2.polylines(marks, [q], False, 1, max(1, int(round(width / S))))
+    ink = ink | (marks > 0)
+    metres = mpp / k * S                             # Ground metres per small pixel
+    r = max(1, int(CLOSE / metres))
+    kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    body = cv2.morphologyEx(ink.astype(np.uint8), cv2.MORPH_CLOSE, kern) > 0
+    body = ndi.binary_fill_holes(body)
+    body = cv2.morphologyEx(body.astype(np.uint8), cv2.MORPH_CLOSE, kern) > 0
+    body = ndi.binary_fill_holes(body)
+    d = ndi.distance_transform_edt(~body) * metres
+    t = np.clip((d - MARGIN) / WIDTH, 0, 1); a = 1 - t * t * (3 - 2 * t)
+    ey = np.minimum(np.arange(hs), hs - 1 - np.arange(hs))[:, None] * metres
+    ex = np.minimum(np.arange(ws), ws - 1 - np.arange(ws))[None, :] * metres
+    e = np.clip(np.minimum(ex, ey) / EDGE, 0, 1); a = a * e * e * (3 - 2 * e)
+    a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 3)
+    alpha = (cv2.resize(a, (W, H), interpolation=cv2.INTER_LINEAR) * 255).astype(np.uint8)
+    rgba = np.dstack([canvas, alpha]); del canvas, alpha
+    Image.fromarray(rgba, "RGBA").save(out)
+
+    # The placement of the padded image: b' = b − a·(PAD − i·PAD)
+    nb = (br - (ar * PAD + ai * PAD), bi - (ai * PAD - ar * PAD))
+    corners = []
+    for x, y in [(0, 0), (W, 0), (0, H), (W, H)]:
+        wx_, wy_ = ar * x + ai * y + nb[0], ai * x - ar * y + nb[1]
+        corners.append((math.degrees(2 * math.atan(math.exp(wy_ * math.pi / WORLD_HALF))) - 90, wx_ * 180 / WORLD_HALF))
+    print(json.dumps({"size": [W, H], "place_b": nb, "bounds": [[min(c[0] for c in corners), min(c[1] for c in corners)],
+                      [max(c[0] for c in corners), max(c[1] for c in corners)]], "breaks": len(break_shapes), "labels": len(labels)}))
+
+if __name__ == "__main__":
+    main()

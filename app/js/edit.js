@@ -363,7 +363,7 @@ const LAYERS = {
               hint: "A house: a filled square; a school, store, church, town hall or depot: an open one; a corner or place: just its name" },
             { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None",
               hint: "The landmark it is (the nearest first): the landmark's 1899 Noyes map name comes from this name" },
-            { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "Covers the map's ink under its name with the map's paper. Best avoided by placing the name clear of ink" },
+            { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "A break in the map's ink under its name, baked into the map when it's made again (preview: the panel's checkbox). Best avoided by placing the name clear of ink" },
             { key: "PaperMetres", label: "Paper past its name", type: "range", min: 0, max: 60, step: 1, unit: "m", empty: () => PAPER_REACH,
               showIf: p => p.Paper === true, hint: "How far the paper reaches past the name" },
             { key: "NoyesTools", label: "", type: "noyesbuttons" }
@@ -591,7 +591,7 @@ panel.innerHTML = `
         <label class="edit-noyes-size">Squares <input type="range" min="4" max="80" step="1" data-ns="squareMetres"> <span data-ns-out="squareMetres"></span> m</label>
         <div class="edit-noyes-near">Turning a name turns those within <input type="number" min="0" max="3000" step="10" data-ns="nearMetres"> m
             that point within <input type="number" min="0" max="90" step="1" data-ns="nearDegrees">° of it (no leader; Alt: just the one)</div>
-        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper checked> Show the paper behind names (off: see the map's ink under them)</label>
+        <label class="edit-noyes-paper"><input type="checkbox" data-noyes-paper> Preview the paper under names (the map has it baked in as it was last made)</label>
         <div class="edit-noyes-buttons">
             <button type="button" data-act="noyes-place" title="Put each label not yet moved by hand where the Noyes map shows it, as its pins now bend it">Place from the map</button>
             <button type="button" data-act="noyes-undo" title="Take back the last move or turn (nearby names turned with it too)">Undo</button>
@@ -1656,10 +1656,11 @@ function pickNoyes(id) {
     if (!selected || selected.key !== "noyes" || selected.id !== id) select("noyes", id);
 }
 
-// The paper behind the names: kept in this browser (the website always shows it)
-const NOYES_PAPER_KEY = "hampsteadHistory.edit.noyesPaper";
+// The preview of the paper under names: kept in this browser (the website has
+// none: the paper is baked into the map's image by tools/oldmaps/bake_noyes.py)
+const NOYES_PAPER_KEY = "hampsteadHistory.edit.noyesPaperPreview";
 {
-    const on = readLocal(NOYES_PAPER_KEY) !== false;
+    const on = readLocal(NOYES_PAPER_KEY) === true;
     setNoyesPaper(on);
     const box = panel.querySelector("[data-noyes-paper]");
     if (box) {

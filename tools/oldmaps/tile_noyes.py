@@ -1,6 +1,7 @@
 """The clean Noyes map as old-map image tiles (basemaps.js ImageTiles): its own paper and ink,
 faded out over its outer edges (FADE pixels at full size). --ink: ink only, paper see-through (the old way);
---alpha=fade.png: a fade made beforehand by fade.py (even around the ink).
+--alpha=fade.png: a fade made beforehand by fade.py (even around the ink);
+--rgba: the image's own see-through (bake_noyes.py's: labels baked in, faded).
 {level}/{x}_{y}.webp, level 0 full size, each level half the one before, 256-pixel tiles."""
 import os, sys, numpy as np
 from PIL import Image
@@ -8,8 +9,10 @@ Image.MAX_IMAGE_PIXELS = None
 args = [x for x in sys.argv[1:] if not x.startswith("--")]
 src, out = args[0], args[1]
 FADE = 420
-im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
-if "--ink" in sys.argv:
+im = None if "--rgba" in sys.argv else np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
+if "--rgba" in sys.argv:
+    pass
+elif "--ink" in sys.argv:
     g = im.mean(axis=2)
     # Paper (light, ~225+) clear, ink (dark) solid; ink drawn in a dark sepia-black
     a = np.clip((215 - g) / (215 - 110), 0, 1)
@@ -27,8 +30,12 @@ else:
     s = lambda t: t * t * (3 - 2 * t)
     a = s(tx) * s(ty)
     rgb = im
-rgba = np.dstack([rgb, a * 255]).astype(np.uint8)
-img = Image.fromarray(rgba, "RGBA")
+if "--rgba" in sys.argv:
+    img = Image.open(src).convert("RGBA")
+else:
+    rgba = np.dstack([rgb, a * 255]).astype(np.uint8)
+    img = Image.fromarray(rgba, "RGBA")
+    del rgba, rgb, im
 level, total = 0, 0
 while True:
     w, h = img.size

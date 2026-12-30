@@ -18,11 +18,11 @@
 // app/data/NoyesStyle.json: fontMetres and squareMetres, sizes on the ground
 // (so they grow and shrink with the map), and the editor's nearMetres and
 // nearDegrees (which names turn with the one being turned).
-// A label with Paper set has its name on a patch of the map's own paper
-// (assets/oldmaps/noyes-paper.webp, cut from a blank part of the scan), faded
-// at its edges, so the map's ink doesn't run through it; its PaperMetres is
-// how far the patch reaches past the name (PAPER_METRES when blank). The
-// patches are as see-through as the Noyes map is set to be. The editor can take
+// A label with Paper set has a break in the map's ink under its name, PaperMetres
+// past it (PAPER_REACH when blank): baked into the map's image, with paper
+// round every label, by tools/oldmaps/bake_noyes.py. Until the map is baked
+// again, the editor can preview new breaks as patches of the map's own paper
+// (assets/oldmaps/noyes-paper.webp), as see-through as the map. The editor can take
 // the patches off to see under them.
 
 import { map } from "./map.js";
@@ -49,7 +49,7 @@ let labels = null;     // NoyesLabels.geojson's features (the editor's, while ed
 let style = { fontMetres: 26, squareMetres: 40, nearMetres: 150, nearDegrees: 10 };
 export const PAPER_REACH = 12;   // Metres the paper reaches past a name, when its PaperMetres is blank
 let live = null;       // The editor's: { id, latlng } of the one being dragged
-let paperOn = true;
+let paperOn = false;   // The editor's preview of the paper under names (the map's image has it baked in: tools/oldmaps/bake_noyes.py)
 let hoverId = null;    // The one under the pointer (the editor)    // The paper behind each name (the editor can take it off)
 let pick = null;       // The editor's: called with a label's id when its name or square is clicked
 const PAPER = new URL("../../assets/oldmaps/noyes-paper.webp", import.meta.url).href;

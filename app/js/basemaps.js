@@ -991,16 +991,18 @@ const basemapLayers = {
     // The town map in H. E. Noyes's Memorial of the Town of Hampstead (1899),
     // cleaned up from a scan: its numbers, letters and building squares taken
     // off (the 1899 Noyes layer draws them again, edit.js / noyes.js), its own
-    // paper, faded out evenly around its ink (tools/oldmaps/fade.py). Placed at first by the Meetinghouse (its town hall) and two
+    // paper, with its labels' paper baked in and faded out evenly around its ink
+    // and labels (tools/oldmaps/bake_noyes.py, which adds 1000 px of paper on
+    // every side of the cleaned scan). Placed at first by the Meetinghouse (its town hall) and two
     // churches; its pins ("Noyes 1899") do the rest
     "Noyes Hampstead (1899)": new ImageTiles(new URL("../../assets/oldmaps/noyes-1899/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "H. E. Noyes, A Memorial of the Town of Hampstead (1899)",
-        place: { a: [1.3222712040197722, -0.3759067795838025], b: [-7928467.963419953, 5299606.87549203] },
-        size: [9703, 6171],
+        place: { a: [1.3222712040197722, -0.3759067795838025], b: [-7929414.32784439, 5301305.053475633] },
+        size: [11703, 8171],
         levels: 7,
         minZoom: 10,
         maxNativeZoom: 18,
-        bounds: L.latLngBounds([42.8310, -71.2535], [42.9287, -71.0974]),
+        bounds: L.latLngBounds([42.8297, -71.2588], [42.9300, -71.0921]),
         pins: "Noyes 1899",
         keepRadius: 12000,
         keepCount: 16
