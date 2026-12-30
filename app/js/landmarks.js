@@ -65,7 +65,7 @@ import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
-import { surveyFacts, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
+import { surveyFacts, surveyTitle, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
 
 // ---------- Types ----------
@@ -380,7 +380,7 @@ export function effectiveProps(props) {
     const s = props.Survey ? surveyFacts(props.Survey) : null;
     if (!s) return Object.assign({}, props);
     return Object.assign({}, props, {
-        Name: props.Name || s.title,
+        Name: props.Name || surveyTitle(s),
         Type: props.Type || surveyLandmarkType(s),
         Built: props.Built || s.date || null,
         Address: props.Address || s.address || null,

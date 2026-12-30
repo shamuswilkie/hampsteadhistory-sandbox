@@ -62,7 +62,7 @@ import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl, headingTo } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
 import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
-import { surveyFacts, allSurveyFacts, surveyLandmarkType } from "./survey.js";
+import { surveyFacts, allSurveyFacts, surveyLandmarkType, surveyTitle } from "./survey.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
 
@@ -261,7 +261,7 @@ const LAYERS = {
             { key: "SurveyWhat", label: "In the survey", type: "shown", value: p => landmarkSurveyWhat(p) },
             { key: "Featured", label: "Featured", type: "checkbox",
               hint: "Shown with the Landmarks buttons. Unticked, one with a survey shows only with the 1980s Survey's buttons (one without a survey always shows)" },
-            { key: "Name", label: "Name", type: "text", placeholder: p => landmarkSurvey(p) ? landmarkSurvey(p).title : "",
+            { key: "Name", label: "Name", type: "text", placeholder: p => landmarkSurvey(p) ? surveyTitle(landmarkSurvey(p)) : "",
               hint: "e.g. Hampstead Meetinghouse, District No. 4 schoolhouse, Isaac Smith house. With a survey, blank: the survey's (in gray)" },
             { key: "Type", label: "Type", type: "select", options: Object.keys(LANDMARK_TYPES), optionLabel: t => LANDMARK_TYPES[t].label,
               empty: p => landmarkSurvey(p) ? `From the survey: ${LANDMARK_TYPES[surveyLandmarkType(landmarkSurvey(p))].label}` : "",
@@ -1340,7 +1340,7 @@ function landmarkSurvey(p) {
 }
 function landmarkName(p) {
     const s = landmarkSurvey(p);
-    const name = p.Name ? String(p.Name) : s ? s.title : `Landmark ${p.id}`;
+    const name = p.Name ? String(p.Name) : s ? surveyTitle(s) : `Landmark ${p.id}`;
     return p.Survey ? `${name} (#${p.Survey})` : name;
 }
 // What the survey says, for the form

@@ -57,6 +57,16 @@ function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+// Its name for a landmark: the historic name, else the common one, else the
+// address ("Unknown" and "None" on the form are no name)
+const NO_NAME = /^\W*(unknown|none|n\/?a|not known|\?+)?\W*$/i;
+export function surveyTitle(s) {
+    if (!s) return "";
+    if (s.name && !NO_NAME.test(s.name)) return s.name;
+    if (s.common && !NO_NAME.test(s.common)) return s.common;
+    return s.address || s.title || "";
+}
+
 // The landmark type for a survey's building (its functional type), for a
 // landmark that leaves its Type blank
 export function surveyLandmarkType(s) {
