@@ -6,7 +6,9 @@ zoom. What this bakes into the map's image is what they need from it:
 1. A break in the map's ink under each name whose label has Paper ticked: the
    ink there painted over with the map's own paper (its local colour, with the
    grain of assets/oldmaps/noyes-paper.webp), PaperMetres past the name
-   (12 m when blank), with soft edges.
+   (12 m when blank), with soft edges; and a narrow one along every leader
+   line (LEADER_CLEAR metres each side of it), so a leader crossing a road
+   reads as its own line.
 2. Paper around every label, as if the labels were ink: the whole image is
    faded out evenly around its ink and its labels (fade.py's rule), so a label
    off the scanned page still sits on the map's paper, which fades out around
@@ -42,6 +44,7 @@ PLACE_B = (-7928467.963419953, 5299606.87549203)
 MAP = "Noyes 1899"
 KEEP_RADIUS, KEEP_COUNT = 12000, 16
 PAPER_REACH = 12               # Metres past a name, when its PaperMetres is blank (noyes.js PAPER_REACH)
+LEADER_CLEAR = 5               # Metres of paper each side of a leader line
 # The fade (metres on the ground), as fade.py and basemaps.js inkFade
 MARGIN, WIDTH, CLOSE, EDGE = 90, 260, 160, 70
 WORLD_HALF = 20037508.342789244
@@ -138,7 +141,7 @@ def main():
                 pts.append((cx + ux * a + vx * b, cy + uy * a + vy * b))
         return np.array(pts)
 
-    ink_shapes, break_shapes = [], []   # Polygons in padded image pixels; breaks with their soft edge (pixels)
+    ink_shapes, break_shapes, leader_breaks = [], [], []   # Polygons in padded image pixels; breaks with their soft edge (pixels)
     for f in labels:
         p = f["properties"]
         g = f.get("geometry")
@@ -156,6 +159,17 @@ def main():
             ts = np.linspace(0, 1, 40)[:, None]
             line = (1 - ts) ** 2 * P0 + 2 * (1 - ts) * ts * ctrl + ts ** 2 * A
             ink_shapes.append(("line", np.stack(to_image(line[:, 0], line[:, 1]), 1), max(2, font_w * 0.05 / mpp)))
+            # The leader as noyes.js draws it (curve()): from the square's edge to just short of the name
+            r1 = s * 0.75 if s else font_w * 0.3; r2 = font_w * 0.25
+            if isinstance(p.get("Via"), list):
+                drawn = [q for q in line if np.hypot(*(q - P0)) >= r1 and np.hypot(*(q - A)) >= r2]
+            else:
+                L_ = np.hypot(*(A - P0))
+                drawn = [P0 + (A - P0) * r1 / L_, A + (P0 - A) * r2 / L_] if L_ > r1 + r2 else []
+            if len(drawn) >= 2:
+                drawn = np.array(drawn)
+                half = (font_w * 0.06 / 2 + LEADER_CLEAR * k) / mpp
+                leader_breaks.append((np.stack(to_image(drawn[:, 0], drawn[:, 1]), 1), half))
         else:
             A = P0; gap = s * 0.75 + font_w * 0.15 if s else font_w * 0.25
         start = A + np.array(u) * gap
@@ -222,6 +236,26 @@ def main():
         fill = np.clip(colour + g - gmean, 0, 255)
         canvas[y0:y1, x0:x1] = (canvas[y0:y1, x0:x1] * (1 - m) + fill * m).astype(np.uint8)
 
+    # The narrow breaks along leaders, faded in from their edges the same way
+    for line, half in (leader_breaks if breaks else []):
+        soft = max(0.8, half * 0.35)
+        x0, y0 = np.floor(line.min(0) - half - 4 * soft).astype(int); x1, y1 = np.ceil(line.max(0) + half + 4 * soft).astype(int)
+        x0, y0 = max(0, x0), max(0, y0); x1, y1 = min(W, x1), min(H, y1)
+        if x1 <= x0 or y1 <= y0: continue
+        m = np.zeros((y1 - y0, x1 - x0), np.float32)
+        cv2.polylines(m, [np.round((line - [x0, y0]) * 4).astype(np.int32)], False, 1.0, max(1, int(round(2 * half * 4))), cv2.LINE_AA, shift=2)
+        m = (m * cv2.GaussianBlur(m, (0, 0), soft))[..., None]
+        g = grain_at(y0, y1, x0, x1).astype(np.float32)
+        colour = np.broadcast_to(gmean, g.shape).copy()
+        sx0, sy0 = max(0, x0 - PAD), max(0, y0 - PAD); sx1, sy1 = min(W0, x1 - PAD), min(H0, y1 - PAD)
+        if sx1 > sx0 and sy1 > sy0:
+            sub = paper_small[sy0 // S:sy1 // S + 2, sx0 // S:sx1 // S + 2].astype(np.float32)
+            sub = cv2.resize(sub, ((sx1 // S + 2 - sx0 // S) * S, (sy1 // S + 2 - sy0 // S) * S), interpolation=cv2.INTER_LINEAR)
+            ox, oy = sx0 - (sx0 // S) * S, sy0 - (sy0 // S) * S
+            colour[sy0 + PAD - y0:sy1 + PAD - y0, sx0 + PAD - x0:sx1 + PAD - x0] = sub[oy:oy + sy1 - sy0, ox:ox + sx1 - sx0]
+        fill = np.clip(colour + g - gmean, 0, 255)
+        canvas[y0:y1, x0:x1] = (canvas[y0:y1, x0:x1] * (1 - m) + fill * m).astype(np.uint8)
+
     # ---- 2. The fade, around the ink and the labels ----
     hs, ws = H // S, W // S
     gs = cv2.resize(cv2.cvtColor(canvas, cv2.COLOR_RGB2GRAY), (ws, hs), interpolation=cv2.INTER_AREA).astype(np.float32)
@@ -261,7 +295,7 @@ def main():
         wx_, wy_ = ar * x + ai * y + nb[0], ai * x - ar * y + nb[1]
         corners.append((math.degrees(2 * math.atan(math.exp(wy_ * math.pi / WORLD_HALF))) - 90, wx_ * 180 / WORLD_HALF))
     print(json.dumps({"size": [W, H], "place_b": nb, "bounds": [[min(c[0] for c in corners), min(c[1] for c in corners)],
-                      [max(c[0] for c in corners), max(c[1] for c in corners)]], "breaks": len(break_shapes), "labels": len(labels)}))
+                      [max(c[0] for c in corners), max(c[1] for c in corners)]], "breaks": len(break_shapes), "leaders": len(leader_breaks), "labels": len(labels)}))
 
 if __name__ == "__main__":
     main()

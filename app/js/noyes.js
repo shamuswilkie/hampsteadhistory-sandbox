@@ -140,7 +140,8 @@ const NoyesLayer = L.Layer.extend({
             pane.style.pointerEvents = "none";
         }
         this._svg = document.createElementNS(SVG, "svg");
-        this._svg.setAttribute("class", "noyes-svg leaflet-zoom-hide");
+        this._svg.setAttribute("class", "noyes-svg");   // Not hidden while zooming: stretched with the map (_follow)
+        this._svg.style.transformOrigin = "0 0";
         map.getPane("noyesPane").appendChild(this._svg);
         // The editor: the pointer over a name or square marks its point, a click picks it
         const svg = this._svg;
@@ -167,11 +168,28 @@ const NoyesLayer = L.Layer.extend({
             pick(id);
         });
         map.on("zoomend viewreset moveend resize", this._draw, this);
+        map.on("zoom", this._followZoom, this);         // Each step of a glide or pinch
+        map.on("zoomanim", this._followAnim, this);     // Button and double-click zooms
         this._draw();
     },
     onRemove: function () {
         map.off("zoomend viewreset moveend resize", this._draw, this);
+        map.off("zoom", this._followZoom, this);
+        map.off("zoomanim", this._followAnim, this);
         this._svg.remove();
+    },
+    // While zooming: the last drawing stretched and shifted to the view at
+    // (center, zoom), as canvaslayer.js (and Leaflet's own renderers) do, so the
+    // labels move with the map instead of staying behind; drawn anew at zoomend
+    _followZoom: function () { this._follow(map.getCenter(), map.getZoom()); },
+    _followAnim: function (e) { this._follow(e.center, e.zoom); },
+    _follow: function (center, zoom) {
+        if (!this._svg || this._drawnZoom == null) return;
+        const scale = map.getZoomScale(zoom, this._drawnZoom);
+        const topLeft = map.getSize().multiplyBy(0.5 + 0.5).multiplyBy(-scale)
+            .add(map.project(this._drawnCenter, zoom))
+            .subtract(map._getNewPixelOrigin(center, zoom));
+        L.DomUtil.setTransform(this._svg, topLeft, scale);
     },
     _draw: function () {
         const svg = this._svg;
@@ -180,6 +198,7 @@ const NoyesLayer = L.Layer.extend({
         const min = map.containerPointToLayerPoint([-size.x * pad, -size.y * pad]);
         const w = size.x * (1 + 2 * pad), h = size.y * (1 + 2 * pad);
         L.DomUtil.setPosition(svg, min);
+        this._drawnCenter = map.getCenter(); this._drawnZoom = map.getZoom();
         svg.setAttribute("width", w);
         svg.setAttribute("height", h);
         svg.setAttribute("viewBox", `${min.x} ${min.y} ${w} ${h}`);
