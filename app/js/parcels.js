@@ -403,6 +403,29 @@ export function hampsteadParcelAt(lat, lng) {
     return ask;
 }
 
+// Anywhere on the page, an element with data-taxcard-at="lat,lng" (hidden to
+// start with) becomes a link to the tax card of the Hampstead parcel there,
+// and shows; with none there it stays hidden. data-taxcard-text: its words
+function fillTaxCards(root) {
+    if (!root || !root.querySelectorAll) return;
+    const els = [...root.querySelectorAll("[data-taxcard-at]:not([data-taxcard-done])")];
+    if (root.matches && root.matches("[data-taxcard-at]:not([data-taxcard-done])")) els.push(root);
+    els.forEach(function (el) {
+        el.dataset.taxcardDone = "1";
+        const [lat, lng] = el.dataset.taxcardAt.split(",").map(Number);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        hampsteadParcelAt(lat, lng).then(function (parcel) {
+            const url = parcel && taxCardFor(parcel.pid);
+            if (!url) return;
+            el.innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener" title="The town's property card for this parcel (${esc(taxId(parcel.displayid))}; opens in a new tab)">${esc(el.dataset.taxcardText || "Tax card")}</a>`;
+            el.hidden = false;
+        });
+    });
+}
+new MutationObserver(function (changes) {
+    changes.forEach(c => c.addedNodes.forEach(n => { if (n.nodeType === 1) fillTaxCards(n); }));
+}).observe(document.body, { childList: true, subtree: true });
+
 function makeCard(kind) {
     const el = document.createElement("div");
     el.className = "plan-info parcel-info " + kind;

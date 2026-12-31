@@ -73,7 +73,7 @@ import { yearRange, setYearFloor, unpinPlan } from "./plans.js";
 import { registerSearch, searchState, searchMode } from "./search.js";
 import { openHistory, closeHistory, historyOpenId, isHistoryOpen } from "./history.js";
 import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairLabel } from "./photocatalog.js";
-import { surveyFacts, surveyTitle, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
+import { surveyFacts, surveyTitle, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE, taxCardRow } from "./survey.js";
 import { noyesNameFor } from "./noyes.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
 import { hampsteadParcelAt, assessorPhotoFor, taxCardFor, AXIS_GIS_URL } from "./parcels.js";
@@ -976,7 +976,7 @@ export const HISTORY_HELPERS = {
     articleItem: articleGalleryItem,
     // After its history (or its details): its facts, then the 1980s Survey's report
     after: function (props) {
-        return factsHtml(props) + (props._survey ? surveySectionHtml(props._survey, props) : "");
+        return factsHtml(props) + (props._survey ? surveySectionHtml(props._survey, props) : taxCardRow(props));   // The tax card: under the survey's Street View, else here
     },
     details: function (props) {
         return (props.Summary ? `<p>${esc(props.Summary)}</p>` : "") +

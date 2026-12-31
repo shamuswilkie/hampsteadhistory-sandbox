@@ -162,6 +162,13 @@ function factTable(rows) {
         `<tr><th>${esc(label)}</th><td>${factValue(v, corr)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+// The tax card of the parcel it stands on (or stood on), filled in once found (parcels.js)
+export function taxCardRow(props) {
+    if (props._lat == null) return "";
+    return `<p class="sv-street-row sv-taxcard-row" hidden data-taxcard-at="${props._lat},${props._lng}"` +
+        ` data-taxcard-text="${props.Gone ? "Tax card for the site today" : "Tax card"}"></p>`;
+}
+
 // The survey's report: in its landmark's reading panel (props: the landmark,
 // for its gallery's names), or by itself for one with no landmark yet
 export function surveySectionHtml(s, props) {
@@ -175,6 +182,7 @@ export function surveySectionHtml(s, props) {
             `<a href="#" ${props ? `data-lm-picture="survey:${esc(s.key)}:${i}"` : `data-sv-picture="${i}"`} title="See it bigger"><img src="${esc(p.thumb)}" width="${p.width}" height="${p.height}" alt="${esc(p.caption)}" loading="lazy"></a>`).join("")}</div>`;
     }
     if (props && props.NoStreetView !== true) html += `<p class="sv-street-row"><a href="#" data-lm-picture="streetview:${esc(props.id)}">${props.Gone ? "The site today" : "Today"}, in Google Street View</a></p>`;
+    if (props) html += taxCardRow(props);
     html += `<h3>The building</h3>` + factTable(f.building);
     if (f.maps && f.maps.length) html += `<h3>On the old maps</h3>` + factTable(f.maps);
     if (f.description && f.description.length) {
