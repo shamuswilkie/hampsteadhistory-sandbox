@@ -780,18 +780,23 @@ function chace1857() {
 // app/data/OldMapPins.geojson (Map: which old map; Name: what the spot is) and
 // placed in the editor, which hands its unsaved changes here as they happen.
 
-export const OLD_MAPS = ["Chace 1857", "Hurd 1892", "HSS Pin Map", "Noyes 1899"];   // The Map values pins can have
+export const OLD_MAPS = ["Chace 1857", "Hurd 1892", "HHS Pin Map", "Noyes 1899"];   // The Map values pins can have
 
 let pinFeatures = [];          // The pins' features
 let pinsVersion = 0;           // Goes up when they change (layers then fit again)
 let pinsLoading = null;
 let oldMapFitted = true;       // False: old maps drawn as their files place them
 
+// A pin saved under an old map's former name (the HHS Pin Map was "HSS")
+function oldMapRenamed(f) {
+    if (f && f.properties && f.properties.Map === "HSS Pin Map") f.properties.Map = "HHS Pin Map";
+    return f;
+}
 function loadOldMapPins() {
     if (!pinsLoading) {
         pinsLoading = fetch(new URL("../data/OldMapPins.geojson", import.meta.url), { cache: "no-cache" })   // See fetchJSON (utils.js)
             .then(r => r.json())
-            .then(fc => { if (!pinsVersion) { pinFeatures = fc.features || []; pinsVersion++; } })
+            .then(fc => { if (!pinsVersion) { pinFeatures = (fc.features || []).map(oldMapRenamed); pinsVersion++; } })
             .catch(err => console.error("Old map pins couldn't be loaded", err));
     }
     return pinsLoading;
@@ -976,9 +981,9 @@ const basemapLayers = {
     "Chace Rockingham County (1857)": chace1857(),
     // A road survey map at the Hampstead Historical Society, cleaned up from
     // a scan. Placed at first by Phillips Pond and Angle Pond only: its pins
-    // ("HSS Pin Map", without the year, so the pins stay its when the year is
+    // ("HHS Pin Map", without the year, so the pins stay its when the year is
     // known) do the rest
-    "HSS Pin Map (18??)": new ImageTiles(new URL("../../assets/oldmaps/hss-pin-map/", import.meta.url).href + "{z}/{x}_{y}.webp", {
+    "HHS Pin Map (18??)": new ImageTiles(new URL("../../assets/oldmaps/hhs-pin-map/", import.meta.url).href + "{z}/{x}_{y}.webp", {
         attribution: "Hampstead Historical Society",
         place: { a: [2.2288008688813186, 2.6571231451392263], b: [-7938396.999291516, 5297987.313387968] },
         size: [5580, 12984],
@@ -986,7 +991,7 @@ const basemapLayers = {
         minZoom: 10,
         maxNativeZoom: 18,
         bounds: L.latLngBounds([42.66, -71.38], [43.06, -70.80]),
-        pins: "HSS Pin Map",
+        pins: "HHS Pin Map",
         keepRadius: 30000,
         keepCount: 16
     }),
@@ -1054,6 +1059,7 @@ const basemapGroupStarts = {
 
 // Basemaps that have been renamed: old saved settings and shared links still find them
 const RENAMED = {
+    "HSS Pin Map (18??)": "HHS Pin Map (18??)",   // The Hampstead Historical Society's (HHS)
     "Hurd Hampstead–Danville–E. Kingston (1892)": "Hurd Hampstead (1892)",
     "ArcGIS Topo": "ArcGIS Terrain",
     "ArcGIS Topographic": "ArcGIS Terrain",

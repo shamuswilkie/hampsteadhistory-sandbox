@@ -25,7 +25,7 @@ const SATELLITE = "ArcGIS 30cm Satellite (2025)";
 const LEAF_OFF = "NH 6in Aerial (2021/2022, leaf off)";
 const HURD = "Hurd Hampstead (1892)";
 const CHACE = "Chace Hampstead (1857)";
-const HSS = "HSS Pin Map (18??)";
+const HHS = "HHS Pin Map (18??)";
 
 const TOURS = {
     basemaps: {
@@ -71,17 +71,17 @@ const TOURS = {
               run: () => chooseBasemap(CHACE) },
             { text: "…and untick it to take it off.",
               run: () => untick(CHACE) },
-            { text: "The same for the HSS Pin Map, an old hand-drawn map on display at the Hampstead Historical Society Museum.",
-              run: () => chooseBasemap(HSS) },
+            { text: "The same for the HHS Pin Map, an old hand-drawn map on display at the Hampstead Historical Society Museum.",
+              run: () => chooseBasemap(HHS) },
             { text: "…and off again. You can tick several at once to stack them and adjust their transparency. The highest in the list is drawn on top, and its ⠿ handle drags it up or down.",
               run: async () => {
-                  await untick(HSS);
+                  await untick(HHS);
                   await wait(1200);
                   // Stack the satellite and the pin map over Navigation, then
                   // drag Navigation above the satellite
                   await chooseBasemap(SATELLITE);
                   await wait(700);
-                  await chooseBasemap(HSS);
+                  await chooseBasemap(HHS);
                   await wait(900);
                   await dragRow(NAVIGATION, SATELLITE);
                   // Off the list, which then closes (as it does when the mouse

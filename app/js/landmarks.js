@@ -493,7 +493,7 @@ export function remainsNote(remains, there) {
 // The old maps a landmark can be named on (survey: the survey's row for it;
 // title: its row in the reading panel, else "On the <key> map")
 export const MAPS = [
-    { key: "HSS Pin Map", survey: null, title: "On the HSS Pin Map" },
+    { key: "HHS Pin Map", survey: null, title: "On the HHS Pin Map" },
     { key: "1857 Chace", survey: "1857 Chace map" },
     { key: "1892 Hurd", survey: "1892 Hurd map" },
     { key: "1899 Noyes", survey: null, noyes: true }   // Blank: the name on the Noyes label linked to it (noyes.js)
