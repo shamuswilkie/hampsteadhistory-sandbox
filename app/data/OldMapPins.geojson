@@ -143,6 +143,7 @@
 {"type":"Feature","properties":{"id":144,"Map":"Noyes 1899","Name":"East Road bend 1"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.16465670565196,42.874562617362514],[-71.16261595524708,42.87495735335351]]]}},
 {"type":"Feature","properties":{"id":145,"Map":"Noyes 1899","Name":"East Road bend 2"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.15306463643755,42.868429986054416],[-71.15192667152773,42.86880808067805]]]}},
 {"type":"Feature","properties":{"id":146,"Map":"Noyes 1899","Name":"Central Street middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13670062933372,42.87789274047202],[-71.13806113023111,42.87909297961853]]]}},
-{"type":"Feature","properties":{"id":147,"Map":"Noyes 1899","Name":"East Main middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1385560052214,42.884576383708406],[-71.13465188761438,42.886711567972235]]]}}
+{"type":"Feature","properties":{"id":147,"Map":"Noyes 1899","Name":"East Main middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1385560052214,42.884576383708406],[-71.13465188761438,42.886711567972235]]]}},
+{"type":"Feature","properties":{"id":148,"Map":"Chace 1857","Name":"Morse House"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13327205181123,42.88858588770938],[-71.13579332828523,42.88896320435237]]]}}
 ]
 }

@@ -140,6 +140,8 @@ Goal: the main page becomes a landing page with Hampstead history content (linki
 
 ## Editing (walls now; plans and parcels later)
 
+- [ ] **Cameras a landmark may be missing** (Jim, Dec 31; once he's through the landmarks and surveys): list likely cameras not yet attached to each landmark, best first: cameras near it and pointing at it (its view cone covers the pin), photos whose captions or titles name it, its survey address or its old names, and cameras attached to a landmark that has moved or that sits beside it. Show it as a review list in the editor (attach with one click, or dismiss so it isn't suggested again).
+
 **Built 2026-12-05** as `/edit/` (`app/js/edit.js`) for walls and plans; see "Editing the walls and plans" in README.md. Still to do: parcels (add an entry to LAYERS in edit.js once the parcel data is in), edit-mode visibility controls, and bulk fixes noted below. The notes below were the plan.
 
 One unlinked `/edit/` page for all editable layers (not part of the public site).
