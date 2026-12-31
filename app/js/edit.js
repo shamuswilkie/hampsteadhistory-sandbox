@@ -6041,7 +6041,9 @@ document.addEventListener("keydown", function (e) {
 document.body.classList.add("editing");
 // Where the reading panel goes: just right of this panel (edit.css)
 function panelEdge() {
-    document.documentElement.style.setProperty("--edit-panel-right", Math.round(panel.getBoundingClientRect().right + 10) + "px");
+    const r = panel.getBoundingClientRect();
+    if (!r.width) return;   // Hidden (stepped aside for the basemap list): the reading panel stays put
+    document.documentElement.style.setProperty("--edit-panel-right", Math.round(r.right + 10) + "px");
 }
 if (window.ResizeObserver) new ResizeObserver(panelEdge).observe(panel);
 window.addEventListener("resize", panelEdge);
