@@ -63,7 +63,7 @@ import { mountCompare, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES, DEFAULT_TIM
 import { makeFadeGif } from "./gifmaker.js";
 import { streetViewOn, streetViewAt, streetViewDate, streetViewEmbedUrl, streetViewMapsUrl, headingTo } from "./streetview.js";
 import { setupBookPictures, openBookPictures } from "./bookpictures.js";
-import { setupSurveyReview, openSurveyReview } from "./surveyreview.js";
+import { setupSurveyReview, openSurveyReview, followSurvey } from "./surveyreview.js";
 import { surveyFacts, allSurveyFacts, surveyLandmarkType, surveyTitle, browseSurvey } from "./survey.js";
 import { setupCatalogEditor, reloadCatalog, catalogUnsaved, saveCatalog, discardCatalog, openCatalogEditor, catalogPairYears, setCatalogPairYears } from "./catalogedit.js";
 import { photoTitle, photoDetails, pairLabelOf, pairYearsOf, PAIR_TAGS } from "./photocatalog.js";
@@ -1316,7 +1316,10 @@ function select(key, id, zoom, keepHistory) {
         })
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
-    if (key === "landmarks" && !same) followLandmark(id);   // An open reading panel or gallery shows this one
+    if (key === "landmarks" && !same) {
+        followLandmark(id);   // An open reading panel or gallery shows this one
+        if (f.properties.Survey != null) followSurvey(f.properties.Survey);   // And the survey review, in its own window
+    }
     if (cfg.dated) selected.baseline = baseline || makeBaseline(key, id);
     if (key === "photospots") selected.cameraStart = cameraStart || photoSpotPhotos(f.properties).slice();   // For its landmarks (syncCamera)
     clearHover();
@@ -4597,6 +4600,14 @@ async function discardAll() {
 // ---------- Photo details (catalogedit.js) ----------
 
 const CATALOG_API = {
+    // The survey review, in its own window, went to a survey: its landmark here
+    // (Landmarks being edited), and the map goes to it
+    surveyChosen: function (key) {
+        if (active !== "landmarks" || !data.landmarks) return;
+        const f = data.landmarks.features.find(x => !data.landmarks.removed.has(x.properties.id) && x.properties.Survey != null && String(x.properties.Survey) === String(key));
+        if (!f || (selected && selected.key === "landmarks" && selected.id === f.properties.id)) return;
+        select("landmarks", f.properties.id, true);
+    },
     readData: async function (name) {
         if (dataDir) {
             try { return await (await (await dataDir.getFileHandle(name)).getFile()).text(); } catch (err) { /* None there yet */ }

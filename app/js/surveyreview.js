@@ -1,4 +1,8 @@
 // The editor's "House survey review" window: the 1981–83 house survey scans,
+// (its "Own window" button moves it into a browser window of its own, for a
+// second monitor: it stays in step with the editor there, both ways: going to
+// a survey selects its landmark in the editor, and selecting a landmark with
+// a survey goes to that survey here; "Back into the editor" brings it back),
 // the 2-18 set beside the 2-7 set, one survey at a time, to choose what makes
 // up each house's own PDF.
 //
@@ -503,6 +507,7 @@ export async function openSurveyReview(key) {
     sw.checked = useStraight();
     if (!hasStraight) sw.parentElement.title = "No straightened copies yet (sources/1980s-survey/straight)";
     el.hidden = false;
+    if (!popup && wantsOwnWindow()) popOut(true);
     const asked = key != null && index.surveys.find(s => s.key === String(key));
     if (asked && view.key !== asked.key) { view.key = asked.key; view.r = rowsOf(asked)[0] ?? 0; }
     if (!view.key) {
@@ -514,7 +519,86 @@ export async function openSurveyReview(key) {
     renderSurvey();
 }
 
-function close() { el.hidden = true; }
+function close() {
+    if (popup) moveBack(false);   // Its own window closes with it (and opens again next time)
+    el.hidden = true;
+}
+
+// ---------- Its own window (a second monitor) ----------
+
+const OWN_WINDOW_KEY = "hampsteadHistory.edit.surveyReviewWindow";
+let popup = null;          // The browser window it's in, if it's in one
+let told = null;           // The survey last passed to the editor (no echo back)
+function wantsOwnWindow() { try { return localStorage.getItem(OWN_WINDOW_KEY) === "1"; } catch (err) { return false; } }
+
+function popOut(quiet) {
+    const w = window.open("", "hh-survey-review", "popup,width=1400,height=900");
+    if (!w) {
+        const msg = "The browser blocked the new window: allow pop-ups for this site, then click Own window again.";
+        if (quiet) status(msg); else alert(msg);
+        return;
+    }
+    const d = w.document;
+    d.title = "House survey review – Hampstead History";
+    d.head.innerHTML = "";
+    const base = d.createElement("base");
+    base.href = location.href;
+    d.head.appendChild(base);
+    document.querySelectorAll('link[rel="stylesheet"], style').forEach(n => d.head.appendChild(d.importNode(n, true)));
+    d.body.style.margin = "0";
+    d.body.style.background = "#1b1b1b";
+    d.body.appendChild(d.adoptNode(el));
+    popup = w;
+    listen(d, w);
+    w.addEventListener("pagehide", function () { if (popup === w) { moveBack(false); el.hidden = true; } });   // Its window closed
+    try { localStorage.setItem(OWN_WINDOW_KEY, "1"); } catch (err) { /* Not kept */ }
+    told = null;
+    ownWindowButton();
+    if (view.key) { renderSurvey(); tellEditor(); }
+    w.focus();
+}
+
+// Back into the editor's page; forget: open it here next time too
+function moveBack(forget) {
+    const w = popup;
+    popup = null;
+    document.body.appendChild(document.adoptNode(el));
+    if (forget) { try { localStorage.removeItem(OWN_WINDOW_KEY); } catch (err) { /* Fine */ } }
+    try { if (!w.closed) w.close(); } catch (err) { /* Gone already */ }
+    ownWindowButton();
+    if (!el.hidden && view.key) renderSurvey();
+}
+
+function ownWindowButton() {
+    const b = el.querySelector('[data-sr="popout"]');
+    b.textContent = popup ? "Back into the editor" : "⧉ Own window";
+    b.title = popup ? "Bring this back into the editor's page" : "Open this in a browser window of its own (for a second monitor): it stays in step with the editor";
+}
+
+// The keys and clicks it listens for, in whichever window it's in
+function listen(d, w) {
+    d.addEventListener("keydown", onKeys, true);
+    d.addEventListener("keydown", onEnter);
+    d.addEventListener("mousedown", onDownOutside, true);
+    w.addEventListener("resize", () => placeLayer());
+}
+
+// Going to a survey: its landmark is selected in the editor (in its own window only:
+// otherwise this covers the editor)
+function tellEditor() {
+    if (!popup || !view.key || told === view.key) return;
+    told = view.key;
+    if (api.surveyChosen) api.surveyChosen(view.key);
+}
+
+// The editor selected a landmark with a survey: show it here (its own window only)
+export function followSurvey(key) {
+    if (!popup || !el || el.hidden || key == null) return;
+    key = String(key);
+    if (key === view.key || !index || !index.surveys.find(s => s.key === key)) return;
+    told = key;
+    goTo(key);
+}
 
 function build() {
     el = document.createElement("div");
@@ -534,6 +618,7 @@ function build() {
             <label class="sr-straight" title="Show the pages squared up and centered (straight/), or as they were scanned"><input type="checkbox" data-sr="straight" checked> Straightened</label>
             <span class="cat-count"></span>
             <span class="sr-status" role="status" aria-live="polite"></span>
+            <button type="button" data-sr="popout" class="sr-popout"></button>
             <button type="button" data-sr="close" class="cat-close" title="Close (Esc)" aria-label="Close">✕</button>
         </div>
         <div class="cat-body">
@@ -544,7 +629,15 @@ function build() {
     el.addEventListener("click", onClick);
     el.addEventListener("input", onInput);
     el.addEventListener("change", onChange);
-    document.addEventListener("keydown", function (e) {
+    el.querySelector('[data-sr="popout"]').addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (popup) moveBack(true); else popOut(false);
+    });
+    ownWindowButton();
+    document.addEventListener("keydown", onKeys, true);
+}
+
+function onKeys(e) {
         if (!el || el.hidden) return;
         if (e.key === "Escape") { if (closePopup()) { e.stopPropagation(); e.preventDefault(); return; } close(); e.stopPropagation(); e.preventDefault(); return; }
         if (e.target.closest && e.target.closest("input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select")) return;
@@ -553,7 +646,6 @@ function build() {
         if (e.key === "ArrowRight") { move(1); e.preventDefault(); }
         if (e.key === "ArrowLeft") { move(-1); e.preventDefault(); }
         if (e.key === "ArrowDown" || e.key === "ArrowUp") { moveRow(e.key === "ArrowDown" ? 1 : -1); e.preventDefault(); }
-    }, true);
 }
 
 function listed() {
@@ -633,6 +725,7 @@ function renderHead() {
 }
 
 function renderSurvey() {
+    tellEditor();
     renderHead();
     const main = el.querySelector(".sr-main");
     main.className = "sr-main mode-" + view.mode + (view.zoom ? " zoomed" : "");
@@ -1445,7 +1538,8 @@ function openPopup(hl) {
     el.appendChild(box);
     pop = { part, list, key, box, anchor: hl };
     // Beside the highlight, kept on screen
-    const r = hl.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    const vw = el.ownerDocument.defaultView || window;
+    const r = hl.getBoundingClientRect(), W = vw.innerWidth, H = vw.innerHeight;
     const bw = Math.min(part === "continuation" ? 640 : 420, W - 20);
     box.style.width = bw + "px";
     let left = Math.min(Math.max(10, r.left), W - bw - 10);
@@ -1521,14 +1615,16 @@ function popupClick(e) {
     }
 }
 
-document.addEventListener("keydown", function (e) {
+function onEnter(e) {
     if (!pop || e.key !== "Enter" || e.shiftKey) return;
     const t = e.target;
     if (t.tagName === "INPUT" && t.type === "text" && t.closest(".sr-pop")) { e.preventDefault(); closePopup(); }
-});
-document.addEventListener("mousedown", function (e) {
-    if (pop && !e.target.closest(".sr-pop") && !e.target.closest(".sr-hl")) closePopup();
-}, true);
+}
+function onDownOutside(e) {
+    if (pop && e.target.closest && !e.target.closest(".sr-pop") && !e.target.closest(".sr-hl")) closePopup();
+}
+document.addEventListener("keydown", onEnter);
+document.addEventListener("mousedown", onDownOutside, true);
 
 // The ✓ on a highlight: "Looks right" without opening it
 function looksRight(hl) {
