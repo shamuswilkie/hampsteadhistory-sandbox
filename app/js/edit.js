@@ -1317,7 +1317,7 @@ function select(key, id, zoom, keepHistory) {
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
     if (key === "landmarks" && !same) {
-        followLandmark(id);   // An open reading panel or gallery shows this one
+        followLandmark(f);   // An open reading panel or gallery shows this one
         if (f.properties.Survey != null) followSurvey(f.properties.Survey);   // And the survey review, in its own window
     }
     if (cfg.dated) selected.baseline = baseline || makeBaseline(key, id);
@@ -4393,7 +4393,12 @@ form.addEventListener("input", function (e) {
     props[field.key] = fieldValue(field, e.target);
     if (LAYERS[selected.key].editIcon) selected.layer.setIcon(LAYERS[selected.key].editIcon(props));   // Its type, access...
     if (field.key === "Direction") placeAimHandle();
-    if (selected.key === "landmarks" && field.key === "Survey") renderForm();   // Its blanks from the new survey (gray)
+    if (selected.key === "landmarks" && field.key === "Survey") {
+        renderForm();   // Its blanks from the new survey (gray)
+        const f = data.landmarks.byId.get(selected.id);
+        followLandmark(f, true);   // An open reading panel and gallery show it with its new survey
+        if (props.Survey != null && props.Survey !== "") followSurvey(props.Survey);   // And the survey review, in its own window
+    }
     if (selected.key === "landmarks" && field.key === "NoStreetView") queueStreetView();
     if (field.type === "range") { const out = form.querySelector(`[data-range-out="${field.key}"]`); if (out) out.textContent = e.target.value; }
     if (selected.key === "noyes") redraw("noyes");   // Its paper, as it changes

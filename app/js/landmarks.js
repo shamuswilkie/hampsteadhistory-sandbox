@@ -322,10 +322,21 @@ function followChoice(props) {
     }
 }
 
-// The editor: the one being edited, for an open reading panel or gallery to follow
-export function followLandmark(id) {
-    const entry = all.find(x => x.props.id === id);
-    if (entry) followChoice(entry.props);
+// The editor: the one being edited (its feature, as it is now), for an open
+// reading panel or gallery to follow; again: show it afresh even if it's the
+// one they show (its survey changed, say)
+export function followLandmark(f, again) {
+    const c = f.geometry && f.geometry.coordinates ? (Array.isArray(f.geometry.coordinates[0]) ? f.geometry.coordinates[0] : f.geometry.coordinates) : null;
+    if (!c) return;
+    const props = effectiveProps(f.properties || {});
+    props._lng = c[0];
+    props._lat = c[1];
+    if (!again) { followChoice(props); return; }
+    if (isHistoryOpen()) readHistory(props);
+    if (isGalleryOpen()) {
+        if (landmarkGalleryList(props).length || (streetViewOn && props.NoStreetView !== true)) showPhotos(props, undefined, "same");
+        else showGalleryMessage(props.Name || "Landmark", "No photos for this landmark yet.");
+    }
 }
 
 // The tooltip's photo, its size set from the start (Photos.json) so the
