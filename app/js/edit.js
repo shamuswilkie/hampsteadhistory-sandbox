@@ -6034,16 +6034,18 @@ document.addEventListener("keydown", function (e) {
     }
 });
 
-// The basemap list opens over the panel: the panel steps aside meanwhile (edit.css)
 
 // ---------- Start ----------
 
 document.body.classList.add("editing");
-// Where the reading panel goes: just right of this panel (edit.css)
+// Docked down the left: the map and the reading panel go beside it (edit.css, browse.css)
+document.body.classList.add("browse-docked");
 function panelEdge() {
     const r = panel.getBoundingClientRect();
-    if (!r.width) return;   // Hidden (stepped aside for the basemap list): the reading panel stays put
-    document.documentElement.style.setProperty("--edit-panel-right", Math.round(r.right + 10) + "px");
+    if (!r.width) return;
+    const was = document.documentElement.style.getPropertyValue("--browse-dock");
+    document.documentElement.style.setProperty("--browse-dock", Math.round(r.right) + "px");
+    if (was !== Math.round(r.right) + "px") map.invalidateSize();
 }
 if (window.ResizeObserver) new ResizeObserver(panelEdge).observe(panel);
 window.addEventListener("resize", panelEdge);

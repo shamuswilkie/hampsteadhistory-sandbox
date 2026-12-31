@@ -1,18 +1,20 @@
-/* The editor's panel (/edit/, app/js/edit.js): top-left, under the basemap button */
+/* The editor's panel (/edit/, app/js/edit.js): docked down the left, full
+   height, like the browser on /landmarks/ (the map makes room: edit.js sets
+   --browse-dock and body.browse-docked, so browse.css places the map and the
+   reading panel beside it) */
 
 .edit-panel {
     position: fixed;
-    top: 64px;
-    left: 10px;
+    top: 0;
+    left: 0;
+    bottom: 0;
     z-index: 1000;
-    width: 310px;
-    max-height: calc(100vh - 90px);
+    width: 330px;
     overflow-y: auto;
     box-sizing: border-box;
     padding: 10px 12px;
     background: #fff;
-    border-radius: 6px;
-    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.25);
     font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color: #222;
 }
@@ -183,8 +185,6 @@
 .edit-check li { margin-bottom: 5px; }
 .edit-check li div { color: #b00020; }
 
-/* The basemap list opens in the same corner: the panel steps aside meanwhile */
-body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
 
 /* Until the website folder is chosen, only the folder row (and notes) show */
 .edit-panel.needs-folder > :not(.edit-folder):not(.edit-note) { display: none; }
@@ -1425,16 +1425,3 @@ body.gallery-docked .edit-writer {
 .edit-noyes-size input { flex: 1; }
 .edit-noyes-near input { width: 4.5em; }
 .edit-noyes-buttons { display: flex; gap: 6px; }
-
-/* The reading panel (a landmark's page, "Its page"): beside the editor's
-   panel over the map, not over the panel (edit.js sets --edit-panel-right) */
-body.editing .history-panel:not(.full) {
-    left: var(--edit-panel-right, 330px);
-    top: 10px;
-    bottom: 10px;
-    border-radius: 6px;
-}
-body.editing.history-docked #map {
-    margin-left: 0;
-    width: calc(100% - var(--gallery-dock, 0px));
-}
