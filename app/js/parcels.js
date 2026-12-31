@@ -369,7 +369,7 @@ function cardHtml(entry, full) {
     const size = acres(p.area);
     const photo = entry.hampstead ? assessorPhotoFor(p.pid) : null;
     return `<div class="plan-info-title">${esc(taxId(p.displayid) || "No tax ID")}</div>` +
-        (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
+        (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" onerror="this.remove()">` : "") +
         (where ? `<div>${esc(where)}</div>` : "") +
         (size ? `<div class="plan-info-owner">${esc(size)}</div>` : "") +
         (full && taxCardUrl(entry) ? `<a class="plan-info-view-all" href="${esc(taxCardUrl(entry))}" target="_blank" rel="noopener" title="The town's property card for this parcel (opens in a new tab)">Tax card</a>` : "") +
