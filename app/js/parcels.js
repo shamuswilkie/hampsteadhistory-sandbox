@@ -36,6 +36,10 @@ const FIELDS = "objectid,displayid,pid,streetaddress,town,SHAPE__Area";
 // by CAI): named by the state's parcel ID (pid, e.g. 000001000048000000 for
 // 1-48) and the card number (01 for the first). Linked as they are, card 1 only.
 const TAX_CARD_URL = "https://api.axisgis.com/node/axisapi/document-view/HampsteadNH?path=Docs/Batch/Avitar%20Property%20Card/";
+// The assessor's photo of the parcel's building, named the same way (CAMA/<pid>01.jpg);
+// not every parcel has one (the picture then hides itself)
+const ASSESSOR_PHOTO_URL = "https://api.axisgis.com/node/axisapi/document-view/HampsteadNH?path=Docs/Batch/CAMA/";
+export const AXIS_GIS_URL = "https://www.axisgis.com/hampsteadnh/";
 const PAGE = 2000;               // The most the service sends at once
 const ALL_MIN_ZOOM = 14;         // Other towns' parcels load and show from this zoom in
 const CELL_LAT = 0.015, CELL_LNG = 0.02;   // Blocks other towns' parcels load in (about 1.6 km)
@@ -363,7 +367,9 @@ function cardHtml(entry, full) {
     const town = mode === "ALL" ? titleCase(p.town) : "";
     const where = [address, town].filter(Boolean).join(", ");
     const size = acres(p.area);
+    const photo = entry.hampstead ? assessorPhotoFor(p.pid) : null;
     return `<div class="plan-info-title">${esc(taxId(p.displayid) || "No tax ID")}</div>` +
+        (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
         (where ? `<div>${esc(where)}</div>` : "") +
         (size ? `<div class="plan-info-owner">${esc(size)}</div>` : "") +
         (full && taxCardUrl(entry) ? `<a class="plan-info-view-all" href="${esc(taxCardUrl(entry))}" target="_blank" rel="noopener" title="The town's property card for this parcel (opens in a new tab)">Tax card</a>` : "") +
@@ -372,9 +378,29 @@ function cardHtml(entry, full) {
 
 // A Hampstead parcel's first tax card, or null
 function taxCardUrl(entry) {
-    const pid = String(entry.props.pid || "");
-    if (!entry.hampstead || !/^[0-9A-Z]{18}$/.test(pid) || /^0+$/.test(pid)) return null;
-    return TAX_CARD_URL + pid + "01.pdf";
+    return entry.hampstead ? taxCardFor(entry.props.pid) : null;
+}
+const goodPid = pid => /^[0-9A-Z]{18}$/.test(String(pid || "")) && !/^0+$/.test(String(pid));
+export function taxCardFor(pid) { return goodPid(pid) ? TAX_CARD_URL + pid + "01.pdf" : null; }
+export function assessorPhotoFor(pid) { return goodPid(pid) ? ASSESSOR_PHOTO_URL + pid + "01.jpg" : null; }
+
+// The Hampstead parcel at a place ({ pid, displayid }), or null; asked of the
+// parcel service once per place (landmarks.js: a landmark's assessor photo)
+const parcelAtCache = new Map();
+export function hampsteadParcelAt(lat, lng) {
+    const key = lat.toFixed(6) + "," + lng.toFixed(6);
+    if (parcelAtCache.has(key)) return parcelAtCache.get(key);
+    const url = SERVICE + "?" + new URLSearchParams({
+        geometry: lng + "," + lat, geometryType: "esriGeometryPoint", inSR: "4326",
+        spatialRel: "esriSpatialRelIntersects", where: "town='HAMPSTEAD'",
+        outFields: "pid,displayid", returnGeometry: "false", f: "json"
+    }).toString();
+    const ask = fetch(url).then(r => r.ok ? r.json() : null).then(function (j) {
+        const a = j && j.features && j.features[0] && j.features[0].attributes;
+        return a && goodPid(a.pid) ? { pid: a.pid, displayid: a.displayid } : null;
+    }).catch(function () { parcelAtCache.delete(key); return null; });   // Asked again next time
+    parcelAtCache.set(key, ask);
+    return ask;
 }
 
 function makeCard(kind) {

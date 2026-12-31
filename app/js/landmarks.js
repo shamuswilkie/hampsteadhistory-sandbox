@@ -76,6 +76,7 @@ import { loadCatalog, photoDetails, photoTitle, detailsLine, detailsParts, pairL
 import { surveyFacts, surveyTitle, surveyLandmarkType, surveySectionHtml, surveyPictures, SURVEY_NAME, SURVEY_SOURCE } from "./survey.js";
 import { noyesNameFor } from "./noyes.js";
 import { streetViewOn, streetViewAt, streetViewGalleryItem, headingTo } from "./streetview.js";
+import { hampsteadParcelAt, assessorPhotoFor, taxCardFor, AXIS_GIS_URL } from "./parcels.js";
 
 // ---------- Types ----------
 
@@ -239,6 +240,7 @@ export function landmarkGalleryItem(file) {
     const sv = /^survey:([^:]+):(\d+)$/.exec(file);
     if (sv) return surveyPictures(surveyFacts(sv[1]) || {})[Number(sv[2])] || null;
     if (/^streetview:/.test(file)) return svItems.get(Number(file.slice(11))) || null;
+    if (/^assessor:/.test(file)) return assessorItems.get(Number(file.slice(9))) || null;
     const u = landmarkPhotoUrls(file);
     const d = photoDetails(file), title = photoTitle(file);
     return { src: u.screen, thumb: u.thumb, original: u.original, width: u.width, height: u.height, caption: title,
@@ -262,7 +264,50 @@ export function landmarkGalleryList(props) {
     if (props._survey) surveyPictures(props._survey).forEach((p, i) => out.push(`survey:${props._survey.key}:${i}`));
     const sv = svFound.get(svKey(props));
     if (sv) out.push("streetview:" + props.id);
+    if (!props.Gone && assessorFound.get(svKey(props))) out.push("assessor:" + props.id);
     return out;
+}
+
+// The assessor's photo (the town's, on CAI's AxisGIS), after Street View, for a
+// landmark still standing on a Hampstead parcel: found once per place, kept
+// only if the picture loads (not every parcel has one)
+const assessorFound = new Map();   // "id lat lng" -> its gallery item, or null
+const assessorAsking = new Map();
+const assessorItems = new Map();   // id -> its gallery item
+function findAssessor(props) {
+    const key = svKey(props);
+    if (props.Gone || props._lat == null) return Promise.resolve(null);
+    if (assessorFound.has(key)) return Promise.resolve(assessorFound.get(key));
+    if (assessorAsking.has(key)) return assessorAsking.get(key);
+    const ask = hampsteadParcelAt(props._lat, props._lng).then(function (parcel) {
+        const src = parcel && assessorPhotoFor(parcel.pid);
+        if (!src) return null;
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.referrerPolicy = "no-referrer";
+            img.onload = () => resolve({
+                src: src, thumb: src, original: src, width: img.naturalWidth, height: img.naturalHeight,
+                caption: "Assessor photo",
+                info: { title: "Assessor photo", parts: ["From ",
+                    { text: "Tax card", href: taxCardFor(parcel.pid), title: "The town's property card for this parcel (opens in a new tab)" },
+                    " on ", { text: "CAI Axis GIS", href: AXIS_GIS_URL, title: "Hampstead's maps and property records (opens in a new tab)" }] }
+            });
+            img.onerror = () => resolve(null);
+            img.src = src;
+        });
+    }).catch(() => null).then(function (item) {
+        assessorFound.set(key, item);
+        assessorAsking.delete(key);
+        if (item) assessorItems.set(props.id, item);
+        refreshButtons();
+        return item;
+    });
+    assessorAsking.set(key, ask);
+    return ask;
+}
+// Street View and the assessor's photo: the gallery's last pictures
+function findExtras(props) {
+    return Promise.all([findStreetView(props), findAssessor(props)]);
 }
 
 // Google Street View today: the panorama nearest it (within STREET_VIEW_REACH m,
@@ -297,7 +342,7 @@ function findStreetView(props) {
 // more: other gallery options (the photo browser's next and prev, browse.js);
 // start: a number, or a name in its gallery (e.g. "streetview:7")
 function showPhotos(props, start, layout, more) {
-    findStreetView(props).then(function () {
+    findExtras(props).then(function () {
         const list = landmarkGalleryList(props);
         if (!list.length) return;
         const at = typeof start === "string" ? Math.max(0, list.indexOf(start)) : start;
@@ -896,7 +941,7 @@ function choose(entry) {
     map.fire("landmarkchosen");   // A marker's or parcel's card closes (markers.js, parcels.js)
     card.innerHTML = cardHtml(entry.props);
     card.classList.add("visible");
-    findStreetView(entry.props);   // Its gallery's last photo, ready for when it opens
+    findExtras(entry.props);   // Its gallery's last photos, ready for when it opens
     card.scrollTop = 0;
     if (was && was !== entry) refreshOne(was);
     refreshOne(entry);
@@ -978,7 +1023,7 @@ function factsHtml(props) {
 
 function readHistory(props) {
     openHistory(props, HISTORY_HELPERS);
-    findStreetView(props);
+    findExtras(props);
 }
 
 // Its old site (the moved note's link): the map goes there

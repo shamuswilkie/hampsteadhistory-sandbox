@@ -236,3 +236,15 @@ body.landmarks-on .plan-years {   /* landmarks.js uses the same years */
     margin-top: 8px;
 }
 .plan-info-actions .plan-info-onmap { margin-left: 0; text-decoration: none; }
+
+/* A Hampstead parcel's assessor photo (parcels.js), in its card */
+.parcel-info .parcel-photo {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: 170px;                    /* Set from the start, so the card doesn't jump as it loads */
+    object-fit: cover;
+    margin: 6px 0 4px;
+    border-radius: 3px;
+    background: #eee;
+}
