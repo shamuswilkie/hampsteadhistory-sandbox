@@ -490,8 +490,10 @@ export function remainsNote(remains, there) {
     if (remains === "newbuilding") return " (a new building there now)";
     return ` (${(REMAINS[remains] || remains).toLowerCase()} left${there ? " there" : ""})`;
 }
-// The old maps a landmark can be named on (survey: the survey's row for it)
+// The old maps a landmark can be named on (survey: the survey's row for it;
+// title: its row in the reading panel, else "On the <key> map")
 export const MAPS = [
+    { key: "HSS Pin Map", survey: null, title: "On the HSS Pin Map" },
     { key: "1857 Chace", survey: "1857 Chace map" },
     { key: "1892 Hurd", survey: "1892 Hurd map" },
     { key: "1899 Noyes", survey: null, noyes: true }   // Blank: the name on the Noyes label linked to it (noyes.js)
@@ -501,7 +503,7 @@ export function mapNamesOf(props, s) {
     const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
     return MAPS.map(function (m) {
         const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || null : m.noyes ? noyesNameFor(props.id) : null;
-        return { key: m.key, name: own[m.key] || fromSurvey || null, own: Boolean(own[m.key]), fromSurvey: fromSurvey };
+        return { key: m.key, title: m.title || `On the ${m.key} map`, name: own[m.key] || fromSurvey || null, own: Boolean(own[m.key]), fromSurvey: fromSurvey };
     }).filter(m => m.name);
 }
 
@@ -1011,7 +1013,7 @@ function factsHtml(props) {
     const rows = [
         ["Built (tax card)", props.BuiltTaxCard],
         ["Built (1980s survey)", s && s.date],
-        ...(props._maps || []).map(m => [`On the ${m.key} map`, m.name]),
+        ...(props._maps || []).map(m => [m.title, m.name]),
         ["Address today", props.Address]
     ].filter(r => r[1]);
     let html = "";
