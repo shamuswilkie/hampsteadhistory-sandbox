@@ -287,7 +287,7 @@ function findAssessor(props) {
             img.referrerPolicy = "no-referrer";   // CAI's server refuses the picture when told which site asked for it
             img.onload = () => resolve({
                 src: src, thumb: src, original: src, width: img.naturalWidth, height: img.naturalHeight,
-                caption: "Assessor photo",
+                caption: "Assessor photo", badge: "Assessor's photo",   // Marked on its tile, like Street View
                 info: { title: "Assessor photo", parts: ["From ",
                     { text: "Tax card", href: taxCardFor(parcel.pid), title: "The town's property card for this parcel (opens in a new tab)" },
                     " on ", { text: "CAI Axis GIS", href: AXIS_GIS_URL, title: "Hampstead's maps and property records (opens in a new tab)" }] }

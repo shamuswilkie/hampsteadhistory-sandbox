@@ -366,13 +366,17 @@ const LAYERS = {
             { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "A break in the map's ink under its name, baked into the map when it's made again (preview: the panel's checkbox). Best avoided by placing the name clear of ink" },
             { key: "PaperMetres", label: "Paper past its name", type: "range", min: 0, max: 60, step: 1, unit: "m", empty: () => PAPER_REACH,
               showIf: p => p.Paper === true, hint: "How far the paper reaches past the name" },
+            { key: "ToCheck", label: "Needs review", type: "checkbox", hint: "Not sure where it goes yet (deed research, say): why below. Outlined in orange on the map, listed by Check all; doesn't stop saving" },
+            { key: "CheckWhy", label: "Why / note", type: "text", showIf: p => p.ToCheck === true, placeholder: () => "e.g. which Emerson? check the deeds for lot 7-12" },
             { key: "NoyesTools", label: "", type: "noyesbuttons" }
         ],
-        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Paper", "PaperMetres", "Placed", "Px", "Py", "ImgAngle", "ImgTextAngle"],
-        tipOrder: ["Text", "Kind", "Landmark"],
-        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Paper: false, PaperMetres: null, Placed: true, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
+        reminders: ["ToCheck"],   // Listed by Check all, but saving with them is fine
+        order: ["id", "Key", "Kind", "Text", "Landmark", "Angle", "TextAngle", "Label", "Via", "Paper", "PaperMetres", "Placed", "ToCheck", "CheckWhy", "Px", "Py", "ImgAngle", "ImgTextAngle"],
+        tipOrder: ["Text", "Kind", "Landmark", "CheckWhy"],
+        blank: { Key: null, Kind: "house", Text: "", Landmark: null, Angle: 0, TextAngle: 0, Label: null, Via: null, Paper: false, PaperMetres: null, Placed: true, ToCheck: false, CheckWhy: null, Px: null, Py: null, ImgAngle: null, ImgTextAngle: null },
         check: function (p) {
             const problems = {};
+            if (p.ToCheck) problems.ToCheck = p.CheckWhy ? `Needs review: ${p.CheckWhy}` : "Needs review: untick it once it's placed";
             if (!String(p.Text || "").trim()) problems.Text = "Enter its name";
             if (!NOYES_KINDS[p.Kind]) problems.Kind = "Choose what it is";
             if (p.Landmark && data.landmarks && !data.landmarks.byId.has(Number(p.Landmark))) problems.Landmark = `There's no landmark ${p.Landmark}`;
@@ -4402,7 +4406,7 @@ form.addEventListener("input", function (e) {
     if (selected.key === "landmarks" && field.key === "NoStreetView") queueStreetView();
     if (field.type === "range") { const out = form.querySelector(`[data-range-out="${field.key}"]`); if (out) out.textContent = e.target.value; }
     if (selected.key === "noyes") redraw("noyes");   // Its paper, as it changes
-    if (selected.key === "noyes" && field.key === "Paper") renderForm();   // Its paper's reach, shown or not
+    if (selected.key === "noyes" && (field.key === "Paper" || field.key === "ToCheck")) renderForm();   // Its paper's reach, or its review note, shown or not
     showProblems();
     changed(selected.key);
 

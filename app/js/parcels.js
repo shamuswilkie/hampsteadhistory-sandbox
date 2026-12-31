@@ -368,7 +368,7 @@ function cardHtml(entry, full) {
     const town = mode === "ALL" ? titleCase(p.town) : "";
     const where = [address, town].filter(Boolean).join(", ");
     const size = acres(p.area);
-    const photo = entry.hampstead ? assessorPhotoFor(p.pid) : null;
+    const photo = full && entry.hampstead ? assessorPhotoFor(p.pid) : null;   // In the clicked card only (one request a click, not one for every parcel passed over)
     return `<div class="plan-info-title">${esc(taxId(p.displayid) || "No tax ID")}</div>` +
         (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
         (where ? `<div>${esc(where)}</div>` : "") +

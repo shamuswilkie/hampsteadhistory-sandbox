@@ -11,7 +11,7 @@ Street > House:
   clean     new pages, typeset from the readings (survey-data.json): the
             corrected facts, not a replica of the form (corrections win; a
             correction with a source and no value means blank), the house's
-            photo and site sketch cut from the chosen copy, and the details the
+            photo and survey sketch cut from the chosen copy, and the details the
             survey didn't have (Gone, Today's address, Tax card year built, the
             1899 Noyes map name). The 1856 map is the 1857 Chace map and the
             1892 map the 1892 Hurd map.
@@ -709,7 +709,7 @@ def clean_story(s, house, st, D, scans, S, screen, width, first_of_street, stree
         story.append(Paragraph("No longer standing", S["gone"]))
     story.append(Spacer(1, 6))
 
-    # The photo and the site sketch, from the copies chosen in the review
+    # The photo and the survey sketch, from the copies chosen in the review
     front = next((r for r in s["rows"] if kind(r) == "front" and entries(r)), None)
     pics = []
     if front:

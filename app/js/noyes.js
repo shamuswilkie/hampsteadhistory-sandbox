@@ -233,7 +233,8 @@ const NoyesLayer = L.Layer.extend({
                 }
                 papers.svg += parts.paper.replace("<rect ", `<rect filter="url(#${papers.sizes[reach]})" `);
             }
-            out += `<g data-id="${pr.id}"${pr.id === hoverId ? ' class="noyes-hover"' : ""}>${parts.svg}</g>`;
+            const cls = [pr.id === hoverId ? "noyes-hover" : "", pr.ToCheck ? "noyes-review" : ""].filter(Boolean).join(" ");   // Needs review: outlined (edit.css)
+            out += `<g data-id="${pr.id}"${cls ? ` class="${cls}"` : ""}>${parts.svg}</g>`;
         });
         const tile = PAPER_SIZE * PAPER_METRES * ppm;
         const defs = `<defs><pattern id="noyes-paper" patternUnits="userSpaceOnUse" width="${tile.toFixed(1)}" height="${tile.toFixed(1)}">` +

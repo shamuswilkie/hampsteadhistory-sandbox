@@ -1,5 +1,5 @@
 """The site's copy of the SRRC survey of Hampstead (1981-83): app/data/Survey.json and
-each survey's photo and site sketch in assets/images/survey/.
+each survey's photo and survey sketch in assets/images/survey/.
 
     python3 tools/survey/make_survey_site.py <site folder> [--houses 2,54] [--no-images]
 

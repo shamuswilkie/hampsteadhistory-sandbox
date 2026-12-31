@@ -52,7 +52,7 @@ Each old map now fades out an even distance around its ink (Noyes and Hurd), or 
 - [ ] **Tune the fade per map** after a closer look (margin, width, how wide a gap is filled in): Noyes and Hurd use 90 m solid past the ink, then 260 m of fade; Hurd fills gaps up to 800 m, Noyes 160 m.
 - [ ] **Noyes labels**:
   - Link each label to its landmark: 61 linked by name and distance (v314); redo once Jim has finished placing the landmarks and the Noyes labels.
-  - **Needs review, with a note** (Jim, Dec 31; after the tax card / assessor photo work): a way to mark a Noyes label as needing review and say why (some need deed research to place), listed like the landmarks' To check.
+  - [x] **Needs review, with a note** (v324): a way to mark a Noyes label as needing review and say why (some need deed research to place), listed like the landmarks' To check.
   - Place the two corners that had no position on the map image: I (Ordway's) and T (Clough's).
   - Run "Place from the map" now that the Noyes pins are done, then position, turn and pull away labels by hand.
 - [ ] **Copy to the local folder once all the old maps are finished**: the Noyes tiles (1,171), the new Chace image, tools/oldmaps/ and the code since v295.

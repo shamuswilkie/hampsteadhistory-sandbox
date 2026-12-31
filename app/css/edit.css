@@ -1425,3 +1425,6 @@ body.gallery-docked .edit-writer {
 .edit-noyes-size input { flex: 1; }
 .edit-noyes-near input { width: 4.5em; }
 .edit-noyes-buttons { display: flex; gap: 6px; }
+
+/* A Noyes label marked Needs review (edit.js, noyes.js): outlined in orange */
+.edit-noyes-review, g.noyes-review { filter: drop-shadow(0 0 1.5px #ff7a00) drop-shadow(0 0 1.5px #ff7a00) drop-shadow(0 0 1px #ff7a00); }
