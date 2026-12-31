@@ -906,6 +906,7 @@ const darkBasemaps = new Set([
 // When the Noyes map's images were last made (tools/oldmaps/bake_noyes.py): in
 // their addresses, so a browser never mixes them with copies it kept from before
 const NOYES_MADE = "2026-12-30-1705b";
+const HURD_MADE = "2026-12-30-1";   // The same, for the Hurd map (tools/oldmaps/bake_hurd.py)
 const basemapLayers = {
     // --- Basic ---
     "ArcGIS Navigation": getV2Basemap("arcgis/navigation"),
@@ -954,25 +955,23 @@ const basemapLayers = {
     "Hampstead Area USGS 15′ Topo (1935)": hampsteadTopo(251),
     "Hampstead Area USGS 15′ Topo (1893)": hampsteadTopo(252),
     // --- Old Maps ---
-    // D. H. Hurd's 1892 Town and City Atlas of New Hampshire: the "E. Kingston,
-    // Danville, Hampstead" page (David Rumsey collection), fitted on Old Maps
-    // Online / Georeferencer; tiles from Shamus's own account (its key)
-    // Bent further by its own pins ("Hurd 1892")
-    "Hurd Hampstead (1892)": new WarpedTiles(
-        "https://wmts.oldmapsonline.org/maps/c033cfc2-70d7-51be-82bc-0170f4262132/2017-09-13T11:02:41.490467Z/{z}/{x}/{y}.png?key=WEF0ayWZCTB92s6m7mpU", {
-            attribution: "David Rumsey Map Collection; Old Maps Online",
-            sourceTileSize: 512,   // Each 512-pixel tile covers a 256 tile's area
-            sourceMinZoom: 13,     // It serves 13 to 16
-            sourceMaxZoom: 16,
-            minZoom: 11,
-            maxNativeZoom: 18,
-            sourceBounds: L.latLngBounds([42.8511, -71.2388], [42.9200, -71.1026]),
-            bounds: L.latLngBounds([42.835, -71.26], [42.935, -71.08]),
-            pins: "Hurd 1892",
-            inkFade: { zoom: 13, close: 800 },   // Faded out evenly around its ink (its cut edges too); its open paper filled in
-            keepRadius: 12000,
-            keepCount: 16
-        }),
+    // D. H. Hurd's 1892 Town and City Atlas of New Hampshire: the Hampstead
+    // panel of its "E. Kingston, Danville, Hampstead" page (David Rumsey
+    // collection, 2023149), cropped and cleaned up by Jim, with paper added
+    // round it and faded out evenly round its ink (tools/oldmaps/bake_hurd.py).
+    // Placed where Old Maps Online had it; bent further by its pins ("Hurd 1892")
+    "Hurd Hampstead (1892)": new ImageTiles(new URL("../../assets/oldmaps/hurd-1892/", import.meta.url).href + "{z}/{x}_{y}.webp?made=" + HURD_MADE, {
+        attribution: "D. H. Hurd, Town and City Atlas of New Hampshire (1892); David Rumsey Map Collection",
+        place: { a: [0.863268610169145, 3.3615629859268665], b: [-7932362.440632057, 5290522.946136727] },
+        size: [3307, 4833],
+        levels: 6,
+        minZoom: 10,
+        maxNativeZoom: 18,
+        bounds: L.latLngBounds([42.8314, -71.2577], [42.9321, -71.0860]),
+        pins: "Hurd 1892",
+        keepRadius: 12000,
+        keepCount: 16
+    }),
     "Chace Hampstead (1857)": chaceHampstead1857(),
     "Chace Rockingham County (1857)": chace1857(),
     // A road survey map at the Hampstead Historical Society, cleaned up from
