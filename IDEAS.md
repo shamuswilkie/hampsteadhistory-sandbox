@@ -67,6 +67,7 @@ Each old map now fades out an even distance around its ink (Noyes and Hurd), or 
 - [ ] **Parcels in shared links**: the open parcel card (the Parcels choice is already in links).
 - [ ] **NH walls in their own colors** (by type and status, as the Stone Wall Mapper shows them), a legend, and on the public map once we decide what to show of each wall (the layer has each volunteer's name and email).
 - [ ] **Snap to NH walls** while drawing our own walls in the editor.
+- [ ] **Survey parcel IDs vs today's** (Jim, Dec 31; wait until he's finished placing the landmarks): compare each 1980s survey's map & parcel # with the Hampstead parcel its landmark sits on today, and list the ones that differ (renumbered, split or merged lots, or a landmark placed on the wrong lot).
 
 - [ ] **Instant switching back to Esri basemaps**: keep the last Esri basemap running in the background. Costs memory, which matters most on phones.
 
