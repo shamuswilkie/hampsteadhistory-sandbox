@@ -20,7 +20,7 @@ Image.MAX_IMAGE_PIXELS = None
 PAD = 300                                      # Pixels of paper added on every side
 PLACE_A = (0.863268610169145, 3.3615629859268665)   # web metres = a × (x − i·y) + b, in the cleaned crop's pixels
 PLACE_B = (-7931094.991153229, 5291272.434449455)
-MARGIN, WIDTH, CLOSE, EDGE = 90, 260, 300, 70   # The fade, in metres on the ground (fade.py's rule)
+MARGIN, WIDTH, CLOSE, EDGE = 90, 260, 800, 70   # The fade, in metres on the ground (fade.py's rule)
 LAT = 42.88
 
 def grain_from(im, ink):
@@ -52,8 +52,13 @@ def main():
     # Ink: darker than the paper round it
     g0 = cv2.cvtColor(im, cv2.COLOR_RGB2GRAY).astype(np.float32)
     local0 = cv2.medianBlur(g0.astype(np.uint8), 31).astype(np.float32)
-    ink0 = (local0 - g0) > 45
-    grain = np.asarray(Image.open(sys.argv[3]).convert("RGB")) if len(sys.argv) > 3 else grain_from(im, ndi.binary_dilation(ink0, iterations=6))
+    # Ink: strong marks, and fainter ones joined to them (thin, light road lines)
+    strong, weak = (local0 - g0) > 45, (local0 - g0) > 25
+    lab, n = ndi.label(weak, structure=np.ones((3, 3)))
+    keep_l = np.zeros(n + 1, bool); keep_l[np.unique(lab[strong])] = True; keep_l[0] = False
+    ink0 = keep_l[lab]
+    ink0[:10], ink0[-10:], ink0[:, :10], ink0[:, -10:] = False, False, False, False   # Frame scraps at the crop's edges
+    grain = np.asarray(Image.open(sys.argv[3]).convert("RGB")) if len(sys.argv) > 3 else grain_from(im, ndi.binary_dilation(strong, iterations=6))
     gh, gw = grain.shape[:2]
 
     # The canvas: grain all over, the page in the middle meeting it softly over its outer 40 pixels
@@ -69,15 +74,17 @@ def main():
     hs, ws = H // S, W // S
     ink = np.zeros((H, W), bool); ink[PAD:PAD + H0, PAD:PAD + W0] = ink0
     ink = cv2.resize(ink.astype(np.uint8), (ws, hs), interpolation=cv2.INTER_AREA) > 0
-    ink = ndi.binary_opening(ink, iterations=1)
     lab, n = ndi.label(ink)
     sizes = ndi.sum(ink, lab, range(1, n + 1))
-    ink = np.isin(lab, 1 + np.nonzero(sizes >= 6)[0])
+    ink = np.isin(lab, 1 + np.nonzero(sizes >= 12)[0])
     m = metres * S
     r = max(1, int(CLOSE / m))
     kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     body = ndi.binary_fill_holes(cv2.morphologyEx(ink.astype(np.uint8), cv2.MORPH_CLOSE, kern) > 0)
     body = ndi.binary_fill_holes(cv2.morphologyEx(body.astype(np.uint8), cv2.MORPH_CLOSE, kern) > 0)
+    lab, n = ndi.label(body)                     # Stray marks far from the map: no paper of their own
+    if n > 1:
+        sz = ndi.sum(body, lab, range(1, n + 1)); body = np.isin(lab, 1 + np.nonzero(sz >= 0.05 * sz.max())[0])
     d = ndi.distance_transform_edt(~body) * m
     t = np.clip((d - MARGIN) / WIDTH, 0, 1); a = 1 - t * t * (3 - 2 * t)
     ey = np.minimum(np.arange(hs), hs - 1 - np.arange(hs))[:, None] * m
