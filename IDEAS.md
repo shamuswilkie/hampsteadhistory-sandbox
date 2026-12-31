@@ -48,10 +48,11 @@ Each old map now fades out an even distance around its ink (Noyes and Hurd), or 
   - Noyes: the railroad and roads off the left and right edges, the brook off the SE corner.
   - Chace: the top, where the photo ends just above the town line (only about 120 px of fade there).
   - Hurd: the east side, where Old Maps Online's cut goes through the Kingston area.
-- [ ] **Hurd as our own image**: host a copy of the David Rumsey page (larger, with its paper), placed and pinned like Noyes, so its fade is baked in (tools/oldmaps/fade.py) and nothing is worked out in the browser.
+- [x] **Hurd as our own image** (v312–v313): Jim's cleaned crop of the David Rumsey page, baked by tools/oldmaps/bake_hurd.py.
 - [ ] **Tune the fade per map** after a closer look (margin, width, how wide a gap is filled in): Noyes and Hurd use 90 m solid past the ink, then 260 m of fade; Hurd fills gaps up to 800 m, Noyes 160 m.
 - [ ] **Noyes labels**:
-  - Link each label to its landmark (none linked yet), so landmarks get their 1899 Noyes map names.
+  - Link each label to its landmark: 61 linked by name and distance (v314); redo once Jim has finished placing the landmarks and the Noyes labels.
+  - **Needs review, with a note** (Jim, Dec 31; after the tax card / assessor photo work): a way to mark a Noyes label as needing review and say why (some need deed research to place), listed like the landmarks' To check.
   - Place the two corners that had no position on the map image: I (Ordway's) and T (Clough's).
   - Run "Place from the map" now that the Noyes pins are done, then position, turn and pull away labels by hand.
 - [ ] **Copy to the local folder once all the old maps are finished**: the Noyes tiles (1,171), the new Chace image, tools/oldmaps/ and the code since v295.
