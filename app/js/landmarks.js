@@ -322,6 +322,12 @@ function followChoice(props) {
     }
 }
 
+// The editor: the one being edited, for an open reading panel or gallery to follow
+export function followLandmark(id) {
+    const entry = all.find(x => x.props.id === id);
+    if (entry) followChoice(entry.props);
+}
+
 // The tooltip's photo, its size set from the start (Photos.json) so the
 // tooltip, placed above the pin, doesn't grow down over it as the photo loads
 const TIP_PHOTO_MAX = { width: 220, height: 180 };   // As .marker-tip-photo (markers.css)
@@ -419,7 +425,15 @@ export function effectiveProps(props) {
 }
 
 // What can be left of one that's gone (or at a moved one's old site)
-export const REMAINS = { foundation: "Foundation or cellar hole", ruins: "Ruins" };
+export const REMAINS = { foundation: "Foundation or cellar hole", ruins: "Ruins", newbuilding: "New building" };
+// Whether something of it is still to be found there (a dashed ring round its pin)
+export const leftThere = remains => remains === "foundation" || remains === "ruins";
+// "(foundation or cellar hole left)", "(a new building there now)"
+export function remainsNote(remains, there) {
+    if (!remains) return "";
+    if (remains === "newbuilding") return " (a new building there now)";
+    return ` (${(REMAINS[remains] || remains).toLowerCase()} left${there ? " there" : ""})`;
+}
 // The old maps a landmark can be named on (survey: the survey's row for it)
 export const MAPS = [
     { key: "1857 Chace", survey: "1857 Chace map" },
@@ -519,7 +533,7 @@ function esc(s) {
 function iconFor(props, look) {
     const t = typeOf(props);
     const cls = ["lm-icon", "lm-" + look.state];
-    if (look.state === "gone" && props.Remains) cls.push("lm-remains");   // A cellar hole or ruins: a dashed ring
+    if (look.state === "gone" && leftThere(props.Remains)) cls.push("lm-remains");   // A cellar hole or ruins: a dashed ring
     if (look.chosen) cls.push("lm-chosen");
     if (look.search) cls.push("lm-" + look.search);
     return L.divIcon({
@@ -931,8 +945,8 @@ export function timelineHtml(props) {
         if (r.kind === "built") what = `Built: ${esc(label(r.type))}${r.name ? ` (${esc(r.name)})` : ""}`;
         else if (r.kind === "use") what = `${esc(label(r.type))}${r.name ? ` (${esc(r.name)})` : ""}`;
         else if (r.kind === "move") what = `Moved from <a href="#" data-lm-was="${esc(props.id)}" data-lm-was-at="${r.i}">${esc(r.site || "its old site")}</a>` +
-            `${r.approx ? " (exact old site still to be placed)" : ""}${r.remains ? ` (${esc(REMAINS[r.remains] ? REMAINS[r.remains].toLowerCase() : r.remains)} left there)` : ""}`;
-        else if (r.kind === "gone") what = `Gone${r.how ? `: ${esc(r.how)}` : ""}${r.remains ? ` (${esc(REMAINS[r.remains] ? REMAINS[r.remains].toLowerCase() : r.remains)} left)` : ""}`;
+            `${r.approx ? " (exact old site still to be placed)" : ""}${esc(remainsNote(r.remains, true))}`;
+        else if (r.kind === "gone") what = `Gone${r.how ? `: ${esc(r.how)}` : ""}${esc(remainsNote(r.remains))}`;
         return `<tr><th>${year}</th><td>${what}</td></tr>`;
     }).join("");
 }
@@ -987,10 +1001,10 @@ function drawMoved() {
         if (!p.Moved || !cluster.hasLayer(entry.marker)) return;
         oldSitesAt(p, now).forEach(function (site) {
             const was = L.marker(site.from, { icon: oldSiteIcon(p, false, site), keyboard: false, title: "" });
-            const line = L.polyline(movePath(site.from, site.to, site.via, OLD_SITE_RADIUS + (site.move.remains ? 6 : 0), PIN_RADIUS),
+            const line = L.polyline(movePath(site.from, site.to, site.via, OLD_SITE_RADIUS + (leftThere(site.move.remains) ? 6 : 0), PIN_RADIUS),
                 { className: "lm-move-line", color: (TYPES[site.type] || TYPES.Other).color, weight: 3, dashArray: "2 7", lineCap: "round", interactive: false });
             if (canHover.matches && !editing) was.bindTooltip(`<b>${esc(site.name || p.Name)}</b><div>Stood here until ${esc(site.move.year || "it moved")}` +
-                `${site.move.remains ? ` (${esc((REMAINS[site.move.remains] || site.move.remains).toLowerCase())} left)` : ""}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
+                `${esc(remainsNote(site.move.remains))}</div>${p.Address ? `<div>Now at ${esc(p.Address)}</div>` : ""}`,
                 { direction: "top", offset: [0, -10], className: "lm-tip" });
             was.on("click", function (e) {
                 if (choiceOverride) { choiceOverride({ latlng: entry.marker.getLatLng(), originalEvent: e.originalEvent }); return; }
@@ -1043,7 +1057,7 @@ export function oldSiteIcon(props, editingIt, site) {
     const t = TYPES[site.type] || TYPES.Other;
     const editStyle = Boolean(editingIt);
     return L.divIcon({
-        className: "lm-icon lm-was lm-gone" + (site.move && site.move.remains ? " lm-remains" : "") + (editStyle ? " lm-editing lm-was-editing" : ""),
+        className: "lm-icon lm-was lm-gone" + (site.move && leftThere(site.move.remains) ? " lm-remains" : "") + (editStyle ? " lm-editing lm-was-editing" : ""),
         html: `<div class="lm-pin" style="--lm-color:${GONE_COLOR}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${ICONS[t.icon]}"/></svg></div>` +
               `<span class="lm-label">${esc(site.name || p.Name || "Old site")}</span>`,   // Its last name before it moved
         iconSize: [26, 26],   // As a pin's, so it shrinks about the same middle (landmarks.css)

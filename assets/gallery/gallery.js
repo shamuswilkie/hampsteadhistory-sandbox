@@ -60,6 +60,8 @@
 import { openContribute } from "../contribute/contribute.js";
 import { mountCompare, swipeGoes, COMPARE_MODES, COMPARE_ICONS, COMPARE_TITLES } from "./compare.js";
 
+let beside = 0;   // Pixels of another panel docked down the right (setGalleryBeside)
+
 const VIEWER_VERSION = "1.15.2";
 const VIEWER_BASE = `https://cdn.jsdelivr.net/npm/viewerjs@${VIEWER_VERSION}/dist/`;
 const STORE_KEY = "hampsteadHistory.gallery";
@@ -498,9 +500,24 @@ function setupDrag(handle, onMove, onEnd) {
 }
 
 function setDockWidth(px) {
-    const width = Math.round(Math.max(320, Math.min(px, window.innerWidth - 320)));
+    const width = Math.round(Math.max(320, Math.min(px, window.innerWidth - 320 - beside)));
     document.documentElement.style.setProperty("--gallery-width", width + "px");
-    if (isDocked()) document.documentElement.style.setProperty("--gallery-dock", width + "px");
+    if (isDocked()) document.documentElement.style.setProperty("--gallery-dock", (width + beside) + "px");
+}
+
+// Another panel docked down the right of the page (the editor's photos panel,
+// edit.js): the gallery docks to its left, and --gallery-dock covers both
+export function setGalleryBeside(px) {
+    beside = Math.max(0, Math.round(px || 0));
+    document.documentElement.style.setProperty("--gallery-beside", beside + "px");
+    if (el && isOpen() && isDocked()) setDockWidth(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--gallery-width"), 10) || 600);
+    else noDock();
+    if (el && isOpen()) resized();
+}
+// The room the page keeps on the right with the gallery not docked there
+function noDock() {
+    document.documentElement.style.setProperty("--gallery-dock", beside + "px");
+    document.body.classList.toggle("gallery-docked", beside > 0 || Boolean(el && isOpen() && isDocked()));
 }
 
 // Taller or shorter thumbnail ribbon (at most half the gallery)
@@ -528,9 +545,9 @@ function applyPlacement() {
     const dock = !SMALL_SCREEN.matches && prefs.docked !== false;
     el.classList.toggle("docked", dock);
     el.classList.toggle("floating", !dock);
-    document.body.classList.toggle("gallery-docked", dock && isOpen());
+    document.body.classList.toggle("gallery-docked", (dock && isOpen()) || beside > 0);
     setDockWidth(prefs.width || Math.min(720, window.innerWidth * 0.45));
-    if (!dock || !isOpen()) document.documentElement.style.setProperty("--gallery-dock", "0px");
+    if (!dock || !isOpen()) noDock();
     setRibbonHeight(prefs.ribbon || (SMALL_SCREEN.matches ? RIBBON_SIZES.initialSmall : RIBBON_SIZES.initialWide));
     const tile = prefs.tileSize || TILE_SIZES.initial;
     el.querySelector(".gallery-tile-size input").value = tile;
@@ -995,8 +1012,7 @@ export function closeGallery() {
     el.querySelector(".gallery-stage").innerHTML = "";
     el.querySelector(".gallery-tiles").innerHTML = "";
     el.querySelector(".gallery-ribbon-strip").innerHTML = "";
-    document.body.classList.remove("gallery-docked");
-    document.documentElement.style.setProperty("--gallery-dock", "0px");
+    noDock();
     resized();
     if (historyPushed) {
         historyPushed = false;

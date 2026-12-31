@@ -975,7 +975,7 @@ body:has(.leaflet-control-layers-expanded) .edit-panel { display: none; }
    edited (edit.js syncPhotoDock); the map makes room (base.css, gallery-docked) */
 .edit-sorter.edit-photo-dock {
     inset: 0 0 0 auto;
-    width: var(--gallery-dock, 440px);
+    width: var(--edit-photo-dock, 440px);
     z-index: 1500;                    /* Over the map's controls, under dialogs */
     box-shadow: -2px 0 10px rgba(0, 0, 0, 0.35);
 }
@@ -1425,3 +1425,16 @@ body.gallery-docked .edit-writer {
 .edit-noyes-size input { flex: 1; }
 .edit-noyes-near input { width: 4.5em; }
 .edit-noyes-buttons { display: flex; gap: 6px; }
+
+/* The reading panel (a landmark's page, "Its page"): beside the editor's
+   panel over the map, not over the panel (edit.js sets --edit-panel-right) */
+body.editing .history-panel:not(.full) {
+    left: var(--edit-panel-right, 330px);
+    top: 10px;
+    bottom: 10px;
+    border-radius: 6px;
+}
+body.editing.history-docked #map {
+    margin-left: 0;
+    width: calc(100% - var(--gallery-dock, 0px));
+}

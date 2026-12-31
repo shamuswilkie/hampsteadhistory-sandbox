@@ -45,7 +45,7 @@ import { setPlansData, shownPlanIds, overridePlanChoice, setPlanHover, nhdotShee
          nhdotSheetName, nhdotRemovedSheets, setNhdotRemovedSheets, setNhdotLocalImages } from "./plans.js";
 import { showPlanOnMap, hidePlanOnMap, planOnMapKey, setPlanFitEditing, planFitsText, planFitsSaved, unsavedPlanFits,
          setPlanAdjusting, keepPlanFit, discardPlanFits, setSavedPlanFits } from "./planoverlay.js";
-import { openGallery, isGalleryOpen } from "../../assets/gallery/gallery.js";
+import { openGallery, isGalleryOpen, setGalleryBeside } from "../../assets/gallery/gallery.js";
 import { highlight, HIGHLIGHT } from "./highlight.js";
 import { nhWallAt, nhWallCardHtml } from "./nhwalls.js";
 import { parcelCornersIn } from "./parcels.js";
@@ -54,8 +54,8 @@ import { setOldMapPins, showOldMapPins, setOldMapFitted, OLD_MAPS, oldMapToGroun
 import { setNoyesData, noyesNameFor, setNoyesLive, setNoyesStyle, setNoyesShown, noyesStyle, noyesLayout, NOYES_KINDS, NOYES_MAP, noyesStyleReady, noyesTextWidth, setNoyesPaper, setNoyesPick, setNoyesPublished, PAPER_REACH } from "./noyes.js";
 import { setLandmarksData, overrideLandmarkChoice, landmarksShown, shownLandmarkIds, landmarkPhotos, landmarkPhotoUrls,
          landmarkEditIcon, yearOf, TYPES as LANDMARK_TYPES, ACCESS, HISTORY_HELPERS,
-         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, MAPS as NAMED_MAPS,
-         movePath, PIN_RADIUS, OLD_SITE_RADIUS } from "./landmarks.js";
+         oldSiteIcon as landmarkOldSiteIcon, effectiveProps as effectiveLandmark, REMAINS, leftThere, MAPS as NAMED_MAPS,
+         movePath, PIN_RADIUS, OLD_SITE_RADIUS, followLandmark } from "./landmarks.js";
 import { historyHtml } from "./history.js";
 import { setPhotoSpotsData, overridePhotoSpotChoice, photoSpotsShown, shownPhotoSpotIds, photoSpotPhotos, photoSpotEditIcon, setLocalPhotoNames } from "./photospots.js";
 import { isPairPhoto, pairFor, pairNames, yearInName } from "./photopairs.js";
@@ -1316,6 +1316,7 @@ function select(key, id, zoom, keepHistory) {
         })
         : L.geoJSON(f, { style: cfg.style, pane: "editing", snapIgnore: true }).getLayers()[0];
     selected = { key: key, id: id, layer: layer, history: history || [JSON.stringify(f)] };
+    if (key === "landmarks" && !same) followLandmark(id);   // An open reading panel or gallery shows this one
     if (cfg.dated) selected.baseline = baseline || makeBaseline(key, id);
     if (key === "photospots") selected.cameraStart = cameraStart || photoSpotPhotos(f.properties).slice();   // For its landmarks (syncCamera)
     clearHover();
@@ -1563,7 +1564,7 @@ function showOldSite() {
     const layers = [], lines = [], pins = [], mids = [];
     const target = k => moves[k + 1] ? pins[k + 1].getLatLng() : selected.layer.getLatLng();
     const viaOf = k => moves[k].via ? L.latLng(moves[k].via[0], moves[k].via[1]) : null;
-    const pathOf = k => movePath(pins[k].getLatLng(), target(k), viaOf(k), OLD_SITE_RADIUS + (moves[k].remains ? 6 : 0), k + 1 < moves.length ? OLD_SITE_RADIUS : PIN_RADIUS);
+    const pathOf = k => movePath(pins[k].getLatLng(), target(k), viaOf(k), OLD_SITE_RADIUS + (leftThere(moves[k].remains) ? 6 : 0), k + 1 < moves.length ? OLD_SITE_RADIUS : PIN_RADIUS);
     const midOf = function (k) {   // The middle of its line: via, or halfway
         const v = viaOf(k);
         if (v) return v;
@@ -3929,7 +3930,8 @@ let sorter = null;
 
 function dockWidth(px) {
     const w = Math.round(Math.max(260, Math.min(px, window.innerWidth - 480)));
-    document.documentElement.style.setProperty("--gallery-dock", w + "px");
+    document.documentElement.style.setProperty("--edit-photo-dock", w + "px");
+    setGalleryBeside(w);   // An open gallery docks to its left; the map makes room for both
     return w;
 }
 
@@ -4004,7 +4006,7 @@ function openPhotoDock() {
         const up = function () {
             handle.removeEventListener("pointermove", move);
             handle.removeEventListener("pointerup", up);
-            const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--gallery-dock"), 10);
+            const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--edit-photo-dock"), 10);
             try { localStorage.setItem(DOCK_WIDTH_KEY, String(w)); } catch (err) { /* Not kept */ }
         };
         handle.addEventListener("pointermove", move);
@@ -4026,9 +4028,8 @@ function placePhotoDock() {
     try { float = localStorage.getItem(DOCK_FLOAT_KEY) === "1"; } catch (err) { /* Docked */ }
     sorter.el.classList.toggle("edit-photo-dock", !float);
     sorter.el.classList.toggle("edit-photo-float", float);
-    document.body.classList.toggle("gallery-docked", !float);
     document.body.classList.toggle("edit-photos-docked", !float);
-    if (float) document.documentElement.style.setProperty("--gallery-dock", "0px");
+    if (float) setGalleryBeside(0);
     else dockWidth(Number(localStorage.getItem(DOCK_WIDTH_KEY)) || 440);
     const btn = sorter.el.querySelector(".edit-dock-toggle");
     btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${float ? DOCK_ICONS.dock : DOCK_ICONS.float}"/></svg>`;
@@ -4041,8 +4042,8 @@ function closePhotoDock() {
     if (!sorter) return;
     sorter.el.remove();
     sorter = null;
-    document.body.classList.remove("gallery-docked", "edit-photos-docked");
-    document.documentElement.style.setProperty("--gallery-dock", "0px");
+    document.body.classList.remove("edit-photos-docked");
+    setGalleryBeside(0);
     map.invalidateSize();
 }
 
@@ -6038,6 +6039,13 @@ document.addEventListener("keydown", function (e) {
 // ---------- Start ----------
 
 document.body.classList.add("editing");
+// Where the reading panel goes: just right of this panel (edit.css)
+function panelEdge() {
+    document.documentElement.style.setProperty("--edit-panel-right", Math.round(panel.getBoundingClientRect().right + 10) + "px");
+}
+if (window.ResizeObserver) new ResizeObserver(panelEdge).observe(panel);
+window.addEventListener("resize", panelEdge);
+panelEdge();
 document.body.classList.toggle("editing-walls", active === "walls");
 showPins(active === "pins");
 refreshPanel();

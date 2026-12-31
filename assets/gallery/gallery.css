@@ -18,7 +18,7 @@
 /* Docked down the right-hand side (wide screens) */
 .gallery.docked {
     top: 0;
-    right: 0;
+    right: var(--gallery-beside, 0px);   /* Left of another panel docked there (setGalleryBeside) */
     bottom: 0;
     width: var(--gallery-width, 45vw);
     box-shadow: -2px 0 10px rgba(0, 0, 0, 0.35);
