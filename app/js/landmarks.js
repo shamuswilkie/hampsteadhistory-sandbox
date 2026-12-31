@@ -284,6 +284,7 @@ function findAssessor(props) {
         if (!src) return null;
         return new Promise(function (resolve) {
             const img = new Image();
+            img.referrerPolicy = "no-referrer";   // CAI's server refuses the picture when told which site asked for it
             img.onload = () => resolve({
                 src: src, thumb: src, original: src, width: img.naturalWidth, height: img.naturalHeight,
                 caption: "Assessor photo",

@@ -36,7 +36,8 @@ const FIELDS = "objectid,displayid,pid,streetaddress,town,SHAPE__Area";
 // by CAI): named by the state's parcel ID (pid, e.g. 000001000048000000 for
 // 1-48) and the card number (01 for the first). Linked as they are, card 1 only.
 const TAX_CARD_URL = "https://api.axisgis.com/node/axisapi/document-view/HampsteadNH?path=Docs/Batch/Avitar%20Property%20Card/";
-// The assessor's photo of the parcel's building, named the same way (CAMA/<pid>01.jpg);
+// The assessor's photo of the parcel's building, named the same way (CAMA/<pid>01.jpg),
+// asked for without a referrer (CAI refuses it when told which site asked);
 // not every parcel has one (the picture then hides itself)
 const ASSESSOR_PHOTO_URL = "https://api.axisgis.com/node/axisapi/document-view/HampsteadNH?path=Docs/Batch/CAMA/";
 export const AXIS_GIS_URL = "https://www.axisgis.com/hampsteadnh/";
@@ -369,7 +370,7 @@ function cardHtml(entry, full) {
     const size = acres(p.area);
     const photo = entry.hampstead ? assessorPhotoFor(p.pid) : null;
     return `<div class="plan-info-title">${esc(taxId(p.displayid) || "No tax ID")}</div>` +
-        (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" onerror="this.remove()">` : "") +
+        (photo ? `<img class="parcel-photo" src="${esc(photo)}" alt="The assessor's photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
         (where ? `<div>${esc(where)}</div>` : "") +
         (size ? `<div class="plan-info-owner">${esc(size)}</div>` : "") +
         (full && taxCardUrl(entry) ? `<a class="plan-info-view-all" href="${esc(taxCardUrl(entry))}" target="_blank" rel="noopener" title="The town's property card for this parcel (opens in a new tab)">Tax card</a>` : "") +
