@@ -910,7 +910,7 @@ const darkBasemaps = new Set([
 // Keep each group's entries together and in this order.
 // When the Noyes map's images were last made (tools/oldmaps/bake_noyes.py): in
 // their addresses, so a browser never mixes them with copies it kept from before
-const NOYES_MADE = "2027-01-01-0930";
+const NOYES_MADE = "2027-01-01-0955";
 const HURD_MADE = "2026-12-30-2";   // The same, for the Hurd map (tools/oldmaps/bake_hurd.py)
 const basemapLayers = {
     // --- Basic ---
