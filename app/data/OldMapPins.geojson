@@ -142,7 +142,7 @@
 {"type":"Feature","properties":{"id":143,"Map":"Noyes 1899","Name":"Stage Road bend"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.17426112949066,42.860133562314104],[-71.17348731335198,42.859799902650806]]]}},
 {"type":"Feature","properties":{"id":144,"Map":"Noyes 1899","Name":"East Road bend 1"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.16465670565196,42.874562617362514],[-71.16261595524708,42.87495735335351]]]}},
 {"type":"Feature","properties":{"id":145,"Map":"Noyes 1899","Name":"East Road bend 2"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.15306463643755,42.868429986054416],[-71.15192667152773,42.86880808067805]]]}},
-{"type":"Feature","properties":{"id":146,"Map":"Noyes 1899","Name":"Central Street middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13670062933372,42.87789274047202],[-71.13806113023111,42.87909297961853]]]}},
+{"type":"Feature","properties":{"id":146,"Map":"Noyes 1899","Name":"Central Street middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13670062933372,42.87789274047202],[-71.13531238384476,42.87733683513695]]]}},
 {"type":"Feature","properties":{"id":147,"Map":"Noyes 1899","Name":"East Main middle"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1385560052214,42.884576383708406],[-71.13465188761438,42.886711567972235]]]}},
 {"type":"Feature","properties":{"id":148,"Map":"Chace 1857","Name":"Morse House"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13327205181123,42.88858588770938],[-71.13579332828523,42.88896320435237]]]}},
 {"type":"Feature","properties":{"id":149,"Map":"Hurd 1892","Name":"Weber Road"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.1491348642824,42.889599718282575],[-71.143973,42.88887699999999]]]}},
@@ -154,6 +154,8 @@
 {"type":"Feature","properties":{"id":155,"Map":"Chace 1857","Name":"Webber & East Main"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14024043083192,42.89066503094447],[-71.14188194274904,42.8910187534412]]]}},
 {"type":"Feature","properties":{"id":156,"Map":"Chace 1857","Name":"Webber Road"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14352345466615,42.888841362772055],[-71.14399552345277,42.88899857766933]]]}},
 {"type":"Feature","properties":{"id":157,"Map":"Chace 1857","Name":"Sandown Road"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14535682078187,42.89271230159843],[-71.14403678148652,42.893223639548964]]]}},
-{"type":"Feature","properties":{"id":158,"Map":"Noyes 1899","Name":"Leightons Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14550854943651,42.88942185163436],[-71.1392421559999,42.89071137321322]]]}}
+{"type":"Feature","properties":{"id":158,"Map":"Noyes 1899","Name":"Leightons Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14550854943651,42.88942185163436],[-71.1392421559999,42.89071137321322]]]}},
+{"type":"Feature","properties":{"id":159,"Map":"Noyes 1899","Name":"Emerson Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.16962671279909,42.87829132764552],[-71.1668908596039,42.87943918345948]]]}},
+{"type":"Feature","properties":{"id":160,"Map":"Noyes 1899","Name":"East Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.169251203537,42.87552380664875],[-71.16777062416078,42.876577366205204]]]}}
 ]
 }

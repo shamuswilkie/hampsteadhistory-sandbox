@@ -361,7 +361,7 @@ const LAYERS = {
             { key: "Text", label: "Name", type: "text", hint: "As the map has it (a corner's shows in capitals)" },
             { key: "Kind", label: "Kind", type: "select", options: Object.keys(NOYES_KINDS), optionLabel: k => NOYES_KINDS[k].label,
               hint: "A house: a filled square; a school, store, church, town hall or depot: an open one; a corner or place: just its name" },
-            { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None",
+            { key: "Landmark", label: "Landmark", type: "select", get options() { return noyesLandmarkChoices(); }, optionLabel: id => noyesLandmarkLabel(id), empty: "None", numeric: true,
               hint: "The landmark it is (the nearest first): the landmark's 1899 Noyes map name comes from this name" },
             { key: "Paper", label: "Paper behind its name", type: "checkbox", hint: "A break in the map's ink under its name, baked into the map when it's made again (preview: the panel's checkbox). Best avoided by placing the name clear of ink" },
             { key: "PaperMetres", label: "Paper past its name", type: "range", min: 0, max: 60, step: 1, unit: "m", empty: () => PAPER_REACH,
@@ -2655,6 +2655,7 @@ function fieldValue(field, el) {
     const text = el.value.trim();
     if (!text) return field.key in LAYERS[selected.key].blank ? LAYERS[selected.key].blank[field.key] : null;
     if (field.type === "number") return isFinite(Number(text)) ? Number(text) : text;   // Not a number: kept, and flagged
+    if (field.numeric) return isFinite(Number(text)) ? Number(text) : text;   // A select of ids (numbers)
     return field.type === "list" ? splitList(text).join(",") : text;
 }
 
