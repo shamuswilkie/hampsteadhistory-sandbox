@@ -1493,9 +1493,61 @@ function mapNamesFormHtml(p) {
     const own = p.MapNames || {};
     const rows = s && s.facts && s.facts.maps ? s.facts.maps : [];
     return `<div class="edit-mapnames">` + NAMED_MAPS.map(function (m) {
+        // The 1899 Noyes map: pick its label (its name comes from it); a typed name, if one was, stays until cleared
+        if (m.noyes && !own[m.key]) return `<label class="edit-mapname"><span>${esc(m.key)}</span>${noyesPickerHtml(p)}</label>`;
         const fromSurvey = m.survey ? (rows.find(r => r[0] === m.survey) || [])[1] || "" : m.noyes ? noyesNameFor(p.id) || "" : "";
         return `<label class="edit-mapname"><span>${esc(m.key)}</span><input type="text" data-map="${esc(m.key)}" value="${esc(own[m.key] || "")}" placeholder="${esc(fromSurvey)}"></label>`;
     }).join("") + `</div>`;
+}
+
+// The landmark's label on the 1899 Noyes map, picked from a list: its own
+// (if it has one) first, then the labels not on any landmark by distance, then
+// those on another landmark by distance ("on …"). Picking one that's on
+// another landmark asks first, then moves it here.
+function landmarkIn1899(g) {   // Where it stood in 1899 (before any later move)
+    const p = g.properties;
+    const later = (p.Timeline || []).find(r => r.kind === "move" && r.lat != null && !(parseInt(String(r.year || "").match(/\d{4}/) || [0], 10) <= 1899 && String(r.year || "").match(/\d{4}/)));
+    return later ? L.latLng(later.lat, later.lng) : pointLatLng(g);
+}
+function noyesPickerHtml(p) {
+    if (!data.noyes) return "";
+    const g = data.landmarks.byId.get(p.id);
+    const here = landmarkIn1899(g);
+    const live = data.noyes.features.filter(f => !data.noyes.removed.has(f.properties.id) && f.properties.Kind !== "corner");
+    const mine = live.find(f => f.properties.Landmark != null && Number(f.properties.Landmark) === p.id);
+    const rows = live.filter(f => f !== mine).map(function (f) {
+        const d = here.distanceTo(pointLatLng(f));
+        const on = f.properties.Landmark != null ? data.landmarks.byId.get(Number(f.properties.Landmark)) : null;
+        return { f: f, d: d, on: on && !data.landmarks.removed.has(on.properties.id) ? on : null };
+    });
+    const free = rows.filter(r => !r.on).sort((a, b) => a.d - b.d);
+    const taken = rows.filter(r => r.on).sort((a, b) => a.d - b.d);
+    const opt = function (r, selectedOne) {
+        const f = r.f, pr = f.properties;
+        let text = `${pr.Text || "(no name)"} (#${pr.id}) · ${Math.round(r.d)} m`;
+        if (r.on) text += ` · on ${LAYERS.landmarks.name(r.on.properties)} (${Math.round(landmarkIn1899(r.on).distanceTo(pointLatLng(f)))} m)`;
+        return `<option value="${pr.id}"${selectedOne ? " selected" : ""}>${esc(text)}</option>`;
+    };
+    return `<select data-noyes-link title="Its label on the 1899 Noyes map (the nearest first; those already on another landmark after them)">` +
+        `<option value=""${mine ? "" : " selected"}>None</option>` +
+        (mine ? opt({ f: mine, d: here.distanceTo(pointLatLng(mine)), on: null }, true) : "") +
+        (free.length ? `<optgroup label="Not on a landmark">${free.map(r => opt(r)).join("")}</optgroup>` : "") +
+        (taken.length ? `<optgroup label="On another landmark">${taken.map(r => opt(r)).join("")}</optgroup>` : "") +
+        `</select>`;
+}
+async function pickNoyesFor(landmarkId, labelId) {
+    const mine = data.noyes.features.filter(f => f.properties.Landmark != null && Number(f.properties.Landmark) === landmarkId);
+    const pick = labelId ? data.noyes.byId.get(labelId) : null;
+    if (pick && pick.properties.Landmark != null && Number(pick.properties.Landmark) !== landmarkId) {
+        const other = data.landmarks.byId.get(Number(pick.properties.Landmark));
+        const name = other ? LAYERS.landmarks.name(other.properties) : `landmark ${pick.properties.Landmark}`;
+        if (!await ask(`"${pick.properties.Text}" (#${pick.properties.id}) is on ${name}.\n\nMove it to this landmark? ${name} won't have a Noyes map name then.`)) { renderForm(); return; }
+    }
+    mine.forEach(f => { if (f !== pick) f.properties.Landmark = null; });   // One label a landmark
+    if (pick) pick.properties.Landmark = landmarkId;
+    redraw("noyes");    // The map's labels, and the names they give (noyes.js)
+    changed("noyes");
+    renderForm();
 }
 
 // Changing it: the rows, then the pin, the old sites and the problems
@@ -1510,6 +1562,9 @@ function editTimeline(fn) {
     showProblems();
     changed("landmarks");
 }
+form.addEventListener("change", function (e) {
+    if (e.target.dataset.noyesLink !== undefined && selected && selected.key === "landmarks") pickNoyesFor(selected.id, e.target.value ? Number(e.target.value) : null);
+});
 form.addEventListener("input", function (e) {
     const el = e.target;
     if (el.dataset.tl !== undefined) {
