@@ -158,6 +158,7 @@
 {"type":"Feature","properties":{"id":159,"Map":"Noyes 1899","Name":"Emerson Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.16962671279909,42.87829132764552],[-71.1668908596039,42.87943918345948]]]}},
 {"type":"Feature","properties":{"id":160,"Map":"Noyes 1899","Name":"East Corner"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.169251203537,42.87552380664875],[-71.16777062416078,42.876577366205204]]]}},
 {"type":"Feature","properties":{"id":161,"Map":"Noyes 1899","Name":"Maple & East"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.14436198740786,42.86032818485738],[-71.14227483691153,42.859654082614156]]]}},
-{"type":"Feature","properties":{"id":162,"Map":"Chace 1857","Name":"Maple & East"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13423026330786,42.861004930939586],[-71.14223711001034,42.8596619942581]]]}}
+{"type":"Feature","properties":{"id":162,"Map":"Chace 1857","Name":"Maple & East"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.13423026330786,42.861004930939586],[-71.14223711001034,42.8596619942581]]]}},
+{"type":"Feature","properties":{"id":163,"Map":"Noyes 1899","Name":"Town Line @ hadley"},"geometry":{"type":"MultiLineString","coordinates":[[[-71.12878412890618,42.873988669695734],[-71.12709814018888,42.87454653772752]]]}}
 ]
 }

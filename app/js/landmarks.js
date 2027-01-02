@@ -483,12 +483,17 @@ export function effectiveProps(props) {
 // What can be left of one that's gone (or at a moved one's old site)
 export const REMAINS = { foundation: "Foundation or cellar hole", ruins: "Ruins", newbuilding: "New building" };
 // Whether something of it is still to be found there (a dashed ring round its pin)
-export const leftThere = remains => remains === "foundation" || remains === "ruins";
+// (anything but a new building: a foundation, ruins, or your own words such as a memorial stone)
+export const leftThere = remains => Boolean(remains) && remains !== "newbuilding";
 // "(foundation or cellar hole left)", "(a new building there now)"
 export function remainsNote(remains, there) {
     if (!remains) return "";
     if (remains === "newbuilding") return " (a new building there now)";
-    return ` (${(REMAINS[remains] || remains).toLowerCase()} left${there ? " there" : ""})`;
+    if (REMAINS[remains]) return ` (${REMAINS[remains].toLowerCase()} left${there ? " there" : ""})`;
+    // Your own words, e.g. "Memorial stone": as typed, but in lower case unless it starts with a name ("Smith's stone")
+    const own = String(remains).trim();
+    const words = /^[A-Z][a-z]/.test(own) && !/^[A-Z][a-z]*'s\b/.test(own) ? own[0].toLowerCase() + own.slice(1) : own;
+    return ` (${words}${there ? " there" : ""})`;
 }
 // The old maps a landmark can be named on (survey: the survey's row for it;
 // title: its row in the reading panel, else "On the <key> map")

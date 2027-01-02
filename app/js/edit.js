@@ -1450,8 +1450,9 @@ function timelineFormHtml(p) {
     const rows = timelineRows(p);
     const types = (i, v, empty) => `<select data-tl="${i}" data-tl-key="type" title="Type">${empty ? `<option value=""${v ? "" : " selected"}>${esc(empty)}</option>` : ""}` +
         Object.keys(LANDMARK_TYPES).map(k => `<option value="${k}"${k === v ? " selected" : ""}>${esc(LANDMARK_TYPES[k].label)}</option>`).join("") + `</select>`;
-    const remains = (i, v, none) => `<select data-tl="${i}" data-tl-key="remains" title="What's left there"><option value="">${esc(none)}</option>` +
-        Object.keys(REMAINS).map(k => `<option value="${k}"${k === v ? " selected" : ""}>${esc(REMAINS[k])}</option>`).join("") + `</select>`;
+    // What's left there: one of the list (REMAINS, kept by its key) or your own words, e.g. a memorial stone
+    const remains = (i, v, none) => `<input type="text" class="edit-tl-remains" list="edit-remains-list" data-tl="${i}" data-tl-key="remains"` +
+        ` value="${esc(REMAINS[v] || v || "")}" placeholder="${esc(none)}" title="What's left there: pick from the list or type your own (e.g. Memorial stone)">`;
     const text = (i, key, v, ph, title) => `<input type="text" class="edit-tl-${key}" data-tl="${i}" data-tl-key="${key}" value="${esc(v || "")}" placeholder="${esc(ph || "")}" title="${esc(title)}">`;
     const body = rows.map(function (r, i) {
         let cells = text(i, "year", r.year, r.kind === "built" && s && s.date ? s.date : "Year", "Year: 1790, c. 1790, by 1857...");
@@ -1463,8 +1464,9 @@ function timelineFormHtml(p) {
         return `<div class="edit-tl-row edit-tl-${r.kind}"><span class="edit-tl-kind">${TL_LABEL[r.kind]}</span>${cells}` +
             (i ? `<button type="button" class="edit-icon" data-tl-del="${i}" title="Remove this row">×</button>` : `<span class="edit-tl-gap"></span>`) + `</div>`;
     }).join("");
+    const remainsList = `<datalist id="edit-remains-list">${Object.keys(REMAINS).map(k => `<option value="${esc(REMAINS[k])}">`).join("")}</datalist>`;
     const hasGone = rows.some(r => r.kind === "gone");
-    return `<div class="edit-timeline">${body}<div class="edit-tl-add">` +
+    return `<div class="edit-timeline">${body}${remainsList}<div class="edit-tl-add">` +
         `<button type="button" data-tl-add="use" title="A new use, or a new name (e.g. the store changed hands)">+ Use change</button>` +
         `<button type="button" data-tl-add="move" title="It was moved: then drag its gray Old site pin to where it stood">+ Move</button>` +
         (hasGone ? "" : `<button type="button" data-tl-add="gone" title="It burned, was razed...">+ Gone</button>`) + `</div></div>`;
@@ -1511,7 +1513,12 @@ function editTimeline(fn) {
 form.addEventListener("input", function (e) {
     const el = e.target;
     if (el.dataset.tl !== undefined) {
-        editTimeline(function (rows) { rows[Number(el.dataset.tl)][el.dataset.tlKey] = el.value.trim() ? el.value : null; });
+        let value = el.value.trim() ? el.value : null;
+        if (value && el.dataset.tlKey === "remains") {   // One of the list: kept by its key
+            const key = Object.keys(REMAINS).find(k => REMAINS[k].toLowerCase() === value.trim().toLowerCase());
+            if (key) value = key;
+        }
+        editTimeline(function (rows) { rows[Number(el.dataset.tl)][el.dataset.tlKey] = value; });
     } else if (el.dataset.map !== undefined && selected && selected.key === "landmarks") {
         const p = data.landmarks.byId.get(selected.id).properties;
         const names = Object.assign({}, p.MapNames || {});
